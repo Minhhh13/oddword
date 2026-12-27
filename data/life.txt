@@ -1,0 +1,828 @@
+#Furniture & decor|Nội thất và trang trí
+Sofa|Ghế sofa|Armchair|Ghế bành
+Bunk bed|Giường tầng|Double bed|Giường đôi
+Desk|Bàn làm việc|Dressing table|Bàn trang điểm
+Wardrobe|Tủ quần áo|Chest of drawers|Tủ ngăn kéo
+Bookcase|Tủ sách|Display cabinet|Tủ trưng bày
+Stool|Ghế đẩu|Bench|Ghế dài
+Rocking chair|Ghế bập bênh|Recliner|Ghế ngả lưng
+Beanbag chair|Ghế lười|Floor cushion|Đệm ngồi
+Mattress|Nệm|Sleeping mat|Chiếu
+Pillow|Gối nằm|Bolster|Gối ôm
+Blanket|Chăn|Bed sheet|Ga trải giường
+Curtains|Rèm vải|Blinds|Rèm sáo
+Rug|Thảm trải sàn|Doormat|Thảm chùi chân
+Chandelier|Đèn chùm|Ceiling light|Đèn ốp trần
+Desk lamp|Đèn bàn|Floor lamp|Đèn cây
+Wallpaper|Giấy dán tường|Wall paint|Sơn tường
+Wall clock|Đồng hồ treo tường|Alarm clock|Đồng hồ báo thức
+Poster|Áp phích|Framed picture|Tranh đóng khung
+Vase|Bình hoa|Flowerpot|Chậu hoa
+Coffee table|Bàn trà|Nightstand|Tủ đầu giường
+Shoe rack|Kệ giày|Coat rack|Giá treo áo
+Room divider|Bình phong|Folding door|Cửa xếp
+#Household items|Đồ dùng gia đình
+Broom|Chổi quét nhà|Mop|Cây lau nhà
+Dustpan|Ky hốt rác|Trash can|Thùng rác
+Feather duster|Chổi lông gà|Cleaning cloth|Khăn lau
+Sponge|Miếng bọt biển|Scrub brush|Bàn chải cọ rửa
+Bucket|Xô|Washbasin|Chậu rửa
+Hanger|Móc áo|Clothespin|Kẹp quần áo
+Laundry basket|Giỏ đựng đồ giặt|Storage box|Hộp đựng đồ
+Clothesline|Dây phơi đồ|Drying rack|Giàn phơi đồ
+Laundry detergent|Nước giặt|Fabric softener|Nước xả vải
+Bleach|Thuốc tẩy|Disinfectant|Dung dịch khử trùng
+Tissue|Khăn giấy|Wet wipe|Khăn ướt
+Padlock|Ổ khóa bấm|Door lock|Khóa cửa
+Key|Chìa khóa|Key card|Thẻ từ mở cửa
+Doorbell|Chuông cửa|Door knocker|Vòng gõ cửa
+Light switch|Công tắc đèn|Power socket|Ổ cắm điện
+Extension cord|Dây điện nối dài|Power strip|Ổ cắm nhiều lỗ
+Flashlight|Đèn pin|Candle|Nến
+Matchbox|Hộp diêm|Lighter|Bật lửa
+Electric fan|Quạt điện|Hand fan|Quạt tay
+Thermos|Bình giữ nhiệt|Hot water bottle|Túi chườm nóng
+Mosquito net|Màn chống muỗi|Mosquito coil|Nhang muỗi
+Air freshener|Xịt thơm phòng|Scented candle|Nến thơm
+#Tools & repairs|Dụng cụ và sửa chữa
+Hammer|Búa|Mallet|Vồ
+Nail|Đinh|Screw|Ốc vít
+Nut|Đai ốc|Bolt|Bu lông
+Screwdriver|Tua vít|Wrench|Cờ lê
+Pliers|Kìm|Tweezers|Nhíp
+Drill|Máy khoan|Electric screwdriver|Máy bắt vít
+Handsaw|Cưa tay|Power saw|Máy cưa
+Tape measure|Thước dây|Folding ruler|Thước gấp
+Ladder|Thang|Step stool|Ghế thang
+Duct tape|Băng keo vải|Electrical tape|Băng keo cách điện
+Superglue|Keo dán sắt|Hot glue|Keo nến
+Paintbrush|Chổi sơn|Paint roller|Con lăn sơn
+Sandpaper|Giấy nhám|Metal file|Giũa kim loại
+Toolbox|Hộp dụng cụ|Tool belt|Đai đeo dụng cụ
+Rope|Dây thừng|Chain|Dây xích
+Zip tie|Dây rút nhựa|Rubber band|Dây thun
+Hinge|Bản lề|Latch|Chốt cửa
+Clamp|Kẹp chữ C|Vise|Ê tô
+Hard hat|Mũ bảo hộ|Safety goggles|Kính bảo hộ
+Dust mask|Khẩu trang chống bụi|Face shield|Tấm chắn mặt
+Plunger|Cây thông tắc|Drain snake|Dây thông cống
+Plywood|Gỗ dán|Cardboard|Bìa các tông
+#Personal care|Chăm sóc cá nhân
+Toothbrush|Bàn chải đánh răng|Dental floss|Chỉ nha khoa
+Toothpaste|Kem đánh răng|Mouthwash|Nước súc miệng
+Shampoo|Dầu gội|Conditioner|Dầu xả
+Soap bar|Xà phòng bánh|Shower gel|Sữa tắm
+Bathtub|Bồn tắm|Shower|Vòi sen
+Bath towel|Khăn tắm|Face towel|Khăn mặt
+Bathrobe|Áo choàng tắm|Pajamas|Đồ ngủ
+Comb|Lược|Hair roller|Lô cuốn tóc
+Hair dryer|Máy sấy tóc|Hair straightener|Máy duỗi tóc
+Hair gel|Keo vuốt tóc|Hairspray|Gôm xịt tóc
+Razor|Dao cạo râu|Electric shaver|Máy cạo râu
+Nail clippers|Bấm móng tay|Nail file|Giũa móng tay
+Perfume|Nước hoa|Body spray|Xịt thơm toàn thân
+Hand sanitizer|Nước rửa tay khô|Hand soap|Xà phòng rửa tay
+Sunscreen|Kem chống nắng|Moisturizer|Kem dưỡng ẩm
+Face wash|Sữa rửa mặt|Makeup remover|Nước tẩy trang
+Lipstick|Son môi|Lip balm|Son dưỡng
+Mascara|Mascara|Eyeliner|Bút kẻ mắt
+Blush|Phấn má|Face powder|Phấn phủ
+Cotton pad|Bông tẩy trang|Cotton swab|Tăm bông
+Face mask|Mặt nạ dưỡng da|Eye mask|Mặt nạ mắt
+Nail polish|Sơn móng tay|Fake nails|Móng tay giả
+#Clothes|Quần áo
+T-shirt|Áo thun|Polo shirt|Áo thun có cổ
+Dress shirt|Áo sơ mi|Blouse|Áo kiểu nữ
+Sweater|Áo len|Hoodie|Áo nỉ có mũ
+Cardigan|Áo len cài nút|Sweatshirt|Áo nỉ
+Raincoat|Áo mưa|Windbreaker|Áo gió
+Denim jacket|Áo khoác jean|Leather jacket|Áo khoác da
+Puffer jacket|Áo phao|Overcoat|Áo măng tô
+Suit|Bộ com lê|Tuxedo|Bộ lễ phục nam
+Vest|Áo ghi lê|Blazer|Áo khoác blazer
+Tank top|Áo ba lỗ|Crop top|Áo lửng
+Jeans|Quần bò|Khakis|Quần kaki
+Leggings|Quần legging|Tights|Quần tất
+Shorts|Quần đùi|Capri pants|Quần lửng
+Sweatpants|Quần nỉ|Dress pants|Quần tây
+Skirt|Chân váy|Dress|Váy liền
+Wedding dress|Váy cưới|Evening gown|Váy dạ hội
+Áo dài|Áo dài|Áo bà ba|Áo bà ba
+Kimono|Kimono|Hanbok|Hanbok
+One-piece swimsuit|Đồ bơi một mảnh|Bikini|Đồ bơi hai mảnh
+School uniform|Đồng phục học sinh|Sports uniform|Đồng phục thể thao
+Overalls|Quần yếm|Jumpsuit|Đồ liền thân
+Turtleneck|Áo cổ lọ|V-neck shirt|Áo cổ chữ V
+#Accessories|Phụ kiện
+Sneakers|Giày thể thao|Loafers|Giày lười
+Boots|Bốt|High heels|Giày cao gót
+Sandals|Dép quai hậu|Flip-flops|Dép xỏ ngón
+Slippers|Dép đi trong nhà|Socks|Tất
+Baseball cap|Mũ lưỡi trai|Bucket hat|Mũ tai bèo
+Beanie|Mũ len|Beret|Mũ nồi
+Scarf|Khăn quàng cổ|Shawl|Khăn choàng vai
+Necktie|Cà vạt|Bow tie|Nơ cổ
+Belt|Thắt lưng|Suspenders|Dây đeo quần
+Gloves|Găng tay|Mittens|Găng tay liền ngón
+Sunglasses|Kính râm|Prescription glasses|Kính thuốc
+Contact lenses|Kính áp tròng|Eyeglasses|Kính đeo mắt
+Necklace|Dây chuyền|Bracelet|Vòng tay
+Ring|Nhẫn|Earring|Khuyên tai
+Bangle|Vòng tay cứng|Anklet|Lắc chân
+Brooch|Trâm cài áo|Badge|Huy hiệu
+Hair clip|Kẹp tóc|Hair tie|Dây buộc tóc
+Headband|Băng đô|Bandana|Khăn vuông buộc đầu
+Handbag|Túi xách|Tote bag|Túi vải đeo vai
+Backpack|Ba lô|Crossbody bag|Túi đeo chéo
+Wallet|Ví tiền|Coin purse|Ví đựng tiền xu
+Wristwatch|Đồng hồ đeo tay|Pocket watch|Đồng hồ bỏ túi
+#School days|Thời học sinh
+Teacher|Giáo viên|Tutor|Gia sư
+Classmate|Bạn cùng lớp|Deskmate|Bạn cùng bàn
+Class president|Lớp trưởng|Vice class president|Lớp phó
+Principal|Hiệu trưởng|Homeroom teacher|Giáo viên chủ nhiệm
+Homework|Bài tập về nhà|Classwork|Bài tập trên lớp
+Quiz|Bài kiểm tra ngắn|Final exam|Bài thi cuối kỳ
+Midterm|Thi giữa kỳ|Entrance exam|Thi tuyển sinh
+Report card|Phiếu điểm|Diploma|Bằng tốt nghiệp
+Scholarship|Học bổng|Tuition|Học phí
+Recess|Giờ ra chơi|Lunch break|Giờ nghỉ trưa
+School bell|Chuông trường|School drum|Trống trường
+Textbook|Sách giáo khoa|Workbook|Sách bài tập
+Lecture|Bài giảng|Presentation|Bài thuyết trình
+Group project|Dự án nhóm|Group discussion|Thảo luận nhóm
+Essay|Bài văn|Book report|Bài cảm nhận sách
+Timetable|Thời khóa biểu|Lesson plan|Giáo án
+Blackboard|Bảng đen|Whiteboard|Bảng trắng
+Chalk|Phấn viết bảng|Board marker|Bút viết bảng
+Flag ceremony|Lễ chào cờ|Opening ceremony|Lễ khai giảng
+Graduation|Lễ tốt nghiệp|School reunion|Họp lớp
+School club|Câu lạc bộ trường|School team|Đội tuyển trường
+Roll call|Điểm danh|Oral test|Kiểm tra miệng
+#Stationery|Văn phòng phẩm
+Pencil|Bút chì|Mechanical pencil|Bút chì kim
+Ballpoint pen|Bút bi|Fountain pen|Bút máy
+Highlighter|Bút nhớ dòng|Marker|Bút dạ
+Colored pencils|Bút chì màu|Crayons|Sáp màu
+Eraser|Cục tẩy|Correction tape|Bút xóa kéo
+Pencil case|Hộp bút|Pen holder|Ống đựng bút
+Ruler|Thước kẻ|Protractor|Thước đo góc
+Compass|Compa|Set square|Ê ke
+Paper clip|Kẹp giấy|Staple|Ghim bấm
+Stapler|Dập ghim|Hole punch|Dụng cụ đục lỗ
+Thumbtack|Đinh ghim|Magnet|Nam châm
+Notebook|Vở|Notepad|Tập giấy ghi chú
+Diary|Nhật ký|Planner|Sổ kế hoạch
+Bookmark|Thẻ đánh dấu sách|Sticky note|Giấy ghi chú dán
+Folder|Bìa hồ sơ|Ring binder|Bìa còng
+Envelope|Phong bì|Postcard|Bưu thiếp
+Scissors|Kéo|Utility knife|Dao rọc giấy
+Glue stick|Hồ khô|Liquid glue|Keo nước
+Graph paper|Giấy ô vuông|Lined paper|Giấy kẻ dòng
+Clipboard|Bảng kẹp giấy|Pinboard|Bảng ghim
+Stamp pad|Hộp mực dấu|Rubber stamp|Con dấu
+Pencil sharpener|Gọt bút chì|Pencil lead|Ruột bút chì
+#At work|Chuyện công sở
+Job interview|Phỏng vấn xin việc|Performance review|Đánh giá công việc
+Résumé|Hồ sơ xin việc|Cover letter|Thư xin việc
+Intern|Thực tập sinh|Trainee|Nhân viên tập sự
+Manager|Quản lý|Director|Giám đốc
+Employee|Nhân viên|Employer|Người sử dụng lao động
+Colleague|Đồng nghiệp|Business partner|Đối tác kinh doanh
+Salary|Lương|Bonus|Tiền thưởng
+Pay raise|Tăng lương|Promotion|Thăng chức
+Overtime|Làm thêm giờ|Night shift|Ca đêm
+Day off|Ngày nghỉ|Sick leave|Nghỉ ốm
+Remote work|Làm việc từ xa|Part-time work|Làm bán thời gian
+Meeting|Cuộc họp|Workshop|Hội thảo thực hành
+Deadline|Hạn chót|Target|Chỉ tiêu
+Agenda|Chương trình họp|Meeting minutes|Biên bản họp
+Contract|Hợp đồng|Proposal|Bản đề xuất
+Report|Báo cáo|Spreadsheet|Bảng tính
+Business card|Danh thiếp|Staff ID|Thẻ nhân viên
+Client|Khách hàng|Supplier|Nhà cung cấp
+Resignation|Thôi việc tự nguyện|Retirement|Nghỉ hưu
+Recruitment|Tuyển dụng|Training|Đào tạo
+Team leader|Trưởng nhóm|Project manager|Quản lý dự án
+Coffee break|Giờ giải lao|Team lunch|Bữa trưa cùng nhóm
+#Professions|Nghề nghiệp
+Doctor|Bác sĩ|Nurse|Điều dưỡng
+Dentist|Nha sĩ|Pharmacist|Dược sĩ
+Surgeon|Bác sĩ phẫu thuật|Anesthesiologist|Bác sĩ gây mê
+Psychologist|Nhà tâm lý học|Counselor|Chuyên viên tư vấn
+Police officer|Cảnh sát|Security guard|Bảo vệ
+Detective|Thám tử|Spy|Điệp viên
+Lawyer|Luật sư|Judge|Thẩm phán
+Accountant|Kế toán viên|Auditor|Kiểm toán viên
+Receptionist|Lễ tân|Secretary|Thư ký
+Cashier|Thu ngân|Salesperson|Nhân viên bán hàng
+Electrician|Thợ điện|Plumber|Thợ sửa ống nước
+Carpenter|Thợ mộc|Bricklayer|Thợ xây
+Architect|Kiến trúc sư|Interior designer|Nhà thiết kế nội thất
+Tailor|Thợ may|Fashion designer|Nhà thiết kế thời trang
+Hairdresser|Thợ làm tóc|Makeup artist|Chuyên viên trang điểm
+Journalist|Nhà báo|News anchor|Người dẫn bản tin
+Photographer|Nhiếp ảnh gia|Camera operator|Người quay phim
+Programmer|Lập trình viên|Software tester|Kiểm thử viên phần mềm
+Translator|Biên dịch viên|Interpreter|Phiên dịch viên
+Bodyguard|Vệ sĩ|Lifeguard|Nhân viên cứu hộ bơi lội
+Coach|Huấn luyện viên|Referee|Trọng tài
+Babysitter|Người trông trẻ|Kindergarten teacher|Giáo viên mầm non
+#Gadgets|Thiết bị công nghệ
+Smartphone|Điện thoại thông minh|Tablet|Máy tính bảng
+Laptop|Máy tính xách tay|Desktop computer|Máy tính để bàn
+Smartwatch|Đồng hồ thông minh|Fitness tracker|Vòng đeo theo dõi sức khỏe
+E-reader|Máy đọc sách|Digital notebook|Sổ tay điện tử
+Headphones|Tai nghe chụp tai|Earbuds|Tai nghe nhét tai
+Speaker|Loa|Microphone|Micrô
+Webcam|Webcam|Security camera|Camera an ninh
+Digital camera|Máy ảnh kỹ thuật số|Instant camera|Máy ảnh lấy liền
+Projector|Máy chiếu|Television|Tivi
+Monitor|Màn hình máy tính|Touchscreen|Màn hình cảm ứng
+Keyboard|Bàn phím|Mouse|Chuột máy tính
+Touchpad|Bàn di chuột cảm ứng|Stylus|Bút cảm ứng
+Printer|Máy in|Photocopier|Máy photocopy
+Scanner|Máy quét tài liệu|Fax machine|Máy fax
+USB drive|USB lưu trữ|Memory card|Thẻ nhớ
+Hard drive|Ổ cứng|RAM|Bộ nhớ RAM
+Charger|Bộ sạc|Power bank|Sạc dự phòng
+Charging cable|Cáp sạc|Wireless charger|Đế sạc không dây
+Remote control|Điều khiển từ xa|Game controller|Tay cầm chơi game
+Router|Bộ định tuyến|Wi-Fi extender|Bộ kích sóng Wi-Fi
+SIM card|Thẻ SIM|Phone number|Số điện thoại
+Phone case|Ốp điện thoại|Screen protector|Miếng dán màn hình
+#Digital life|Đời sống số
+Password|Mật khẩu|PIN|Mã PIN
+Username|Tên đăng nhập|Display name|Tên hiển thị
+Sign up|Đăng ký|Log in|Đăng nhập
+Delete|Xóa|Archive|Lưu trữ
+Copy|Sao chép|Cut|Cắt
+Undo|Hoàn tác|Redo|Làm lại
+Download|Tải xuống|Upload|Tải lên
+Update|Cập nhật|Install|Cài đặt
+Restart|Khởi động lại|Shut down|Tắt máy
+Screenshot|Ảnh chụp màn hình|Screen recording|Bản quay màn hình
+Home screen|Màn hình chính|Lock screen|Màn hình khóa
+Private browsing|Duyệt web ẩn danh|Browsing history|Lịch sử duyệt web
+Browser|Trình duyệt|Search engine|Công cụ tìm kiếm
+Website|Trang web|Mobile app|Ứng dụng di động
+Email|Thư điện tử|Text message|Tin nhắn văn bản
+Inbox|Hộp thư đến|Spam folder|Thư mục thư rác
+Video call|Cuộc gọi video|Voice call|Cuộc gọi thoại
+Airplane mode|Chế độ máy bay|Silent mode|Chế độ im lặng
+Wi-Fi|Wi-Fi|Mobile data|Dữ liệu di động
+QR code|Mã QR|Barcode|Mã vạch
+Ringtone|Nhạc chuông|Notification sound|Âm báo
+Cloud storage|Lưu trữ đám mây|Local storage|Lưu trữ trên máy
+#Social media|Mạng xã hội
+Like|Lượt thích|Share|Lượt chia sẻ
+Comment|Bình luận|Direct message|Tin nhắn riêng
+Follower|Người theo dõi|Subscriber|Người đăng ký kênh
+Friend request|Lời mời kết bạn|Group invite|Lời mời vào nhóm
+Profile picture|Ảnh đại diện|Cover photo|Ảnh bìa
+Caption|Chú thích ảnh|Hashtag|Hashtag
+Story|Tin 24 giờ|Post|Bài đăng
+Livestream|Buổi phát trực tiếp|Short video|Video ngắn
+Influencer|Người có sức ảnh hưởng|Streamer|Người phát trực tiếp
+Podcast|Podcast|Vlog|Nhật ký video
+Selfie|Ảnh tự chụp|Group photo|Ảnh chụp nhóm
+Filter|Bộ lọc ảnh|Sticker|Nhãn dán
+Emoji|Biểu tượng cảm xúc|GIF|Ảnh động GIF
+Meme|Ảnh chế|Viral challenge|Thử thách lan truyền
+Tag|Gắn thẻ|Mention|Nhắc tên
+Block|Chặn|Mute|Tắt thông báo
+Unfriend|Hủy kết bạn|Unfollow|Bỏ theo dõi
+Group chat|Nhóm trò chuyện|Forum|Diễn đàn
+View count|Lượt xem|Share count|Số lượt chia sẻ
+Fan page|Trang người hâm mộ|Personal profile|Trang cá nhân
+Giveaway|Sự kiện tặng quà|Online poll|Bình chọn trực tuyến
+News feed|Bảng tin|Trending topics|Chủ đề thịnh hành
+#Sports|Thể thao
+Soccer|Bóng đá|Futsal|Bóng đá trong nhà
+Basketball|Bóng rổ|Volleyball|Bóng chuyền
+Tennis|Quần vợt|Badminton|Cầu lông
+Table tennis|Bóng bàn|Pickleball|Pickleball
+Baseball|Bóng chày|Softball|Bóng mềm
+Rugby|Bóng bầu dục rugby|American football|Bóng bầu dục Mỹ
+Handball|Bóng ném|Water polo|Bóng nước
+Ice hockey|Khúc côn cầu trên băng|Field hockey|Khúc côn cầu trên cỏ
+Figure skating|Trượt băng nghệ thuật|Speed skating|Trượt băng tốc độ
+Boxing|Quyền Anh|Kickboxing|Kickboxing
+Judo|Judo|Wrestling|Đấu vật
+Karate|Karate|Taekwondo|Taekwondo
+Fencing|Đấu kiếm|Archery|Bắn cung
+Weightlifting|Cử tạ|Bodybuilding|Thể hình
+Gymnastics|Thể dục dụng cụ|Acrobatics|Nhào lộn
+Sprint|Chạy nước rút|Marathon|Chạy ma-ra-tông
+High jump|Nhảy cao|Long jump|Nhảy xa
+Relay race|Chạy tiếp sức|Hurdles|Chạy vượt rào
+Shot put|Đẩy tạ|Discus throw|Ném đĩa
+Swimming|Bơi lội|Diving|Nhảy cầu
+Bowling|Bowling|Billiards|Bi-a
+Darts|Phi tiêu|Target shooting|Bắn súng thể thao
+#Match day|Ngày thi đấu
+Gold medal|Huy chương vàng|Trophy|Cúp vô địch
+Champion|Nhà vô địch|Runner-up|Á quân
+Semifinal|Trận bán kết|Final|Trận chung kết
+Friendly match|Trận giao hữu|Qualifying match|Trận vòng loại
+Home team|Đội chủ nhà|Away team|Đội khách
+Team captain|Đội trưởng|Coach|Huấn luyện viên
+Starter|Cầu thủ đá chính|Substitute|Cầu thủ dự bị
+Striker|Tiền đạo|Midfielder|Tiền vệ
+Goalkeeper|Thủ môn|Defender|Hậu vệ
+Penalty kick|Phạt đền|Free kick|Đá phạt
+Corner kick|Phạt góc|Throw-in|Ném biên
+Yellow card|Thẻ vàng|Red card|Thẻ đỏ
+Offside|Việt vị|Handball foul|Lỗi chạm tay
+Halftime|Giờ nghỉ giữa hai hiệp|Timeout|Hội ý giữa trận
+Extra time|Hiệp phụ|Stoppage time|Thời gian bù giờ
+Goal|Bàn thắng|Assist|Pha kiến tạo
+Draw|Trận hòa|Win|Trận thắng
+Scoreboard|Bảng tỉ số|Stopwatch|Đồng hồ bấm giờ
+Whistle|Còi|Linesman's flag|Cờ trọng tài biên
+Jersey|Áo đấu|Captain's armband|Băng đội trưởng
+Fan|Cổ động viên|Cheerleader|Hoạt náo viên
+Slow motion|Chiếu chậm|Instant replay|Phát lại tức thì
+#Fitness|Tập luyện
+Push-up|Chống đẩy|Pull-up|Hít xà
+Sit-up|Gập bụng|Plank|Plank
+Squat|Squat|Lunge|Chùng chân
+Star jump|Bật nhảy dang tay chân|Jump squat|Squat bật nhảy
+Warm-up|Khởi động|Cool-down|Thả lỏng
+Stretching|Giãn cơ|Massage|Mát xa
+Yoga|Yoga|Pilates|Pilates
+Aerobics|Thể dục nhịp điệu|Zumba|Zumba
+Cardio|Tập tim mạch|Strength training|Tập sức mạnh
+Treadmill|Máy chạy bộ|Exercise bike|Xe đạp tập
+Dumbbell|Tạ tay|Barbell|Tạ đòn
+Kettlebell|Tạ ấm|Medicine ball|Bóng tạ
+Jump rope|Dây nhảy|Resistance band|Dây kháng lực
+Yoga mat|Thảm yoga|Exercise ball|Bóng tập
+Punching bag|Bao cát đấm bốc|Boxing gloves|Găng đấm bốc
+Personal trainer|Huấn luyện viên cá nhân|Workout buddy|Bạn tập
+Repetition|Lần lặp|Exercise set|Hiệp tập
+Weight loss|Giảm cân|Muscle gain|Tăng cơ
+Rest day|Ngày nghỉ tập|Cheat day|Ngày ăn thả ga
+Step count|Số bước chân|Heart rate|Nhịp tim
+Handstand|Trồng chuối|Cartwheel|Lộn nghiêng
+Balance|Thăng bằng|Flexibility|Độ dẻo dai
+#Musical instruments|Nhạc cụ
+Guitar|Đàn ghi-ta|Ukulele|Đàn ukulele
+Acoustic guitar|Ghi-ta thùng|Electric guitar|Ghi-ta điện
+Bass guitar|Ghi-ta bass|Double bass|Đàn contrabass
+Banjo|Đàn banjo|Mandolin|Đàn mandolin
+Violin|Đàn vĩ cầm|Cello|Đàn cello
+Violin bow|Vĩ kéo đàn|Guitar pick|Miếng gảy đàn
+Piano|Đàn piano|Organ|Đàn organ
+Grand piano|Đại dương cầm|Upright piano|Piano đứng
+Synthesizer|Đàn tổng hợp âm thanh|Digital piano|Piano điện
+Accordion|Đàn accordion|Harmonica|Kèn harmonica
+Flute|Sáo ngang|Recorder|Sáo dọc
+Clarinet|Kèn clarinet|Oboe|Kèn oboe
+Trumpet|Kèn trumpet|Saxophone|Kèn saxophone
+Trombone|Kèn trombone|Tuba|Kèn tuba
+Drum kit|Bộ trống|Electronic drums|Trống điện tử
+Tambourine|Trống lục lạc|Maracas|Nhạc cụ lắc maracas
+Cymbals|Chũm chọe|Gong|Cồng
+Xylophone|Đàn mộc cầm|Marimba|Đàn marimba
+Harp|Đàn hạc|Lyre|Đàn lia
+Vietnamese monochord|Đàn bầu|Vietnamese zither|Đàn tranh
+Moon lute|Đàn nguyệt|Two-string fiddle|Đàn nhị
+Drumsticks|Dùi trống|Conductor's baton|Đũa chỉ huy
+#Music|Âm nhạc
+Singer|Ca sĩ|Rapper|Rapper
+Solo artist|Nghệ sĩ solo|Band|Ban nhạc
+Choir|Dàn hợp xướng|Orchestra|Dàn nhạc giao hưởng
+Songwriter|Nhạc sĩ sáng tác|Music producer|Nhà sản xuất âm nhạc
+Lead singer|Ca sĩ hát chính|Backing singer|Ca sĩ hát bè
+Duet|Song ca|Trio|Tam ca
+Concert|Buổi hòa nhạc|Music festival|Lễ hội âm nhạc
+Karaoke|Hát karaoke|Lip-syncing|Hát nhép
+Cover song|Bản hát lại|Remix|Bản phối lại
+Album|Album nhạc|Single|Đĩa đơn
+Playlist|Danh sách phát|Music chart|Bảng xếp hạng nhạc
+Lyrics|Lời bài hát|Melody|Giai điệu
+Verse|Đoạn lời|Chorus|Điệp khúc
+Rhythm|Nhịp điệu|Tempo|Tốc độ bản nhạc
+High note|Nốt cao|Low note|Nốt trầm
+Chord|Hợp âm|Scale|Âm giai
+Sheet music|Bản nhạc viết|Lyric sheet|Tờ lời bài hát
+Soundtrack|Nhạc phim|Theme song|Ca khúc chủ đề
+Pop music|Nhạc pop|Rock music|Nhạc rock
+Jazz|Nhạc jazz|Blues|Nhạc blues
+Folk song|Dân ca|Lullaby|Bài hát ru
+Vinyl record|Đĩa than|Cassette tape|Băng cát xét
+#Art & design|Mỹ thuật và thiết kế
+Painting|Tranh vẽ|Photograph|Ảnh chụp
+Portrait|Tranh chân dung|Self-portrait|Tranh tự họa
+Sketch|Bản phác họa|Doodle|Hình vẽ nguệch ngoạc
+Watercolor|Màu nước|Oil paint|Sơn dầu
+Charcoal|Than vẽ|Pastel|Phấn màu
+Canvas|Toan vẽ|Drawing paper|Giấy vẽ
+Easel|Giá vẽ|Palette|Bảng pha màu
+Sculpture|Tượng điêu khắc|Relief|Phù điêu
+Mural|Tranh tường|Graffiti|Tranh phun sơn đường phố
+Collage|Tranh cắt dán|Mosaic|Tranh ghép mảnh
+Calligraphy|Thư pháp|Handwriting|Chữ viết tay
+Cartoon|Tranh hoạt hình|Caricature|Tranh biếm họa
+Logo|Biểu trưng|Slogan|Khẩu hiệu
+Font|Phông chữ|Lettering|Nghệ thuật vẽ chữ
+Pattern|Hoa văn|Texture|Kết cấu bề mặt
+Contrast|Độ tương phản|Brightness|Độ sáng
+Foreground|Tiền cảnh|Background|Hậu cảnh
+Shadow|Bóng đổ|Reflection|Hình phản chiếu
+Black and white|Đen trắng|Sepia|Nâu đỏ cổ điển
+Primary colors|Màu cơ bản|Complementary colors|Màu bổ túc
+Abstract art|Nghệ thuật trừu tượng|Realism|Chủ nghĩa hiện thực
+Illustrator|Họa sĩ minh họa|Graphic designer|Nhà thiết kế đồ họa
+#Crafts & hobbies|Thủ công và sở thích
+Knitting|Đan len|Crochet|Móc len
+Sewing|May vá|Embroidery|Thêu
+Needle|Kim khâu|Safety pin|Kim băng
+Thread|Chỉ may|Yarn|Sợi len
+Fabric|Vải|Felt|Vải nỉ
+Ribbon|Ruy băng|Lace|Ren
+Bead|Hạt cườm|Sequin|Kim sa
+Origami|Nghệ thuật gấp giấy|Paper cutting|Nghệ thuật cắt giấy
+Paper crane|Hạc giấy|Paper star|Sao giấy
+Paper lantern|Đèn lồng giấy|Paper fan|Quạt giấy
+Clay|Đất sét|Modeling dough|Bột nặn
+Pottery|Làm gốm|Wood carving|Khắc gỗ
+Candle making|Làm nến|Soap making|Làm xà phòng
+Scrapbook|Sổ lưu niệm cắt dán|Photo album|Album ảnh
+Stamp collecting|Sưu tầm tem|Coin collecting|Sưu tầm tiền xu
+Model building|Lắp mô hình|Puzzle solving|Giải đố
+Costume making|May trang phục hóa trang|Cosplay|Hóa thân thành nhân vật
+Photography|Chụp ảnh|Filmmaking|Làm phim
+Tripod|Chân máy ba chân|Selfie stick|Gậy tự sướng
+Camera lens|Ống kính máy ảnh|Camera flash|Đèn flash máy ảnh
+Crossword|Ô chữ|Sudoku|Sudoku
+Journaling|Viết nhật ký|Blogging|Viết blog
+#Movies|Điện ảnh
+Actor|Diễn viên|Stunt double|Diễn viên đóng thế
+Film director|Đạo diễn phim|Film producer|Nhà sản xuất phim
+Screenwriter|Biên kịch|Film editor|Người dựng phim
+Lead role|Vai chính|Supporting role|Vai phụ
+Extra|Diễn viên quần chúng|Cameo|Vai khách mời
+Hero|Anh hùng|Villain|Phản diện
+Script|Kịch bản|Storyboard|Bảng phân cảnh
+Scene|Cảnh phim|Take|Lần quay
+Close-up|Cảnh cận|Wide shot|Cảnh toàn
+Special effects|Kỹ xảo|Stunts|Pha mạo hiểm
+Subtitles|Phụ đề|Dubbing|Lồng tiếng
+Trailer|Đoạn phim giới thiệu|Teaser|Đoạn phim nhá hàng
+Premiere|Buổi công chiếu|Sneak preview|Suất chiếu sớm
+Sequel|Phần tiếp theo|Prequel|Phần tiền truyện
+Remake|Phim làm lại|Adaptation|Phim chuyển thể
+Plot twist|Cú ngoặt cốt truyện|Cliffhanger|Kết thúc bỏ lửng
+Horror film|Phim kinh dị|Thriller|Phim giật gân
+Action movie|Phim hành động|Adventure movie|Phim phiêu lưu
+Comedy|Phim hài|Romantic comedy|Phim hài lãng mạn
+Animation|Phim hoạt hình|Live-action movie|Phim người đóng
+Documentary|Phim tài liệu|Biopic|Phim tiểu sử
+Short film|Phim ngắn|Feature film|Phim dài
+#TV & celebrity|Truyền hình và người nổi tiếng
+TV series|Phim bộ|TV movie|Phim truyền hình một tập
+Reality show|Chương trình thực tế|Game show|Trò chơi truyền hình
+Talk show|Chương trình trò chuyện|Interview|Phỏng vấn
+Talent show|Cuộc thi tài năng|Singing contest|Cuộc thi ca hát
+Sitcom|Phim hài tình huống|Soap opera|Phim dài tập nhiều kịch tính
+News bulletin|Bản tin|Weather forecast|Dự báo thời tiết
+TV host|Người dẫn chương trình|Guest star|Khách mời nổi tiếng
+Talent show judge|Giám khảo|Contestant|Thí sinh
+Studio audience|Khán giả trường quay|Viewers|Khán giả xem truyền hình
+Episode|Tập phim|Season|Mùa phim
+Pilot episode|Tập thử nghiệm|Season finale|Tập cuối mùa
+Live broadcast|Truyền hình trực tiếp|Rerun|Chương trình phát lại
+Commercial|Đoạn quảng cáo|Product placement|Quảng cáo lồng ghép
+TV channel|Kênh truyền hình|Streaming service|Dịch vụ xem trực tuyến
+Fan club|Hội người hâm mộ|Fan meeting|Buổi gặp gỡ người hâm mộ
+Autograph|Chữ ký thần tượng|Photo with a star|Ảnh chụp cùng thần tượng
+Red carpet|Thảm đỏ|Award ceremony|Lễ trao giải
+Beauty queen|Hoa hậu|Supermodel|Siêu mẫu
+Idol|Thần tượng|Celebrity|Người nổi tiếng
+Paparazzi|Thợ săn ảnh|Reporter|Phóng viên
+Rumor|Tin đồn|Scandal|Bê bối
+Binge-watching|Cày phim liên tục|Channel surfing|Chuyển kênh liên tục
+#Books & stories|Sách và truyện
+Novel|Tiểu thuyết|Short story|Truyện ngắn
+Comic book|Truyện tranh|Picture book|Sách tranh
+Fairy tale|Truyện cổ tích|Fable|Truyện ngụ ngôn
+Myth|Thần thoại|Legend|Truyền thuyết
+Poem|Bài thơ|Song|Bài hát
+Biography|Tiểu sử|Autobiography|Tự truyện
+Memoir|Hồi ký|Travel journal|Nhật ký hành trình
+Mystery|Truyện bí ẩn|Detective story|Truyện trinh thám
+Fantasy|Truyện kỳ ảo|Science fiction|Truyện khoa học viễn tưởng
+Dictionary|Từ điển|Encyclopedia|Bách khoa toàn thư
+Magazine|Tạp chí|Newspaper|Báo
+E-book|Sách điện tử|Audiobook|Sách nói
+Hardcover|Sách bìa cứng|Paperback|Sách bìa mềm
+Chapter|Chương|Page|Trang
+Prologue|Lời mở đầu|Epilogue|Lời kết
+Title|Nhan đề|Subtitle|Phụ đề sách
+Author|Tác giả|Narrator|Người kể chuyện
+Character|Nhân vật|Plot|Cốt truyện
+Publisher|Nhà xuất bản|Editor|Biên tập viên
+Manuscript|Bản thảo|First edition|Ấn bản đầu tiên
+Footnote|Chú thích cuối trang|Glossary|Bảng thuật ngữ
+Table of contents|Mục lục|Index|Bảng tra cứu
+#Video games|Trò chơi điện tử
+Console|Máy chơi game|Gaming PC|Máy tính chơi game
+Joystick|Cần điều khiển|Directional pad|Phím điều hướng
+Single-player|Chơi đơn|Multiplayer|Chơi nhiều người
+Co-op|Chơi phối hợp|Versus mode|Chế độ đối kháng
+Tutorial|Phần hướng dẫn|Practice mode|Chế độ luyện tập
+Easy mode|Chế độ dễ|Hard mode|Chế độ khó
+Player|Người chơi|Bot|Người chơi do máy điều khiển
+Avatar|Nhân vật đại diện|Skin|Trang phục nhân vật
+Main quest|Nhiệm vụ chính|Side quest|Nhiệm vụ phụ
+Level|Cấp độ|Rank|Thứ hạng
+Experience points|Điểm kinh nghiệm|Skill points|Điểm kỹ năng
+Achievement|Thành tích|High score|Điểm cao nhất
+Mini-boss|Trùm phụ|Final boss|Trùm cuối
+Health bar|Thanh máu|Mana bar|Thanh năng lượng phép
+Extra life|Mạng phụ|Respawn|Hồi sinh
+Checkpoint|Điểm lưu tự động|Save file|Tệp lưu trò chơi
+Pause|Tạm dừng|Quit|Thoát trò chơi
+Power-up|Vật phẩm tăng sức mạnh|Upgrade|Nâng cấp
+Treasure chest|Rương kho báu|Loot box|Hộp quà ngẫu nhiên
+Guild|Bang hội|Squad|Tiểu đội
+Lag|Giật lag|Disconnection|Mất kết nối
+Leaderboard|Bảng xếp hạng|Match history|Lịch sử đấu
+#Tabletop games|Trò chơi trên bàn
+Chess|Cờ vua|Chinese chess|Cờ tướng
+Checkers|Cờ đam|Go|Cờ vây
+Tic-tac-toe|Cờ ca-rô 3×3|Five in a row|Cờ ca-rô năm quân
+Dominoes|Cờ đô-mi-nô|Mahjong|Mạt chược
+Ludo|Cờ cá ngựa|Snakes and ladders|Cờ rắn và thang
+Bingo|Bingo|Vietnamese lotto|Lô tô
+Playing cards|Bài tây|Tarot cards|Bài tarot
+Poker|Xì tố|Blackjack|Xì dách
+Hearts|Cơ|Diamonds|Rô
+Spades|Bích|Clubs|Chuồn
+Ace|Quân át|Joker|Quân Joker
+King card|Quân K|Queen card|Quân Q
+Draw a card|Rút bài|Deal cards|Chia bài
+Shuffle|Xáo bài|Cut the deck|Cắt bài
+Dice|Xúc xắc|Spinner|Vòng quay
+Game board|Bàn cờ|Game piece|Quân cờ
+Chess king|Quân vua|Chess queen|Quân hậu
+Knight|Quân mã|Bishop|Quân tượng
+Rook|Quân xe|Pawn|Quân tốt
+Check|Chiếu tướng|Checkmate|Chiếu bí
+Bluff|Đánh lừa|Fold|Bỏ bài
+Skip a turn|Mất lượt|Extra turn|Thêm lượt
+#Toys & childhood|Đồ chơi và tuổi thơ
+Teddy bear|Gấu bông|Doll|Búp bê
+Action figure|Mô hình nhân vật|Puppet|Con rối
+Dollhouse|Nhà búp bê|Toy castle|Lâu đài đồ chơi
+Building blocks|Khối xếp hình|Jigsaw puzzle|Tranh ghép hình
+Spinning top|Con quay|Yo-yo|Yo-yo
+Marbles|Bi ve|Bouncy ball|Bóng nảy
+Bubble wand|Que thổi bong bóng|Balloon|Bóng bay
+Baby rattle|Xúc xắc đồ chơi|Squeaky toy|Đồ chơi bóp kêu
+Toy drum|Trống đồ chơi|Toy whistle|Còi đồ chơi
+Rubber duck|Vịt cao su|Bath toy boat|Thuyền đồ chơi trong bồn tắm
+Water gun|Súng nước|Bubble gun|Súng thổi bong bóng
+Slime|Chất nhờn ma quái|Kinetic sand|Cát động lực
+Coloring book|Sách tô màu|Sticker book|Sổ dán hình
+Kaleidoscope|Kính vạn hoa|Magnifying glass|Kính lúp
+Puzzle cube|Khối lập phương xoay|Puzzle ring|Vòng gỡ rối
+Toy sword|Kiếm đồ chơi|Toy shield|Khiên đồ chơi
+Hide and seek|Trốn tìm|Game of tag|Đuổi bắt
+Blind man's buff|Bịt mắt bắt dê|Blindfolded pot smashing|Bịt mắt đập niêu
+Hopscotch|Nhảy lò cò|Rubber band jumping|Nhảy dây thun
+Rock paper scissors|Oẳn tù tì|Coin toss|Tung đồng xu
+Playing house|Chơi đồ hàng|Playing doctor|Chơi bác sĩ
+Hand-clapping game|Trò vỗ tay|Thumb wrestling|Đấu ngón tay cái
+#Parties|Tiệc tùng
+Birthday party|Tiệc sinh nhật|Surprise party|Tiệc bất ngờ
+Housewarming|Tiệc tân gia|Farewell party|Tiệc chia tay
+Costume party|Tiệc hóa trang|Pajama party|Tiệc ngủ
+Engagement party|Tiệc đính hôn|Wedding reception|Tiệc cưới
+Invitation|Thiệp mời|Thank-you card|Thiệp cảm ơn
+Guest list|Danh sách khách mời|Seating chart|Sơ đồ chỗ ngồi
+Host|Chủ tiệc|Guest of honor|Khách danh dự
+Party hat|Mũ sinh nhật|Party mask|Mặt nạ hóa trang
+Confetti|Hoa giấy rắc tiệc|Streamers|Dây giấy trang trí
+Garland|Dây hoa trang trí|Banner|Băng rôn
+Gift bag|Túi quà|Gift box|Hộp quà
+Wrapping paper|Giấy gói quà|Gift bow|Nơ gói quà
+Gift exchange|Trao đổi quà|Lucky draw|Bốc thăm trúng thưởng
+Photo booth|Buồng chụp ảnh|Photo backdrop|Phông nền chụp ảnh
+Dance floor|Sàn nhảy|Stage|Sân khấu
+Disco ball|Quả cầu gương|Spotlight|Đèn rọi
+DJ|DJ|Live band|Ban nhạc chơi trực tiếp
+Speech|Bài phát biểu|Toast|Lời nâng ly
+Truth or dare|Thật hay thách|Never have I ever|Tôi chưa bao giờ
+Charades|Đoán chữ qua hành động|Drawing game|Vẽ hình đoán chữ
+Musical chairs|Trò giành ghế|Freeze dance|Nhảy theo nhạc rồi đứng hình
+Treasure hunt|Truy tìm kho báu|Escape game|Trò chơi giải đố thoát hiểm
+#Feelings|Cảm xúc
+Happiness|Hạnh phúc|Excitement|Phấn khích
+Sadness|Buồn bã|Disappointment|Thất vọng
+Fear|Sợ hãi|Nervousness|Hồi hộp
+Anger|Tức giận|Annoyance|Bực mình
+Jealousy|Ghen tuông|Envy|Ghen tị
+Guilt|Tội lỗi|Shame|Hổ thẹn
+Embarrassment|Ngượng ngùng|Shyness|Rụt rè
+Pride|Tự hào|Confidence|Tự tin
+Surprise|Ngạc nhiên|Shock|Sốc
+Confusion|Bối rối|Doubt|Nghi ngờ
+Homesickness|Nhớ nhà|Nostalgia|Hoài niệm
+Loneliness|Cô đơn|Boredom|Chán nản
+Relief|Nhẹ nhõm|Calm|Bình thản
+Gratitude|Biết ơn|Admiration|Ngưỡng mộ
+Affection|Quý mến|Love|Yêu thương
+Hope|Hy vọng|Anticipation|Mong chờ
+Regret|Tiếc nuối|Remorse|Hối hận
+Curiosity|Tò mò|Interest|Hứng thú
+Stress|Căng thẳng|Exhaustion|Kiệt sức
+Frustration|Ức chế|Impatience|Sốt ruột
+Sympathy|Cảm thông|Pity|Thương hại
+Trust|Tin tưởng|Respect|Tôn trọng
+#Personality|Tính cách
+Brave|Dũng cảm|Reckless|Liều lĩnh
+Careful|Cẩn thận|Picky|Kén chọn
+Kind|Tốt bụng|Generous|Hào phóng
+Honest|Trung thực|Blunt|Thẳng thừng
+Clever|Thông minh|Cunning|Ranh mãnh
+Quiet|Ít nói|Introverted|Hướng nội
+Friendly|Thân thiện|Outgoing|Hòa đồng
+Talkative|Nói nhiều|Nosy|Hay hóng chuyện
+Funny|Hài hước|Playful|Tinh nghịch
+Polite|Lịch sự|Considerate|Chu đáo
+Stubborn|Bướng bỉnh|Determined|Quyết tâm
+Patient|Kiên nhẫn|Easygoing|Dễ tính
+Hardworking|Chăm chỉ|Ambitious|Tham vọng
+Creative|Sáng tạo|Imaginative|Giàu trí tưởng tượng
+Messy|Bừa bộn|Forgetful|Hay quên
+Tidy|Ngăn nắp|Perfectionist|Cầu toàn
+Strict|Nghiêm khắc|Serious|Nghiêm túc
+Loyal|Trung thành|Reliable|Đáng tin cậy
+Optimistic|Lạc quan|Carefree|Vô tư
+Sensitive|Nhạy cảm|Emotional|Dễ xúc động
+Modest|Khiêm tốn|Reserved|Kín đáo
+Bossy|Thích ra lệnh|Arrogant|Kiêu ngạo
+#Gestures & expressions|Cử chỉ và biểu cảm
+Smile|Mỉm cười|Laugh|Cười thành tiếng
+Giggle|Cười khúc khích|Smirk|Cười nhếch mép
+Wink|Nháy mắt|Blink|Chớp mắt
+Nod|Gật đầu|Shake your head|Lắc đầu
+Clap|Vỗ tay|Snap your fingers|Búng tay
+Handshake|Bắt tay|High five|Đập tay
+Fist bump|Chạm nắm tay|Pinky promise|Ngoắc tay hứa
+Wave|Vẫy tay|Salute|Chào kiểu nhà binh
+Hug|Ôm|Pat on the back|Vỗ lưng
+Thumbs up|Giơ ngón cái|Peace sign|Giơ tay chữ V
+Blow a kiss|Hôn gió|Make a heart|Thả tim bằng tay
+Shrug|Nhún vai|Cross your arms|Khoanh tay
+Roll your eyes|Đảo mắt|Raise an eyebrow|Nhướng mày
+Frown|Cau mày|Pout|Bĩu môi
+Stare|Nhìn chằm chằm|Glance|Liếc nhìn
+Cry|Khóc|Sob|Khóc nức nở
+Sigh|Thở dài|Yawn|Ngáp
+Whisper|Thì thầm|Mumble|Lẩm bẩm
+Shout|Hét to|Cheer|Hò reo
+Cough|Ho|Sneeze|Hắt hơi
+Bow|Cúi chào|Kneel|Quỳ
+Tiptoe|Đi nhón chân|Crawl|Bò
+#Relationships|Các mối quan hệ
+Mother|Mẹ|Father|Bố
+Grandmother|Bà|Grandfather|Ông
+Older brother|Anh trai|Younger brother|Em trai
+Older sister|Chị gái|Younger sister|Em gái
+Son|Con trai|Daughter|Con gái
+Twins|Sinh đôi|Triplets|Sinh ba
+Only child|Con một|Youngest child|Con út
+Grandchild|Cháu nội hoặc ngoại|Great-grandchild|Chắt
+Sibling|Anh chị em ruột|Cousin|Anh chị em họ
+Nuclear family|Gia đình hạt nhân|Extended family|Đại gia đình
+Stepmother|Mẹ kế|Mother-in-law|Mẹ chồng hoặc mẹ vợ
+Son-in-law|Con rể|Daughter-in-law|Con dâu
+Best friend|Bạn thân|Childhood friend|Bạn thuở nhỏ
+Roommate|Bạn cùng phòng|Neighbor|Hàng xóm
+Pen pal|Bạn qua thư|Online friend|Bạn trên mạng
+Crush|Người mình thích|Secret admirer|Người thầm thích mình
+First date|Buổi hẹn đầu|Blind date|Hẹn hò giấu mặt
+Boyfriend|Bạn trai|Girlfriend|Bạn gái
+Marriage proposal|Lời cầu hôn|Confession of love|Lời tỏ tình
+Bride|Cô dâu|Groom|Chú rể
+Bridesmaid|Phù dâu|Groomsman|Phù rể
+Argument|Cãi nhau|Misunderstanding|Hiểu lầm
+#Traditions & festivals|Lễ hội và phong tục
+Lunar New Year|Tết Nguyên đán|New Year's Day|Tết Dương lịch
+New Year's Eve|Đêm giao thừa|New Year's morning|Sáng đầu năm
+Lucky money|Tiền lì xì|Red envelope|Bao lì xì
+New Year wishes|Lời chúc Tết|New Year resolutions|Quyết tâm năm mới
+First visitor of the year|Người xông đất|First outing of the year|Xuất hành
+Spring cleaning|Dọn nhà đón Tết|New Year decorating|Trang trí nhà đón Tết
+Family reunion|Đoàn tụ gia đình|Ancestor worship|Thờ cúng tổ tiên
+Lion dance|Múa lân|Dragon dance|Múa rồng
+Fireworks|Pháo hoa|Firecrackers|Pháo nổ
+Mid-Autumn Festival|Tết Trung thu|Children's Day|Tết Thiếu nhi
+Star lantern|Đèn ông sao|Spinning lantern|Đèn kéo quân
+Lantern parade|Rước đèn|Float parade|Diễu hành xe hoa
+Incense stick|Nén hương|Incense coil|Hương vòng
+Fortune telling|Xem bói|Drawing a fortune stick|Xin xăm
+Lunar calendar|Âm lịch|Solar calendar|Dương lịch
+Teachers' Day|Ngày Nhà giáo|Students' Day|Ngày Học sinh Sinh viên
+Mother's Day|Ngày của Mẹ|Father's Day|Ngày của Cha
+Vietnamese Women's Day|Ngày Phụ nữ Việt Nam|International Women's Day|Ngày Quốc tế Phụ nữ
+Valentine's Day|Lễ Tình nhân|Wedding anniversary|Kỷ niệm ngày cưới
+Christmas Eve|Đêm Giáng sinh|Christmas Day|Ngày Giáng sinh
+Christmas stocking|Tất Giáng sinh|Santa hat|Mũ ông già Noel
+Halloween|Lễ hội Halloween|April Fools' Day|Ngày Cá tháng Tư
+#On stage|Nghệ thuật sân khấu
+Theater play|Kịch nói|Musical|Nhạc kịch
+Opera|Opera|Ballet|Ba lê
+Water puppetry|Múa rối nước|Shadow puppetry|Múa rối bóng
+Cải lương opera|Cải lương|Chèo theater|Chèo
+Stand-up comedy|Hài độc thoại|Comedy sketch|Tiểu phẩm hài
+Mime|Kịch câm|Improvisation|Diễn ứng biến
+Magic show|Biểu diễn ảo thuật|Circus|Xiếc
+Magician|Ảo thuật gia|Clown|Chú hề
+Juggler|Nghệ sĩ tung hứng|Acrobat|Nghệ sĩ nhào lộn
+Tightrope walk|Đi trên dây|Trapeze act|Xiếc đu bay
+Tap dance|Múa thiết hài|Breakdancing|Nhảy breakdance
+Tango|Điệu tango|Waltz|Điệu van
+Folk dance|Múa dân gian|Contemporary dance|Múa đương đại
+Solo dance|Múa đơn|Group dance|Múa tập thể
+Dancer|Vũ công|Choreographer|Biên đạo múa
+Audition|Buổi thử vai|Rehearsal|Buổi tập dượt
+Costume|Trang phục biểu diễn|Stage prop|Đạo cụ sân khấu
+Monologue|Độc thoại|Dialogue|Đối thoại
+Opening act|Tiết mục mở màn|Finale|Tiết mục kết màn
+Applause|Tràng pháo tay|Standing ovation|Đứng dậy vỗ tay
+Curtain call|Chào khán giả cuối buổi|Encore|Tiết mục diễn thêm
+Stage fright|Sợ đứng trên sân khấu|Forgetting your lines|Quên lời thoại
+#Money & shopping|Tiền bạc và mua sắm
+Coin|Tiền xu|Banknote|Tiền giấy
+Cash|Tiền mặt|Bank transfer|Chuyển khoản
+Debit card|Thẻ ghi nợ|Credit card|Thẻ tín dụng
+Savings account|Tài khoản tiết kiệm|Checking account|Tài khoản thanh toán
+Deposit|Gửi tiền|Withdrawal|Rút tiền
+Loan|Khoản vay|Debt|Khoản nợ
+Interest|Tiền lãi|Service fee|Phí dịch vụ
+Income|Thu nhập|Expenses|Chi tiêu
+Profit|Lợi nhuận|Revenue|Doanh thu
+Saving|Tiết kiệm|Investing|Đầu tư
+Budget|Ngân sách|Shopping list|Danh sách mua sắm
+Price tag|Nhãn giá|Product label|Nhãn sản phẩm
+Shopping cart|Xe đẩy hàng|Shopping basket|Giỏ mua hàng
+Discount|Giảm giá|Cashback|Hoàn tiền ưu đãi
+Coupon|Phiếu giảm giá|Gift card|Thẻ quà tặng
+Bargaining|Mặc cả|Auction|Đấu giá
+Receipt|Biên lai|Invoice|Hóa đơn thanh toán
+Refund|Hoàn tiền|Exchange|Đổi hàng
+Warranty|Bảo hành|Return policy|Chính sách trả hàng
+Pre-order|Đặt hàng trước|Buy now|Mua ngay
+Delivery fee|Phí giao hàng|Packing fee|Phí đóng gói
+Online shopping|Mua sắm trực tuyến|Window shopping|Ngắm hàng
+#Magic & legends|Phép thuật và truyền thuyết
+Wizard|Pháp sư|Witch|Phù thủy
+Fairy|Nàng tiên|Elf|Tiên tộc
+Giant|Người khổng lồ|Ogre|Quỷ khổng lồ
+Ghost|Hồn ma|Zombie|Xác sống
+Vampire|Ma cà rồng|Werewolf|Người sói
+Mummy|Xác ướp|Skeleton|Bộ xương
+Dragon|Rồng|Phoenix|Phượng hoàng
+Unicorn|Ngựa một sừng|Pegasus|Ngựa có cánh
+Mermaid|Nàng tiên cá|Sea monster|Quái vật biển
+Genie|Thần đèn|Guardian angel|Thiên thần hộ mệnh
+Medieval knight|Hiệp sĩ thời trung cổ|Samurai|Võ sĩ samurai
+King|Nhà vua|Emperor|Hoàng đế
+Prince|Hoàng tử|Princess|Công chúa
+Magic wand|Đũa phép|Magic staff|Gậy phép
+Magic mirror|Gương thần|Crystal ball|Quả cầu pha lê
+Spell|Thần chú|Curse|Lời nguyền
+Potion|Thuốc phép|Antidote|Thuốc giải
+Magic carpet|Thảm bay|Flying broom|Chổi bay
+Invisibility|Tàng hình|Shapeshifting|Biến hình
+Time travel|Du hành thời gian|Teleportation|Dịch chuyển tức thời
+Mind reading|Đọc suy nghĩ|Seeing the future|Nhìn thấy tương lai
+Treasure map|Bản đồ kho báu|Secret message|Mật thư
+#Daily routines|Sinh hoạt hằng ngày
+Wake up|Thức dậy|Get out of bed|Ra khỏi giường
+Sleep in|Ngủ nướng|Stay up late|Thức khuya
+Take a nap|Chợp mắt|Doze off|Ngủ gật
+Dream|Giấc mơ|Nightmare|Ác mộng
+Snoring|Ngủ ngáy|Sleep talking|Nói mớ
+Make the bed|Dọn giường|Fold the blanket|Gấp chăn
+Brush your teeth|Đánh răng|Rinse your mouth|Súc miệng
+Wash your face|Rửa mặt|Wash your hands|Rửa tay
+Take a bath|Tắm bồn|Take a shower|Tắm vòi sen
+Comb your hair|Chải tóc|Tie your hair up|Buộc tóc
+Get dressed|Mặc quần áo|Change clothes|Thay quần áo
+Tie shoelaces|Buộc dây giày|Button a shirt|Cài cúc áo
+Do laundry|Giặt đồ|Iron clothes|Ủi quần áo
+Hang up clothes|Phơi đồ|Fold clothes|Gấp quần áo
+Sweep the floor|Quét nhà|Vacuum|Hút bụi
+Dust furniture|Phủi bụi đồ đạc|Clean windows|Lau cửa sổ
+Take out the trash|Đổ rác|Sort recycling|Phân loại rác tái chế
+Lock the door|Khóa cửa|Close the windows|Đóng cửa sổ
+Check messages|Xem tin nhắn|Read the news|Đọc tin tức
+Set an alarm|Đặt báo thức|Set a reminder|Đặt lời nhắc
+Turn off the lights|Tắt đèn|Draw the curtains|Kéo rèm
+Go to bed|Đi ngủ|Fall asleep|Chìm vào giấc ngủ

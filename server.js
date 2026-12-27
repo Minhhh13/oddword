@@ -1,0 +1,177 @@
+import { readFileSync, existsSync } from 'node:fs'
+import express from 'express'
+import { createServer } from 'node:http'
+import { Server } from 'socket.io'
+import { randomInt } from 'node:crypto'
+import QRCode from 'qrcode'
+import { Room, categories, check } from './game.js'
+import { sprite } from './assets.js'
+const app = express(),
+  server = createServer(app)
+const io = new Server(server, {
+  maxHttpBufferSize: 12000,
+  allowRequest: (req, cb) => {
+    try {
+      cb(null, !req.headers.origin || new URL(req.headers.origin).host === req.headers.host)
+    } catch {
+      cb(null, false)
+    }
+  },
+})
+const rooms = new Map()
+const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
+const newCode = () => Array.from({ length: 5 }, () => alphabet[randomInt(alphabet.length)]).join('')
+app.use((_req, res, next) => {
+  res.set({
+    'Content-Security-Policy':
+      "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'",
+    'Referrer-Policy': 'no-referrer',
+    'X-Content-Type-Options': 'nosniff',
+  })
+  next()
+})
+app.get('/healthz', (_, res) => res.send('ok'))
+app.get('/categories', (_, res) => res.json(categories))
+app.get('/invite.svg', async (req, res) => {
+  const { code } = req.query
+  if (!rooms.has(code) || !req.headers.host || req.headers.host.length > 180) return res.sendStatus(404)
+  const scheme = req.hostname === 'localhost' || req.hostname === '127.0.0.1' ? 'http' : 'https'
+  res
+    .set('Cache-Control', 'no-store')
+    .type('svg')
+    .send(
+      await QRCode.toString(scheme + '://' + req.headers.host + '/?room=' + code, {
+        type: 'svg',
+        margin: 1,
+      }),
+    )
+})
+for (const font of ['nunito', 'baloo-2']) {
+  for (const lang of ['latin', 'latin-ext', 'vietnamese']) {
+    const path = font + '-' + lang + '-wght-normal.woff2'
+    app.get('/' + path, (_req, res) =>
+      res.sendFile(path, { root: 'node_modules/@fontsource-variable/' + font + '/files' }),
+    )
+  }
+}
+app.get('/lilita.woff2', (_, res) =>
+  res.sendFile('lilita-one-latin-400-normal.woff2', {
+    root: 'node_modules/@fontsource/lilita-one/files',
+  }),
+)
+app.get('/icons.svg', (_, res) => res.type('svg').send(sprite))
+if (existsSync('public/pass.html')) {
+  const localGame = readFileSync('public/pass.html', 'utf8')
+  const hash = localGame.match(/name="script-hash" content="([^"]+)"/)[1]
+  app.get('/pass.html', (_, res) => {
+    res.set(
+      'Content-Security-Policy',
+      `default-src 'none'; script-src 'sha256-${hash}'; img-src data:; font-src data:; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'self'`,
+    )
+    res.send(localGame)
+  })
+}
+app.use(express.static('public'))
+function send(room) {
+  room.changed = Date.now()
+  for (const p of room.online) p.socket.emit('state', room.view(p))
+}
+function drop(room, p, reason) {
+  if (p.socket) {
+    p.socket.emit('exit', reason)
+    p.socket.data = {}
+    p.socket = null
+  }
+  room.remove(p)
+  if (!room.players.length) rooms.delete(room.code)
+  else send(room)
+}
+io.on('connection', (socket) => {
+  let last = Date.now(),
+    tokens = 16
+  socket.on('do', (action, d, ack) => {
+    if (typeof ack !== 'function') return
+    try {
+      const now = Date.now()
+      tokens = Math.min(16, tokens + (now - last) / 200)
+      last = now
+      check(tokens >= 1, 'slow')
+      tokens--
+      let { room, p } = socket.data
+      if (!room) {
+        check(['join', 'create', 'resume'].includes(action) && d)
+        if (action === 'create') {
+          check(rooms.size < 500, 'full')
+          let code = newCode()
+          while (rooms.has(code)) code = newCode()
+          room = new Room(code)
+        } else room = rooms.get(d.code)
+        check(room, 'missing')
+        if (action === 'resume') {
+          p = room.players.find((q) => q.token === d.token)
+          check(p, 'expired')
+          if (p.socket) {
+            p.socket.data = {}
+            p.socket.emit('exit', 'replaced')
+          }
+        } else p = room.join(d.name, d.avatar)
+        p.socket = socket
+        socket.data = { room, p }
+        if (!room.host) room.host = p.id
+        rooms.set(room.code, room)
+        ack({ code: room.code, token: p.token })
+        socket.emit('chat', room.chat)
+        send(room)
+        return
+      }
+      check(p.socket === socket && rooms.get(room.code) === room)
+      if (action === 'leave') drop(room, p, 'left')
+      else if (action === 'kick') {
+        check(room.host === p.id && d !== p.id && room.player(d), 'host')
+        drop(room, room.player(d), 'removed')
+      } else {
+        room.act(p, action, d)
+        if (['chat', 'start', 'reset'].includes(action)) {
+          for (const q of room.online) q.socket.emit('chat', room.chat)
+        }
+        if (action !== 'chat') send(room)
+      }
+      ack({})
+    } catch (e) {
+      ack({ error: /^[a-z]+$/.test(e.message) ? e.message : 'invalid' })
+    }
+  })
+  socket.on('disconnect', () => {
+    const { room, p } = socket.data
+    if (!p || p.socket !== socket) return
+    p.socket = null
+    p.offline = Date.now()
+    send(room)
+  })
+})
+setInterval(() => {
+  const now = Date.now()
+  for (const [code, r] of rooms) {
+    if (!r.online.length && now - r.changed > 30 * 60_000) {
+      rooms.delete(code)
+      continue
+    }
+    let update = r.timeout()
+    const host = r.player(r.host)
+    if (host && !host.socket && now - host.offline > 15_000 && r.online.length) {
+      r.transfer()
+      update = true
+    }
+    if (!r.active && r.online.length)
+      for (const p of [...r.players])
+        if (!p.socket && now - p.offline > 5 * 60_000) {
+          r.remove(p)
+          update = true
+        }
+    if (update) send(r)
+  }
+}, 500).unref()
+server.listen(process.env.PORT || 3000, '0.0.0.0', () =>
+  console.log('Oddword listening on ' + server.address().port),
+)
+process.on('SIGTERM', () => io.close(() => process.exit(0)))

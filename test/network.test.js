@@ -1,0 +1,246 @@
+import assert from 'node:assert/strict'
+import { spawn } from 'node:child_process'
+import { once } from 'node:events'
+import { after, before, test } from 'node:test'
+import { io } from 'socket.io-client'
+
+let server, url
+before(async () => {
+  server = spawn(process.execPath, ['server.js'], {
+    cwd: new URL('../', import.meta.url),
+    env: { ...process.env, PORT: '0' },
+    stdio: ['ignore', 'pipe', 'inherit'],
+  })
+  const [line] = await once(server.stdout, 'data', { signal: AbortSignal.timeout(10000) })
+  const port = line.toString().match(/listening on (\d+)/)?.[1]
+  assert.ok(Number(port), line.toString())
+  url = 'http://127.0.0.1:' + port
+})
+after(async () => {
+  if (server?.exitCode === null && !server.signalCode) {
+    const closed = once(server, 'exit')
+    server.kill()
+    await closed
+  }
+})
+
+// Actions and state broadcasts travel separately. Wait for the relevant
+// snapshot on each device, including when the server acks before broadcasting.
+async function client(t) {
+  const socket = io(url, { forceNew: true, reconnection: false })
+  t.after(() => {
+    socket.disconnect()
+  })
+  const player = {
+    socket,
+    request: (action, data = null) => socket.timeout(4000).emitWithAck('do', action, data),
+    async act(action, data) {
+      assert.deepEqual(await player.request(action, data), {}, action)
+    },
+    async enter(action, data) {
+      player.state = null
+      const reply = await player.request(action, data)
+      assert.ok(reply.token, action + ' ' + reply.error)
+      player.session = reply
+      await player.wait((s) => s.code === reply.code)
+      player.id = player.state.me
+      return player
+    },
+    wait(predicate) {
+      if (player.state && predicate(player.state)) return Promise.resolve()
+      return new Promise((resolve, reject) => {
+        const timeout = setTimeout(() => {
+          socket.off('state', check)
+          reject(new Error('State did not match ' + predicate + ', last phase ' + player.state?.phase))
+        }, 4000)
+        function check(state) {
+          if (!predicate(state)) return
+          socket.off('state', check)
+          clearTimeout(timeout)
+          resolve()
+        }
+        socket.on('state', check)
+      })
+    },
+  }
+  socket.on('state', (data) => {
+    player.state = data
+  })
+  socket.on('chat', (data) => {
+    player.chat = data
+  })
+  await once(socket, 'connect', { signal: AbortSignal.timeout(5000) })
+  return player
+}
+
+async function group(t, count) {
+  const host = await (await client(t)).enter('create', { name: 'Bảo', avatar: 3 })
+  const code = host.session.code
+  const guests = await Promise.all(
+    Array.from({ length: count - 1 }, async (_, i) =>
+      (await client(t)).enter('join', { name: 'Guest ' + i, code, avatar: i }),
+    ),
+  )
+  await host.wait((s) => s.players.length === count)
+  return [host, ...guests]
+}
+
+const phase = (players, name) => Promise.all(players.map((p) => p.wait((s) => s.phase === name)))
+const event = (player, key) => once(player.socket, key, { signal: AbortSignal.timeout(4000) })
+
+test('public routes expose categories and valid room invitations, not word files', async (t) => {
+  assert.equal(await (await fetch(url + '/healthz')).text(), 'ok')
+  const cats = await (await fetch(url + '/categories')).json()
+  assert.ok(cats.length > 0)
+  for (const { id, count, name, ...rest } of cats) {
+    assert.ok(Number.isInteger(id) && count > 0)
+    assert.equal(name.length, 2)
+    assert.deepEqual(Object.keys(rest), ['group'])
+  }
+  assert.equal((await fetch(url + '/data/world.txt')).status, 404)
+  const [host] = await group(t, 1)
+  assert.match(host.session.code, /^[A-HJ-NP-Z2-9]{5}$/)
+  const invite = url + '/invite.svg?code=' + host.session.code
+  const response = await fetch(invite)
+  assert.match(response.headers.get('content-type'), /image\/svg\+xml/)
+  assert.match(await response.text(), /<svg/)
+  await host.act('leave')
+  assert.equal((await fetch(invite)).status, 404)
+})
+
+test('room membership, private chat, host handover and removal', async (t) => {
+  const [host, guest] = await group(t, 2)
+  const { code } = host.session
+  const visitor = await client(t)
+  assert.equal((await visitor.request('join', { code: '00000', name: 'An' })).error, 'missing')
+  assert.equal((await visitor.request('join', { code, name: '  BẢO ' })).error, 'taken')
+  assert.equal((await visitor.request('resume', { code, token: host.id })).error, 'expired')
+  await visitor.enter('create', { name: 'An' })
+  assert.equal((await guest.request('start')).error, 'host')
+  assert.equal((await host.request('start')).error, 'few')
+  const incoming = event(guest, 'chat')
+  await host.act('chat', ' Xin chào! ')
+  const [messages] = await incoming
+  assert.equal(messages[0].text, 'Xin chào!')
+  assert.equal(messages[0].id, host.id)
+  await visitor.act('chat', 'Hello')
+  assert.deepEqual(
+    visitor.chat.map((m) => m.text),
+    ['Hello'],
+  )
+  await host.act('transfer', guest.id)
+  await guest.wait((s) => s.host === guest.id)
+  assert.equal((await host.request('kick', guest.id)).error, 'host')
+  const exit = event(host, 'exit')
+  await guest.act('kick', host.id)
+  assert.deepEqual(await exit, ['removed'])
+  assert.equal((await host.request('resume', host.session)).error, 'expired')
+  await host.enter('join', { code, name: 'Mai' })
+  await guest.act('leave')
+  await host.wait((s) => s.host === s.me && s.players.length === 1)
+})
+
+test('private bilingual deal survives disconnection and replacement, spectators see no secrets', async (t) => {
+  const players = await group(t, 4)
+  const [host, guest] = players
+  await host.act('settings', { ...host.state.options, cats: [0], timer: 0 })
+  await host.act('start')
+  await phase(players, 'reveal')
+  for (const { state } of players) {
+    assert.equal(state.cat, 0)
+    assert.equal(state.secret.role, null)
+    assert.equal(state.secret.word.length, 2)
+    assert.equal(state.words, undefined)
+    for (const p of state.players) {
+      for (const key of ['token', 'word', 'role', 'secret', 'vote']) assert.ok(!(key in p))
+    }
+  }
+  const words = players.map((p) => p.state.secret.word[0])
+  assert.equal(new Set(words).size, 2)
+  const spy = players.find((p) => words.filter((w) => w === p.state.secret.word[0]).length === 1)
+  assert.ok(spy)
+  const { code } = host.session
+  const watcher = await (await client(t)).enter('join', { name: 'Kiên', code })
+  assert.equal(watcher.state.secret, null)
+  assert.equal(watcher.state.words, undefined)
+  assert.ok(watcher.state.players.find((p) => p.id === watcher.id).watch)
+  assert.equal((await watcher.request('chat', 'Hint')).error, 'spectate')
+  assert.equal((await watcher.request('ready')).error, 'invalid')
+
+  guest.socket.disconnect()
+  await host.wait((s) => s.players.some((p) => p.id === guest.id && !p.online))
+  const rejoined = await (await client(t)).enter('resume', guest.session)
+  assert.equal(rejoined.id, guest.id)
+  assert.deepEqual(rejoined.state.secret, guest.state.secret)
+  const exit = event(rejoined, 'exit')
+  players[1] = await (await client(t)).enter('resume', guest.session)
+  assert.deepEqual(await exit, ['replaced'])
+  assert.ok((await rejoined.request('ready')).error)
+  await Promise.all(players.map((p) => p.act('ready')))
+  await phase(players, 'clues')
+  const wrong = players.find((p) => p.id !== host.state.turn)
+  assert.equal((await wrong.request('clue', { kind: 'voice' })).error, 'invalid')
+  for (let i = 0; i < players.length; i++) {
+    await phase(players, 'clues')
+    const speaker = players.find((p) => p.id === host.state.turn)
+    assert.equal((await speaker.request('clue', { text: speaker.state.secret.word[1] })).error, 'secret')
+    await speaker.act('clue', i === 1 ? { kind: 'voice' } : { text: 'Clue ' + i })
+    await host.wait((s) => s.clues.length === i + 1)
+  }
+  await phase(players, 'discuss')
+  assert.equal(host.state.clues[1].kind, 'voice')
+  await Promise.all(players.map((p) => p.act('ready')))
+  await phase(players, 'vote')
+  const voters = players.filter((p) => p.id !== spy.id)
+  await voters[0].act('vote', spy.id)
+  await watcher.wait((s) => s.players.some((p) => p.voted))
+  assert.equal(voters[0].state.secret.vote, spy.id)
+  assert.ok(watcher.state.players.every((p) => !('vote' in p)))
+  assert.equal((await voters[0].request('vote', spy.id)).error, 'invalid')
+  await players.find((p) => p.id === spy.id).act('vote', voters[0].id)
+  await Promise.all(voters.slice(1).map((p) => p.act('vote', spy.id)))
+  await phase([...players, watcher], 'end')
+  assert.equal(watcher.state.winner, 'civil')
+  assert.deepEqual(watcher.state.words.odd, spy.state.secret.word)
+  assert.equal(watcher.state.players.find((p) => p.id === spy.id).role, 'spy')
+  assert.equal(voters[0].state.players.find((p) => p.id === voters[0].id).score, 1)
+  await host.act('reset')
+  await phase([...players, watcher], 'lobby')
+  assert.equal(watcher.state.words, undefined)
+  assert.equal(host.state.secret, undefined)
+})
+
+test('detective scan stays private and only the eliminated blank can guess', async (t) => {
+  const players = await group(t, 6)
+  const [host] = players
+  await host.act('settings', { ...host.state.options, blank: true, detective: true, aware: true })
+  await host.act('start')
+  await phase(players, 'reveal')
+  const byRole = (role) => players.find((p) => p.state.secret.role === role)
+  const blank = byRole('blank'),
+    detective = byRole('detective'),
+    spy = byRole('spy')
+  assert.equal(blank.state.secret.word, null)
+  await host.act('advance', 'reveal')
+  await phase(players, 'clues')
+  assert.notEqual(host.state.turn, blank.id)
+  for (let i = 0; i < players.length; i++) {
+    const speaker = players.find((p) => p.id === host.state.turn)
+    await speaker.act('clue', { kind: 'voice' })
+    await host.wait((s) => s.clues.length === i + 1)
+  }
+  await phase(players, 'discuss')
+  await detective.act('scan', spy.id)
+  assert.equal(detective.state.secret.scan.match, false)
+  assert.equal((await detective.request('scan', blank.id)).error, 'invalid')
+  await host.act('advance', 'discuss')
+  await phase(players, 'vote')
+  for (const p of players.filter((p) => p !== detective)) assert.equal(p.state.secret.scan, null)
+  await Promise.all(players.map((p) => p.act('vote', p === blank ? spy.id : blank.id)))
+  await phase(players, 'guess')
+  assert.equal((await spy.request('guess', 'secret')).error, 'invalid')
+  await blank.act('guess', detective.state.secret.word[1])
+  await phase(players, 'end')
+  assert.equal(host.state.winner, 'blank')
+  assert.equal(host.state.players.find((p) => p.id === blank.id).points, 3)
+})

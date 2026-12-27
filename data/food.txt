@@ -1,0 +1,644 @@
+#Tropical fruit|Trái cây nhiệt đới
+Mango|Xoài|Papaya|Đu đủ
+Lychee|Vải|Longan|Nhãn
+Durian|Sầu riêng|Jackfruit|Mít
+Pineapple|Dứa|Passion fruit|Chanh dây
+Guava|Ổi|Wax apple|Quả roi
+Lady finger banana|Chuối cau|Cavendish banana|Chuối tiêu
+Coconut|Dừa|Palmyra fruit|Thốt nốt
+Dragon fruit|Thanh long|Prickly pear|Quả xương rồng
+Rambutan|Chôm chôm|Lychee|Vải
+Mangosteen|Măng cụt|Star apple|Vú sữa
+Star fruit|Khế|Tamarind|Me
+Pomelo|Bưởi|Grapefruit|Bưởi chùm
+Kumquat|Quất|Lime|Chanh xanh
+Soursop|Mãng cầu xiêm|Sugar apple|Na
+Sapodilla|Hồng xiêm|Star apple|Vú sữa
+Green mango|Xoài xanh|June plum|Cóc
+Jackfruit|Mít|Breadfruit|Sa kê
+Watermelon|Dưa hấu|Cantaloupe|Dưa lưới
+Avocado|Bơ|Banana|Chuối
+Red dragon fruit|Thanh long ruột đỏ|Watermelon|Dưa hấu
+Green papaya|Đu đủ xanh|Green banana|Chuối xanh
+Passion fruit|Chanh dây|Pomegranate|Lựu
+#Orchard fruit & berries|Trái cây ôn đới và quả mọng
+Apple|Táo|Pear|Lê
+Peach|Đào|Apricot|Mơ
+Strawberry|Dâu tây|Raspberry|Mâm xôi đỏ
+Cherry|Anh đào|Plum|Mận
+Blueberry|Việt quất|Blackberry|Mâm xôi đen
+Green grapes|Nho xanh|Red grapes|Nho đỏ
+Orange|Cam|Tangerine|Quýt
+Lemon|Chanh vàng|Orange|Cam
+Fig|Sung|Date|Chà là
+Persimmon|Hồng|Peach|Đào
+Kiwi|Kiwi|Gooseberry|Lý gai
+Cranberry|Nam việt quất|Redcurrant|Lý chua đỏ
+Mulberry|Dâu tằm|Blackberry|Mâm xôi đen
+Red apple|Táo đỏ|Green apple|Táo xanh
+Crisp persimmon|Hồng giòn|Pear|Lê
+Nectarine|Đào trơn|Plum|Mận
+Raisin|Nho khô|Prune|Mận khô
+Dried apricot|Mơ khô|Dried persimmon|Hồng khô
+Cherry|Anh đào|Strawberry|Dâu tây
+Grapes|Nho|Blueberry|Việt quất
+Asian pear|Lê châu Á|Apple|Táo
+Blackcurrant|Lý chua đen|Mulberry|Dâu tằm
+#Vegetables|Rau củ
+Carrot|Cà rốt|Radish|Củ cải
+Potato|Khoai tây|Sweet potato|Khoai lang
+Broccoli|Bông cải xanh|Cauliflower|Súp lơ trắng
+Cabbage|Bắp cải|Lettuce|Xà lách
+Cucumber|Dưa chuột|Zucchini|Bí ngòi
+Pumpkin|Bí đỏ|Winter melon|Bí đao
+Spinach|Cải bó xôi|Water spinach|Rau muống
+Onion|Hành tây|Shallot|Hành tím
+Eggplant|Cà tím|Tomato|Cà chua
+Bell pepper|Ớt chuông|Chili pepper|Ớt cay
+Okra|Đậu bắp|Green beans|Đậu cô ve
+Bok choy|Cải thìa|Napa cabbage|Cải thảo
+Bamboo shoots|Măng|Asparagus|Măng tây
+Bean sprouts|Giá đỗ|Pea shoots|Rau mầm đậu Hà Lan
+Cassava|Sắn|Taro|Khoai môn
+Bitter melon|Khổ qua|Ridge gourd|Mướp khía
+Lotus root|Củ sen|Water chestnut|Củ năng
+Beetroot|Củ dền|Purple sweet potato|Khoai lang tím
+Shiitake|Nấm hương|Oyster mushroom|Nấm bào ngư
+Enoki|Nấm kim châm|King oyster mushroom|Nấm đùi gà
+Mustard greens|Cải bẹ xanh|Kale|Cải xoăn
+Leek|Tỏi tây|Scallion|Hành lá
+#Herbs & spices|Rau thơm và gia vị
+Ginger|Gừng|Galangal|Riềng
+Basil|Húng quế|Mint|Bạc hà
+Cilantro|Rau mùi|Parsley|Mùi tây
+Cinnamon|Quế|Star anise|Hoa hồi
+Black pepper|Tiêu đen|White pepper|Tiêu trắng
+Turmeric|Nghệ|Saffron|Nhụy hoa nghệ tây
+Lemongrass|Sả|Lime leaves|Lá chanh
+Garlic|Tỏi|Shallot|Hành tím
+Rosemary|Hương thảo|Thyme|Cỏ xạ hương
+Dill|Thì là|Celery leaves|Lá cần tây
+Vietnamese coriander|Rau răm|Perilla|Tía tô
+Culantro|Ngò gai|Rice paddy herb|Ngò om
+Chives|Hẹ|Scallion|Hành lá
+Paprika|Bột ớt ngọt|Chili powder|Ớt bột
+Cloves|Đinh hương|Cardamom|Bạch đậu khấu
+Curry powder|Bột cà ri|Five-spice powder|Bột ngũ vị hương
+Nutmeg|Nhục đậu khấu|Cinnamon|Quế
+Bay leaf|Lá nguyệt quế|Oregano|Lá kinh giới cay
+Sea salt|Muối biển|Pink salt|Muối hồng
+Brown sugar|Đường nâu|Rock sugar|Đường phèn
+Pandan leaves|Lá dứa|Vanilla|Vani
+Garlic powder|Bột tỏi|Onion powder|Bột hành
+#Sauces & dips|Nước chấm và xốt
+Fish sauce|Nước mắm|Soy sauce|Nước tương
+Ketchup|Tương cà|Chili sauce|Tương ớt
+Mayonnaise|Xốt mayonnaise|Mustard|Mù tạt vàng
+Oyster sauce|Dầu hào|Hoisin sauce|Tương đen
+Shrimp paste|Mắm tôm|Fermented fish sauce|Mắm nêm
+Vinegar|Giấm|Lime juice|Nước cốt chanh
+Chili oil|Dầu ớt|Chili paste|Sa tế
+Peanut sauce|Xốt đậu phộng|Sesame sauce|Xốt mè
+Wasabi|Mù tạt xanh|Ginger sauce|Xốt gừng
+Barbecue sauce|Xốt BBQ|Teriyaki sauce|Xốt teriyaki
+Salsa|Xốt salsa|Guacamole|Xốt bơ Mexico
+Hummus|Xốt đậu gà|Bean dip|Xốt đậu nghiền
+Tomato sauce|Xốt cà chua|Pesto|Xốt húng quế
+Gravy|Xốt thịt|Mushroom sauce|Xốt nấm
+Honey|Mật ong|Maple syrup|Si rô lá phong
+Chocolate sauce|Xốt sô cô la|Caramel sauce|Xốt caramel
+Tamarind sauce|Xốt me|Sweet and sour sauce|Xốt chua ngọt
+Garlic butter|Bơ tỏi|Herb butter|Bơ thảo mộc
+Chili salt|Muối ớt|Shrimp salt|Muối tôm
+Garlic fish sauce|Nước mắm tỏi|Ginger fish sauce|Nước mắm gừng
+Balsamic vinegar|Giấm balsamic|Apple cider vinegar|Giấm táo
+Olive oil|Dầu ô liu|Sesame oil|Dầu mè
+#Grains, nuts & beans|Ngũ cốc, hạt và đậu
+White rice|Gạo trắng|Brown rice|Gạo lứt
+Sticky rice grains|Gạo nếp|Regular rice grains|Gạo tẻ
+Oats|Yến mạch|Barley|Lúa mạch
+Wheat|Lúa mì|Rye|Lúa mạch đen
+Corn|Ngô|Millet|Kê
+Peanut|Đậu phộng|Cashew|Hạt điều
+Almond|Hạnh nhân|Walnut|Óc chó
+Pistachio|Hạt dẻ cười|Chestnut|Hạt dẻ
+Hazelnut|Hạt phỉ|Macadamia|Hạt mắc ca
+Sunflower seeds|Hạt hướng dương|Pumpkin seeds|Hạt bí
+Chia seeds|Hạt chia|Basil seeds|Hạt é
+Black sesame|Mè đen|White sesame|Mè trắng
+Black beans|Đậu đen|Red beans|Đậu đỏ
+Soybeans|Đậu nành|Mung beans|Đậu xanh
+Chickpeas|Đậu gà|Lentils|Đậu lăng
+Peas|Đậu Hà Lan|Edamame|Đậu nành non
+Lotus seeds|Hạt sen|Ginkgo nuts|Hạt bạch quả
+Pine nuts|Hạt thông|Melon seeds|Hạt dưa
+Rice flour|Bột gạo|Wheat flour|Bột mì
+Cornstarch|Bột bắp|Tapioca starch|Bột năng
+Quinoa|Diêm mạch|Buckwheat|Kiều mạch
+Jasmine rice|Gạo lài|Basmati rice|Gạo basmati
+#Milk, cheese & eggs|Sữa, phô mai và trứng
+Fresh milk|Sữa tươi|Powdered milk|Sữa bột
+Condensed milk|Sữa đặc có đường|Evaporated milk|Sữa cô đặc không đường
+Soy milk|Sữa đậu nành|Oat milk|Sữa yến mạch
+Almond milk|Sữa hạnh nhân|Walnut milk|Sữa óc chó
+Yogurt|Sữa chua|Kefir|Sữa lên men kefir
+Plain yogurt|Sữa chua không đường|Greek yogurt|Sữa chua Hy Lạp
+Whipped cream|Kem tươi đánh bông|Cream cheese|Phô mai kem
+Butter|Bơ sữa|Margarine|Bơ thực vật
+Mozzarella|Phô mai mozzarella|Cheddar|Phô mai cheddar
+Parmesan|Phô mai parmesan|Blue cheese|Phô mai xanh
+Brie|Phô mai brie|Camembert|Phô mai camembert
+Fried egg|Trứng ốp la|Poached egg|Trứng chần
+Scrambled eggs|Trứng bác|Omelet|Trứng chiên
+Boiled egg|Trứng luộc|Steamed egg|Trứng hấp
+Soft-boiled egg|Trứng lòng đào|Hard-boiled egg|Trứng luộc chín kỹ
+Salted egg|Trứng muối|Century egg|Trứng bắc thảo
+Chicken egg|Trứng gà|Duck egg|Trứng vịt
+Quail egg|Trứng cút|Pigeon egg|Trứng bồ câu
+Egg white|Lòng trắng trứng|Egg yolk|Lòng đỏ trứng
+Balut|Trứng vịt lộn|Quail balut|Trứng cút lộn
+Chocolate milk|Sữa sô cô la|Strawberry milk|Sữa dâu
+Whole milk|Sữa nguyên kem|Skim milk|Sữa tách béo
+#Meat & poultry|Thịt và gia cầm
+Beef|Thịt bò|Pork|Thịt lợn
+Chicken|Thịt gà|Duck|Thịt vịt
+Lamb|Thịt cừu|Goat meat|Thịt dê
+Turkey|Thịt gà tây|Goose|Thịt ngỗng
+Bacon|Thịt xông khói|Ham|Giăm bông
+Sausage|Xúc xích|Salami|Xúc xích khô salami
+Pork belly|Ba chỉ heo|Pork shoulder|Nạc vai heo
+Pork chop|Sườn cốt lết|Spare ribs|Sườn non
+Chicken wing|Cánh gà|Chicken drumstick|Đùi gà
+Chicken breast|Ức gà|Chicken thigh|Má đùi gà
+Steak|Bò bít tết|Roast beef|Bò nướng tảng
+Beef brisket|Ức bò|Beef shank|Bắp bò
+Meatballs|Thịt viên|Meatloaf|Thịt xay đút lò
+Grilled pork|Thịt heo nướng|Roast pork|Heo quay
+Roast duck|Vịt quay|Roast chicken|Gà quay
+Beef jerky|Khô bò|Dried chicken|Khô gà
+Pork floss|Chà bông heo|Chicken floss|Chà bông gà
+Beef tendon|Gân bò|Beef tripe|Lá sách bò
+Liver|Gan|Kidney|Cật
+Venison|Thịt nai|Wild boar|Thịt lợn rừng
+Chicken feet|Chân gà|Duck tongue|Lưỡi vịt
+Pork knuckle|Chân giò|Oxtail|Đuôi bò
+#Fish & seafood|Cá và hải sản
+Shrimp|Tôm|Lobster|Tôm hùm
+Crab|Cua|Blue swimming crab|Ghẹ xanh
+Squid|Mực ống|Octopus|Bạch tuộc
+Clam|Nghêu|Cockle|Sò huyết
+Oyster|Hàu|Mussel|Vẹm
+Scallop|Sò điệp|Abalone|Bào ngư
+Salmon|Cá hồi|Tuna|Cá ngừ
+Sardine|Cá mòi|Anchovy|Cá cơm
+Mackerel|Cá thu|Herring|Cá trích
+Basa fish|Cá basa|Snakehead fish|Cá lóc
+Carp|Cá chép|Tilapia|Cá rô phi
+Sea bass|Cá chẽm|Grouper|Cá mú
+Swamp eel|Lươn|Conger eel|Cá chình biển
+Jellyfish|Sứa|Sea cucumber|Hải sâm
+Sea urchin|Nhum biển|Sea snail|Ốc biển
+Cuttlefish|Mực nang|Squid|Mực ống
+Crayfish|Tôm hùm đất|Mantis shrimp|Bề bề
+Fish roe|Trứng cá|Crab roe|Gạch cua
+Dried shrimp|Tôm khô|Dried squid|Mực khô
+Fish balls|Cá viên|Shrimp balls|Tôm viên
+Crab stick|Thanh cua|Fish cake|Chả cá
+Smoked salmon|Cá hồi hun khói|Canned tuna|Cá ngừ đóng hộp
+#Vietnamese noodles|Bún, phở và mì Việt
+Beef pho|Phở bò|Chicken pho|Phở gà
+Rare beef pho|Phở tái|Brisket pho|Phở nạm
+Pho rolls|Phở cuốn|Puffy fried pho|Phở chiên phồng
+Stir-fried pho|Phở xào|Mixed pho|Phở trộn
+Hue beef noodles|Bún bò Huế|Crab noodle soup|Bún riêu cua
+Fish noodle soup|Bún cá|Jellyfish noodles|Bún sứa
+Grilled pork noodles|Bún thịt nướng|Hanoi pork noodles|Bún chả
+Duck bamboo shoot noodles|Bún măng vịt|Duck glass noodles|Miến vịt
+Snail noodle soup|Bún ốc|Bamboo shoot noodle soup|Bún măng
+Fermented fish noodles|Bún mắm|Fish broth noodles|Bún nước lèo
+Tofu noodles with shrimp paste|Bún đậu mắm tôm|Spring roll noodles|Bún nem
+Hanoi combo noodles|Bún thang|Pork ball noodle soup|Bún mọc
+Crab tapioca noodles|Bánh canh cua|Pork knuckle noodles|Bánh canh giò heo
+Quang noodles|Mì Quảng|Cao lau noodles|Cao lầu
+Phnom Penh noodles|Hủ tiếu Nam Vang|My Tho noodles|Hủ tiếu Mỹ Tho
+Dry hu tieu|Hủ tiếu khô|Hu tieu soup|Hủ tiếu nước
+Wonton noodles|Mì hoành thánh|Braised duck noodles|Mì vịt tiềm
+Eel glass noodles|Miến lươn|Chicken glass noodles|Miến gà
+Crab glass noodles|Miến xào cua|Seafood stir-fried noodles|Mì xào hải sản
+Hai Phong crab noodles|Bánh đa cua|Red rice noodle salad|Bánh đa trộn
+Crispy fried noodles|Mì xào giòn|Soft stir-fried noodles|Mì xào mềm
+Fish cake noodles|Bún chả cá|Shrimp noodles|Bún tôm
+#Vietnamese classics|Món Việt quen thuộc
+Broken rice|Cơm tấm|Chicken rice|Cơm gà
+Clay pot rice|Cơm niêu|Crispy rice|Cơm cháy
+Seafood fried rice|Cơm chiên hải sản|Yangzhou fried rice|Cơm chiên Dương Châu
+Fresh spring rolls|Gỏi cuốn|Fried spring rolls|Chả giò
+Sizzling pancake|Bánh xèo|Mini shrimp pancakes|Bánh khọt
+Steamed rice rolls|Bánh cuốn|Rice noodle sheets|Bánh ướt
+Water fern cakes|Bánh bèo|Clear shrimp dumplings|Bánh bột lọc
+Square sticky rice cake|Bánh chưng|Cylindrical rice cake|Bánh tét
+Vietnamese pork roll|Chả lụa|Cinnamon pork roll|Chả quế
+Caramelized pork and eggs|Thịt kho trứng|Caramelized fish|Cá kho tộ
+Sweet and sour fish soup|Canh chua cá|Fish hot pot|Lẩu cá
+Vietnamese beef stew|Bò kho|Red wine beef stew|Bò sốt vang
+Shaking beef|Bò lúc lắc|Beef in betel leaves|Bò lá lốt
+Grilled pork skewers|Thịt xiên nướng|Grilled pork sausage|Nem nướng
+Vietnamese chicken curry|Cà ri gà|Ginger chicken|Gà kho gừng
+Tamarind crab|Cua rang me|Salt-roasted crab|Cua rang muối
+Green papaya salad|Gỏi đu đủ|Lotus stem salad|Gỏi ngó sen
+Chicken porridge|Cháo gà|Duck porridge|Cháo vịt
+Pork rib porridge|Cháo sườn|Pork offal porridge|Cháo lòng
+Caramelized dipping stew|Kho quẹt|Steamed pork and fish paste|Mắm chưng
+Turmeric fish with dill|Chả cá Lã Vọng|Grilled snakehead fish|Cá lóc nướng trui
+Fermented fish hot pot|Lẩu mắm|Crab hot pot|Lẩu riêu cua
+#Vietnamese street food|Ăn vặt đường phố
+Mixed rice paper|Bánh tráng trộn|Grilled rice paper|Bánh tráng nướng
+Rice paper rolls|Bánh tráng cuốn|Rice paper with butter|Bánh tráng bơ
+Pork banh mi|Bánh mì thịt|Pâté banh mi|Bánh mì pa tê
+Meatball banh mi|Bánh mì xíu mại|Egg banh mi|Bánh mì trứng
+Grilled corn|Bắp nướng|Stir-fried corn|Bắp xào
+Roasted sweet potato|Khoai lang nướng|Boiled corn|Bắp luộc
+Fried fish balls|Cá viên chiên|Fried beef balls|Bò viên chiên
+Fried fermented pork|Nem chua rán|Grilled fermented pork|Nem chua nướng
+Fried quail eggs|Trứng cút chiên|Tamarind quail eggs|Trứng cút xào me
+Fried rice flour cakes|Bột chiên|Fried taro cakes|Khoai môn chiên
+Banana fritters|Chuối chiên|Sweet potato fritters|Bánh khoai
+Vietnamese savory donuts|Bánh rán mặn|Fried pillow cakes|Bánh gối
+Steamed pork bun|Bánh bao nhân thịt|Pyramidal rice dumpling|Bánh giò
+Grilled scallops|Sò điệp nướng|Grilled oysters|Hàu nướng
+Lemongrass snails|Ốc hấp sả|Coconut snails|Ốc len xào dừa
+Chili salt toast|Bánh mì nướng muối ớt|Garlic butter toast|Bánh mì bơ tỏi
+Shaken mango|Xoài lắc|Shaken ambarella|Cóc lắc
+Dried beef salad|Gỏi khô bò|Chicken salad|Gỏi gà
+Lemongrass chicken feet|Chân gà sả tắc|Grilled chicken feet|Chân gà nướng
+Pork offal stew|Phá lấu|Fried pork intestines|Lòng rán
+Savory sticky rice|Xôi mặn|Chicken sticky rice|Xôi gà
+Fried sticky rice|Xôi chiên|Mung bean sticky rice|Xôi xéo
+#Asian favorites|Món ngon châu Á
+Sushi|Cơm sushi|Sashimi|Cá sống sashimi
+Onigiri|Cơm nắm Nhật|Kimbap|Cơm cuộn Hàn Quốc
+Ramen|Mì ramen|Udon|Mì udon
+Soba noodles|Mì soba|Cold noodles|Mì lạnh
+Tempura|Tempura|Tonkatsu|Heo chiên xù Nhật
+Takoyaki|Bánh bạch tuộc|Okonomiyaki|Bánh xèo Nhật
+Miso soup|Canh miso|Seaweed soup|Canh rong biển
+Bibimbap|Cơm trộn Hàn Quốc|Kimchi fried rice|Cơm chiên kim chi
+Tteokbokki|Bánh gạo cay|Fish cake skewers|Chả cá xiên
+Kimchi|Kim chi|Pickled cabbage|Bắp cải muối
+Korean barbecue|Thịt nướng Hàn Quốc|Japanese barbecue|Thịt nướng Nhật Bản
+Bulgogi|Bò nướng bulgogi|Galbi|Sườn nướng galbi
+Steamed dumplings|Sủi cảo hấp|Potstickers|Há cảo áp chảo
+Shrimp dumplings|Há cảo tôm|Siu mai|Xíu mại hấp
+Peking duck|Vịt quay Bắc Kinh|Char siu|Thịt xá xíu
+Kung pao chicken|Gà Cung Bảo|Sweet and sour pork|Thịt heo chua ngọt
+Pad thai|Mì xào Thái|Pad see ew|Hủ tiếu xào xì dầu Thái
+Tom yum|Canh chua cay Thái|Tom kha gai|Canh gà nước cốt dừa Thái
+Green curry|Cà ri xanh|Red curry|Cà ri đỏ
+Butter chicken|Gà sốt bơ Ấn Độ|Tandoori chicken|Gà nướng tandoori
+Naan|Bánh naan|Roti|Bánh roti
+Satay|Thịt xiên sa tế|Chicken kebab|Gà xiên nướng
+#Fast food|Đồ ăn nhanh
+Hamburger|Bánh hamburger|Hot dog|Bánh mì kẹp xúc xích
+Cheeseburger|Burger phô mai|Chicken burger|Burger gà
+Double burger|Burger hai tầng thịt|Mini burger|Burger mini
+Chicken nuggets|Gà viên chiên|Chicken tenders|Gà que chiên
+Fried chicken|Gà rán|Grilled chicken|Gà nướng
+French fries|Khoai tây chiên que|Potato wedges|Khoai tây múi cau
+Curly fries|Khoai tây chiên xoắn|Waffle fries|Khoai tây chiên mắt lưới
+Onion rings|Hành tây chiên vòng|Calamari rings|Mực vòng chiên
+Hash browns|Bánh khoai tây bào chiên|Tater tots|Khoai tây viên chiên
+Corn dog|Xúc xích tẩm bột chiên|Cheese stick|Phô mai que
+Pepperoni pizza|Pizza xúc xích cay|Hawaiian pizza|Pizza dứa và giăm bông
+Cheese pizza|Pizza phô mai|Seafood pizza|Pizza hải sản
+Thin-crust pizza|Pizza đế mỏng|Deep-dish pizza|Pizza đế sâu
+Burrito|Bánh cuốn burrito|Taco|Bánh taco
+Nachos|Bánh ngô phủ phô mai|Quesadilla|Bánh kẹp phô mai Mexico
+Chicken wrap|Bánh cuộn thịt gà|Chicken sandwich|Sandwich gà
+Sub sandwich|Sandwich dài|Club sandwich|Sandwich nhiều tầng
+Kebab sandwich|Bánh mì kebab|Steak sandwich|Bánh mì kẹp bò bít tết
+Fish and chips|Cá chiên và khoai tây|Fish burger|Burger cá
+Buffalo wings|Cánh gà sốt cay|Honey wings|Cánh gà mật ong
+Instant noodles|Mì ăn liền|Instant porridge|Cháo ăn liền
+Pizza slice|Miếng pizza|Calzone|Pizza gấp đôi
+#Bread & pastries|Bánh mì và bánh nướng
+Baguette|Bánh mì dài|Bread roll|Bánh mì tròn
+White bread|Bánh mì trắng|Whole wheat bread|Bánh mì nguyên cám
+Sourdough|Bánh mì men tự nhiên|Rye bread|Bánh mì lúa mạch đen
+Croissant|Bánh sừng bò|Chocolate croissant|Bánh sừng bò sô cô la
+Bagel|Bánh mì vòng|Pretzel|Bánh mì xoắn
+Pita|Bánh mì túi pita|Tortilla|Bánh tortilla
+Focaccia|Bánh mì dẹt Ý|Ciabatta|Bánh mì ciabatta
+Brioche|Bánh mì bơ trứng|Milk bread|Bánh mì sữa
+Garlic bread|Bánh mì tỏi|Cheese bread|Bánh mì phô mai
+Banana bread|Bánh mì chuối|Cornbread|Bánh mì ngô
+Muffin|Bánh muffin|Cupcake|Bánh cupcake
+Cream puff|Bánh su kem|Éclair|Bánh su dài phủ sô cô la
+Egg tart|Bánh tart trứng|Fruit tart|Bánh tart trái cây
+Cinnamon roll|Bánh cuộn quế|Raisin roll|Bánh cuộn nho khô
+Scone|Bánh scone|Biscuit|Bánh quy
+Apple pie|Bánh táo|Pumpkin pie|Bánh bí đỏ
+Meat pie|Bánh nướng nhân thịt|Chicken pie|Bánh nướng nhân gà
+Doughnut|Bánh vòng chiên|Churros|Bánh quẩy Tây Ban Nha
+Puff pastry|Bột ngàn lớp|Shortcrust pastry|Bột vỏ bánh tart
+Breadstick|Bánh mì que|Cracker|Bánh quy giòn
+Toast|Bánh mì nướng|French toast|Bánh mì tẩm trứng
+Pancake|Bánh kếp|Waffle|Bánh tổ ong
+#Snacks & candy|Đồ ăn vặt và kẹo
+Potato chips|Khoai tây lát chiên|Tortilla chips|Bánh ngô giòn
+Popcorn|Bỏng ngô|Puffed rice|Cốm gạo nổ
+Caramel popcorn|Bắp rang caramel|Cheese popcorn|Bắp rang phô mai
+Shrimp crackers|Bánh phồng tôm|Rice crackers|Bánh gạo giòn
+Roasted peanuts|Đậu phộng rang|Coated peanuts|Đậu phộng da cá
+Trail mix|Hạt và trái cây khô|Granola|Ngũ cốc nướng
+Banana chips|Chuối sấy giòn|Jackfruit chips|Mít sấy giòn
+Dried mango|Xoài sấy|Candied mango|Mứt xoài
+Roasted seaweed|Rong biển nướng|Seaweed chips|Snack rong biển
+Wafer|Bánh xốp|Sandwich cookie|Bánh quy kẹp kem
+Chocolate chip cookie|Bánh quy hạt sô cô la|Butter cookie|Bánh quy bơ
+Peanut brittle|Kẹo lạc|Sesame brittle|Kẹo mè
+Coconut candy|Kẹo dừa|Milk candy|Kẹo sữa
+Chewing gum|Kẹo cao su|Mint candy|Kẹo bạc hà
+Lollipop|Kẹo mút|Candy cane|Kẹo gậy
+Gummy bears|Kẹo dẻo hình gấu|Jelly beans|Kẹo đậu nhiều màu
+Marshmallow|Kẹo dẻo xốp|Cotton candy|Kẹo bông gòn
+Toffee|Kẹo bơ cứng|Caramel candy|Kẹo caramel
+Dark chocolate|Sô cô la đen|Milk chocolate|Sô cô la sữa
+White chocolate|Sô cô la trắng|Vanilla fudge|Kẹo mềm vani
+Chocolate bar|Thanh sô cô la|Energy bar|Thanh năng lượng
+Sour candy|Kẹo chua|Popping candy|Kẹo nổ
+#Desserts|Món tráng miệng
+Ice cream|Kem lạnh|Frozen yogurt|Sữa chua đông lạnh
+Sorbet|Kem trái cây không sữa|Gelato|Kem Ý
+Popsicle|Kem que|Ice cream cone|Kem ốc quế
+Ice cream sandwich|Bánh kẹp kem lạnh|Ice cream cake|Bánh kem lạnh
+Vanilla ice cream|Kem vani|Coconut ice cream|Kem dừa
+Strawberry ice cream|Kem dâu|Raspberry sorbet|Kem mâm xôi
+Chocolate cake|Bánh sô cô la|Brownie|Bánh brownie
+Cheesecake|Bánh phô mai|Tiramisu|Bánh tiramisu
+Sponge cake|Bánh bông lan|Chiffon cake|Bánh chiffon
+Red velvet cake|Bánh nhung đỏ|Carrot cake|Bánh cà rốt
+Swiss roll|Bánh bông lan cuộn|Layer cake|Bánh kem nhiều tầng
+Crème brûlée|Kem trứng đốt đường|Flan|Bánh flan
+Panna cotta|Kem sữa đông kiểu Ý|Custard|Kem trứng
+Chocolate mousse|Bánh mousse sô cô la|Chocolate pudding|Pudding sô cô la
+Jelly|Thạch|Pudding|Bánh pudding
+Fruit salad|Trái cây trộn|Fruit parfait|Sữa chua xếp lớp trái cây
+Banana split|Kem thuyền chuối|Sundae|Kem ly phủ xốt
+Mochi|Bánh mochi|Macaron|Bánh macaron
+Crepe|Bánh kếp mỏng|Mille crepe|Bánh crepe nhiều lớp
+Lava cake|Bánh sô cô la tan chảy|Soufflé|Bánh soufflé
+Lemon tart|Bánh tart chanh|Key lime pie|Bánh chanh xanh
+Meringue|Bánh lòng trắng trứng|Pavlova|Bánh pavlova
+#Vietnamese sweets|Món ngọt Việt Nam
+Three-color dessert|Chè ba màu|Mixed sweet soup|Chè thập cẩm
+Red bean sweet soup|Chè đậu đỏ|Black bean sweet soup|Chè đậu đen
+Mung bean sweet soup|Chè đậu xanh|Lotus seed sweet soup|Chè hạt sen
+Pomelo peel dessert|Chè bưởi|Corn sweet soup|Chè bắp
+Banana sweet soup|Chè chuối|Taro sweet soup|Chè khoai môn
+Rice balls in ginger syrup|Chè trôi nước|Sugar-filled rice balls|Bánh trôi
+Almond jelly dessert|Chè khúc bạch|Thai fruit dessert|Chè Thái
+Pandan jelly noodles|Bánh lọt|Grass jelly|Sương sáo
+Tofu pudding|Tàu hũ nước đường|Coconut jelly|Rau câu dừa
+Black sticky rice yogurt|Sữa chua nếp cẩm|Yogurt with jackfruit|Sữa chua mít
+Avocado ice cream|Kem bơ|Banana ice cream|Kem chuối
+Sticky rice ice cream|Kem xôi|Coconut jelly ice cream|Kem thạch dừa
+Sweet sticky rice|Xôi ngọt|Gac sticky rice|Xôi gấc
+Vietnamese honeycomb cake|Bánh bò|Pandan layer cake|Bánh da lợn
+Baked banana cake|Bánh chuối nướng|Steamed banana cake|Bánh chuối hấp
+Mung bean cake|Bánh đậu xanh|Green rice flake cake|Bánh cốm
+Baked mooncake|Bánh trung thu nướng|Snow skin mooncake|Bánh dẻo
+Sesame ball|Bánh cam|Hollow fried bread|Bánh tiêu
+Thorn leaf cake|Bánh gai|Husband and wife cake|Bánh phu thê
+Durian pastry|Bánh pía|Pineapple cake|Bánh dứa
+Candied coconut|Mứt dừa|Candied ginger|Mứt gừng
+Tamarind candy|Kẹo me|Preserved plum|Ô mai mận
+#Cold drinks|Đồ uống giải khát
+Still water|Nước lọc|Sparkling water|Nước có ga
+Mineral water|Nước khoáng|Spring water|Nước suối
+Cola|Nước ngọt vị cola|Sarsaparilla soda|Nước xá xị
+Orange soda|Nước ngọt vị cam|Lemon soda|Soda chanh
+Energy drink|Nước tăng lực|Sports drink|Nước điện giải thể thao
+Lemonade|Nước chanh|Kumquat juice|Nước tắc
+Salted lime drink|Chanh muối|Salted apricot drink|Nước mơ muối
+Orange juice|Nước cam|Grapefruit juice|Nước ép bưởi chùm
+Apple juice|Nước ép táo|Grape juice|Nước ép nho
+Carrot juice|Nước ép cà rốt|Tomato juice|Nước ép cà chua
+Pineapple juice|Nước ép dứa|Passion fruit juice|Nước chanh dây
+Watermelon juice|Nước ép dưa hấu|Guava juice|Nước ép ổi
+Coconut water|Nước dừa|Sugarcane juice|Nước mía
+Pennywort juice|Nước rau má|Aloe vera drink|Nước nha đam
+Winter melon drink|Nước bí đao|Artichoke tea|Trà atisô
+Tamarind drink|Đá me|Apricot syrup drink|Nước mơ ngâm
+Avocado smoothie|Sinh tố bơ|Mango smoothie|Sinh tố xoài
+Strawberry smoothie|Sinh tố dâu|Banana smoothie|Sinh tố chuối
+Soursop smoothie|Sinh tố mãng cầu|Sapodilla smoothie|Sinh tố hồng xiêm
+Milkshake|Sữa lắc|Smoothie|Sinh tố
+Slushie|Nước đá xay|Shaved ice|Đá bào
+Rice milk|Sữa gạo|Corn milk|Sữa bắp
+#Coffee & tea|Cà phê và trà
+Black coffee|Cà phê đen|Milk coffee|Cà phê sữa
+Iced milk coffee|Cà phê sữa đá|Bac xiu|Bạc xỉu
+Egg coffee|Cà phê trứng|Salt coffee|Cà phê muối
+Coconut coffee|Cà phê dừa|Yogurt coffee|Sữa chua cà phê
+Phin coffee|Cà phê phin|Instant coffee|Cà phê hòa tan
+Cold brew|Cà phê ủ lạnh|Iced coffee|Cà phê đá
+Espresso|Cà phê espresso|Americano|Cà phê americano
+Latte|Cà phê latte|Cappuccino|Cà phê cappuccino
+Mocha|Cà phê mocha|Hot chocolate|Sô cô la nóng
+Arabica|Cà phê arabica|Robusta|Cà phê robusta
+Coffee beans|Hạt cà phê|Tea leaves|Lá trà
+Green tea|Trà xanh|Black tea|Trà đen
+Oolong tea|Trà ô long|White tea|Trà trắng
+Lotus tea|Trà sen|Jasmine tea|Trà nhài
+Ginger tea|Trà gừng|Mint tea|Trà bạc hà
+Chamomile tea|Trà hoa cúc La Mã|Chrysanthemum tea|Trà hoa cúc
+Peach tea|Trà đào|Lychee tea|Trà vải
+Lemon tea|Trà chanh|Kumquat tea|Trà tắc
+Iced tea|Trà đá|Hot tea|Trà nóng
+Matcha latte|Matcha sữa|Chai latte|Trà sữa gia vị Ấn Độ
+Tea bag|Trà túi lọc|Loose-leaf tea|Trà lá rời
+Teapot|Ấm trà|Coffee press|Bình pha cà phê kiểu Pháp
+#Bubble tea|Trà sữa
+Pearl milk tea|Trà sữa trân châu|Brown sugar pearl milk|Sữa trân châu đường đen
+Taro milk tea|Trà sữa khoai môn|Sweet potato milk tea|Trà sữa khoai lang
+Thai green milk tea|Trà sữa Thái xanh|Thai red milk tea|Trà sữa Thái đỏ
+Oolong milk tea|Trà sữa ô long|Jasmine milk tea|Trà sữa lài
+Matcha milk tea|Trà sữa matcha|Chocolate milk tea|Trà sữa sô cô la
+Strawberry milk tea|Trà sữa dâu|Peach milk tea|Trà sữa đào
+Roasted milk tea|Trà sữa nướng|Caramel milk tea|Trà sữa caramel
+Almond milk tea|Trà sữa hạnh nhân|Coconut milk tea|Trà sữa dừa
+Fruit tea|Trà trái cây|Milk tea|Trà sữa
+Black pearls|Trân châu đen|White pearls|Trân châu trắng
+Popping boba|Trân châu nổ|Tapioca pearls|Trân châu bột năng
+Cheese foam|Kem phô mai|Salted foam|Kem muối
+Cheese jelly|Thạch phô mai|Flan cubes|Flan cắt khối
+Coffee jelly|Thạch cà phê|Coconut jelly cubes|Thạch dừa
+Lychee jelly|Thạch vải|Mango jelly|Thạch xoài
+Aloe vera|Nha đam|Water chestnut pearls|Thạch củ năng
+Egg pudding|Pudding trứng|Milk pudding|Pudding sữa
+Taro balls|Khoai môn dẻo|Sweet potato balls|Khoai lang dẻo
+Brown sugar syrup|Si rô đường đen|Honey syrup|Si rô mật ong
+Wide straw|Ống hút to|Long spoon|Thìa dài
+Shaker|Bình lắc|Blender|Máy xay sinh tố
+Less ice|Ít đá|Less sugar|Ít đường
+#Cooking methods|Cách nấu ăn
+Boil|Luộc|Steam|Hấp
+Grill|Nướng vỉ|Roast|Quay
+Pan-fry|Áp chảo|Deep-fry|Chiên ngập dầu
+Stir-fry|Xào|Toss|Trộn
+Simmer|Đun liu riu|Bring to a boil|Đun sôi
+Stew|Hầm|Braise|Om
+Blanch|Chần|Soak|Ngâm
+Marinate|Ướp|Season|Nêm
+Pickle|Muối chua|Ferment|Lên men
+Smoke|Hun khói|Sun-dry|Phơi nắng
+Peel|Gọt vỏ|Deseed|Bỏ hạt
+Slice|Thái lát|Dice|Thái hạt lựu
+Chop|Chặt|Mince|Băm nhuyễn
+Grate|Bào|Shred|Xé sợi
+Crush|Đập dập|Grind|Nghiền
+Whisk eggs|Đánh trứng|Stir|Khuấy
+Knead|Nhào bột|Roll out|Cán bột
+Sift|Rây|Strain|Lọc
+Squeeze|Vắt|Press|Ép
+Defrost|Rã đông|Reheat|Hâm nóng
+Garnish|Trang trí món ăn|Plate|Bày ra đĩa
+Stuff|Nhồi nhân|Wrap|Gói
+#Kitchen tools|Dụng cụ nhà bếp
+Fork|Nĩa|Chopsticks|Đũa
+Teaspoon|Thìa cà phê|Tablespoon|Thìa canh
+Ladle|Muôi|Spatula|Xẻng nấu ăn
+Tongs|Kẹp gắp|Cooking chopsticks|Đũa cả
+Knife|Dao|Kitchen scissors|Kéo nhà bếp
+Cleaver|Dao chặt|Chef's knife|Dao đầu bếp
+Cutting board|Thớt|Serving tray|Khay đựng thức ăn
+Peeler|Dao gọt vỏ|Grater|Bàn bào
+Mortar|Cối giã|Pestle|Chày
+Whisk|Phới lồng|Egg beater|Máy đánh trứng
+Mixing bowl|Tô trộn|Measuring cup|Cốc đong
+Colander|Rổ|Sieve|Rây lọc
+Stockpot|Nồi nấu nước dùng|Saucepan|Nồi quánh
+Frying pan|Chảo rán|Wok|Chảo sâu lòng
+Rice cooker|Nồi cơm điện|Pressure cooker|Nồi áp suất
+Oven|Lò nướng|Microwave|Lò vi sóng
+Toaster|Máy nướng bánh mì|Air fryer|Nồi chiên không dầu
+Juicer|Máy ép trái cây|Blender|Máy xay sinh tố
+Gas stove|Bếp ga|Induction stove|Bếp từ
+Fridge|Tủ lạnh|Freezer|Tủ đông
+Bottle opener|Đồ khui chai|Can opener|Đồ mở hộp
+Parchment paper|Giấy nến|Aluminum foil|Giấy bạc
+#Taste & texture|Hương vị và kết cấu
+Sweet|Ngọt|Rich|Béo ngậy
+Sour|Chua|Bitter|Đắng
+Bitter|Đắng|Astringent|Chát
+Salty|Mặn|Savory|Đậm đà
+Spicy|Cay|Pungent|Hăng
+Mild|Dịu|Bland|Nhạt nhẽo
+Fragrant|Thơm|Smoky|Ám khói
+Fruity|Vị trái cây|Floral|Hương hoa
+Nutty|Bùi|Buttery|Vị bơ
+Sweet and sour|Chua ngọt|Sweet and spicy|Cay ngọt
+Crunchy|Giòn rụm|Chewy|Dai
+Crispy|Giòn tan|Flaky|Xốp nhiều lớp
+Sticky|Dính|Stretchy|Dẻo
+Soft|Mềm|Fluffy|Bông xốp
+Juicy|Mọng nước|Tender|Mềm mọng
+Thick|Đặc|Gooey|Sánh dính
+Creamy|Béo mịn|Foamy|Nhiều bọt
+Greasy|Ngấy dầu|Fatty|Nhiều mỡ
+Fizzy|Sủi bọt|Icy|Lạnh buốt
+Watery|Loãng|Soggy|Nhũn
+Undercooked|Chưa chín|Raw|Sống
+Burnt|Cháy|Overcooked|Quá chín
+#Pasta & Italian food|Mì Ý và món Ý
+Spaghetti|Mì Ý sợi tròn|Fettuccine|Mì Ý sợi dẹt
+Penne|Nui ống vát|Macaroni|Nui ống cong
+Fusilli|Nui xoắn|Farfalle|Nui hình nơ
+Lasagna|Mì Ý xếp lớp|Cannelloni|Mì Ý cuộn nhân
+Ravioli|Mì Ý nhân vuông|Tortellini|Mì Ý nhân hình nhẫn
+Gnocchi|Viên khoai tây kiểu Ý|Risotto|Cơm risotto kiểu Ý
+Bolognese|Xốt bò bằm|Marinara|Xốt cà chua tỏi
+Carbonara|Mì Ý trứng và thịt muối|Alfredo|Mì Ý xốt bơ phô mai
+Clam pasta|Mì Ý nghêu|Shrimp pasta|Mì Ý tôm
+Garlic oil pasta|Mì Ý dầu tỏi|Pesto pasta|Mì Ý xốt húng quế
+Pasta salad|Salad nui|Baked pasta|Nui đút lò
+Seafood risotto|Cơm Ý hải sản|Mushroom risotto|Cơm Ý nấm
+Prosciutto|Đùi heo muối Ý|Pancetta|Ba chỉ muối Ý
+Mozzarella|Phô mai mozzarella|Burrata|Phô mai burrata
+Ricotta|Phô mai ricotta|Mascarpone|Phô mai mascarpone
+Balsamic glaze|Xốt giấm đen cô đặc|Olive oil|Dầu ô liu
+Caprese salad|Salad cà chua phô mai|Bruschetta|Bánh mì nướng cà chua
+Minestrone|Súp rau củ Ý|Tomato soup|Súp cà chua
+Risotto balls|Cơm viên chiên kiểu Ý|Fried mozzarella|Phô mai chiên
+Biscotti|Bánh quy hạnh nhân Ý|Cannoli|Bánh ống nhân kem Ý
+Affogato|Kem vani rưới cà phê|Iced latte|Latte đá
+Lemon gelato|Kem chanh kiểu Ý|Lemon granita|Đá bào chanh kiểu Ý
+#Soup & salad|Canh, súp và salad
+Chicken soup|Súp gà|Crab soup|Súp cua
+Pumpkin soup|Súp bí đỏ|Carrot soup|Súp cà rốt
+Mushroom soup|Súp nấm|Potato soup|Súp khoai tây
+Corn chowder|Súp kem ngô|Clam chowder|Súp kem nghêu
+Tomato soup|Súp cà chua|Onion soup|Súp hành tây
+Wonton soup|Canh hoành thánh|Egg drop soup|Canh trứng
+Bamboo shoot soup|Canh măng|Lotus root soup|Canh củ sen
+Bitter melon soup|Canh khổ qua|Winter melon soup|Canh bí đao
+Crab and jute leaf soup|Canh cua rau đay|Malabar spinach soup|Canh mồng tơi
+Watercress soup|Canh cải xoong|Mustard green soup|Canh cải bẹ xanh
+Chicken broth|Nước dùng gà|Bone broth|Nước hầm xương
+Lentil soup|Súp đậu lăng|Pea soup|Súp đậu Hà Lan
+Caesar salad|Salad Caesar|Greek salad|Salad Hy Lạp
+Coleslaw|Salad bắp cải|Potato salad|Salad khoai tây
+Cucumber salad|Salad dưa chuột|Tomato salad|Salad cà chua
+Tuna salad|Salad cá ngừ|Egg salad|Salad trứng
+Shrimp salad|Salad tôm|Squid salad|Salad mực
+Seaweed salad|Salad rong biển|Bean sprout salad|Nộm giá đỗ
+Green mango salad|Gỏi xoài xanh|Pomelo salad|Gỏi bưởi
+Banana blossom salad|Nộm hoa chuối|Water spinach salad|Nộm rau muống
+Jellyfish salad|Gỏi sứa|Raw fish salad|Gỏi cá
+Vinaigrette|Xốt dầu giấm|Yogurt dressing|Xốt sữa chua
+#At the restaurant|Ở nhà hàng
+Buffet|Tiệc tự chọn|Set menu|Thực đơn theo suất
+Food court|Khu ẩm thực|Cafeteria|Căng tin
+Food stall|Quầy đồ ăn|Food truck|Xe bán đồ ăn
+Café|Quán cà phê|Tea house|Quán trà
+Steakhouse|Nhà hàng bít tết|Barbecue joint|Quán nướng
+Sushi bar|Quán sushi|Seafood restaurant|Nhà hàng hải sản
+Bakery|Tiệm bánh|Ice cream shop|Tiệm kem
+Waiter|Nhân viên phục vụ|Cashier|Thu ngân
+Chef|Đầu bếp|Kitchen assistant|Phụ bếp
+Barista|Nhân viên pha cà phê|Bartender|Nhân viên pha chế rượu
+Appetizer|Món khai vị|Side dish|Món ăn kèm
+Main course|Món chính|Dessert|Món tráng miệng
+Daily special|Món đặc biệt trong ngày|Signature dish|Món tủ của quán
+Menu|Thực đơn|Wine list|Danh sách rượu
+Reservation|Đặt bàn|Preorder|Đặt món trước
+Takeout|Mua mang về|Delivery|Giao tận nơi
+Tip|Tiền boa|Service charge|Phí phục vụ
+Discount|Giảm giá|Free refill|Châm thêm miễn phí
+Receipt|Biên lai|Order slip|Phiếu gọi món
+High chair|Ghế ăn cho bé|Bar stool|Ghế quầy bar
+Private room|Phòng ăn riêng|Outdoor seating|Chỗ ngồi ngoài trời
+Shared platter|Đĩa thức ăn chung|Individual serving|Suất ăn riêng
+#Tableware|Đồ dùng bàn ăn
+Bowl|Bát|Plate|Đĩa
+Saucer|Đĩa lót tách|Coaster|Lót ly
+Mug|Cốc có quai|Teacup|Tách trà
+Wine glass|Ly rượu vang|Beer mug|Cốc bia
+Water glass|Ly nước|Water bottle|Chai nước
+Pitcher|Bình nước có quai|Teapot|Ấm trà
+Rice bowl|Bát cơm|Soup bowl|Tô canh
+Salad bowl|Tô salad|Fruit bowl|Tô đựng trái cây
+Serving spoon|Thìa múc thức ăn|Soup spoon|Thìa súp
+Dessert fork|Nĩa ăn tráng miệng|Dinner fork|Nĩa ăn chính
+Butter knife|Dao phết bơ|Steak knife|Dao cắt bít tết
+Metal chopsticks|Đũa kim loại|Bamboo chopsticks|Đũa tre
+Chopstick rest|Gác đũa|Chopstick holder|Ống đũa
+Napkin|Khăn ăn|Wet wipe|Khăn ướt
+Tablecloth|Khăn trải bàn|Placemat|Tấm lót bàn ăn
+Salt shaker|Lọ rắc muối|Pepper mill|Cối xay tiêu
+Sugar bowl|Hũ đường|Cream pitcher|Bình kem sữa
+Dipping bowl|Chén nước chấm|Sauce boat|Bình đựng xốt
+Paper straw|Ống hút giấy|Metal straw|Ống hút inox
+Paper cup|Cốc giấy|Plastic cup|Cốc nhựa
+Bento box|Hộp cơm bento|Lunch carrier|Cặp lồng
+Ice bucket|Xô đá|Ice tray|Khay làm đá

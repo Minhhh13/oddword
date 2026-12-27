@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#16092f" />
+    <title>Oddword • Find the spy</title>
+    <meta
+      name="description"
+      content="Play the secret word party game with friends in English and Vietnamese. Give a clue, bluff and vote out the spy."
+    />
+    <link rel="icon" href="/mark.svg" type="image/svg+xml" />
+    <link rel="preload" href="/lilita.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/style.css" />
+    <script defer src="/socket.io/socket.io.js"></script>
+    <script defer src="/app.js"></script>
+  </head>
+  <body>
+    <div id="shell">
+      <header></header>
+      <main></main>
+    </div>
+    <dialog></dialog>
+    <div id="toast" role="status"></div>
+    <div id="offline" role="alert" hidden></div>
+  </body>
+</html>

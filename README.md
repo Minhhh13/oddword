@@ -1,0 +1,61 @@
+# Oddword
+
+An English and Vietnamese social deduction game for 3–20 people. The deck includes 104 categories and 2,208 bilingual pairs. Everyone plays the same deal even if they choose different display languages.
+
+## Play
+
+1. Enter a nickname, pick an avatar and create a room. Share the five-character code, invite link or QR code with friends. Anyone who has the code can join.
+2. Choose categories, spies, optional roles and a turn timer. The default is one spy per four players, with at least one spy. Spies and Ghost together must be fewer than half the players.
+3. Reveal your word privately. Usually you won't know whether you're a spy. Type a clue or say it in person or on your own voice call. There is no microphone recording.
+4. Discuss in chat, then vote. Ties trigger a runoff. A second tie means no elimination. Keep the same words until a team wins. The host can skip a stalled turn, close a vote early, remove players or hand over hosting.
+5. Return to the lobby for another deal. Late joiners can watch and play the next game.
+
+**Cách chơi** · Nhập biệt danh, tạo phòng rồi gửi mã phòng, liên kết hoặc mã QR cho bạn bè. Dùng nút hình quả địa cầu để đổi ngôn ngữ. Mỗi người xem từ của mình, lần lượt đưa gợi ý rồi cùng thảo luận và bỏ phiếu kín. Không được nói từ bí mật hoặc bản dịch. Nếu hòa hai lần, không ai bị loại. Chủ phòng có thể bật các vai đặc biệt trước khi bắt đầu.
+
+| Role | Rule |
+| --- | --- |
+| Civilian · Dân thường | Vote out all spies and the Ghost before they reach half of the survivors. |
+| Spy · Gián điệp | Receive the related word. Survive until the spy team reaches half. |
+| Ghost · Bóng ma | No word. Plays with spies. When voted out, gets 45 seconds to guess the civilian word in either language and steal the win. Accents are optional. |
+| Jester · Hề | Gets the civilian word and wins alone if voted out. |
+| Detective · Thám tử | Civilian with a private, once-per-game word match check during discussion. |
+| Mayor · Thị trưởng | Civilian with a double vote. |
+
+Team wins give every teammate one point. Solo wins give three. Players who leave the room lose their seat and score.
+
+## Run
+
+Use Node.js 22 or 24 and npm. Run from the project root.
+
+```sh
+npm ci --include=dev
+npm run build
+npm test
+npm start
+```
+
+Open http://localhost:3000. The server binds to 0.0.0.0 and respects PORT. For a browser check, run `npx playwright install chromium` once, then `npm run test:browser` in another terminal with the server running. Set CHROMIUM to use an installed browser executable. BASE changes the URL.
+
+**Pass & play** · The build also produces public/pass.html. Save and open this file in a modern browser for a group sharing one device without a network. Or select How to play → Pass & play from the online game. Pass the screen privately for cards and votes, and say clues aloud. Local play uses the honor system and resets on reload.
+
+## Deploy to Render
+
+Push this directory to a GitHub repository accessible to Render. In the intended Render workspace create a Blueprint from the repository and review render.yaml before applying. Alternatively create one Node web service with the settings below. No database or secrets are needed.
+
+| Setting | Value |
+| --- | --- |
+| Compute | Free, single instance |
+| Region | Singapore |
+| Build | `npm ci --include=dev && npm run build` |
+| Start | `npm start` |
+| Health check | `/healthz` |
+
+After deployment, verify that /healthz returns ok and a second browser can join a new room by link. Share the public onrender.com URL.
+
+The server keeps rooms, messages and scores in memory. Deployments, restarts and free-tier spin-downs clear them. The first request after inactivity may take about a minute. Reopening the same tab after a short interruption normally restores the seat using a session token. The host transfers after 15 seconds offline when another player is online. Inactive empty rooms expire after 30 minutes. Run only one instance.
+
+## Word packs
+
+Files in data/ contain category lines starting with `#English|Tiếng Việt`, followed by one related pair per line as `English A|Vietnamese A|English B|Vietnamese B`. Restart the server and rebuild pass.html after edits. Room deals randomly choose which side belongs to civilians. Pairs do not repeat until the selected pool runs out.
+
+Fonts are Lilita One, Baloo 2 and Nunito via Fontsource. Icons use Lucide. Their licenses are included in the installed packages and in the generated single-file game.

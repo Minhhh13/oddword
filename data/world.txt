@@ -1,0 +1,840 @@
+#Wild mammals|Thú hoang dã
+Lion|Sư tử|Tiger|Hổ
+Leopard|Báo hoa mai|Cheetah|Báo săn
+Wolf|Sói|Fox|Cáo
+Deer|Hươu|Antelope|Linh dương
+Elephant|Voi|Rhino|Tê giác
+Hippo|Hà mã|Rhino|Tê giác
+Giraffe|Hươu cao cổ|Zebra|Ngựa vằn
+Gorilla|Khỉ đột|Chimpanzee|Tinh tinh
+Kangaroo|Kanguru|Koala|Gấu túi
+Panda|Gấu trúc|Polar bear|Gấu Bắc Cực
+Brown bear|Gấu nâu|Black bear|Gấu đen
+Camel|Lạc đà|Llama|Lạc đà không bướu
+Squirrel|Sóc|Chipmunk|Sóc chuột
+Beaver|Hải ly|Otter|Rái cá
+Hedgehog|Nhím gai|Porcupine|Nhím lông dài
+Anteater|Thú ăn kiến|Pangolin|Tê tê
+Raccoon|Gấu mèo|Skunk|Chồn hôi
+Reindeer|Tuần lộc|Moose|Nai sừng tấm
+Gibbon|Vượn|Monkey|Khỉ
+Bat|Dơi|Flying squirrel|Sóc bay
+#Birds|Các loài chim
+Eagle|Đại bàng|Falcon|Chim cắt
+Owl|Cú mèo|Hawk|Diều hâu
+Flamingo|Hồng hạc|Crane|Sếu
+Swan|Thiên nga|Goose|Ngỗng
+Raven|Quạ lớn|Magpie|Chim ác là
+Sparrow|Chim sẻ|Swallow|Chim én
+Pigeon|Bồ câu|Sparrow|Chim sẻ
+Cockatoo|Vẹt mào|Parakeet|Vẹt đuôi dài
+Parrot|Vẹt|Myna|Chim sáo
+Peacock|Công|Pheasant|Trĩ
+Ostrich|Đà điểu|Penguin|Chim cánh cụt
+Duck|Vịt|Penguin|Chim cánh cụt
+Pelican|Bồ nông|Seagull|Mòng biển
+Woodpecker|Chim gõ kiến|Kingfisher|Chim bói cá
+Hummingbird|Chim ruồi|Sunbird|Chim hút mật
+Heron|Diệc|Stork|Cò
+Vulture|Kền kền|Eagle|Đại bàng
+Quail|Chim cút|Pigeon|Bồ câu
+Canary|Hoàng yến|Skylark|Chim sơn ca
+Turkey|Gà tây|Peacock|Công
+#Ocean life|Sinh vật biển
+Shark|Cá mập|Dolphin|Cá heo
+Orca|Cá voi sát thủ|Great white shark|Cá mập trắng lớn
+Whale|Cá voi|Dolphin|Cá heo
+Octopus|Bạch tuộc|Jellyfish|Sứa
+Jellyfish|Sứa|Sea anemone|Hải quỳ
+Seal|Hải cẩu|Sea lion|Sư tử biển
+Walrus|Hải mã|Seal|Hải cẩu
+Starfish|Sao biển|Sea urchin|Nhím biển
+Seahorse|Cá ngựa|Sea dragon|Cá rồng biển
+Lobster|Tôm hùm|Crab|Cua
+Hermit crab|Cua ẩn sĩ|Crab|Cua
+Clam|Nghêu|Oyster|Hàu
+Clownfish|Cá hề|Angelfish|Cá thiên thần
+Swordfish|Cá kiếm|Sawfish|Cá đao
+Eel|Cá chình|Sea snake|Rắn biển
+Stingray|Cá đuối gai độc|Manta ray|Cá đuối quỷ
+Pufferfish|Cá nóc|Porcupinefish|Cá nóc nhím
+Sea turtle|Rùa biển|Sea snake|Rắn biển
+Coral|San hô|Sea sponge|Bọt biển
+Seaweed|Rong biển|Seagrass|Cỏ biển
+#Small creatures|Sinh vật tí hon
+Bee|Ong mật|Wasp|Ong bắp cày
+Butterfly|Bướm ngày|Moth|Bướm đêm
+Caterpillar|Sâu bướm|Earthworm|Giun đất
+Ant|Kiến|Termite|Mối
+Mosquito|Muỗi|Fly|Ruồi
+Dragonfly|Chuồn chuồn|Butterfly|Bướm
+Cricket|Dế|Grasshopper|Châu chấu
+Cicada|Ve sầu|Cricket|Dế
+Ladybug|Bọ rùa|Firefly|Đom đóm
+Beetle|Bọ cánh cứng|Cockroach|Gián
+Praying mantis|Bọ ngựa|Stick insect|Bọ que
+Spider|Nhện|Scorpion|Bọ cạp
+Millipede|Cuốn chiếu|Centipede|Rết
+Snail|Ốc sên|Slug|Sên trần
+Earthworm|Giun đất|Leech|Đỉa
+Flea|Bọ chét|Head louse|Chấy
+Tick|Bọ ve|Bedbug|Rệp giường
+Beehive|Tổ ong|Anthill|Tổ kiến
+Cocoon|Kén|Egg|Trứng
+Spiderweb|Mạng nhện|Silk thread|Sợi tơ tằm
+#Pets and farm animals|Thú cưng và vật nuôi
+Dog|Chó|Cat|Mèo
+Puppy|Chó con|Kitten|Mèo con
+Poodle|Chó Poodle|Pug|Chó mặt xệ
+Husky|Chó Husky|German shepherd|Chó chăn cừu Đức
+Persian cat|Mèo Ba Tư|Siamese cat|Mèo Xiêm
+Hamster|Chuột hamster|Guinea pig|Chuột lang
+Rabbit|Thỏ|Hamster|Chuột hamster
+Goldfish|Cá vàng|Koi|Cá koi
+Guppy|Cá bảy màu|Betta|Cá xiêm
+Parrot|Vẹt|Canary|Hoàng yến
+Water buffalo|Trâu|Cow|Bò
+Goat|Dê|Sheep|Cừu
+Horse|Ngựa|Donkey|Lừa
+Pony|Ngựa lùn|Foal|Ngựa con
+Pig|Lợn|Wild boar|Lợn rừng
+Chicken|Gà|Turkey|Gà tây
+Rooster|Gà trống|Hen|Gà mái
+Chick|Gà con|Duckling|Vịt con
+Duck|Vịt|Goose|Ngỗng
+Calf|Bê|Lamb|Cừu con
+#Trees and plants|Cây cối
+Bamboo|Tre|Sugarcane|Mía
+Coconut tree|Cây dừa|Areca palm|Cây cau
+Banana tree|Cây chuối|Papaya tree|Cây đu đủ
+Mango tree|Cây xoài|Guava tree|Cây ổi
+Jackfruit tree|Cây mít|Durian tree|Cây sầu riêng
+Pine|Cây thông|Cypress|Cây bách
+Oak|Cây sồi|Maple|Cây phong
+Banyan|Cây đa|Bodhi tree|Cây bồ đề
+Rubber tree|Cây cao su|Eucalyptus|Cây bạch đàn
+Willow|Cây liễu|Birch|Cây bạch dương
+Flame tree|Cây phượng|Tropical almond|Cây bàng
+Moss|Rêu|Fern|Dương xỉ
+Cactus|Xương rồng|Aloe vera|Nha đam
+Ivy|Thường xuân|Grapevine|Dây nho
+Water hyacinth|Lục bình|Duckweed|Bèo tấm
+Sprout|Mầm cây|Seed|Hạt giống
+Branch|Cành cây|Root|Rễ cây
+Trunk|Thân cây|Stump|Gốc cây bị đốn
+Bark|Vỏ cây|Leaf|Lá cây
+Bush|Bụi cây|Hedge|Hàng rào cây
+#Flowers|Các loài hoa
+Rose|Hoa hồng|Carnation|Hoa cẩm chướng
+Lotus|Hoa sen|Water lily|Hoa súng
+Cherry blossom|Hoa anh đào|Peach blossom|Hoa đào
+Yellow apricot blossom|Hoa mai vàng|Peach blossom|Hoa đào
+Sunflower|Hoa hướng dương|Gerbera|Hoa đồng tiền
+Daisy|Hoa cúc trắng|Dandelion|Hoa bồ công anh
+Chrysanthemum|Hoa cúc|Marigold|Hoa vạn thọ
+Tulip|Hoa tulip|Lily|Hoa ly
+Jasmine|Hoa nhài|Gardenia|Hoa dành dành
+Lavender|Hoa oải hương|Violet|Hoa violet
+Orchid|Hoa lan|Lily|Hoa ly
+Hibiscus|Hoa dâm bụt|Bougainvillea|Hoa giấy
+Hydrangea|Hoa cẩm tú cầu|Peony|Hoa mẫu đơn
+Frangipani|Hoa sứ|Magnolia|Hoa mộc lan
+Poppy|Hoa anh túc|Tulip|Hoa tulip
+Wildflower|Hoa dại|Garden flower|Hoa trồng trong vườn
+Bud|Nụ hoa|Petal|Cánh hoa
+Pollen|Phấn hoa|Nectar|Mật hoa
+Bouquet|Bó hoa|Flower basket|Giỏ hoa
+Wreath|Vòng hoa|Garland|Dây hoa
+#Weather|Thời tiết
+Drizzle|Mưa phùn|Downpour|Mưa như trút nước
+Rain|Mưa|Snow|Tuyết
+Snow|Tuyết|Hail|Mưa đá
+Thunder|Sấm|Lightning|Chớp
+Breeze|Gió nhẹ|Gale|Gió mạnh
+Tornado|Lốc xoáy|Typhoon|Bão nhiệt đới
+Blizzard|Bão tuyết|Sandstorm|Bão cát
+Fog|Sương mù|Cloud|Mây
+Dew|Sương mai|Frost|Sương muối
+Sunshine|Ánh nắng|Moonlight|Ánh trăng
+Rainbow|Cầu vồng|Aurora|Cực quang
+Heat wave|Đợt nắng nóng|Cold snap|Đợt rét đậm
+Drought|Hạn hán|Flood|Lũ lụt
+Monsoon|Gió mùa|Sea breeze|Gió biển
+Humidity|Độ ẩm|Temperature|Nhiệt độ
+Sunrise|Bình minh|Sunset|Hoàng hôn
+Spring|Mùa xuân|Autumn|Mùa thu
+Summer|Mùa hè|Winter|Mùa đông
+Rainy season|Mùa mưa|Dry season|Mùa khô
+Puddle|Vũng nước|Mud|Bùn
+#Landscapes|Địa hình
+Mountain|Núi|Hill|Đồi
+Valley|Thung lũng|Canyon|Hẻm núi
+Cave|Hang động|Tunnel|Đường hầm
+Cliff|Vách đá|Slope|Sườn dốc
+Plateau|Cao nguyên|Plain|Đồng bằng
+Summit|Đỉnh núi|Mountain pass|Đèo
+Volcano|Núi lửa|Geyser|Mạch nước phun
+Desert|Sa mạc|Sand dune|Đồi cát
+Oasis|Ốc đảo|Island|Đảo
+Rainforest|Rừng mưa nhiệt đới|Pine forest|Rừng thông
+Grassland|Đồng cỏ|Rice field|Cánh đồng lúa
+Savanna|Xavan|Tundra|Đài nguyên
+Swamp|Đầm lầy|Mangrove forest|Rừng ngập mặn
+Glacier|Sông băng|Iceberg|Tảng băng trôi
+Rock|Đá|Pebble|Sỏi
+Sand|Cát|Gravel|Sỏi vụn
+Lava|Dung nham|Ash|Tro
+Earthquake|Động đất|Landslide|Sạt lở đất
+Avalanche|Tuyết lở|Landslide|Sạt lở đất
+Stalactite|Nhũ đá|Stalagmite|Măng đá
+#Waterways and coasts|Sông nước và bờ biển
+River|Sông|Stream|Suối
+Lake|Hồ|Pond|Ao
+Ocean|Đại dương|Sea|Biển
+Gulf|Vịnh lớn|Lagoon|Đầm phá
+Island|Đảo|Peninsula|Bán đảo
+Archipelago|Quần đảo|Island|Đảo
+Waterfall|Thác nước|Rapids|Ghềnh nước
+Canal|Kênh đào|River|Sông
+Spring water|Nước suối|Groundwater|Nước ngầm
+Hot spring|Suối nước nóng|Waterfall|Thác nước
+Coast|Bờ biển|Riverbank|Bờ sông
+Beach|Bãi biển|Sandbar|Cồn cát giữa dòng
+Tide|Thủy triều|Wave|Sóng
+Whirlpool|Xoáy nước|Current|Dòng chảy
+Tsunami|Sóng thần|Storm surge|Nước dâng do bão
+Delta|Châu thổ|Estuary|Cửa sông
+Dam|Đập nước|Dike|Đê
+Reservoir|Hồ chứa nước|Natural lake|Hồ tự nhiên
+Harbor|Bến cảng|Marina|Bến du thuyền
+Reef|Rạn san hô|Rocky shore|Bờ đá
+#Countries|Các nước
+Vietnam|Việt Nam|Thailand|Thái Lan
+Laos|Lào|Cambodia|Campuchia
+Malaysia|Malaysia|Indonesia|Indonesia
+Philippines|Philippines|Indonesia|Indonesia
+Japan|Nhật Bản|South Korea|Hàn Quốc
+China|Trung Quốc|Japan|Nhật Bản
+India|Ấn Độ|Pakistan|Pakistan
+Nepal|Nepal|Bhutan|Bhutan
+Australia|Úc|New Zealand|New Zealand
+USA|Mỹ|Canada|Canada
+Mexico|Mexico|Brazil|Brazil
+Argentina|Argentina|Brazil|Brazil
+Peru|Peru|Chile|Chile
+Spain|Tây Ban Nha|Portugal|Bồ Đào Nha
+France|Pháp|Italy|Ý
+Germany|Đức|Austria|Áo
+Netherlands|Hà Lan|Belgium|Bỉ
+Norway|Na Uy|Sweden|Thụy Điển
+Switzerland|Thụy Sĩ|Sweden|Thụy Điển
+Egypt|Ai Cập|Morocco|Ma Rốc
+#World cities|Thành phố thế giới
+Tokyo|Tokyo|Osaka|Osaka
+Seoul|Seoul|Busan|Busan
+Shanghai|Thượng Hải|Beijing|Bắc Kinh
+Hong Kong|Hồng Kông|Macau|Ma Cao
+Bangkok|Bangkok|Chiang Mai|Chiang Mai
+Singapore|Singapore|Kuala Lumpur|Kuala Lumpur
+Hanoi|Hà Nội|Bangkok|Bangkok
+Mumbai|Mumbai|New Delhi|New Delhi
+Dubai|Dubai|Abu Dhabi|Abu Dhabi
+Sydney|Sydney|Melbourne|Melbourne
+Paris|Paris|London|Luân Đôn
+Rome|Rome|Athens|Athens
+Venice|Venice|Amsterdam|Amsterdam
+Madrid|Madrid|Barcelona|Barcelona
+Berlin|Berlin|Munich|Munich
+Prague|Praha|Vienna|Viên
+New York|New York|Los Angeles|Los Angeles
+San Francisco|San Francisco|Seattle|Seattle
+Miami|Miami|Las Vegas|Las Vegas
+Toronto|Toronto|Vancouver|Vancouver
+#Famous landmarks|Kỳ quan thế giới
+Eiffel Tower|Tháp Eiffel|Leaning Tower of Pisa|Tháp nghiêng Pisa
+Big Ben|Tháp đồng hồ Big Ben|Eiffel Tower|Tháp Eiffel
+Statue of Liberty|Tượng Nữ thần Tự do|Christ the Redeemer|Tượng Chúa Cứu Thế ở Rio
+Great Wall of China|Vạn Lý Trường Thành|Forbidden City|Tử Cấm Thành
+Angkor Wat|Đền Angkor Wat|Taj Mahal|Đền Taj Mahal
+Great Pyramid|Đại kim tự tháp|Great Sphinx|Tượng Nhân sư lớn
+Colosseum|Đấu trường La Mã|Parthenon|Đền Parthenon
+Stonehenge|Bãi đá Stonehenge|Easter Island statues|Tượng đá đảo Phục Sinh
+Machu Picchu|Machu Picchu|Chichén Itzá|Chichén Itzá
+Golden Gate Bridge|Cầu Cổng Vàng|Tower Bridge|Cầu Tháp Luân Đôn
+Burj Khalifa|Tháp Burj Khalifa|Petronas Towers|Tháp đôi Petronas
+Tokyo Tower|Tháp Tokyo|Tokyo Skytree|Tháp Tokyo Skytree
+Louvre|Bảo tàng Louvre|British Museum|Bảo tàng Anh
+Buckingham Palace|Cung điện Buckingham|Palace of Versailles|Cung điện Versailles
+Mount Everest|Đỉnh Everest|Mount Fuji|Núi Phú Sĩ
+Alps|Dãy Anpơ|Himalayas|Dãy Himalaya
+Niagara Falls|Thác Niagara|Victoria Falls|Thác Victoria
+Amazon River|Sông Amazon|Nile|Sông Nile
+Sahara|Sa mạc Sahara|Gobi|Sa mạc Gobi
+Mediterranean Sea|Địa Trung Hải|Black Sea|Biển Đen
+#Vietnam destinations|Điểm đến Việt Nam
+Hanoi|Hà Nội|Ho Chi Minh City|Thành phố Hồ Chí Minh
+Hue|Huế|Hoi An|Hội An
+Da Nang|Đà Nẵng|Nha Trang|Nha Trang
+Da Lat|Đà Lạt|Sa Pa|Sa Pa
+Phu Quoc|Phú Quốc|Con Dao|Côn Đảo
+Ha Long|Hạ Long|Cat Ba|Cát Bà
+Vung Tau|Vũng Tàu|Mui Ne|Mũi Né
+Ha Giang|Hà Giang|Cao Bang|Cao Bằng
+Moc Chau|Mộc Châu|Mai Chau|Mai Châu
+Ninh Binh|Ninh Bình|Ha Long Bay|Vịnh Hạ Long
+Can Tho|Cần Thơ|My Tho|Mỹ Tho
+Ben Tre|Bến Tre|Tra Vinh|Trà Vinh
+Ca Mau|Cà Mau|Bac Lieu|Bạc Liêu
+Buon Ma Thuot|Buôn Ma Thuột|Pleiku|Pleiku
+Central Highlands|Tây Nguyên|Northwest Vietnam|Tây Bắc
+Mekong Delta|Đồng bằng sông Cửu Long|Red River Delta|Đồng bằng sông Hồng
+Quy Nhon|Quy Nhơn|Tuy Hoa|Tuy Hòa
+Hai Phong|Hải Phòng|Da Nang|Đà Nẵng
+Ly Son Island|Đảo Lý Sơn|Phu Quy Island|Đảo Phú Quý
+Sam Son|Sầm Sơn|Cua Lo|Cửa Lò
+#Vietnam landmarks|Danh thắng Việt Nam
+Hoan Kiem Lake|Hồ Hoàn Kiếm|West Lake|Hồ Tây
+Turtle Tower|Tháp Rùa|Ngoc Son Temple|Đền Ngọc Sơn
+One Pillar Pagoda|Chùa Một Cột|Tran Quoc Pagoda|Chùa Trấn Quốc
+Temple of Literature|Văn Miếu|Thang Long Citadel|Hoàng thành Thăng Long
+Hanoi Old Quarter|Phố cổ Hà Nội|Hoi An Ancient Town|Phố cổ Hội An
+Ben Thanh Market|Chợ Bến Thành|Dong Xuan Market|Chợ Đồng Xuân
+Saigon Central Post Office|Bưu điện Trung tâm Sài Gòn|Saigon Notre-Dame Cathedral|Nhà thờ Đức Bà Sài Gòn
+Landmark 81|Tòa nhà Landmark 81|Bitexco Tower|Tháp Bitexco
+Dragon Bridge|Cầu Rồng|Golden Bridge|Cầu Vàng
+Long Bien Bridge|Cầu Long Biên|Trang Tien Bridge|Cầu Tràng Tiền
+Perfume River|Sông Hương|Han River in Da Nang|Sông Hàn ở Đà Nẵng
+Red River|Sông Hồng|Mekong River|Sông Mê Kông
+Ha Long Bay|Vịnh Hạ Long|Lan Ha Bay|Vịnh Lan Hạ
+Son Doong Cave|Hang Sơn Đoòng|Phong Nha Cave|Động Phong Nha
+Fansipan|Đỉnh Fansipan|Ba Na Hills|Bà Nà
+Hai Van Pass|Đèo Hải Vân|Ma Pi Leng Pass|Đèo Mã Pí Lèng
+Ban Gioc Falls|Thác Bản Giốc|Pongour Falls|Thác Pongour
+Tam Coc|Tam Cốc|Trang An|Tràng An
+My Khe Beach|Biển Mỹ Khê|An Bang Beach|Biển An Bàng
+Cu Chi Tunnels|Địa đạo Củ Chi|Vinh Moc Tunnels|Địa đạo Vịnh Mốc
+#Around town|Trong thành phố
+Supermarket|Siêu thị|Convenience store|Cửa hàng tiện lợi
+Market|Chợ|Shopping mall|Trung tâm thương mại
+Bakery|Tiệm bánh|Cafe|Quán cà phê
+Restaurant|Nhà hàng|Food court|Khu ăn uống
+Bookstore|Nhà sách|Library|Thư viện
+Hospital|Bệnh viện|Clinic|Phòng khám
+Pharmacy|Nhà thuốc|Clinic|Phòng khám
+Police station|Đồn cảnh sát|Fire station|Trạm cứu hỏa
+Post office|Bưu điện|Bank|Ngân hàng
+Kindergarten|Trường mẫu giáo|Elementary school|Trường tiểu học
+College campus|Khuôn viên trường cao đẳng|Schoolyard|Sân trường
+Office building|Tòa nhà văn phòng|Apartment building|Chung cư
+Barbershop|Tiệm cắt tóc nam|Beauty salon|Thẩm mỹ viện
+Spa|Spa|Nail salon|Tiệm làm móng
+Gym|Phòng tập thể hình|Yoga studio|Phòng tập yoga
+Gas station|Trạm xăng|Charging station|Trạm sạc
+Parking lot|Bãi đỗ xe|Garage|Gara
+Bus stop|Trạm xe buýt|Taxi stand|Điểm đón taxi
+Playground|Sân chơi|Park|Công viên
+Square|Quảng trường|Pedestrian street|Phố đi bộ
+#Country life|Làng quê
+Village|Làng|Small town|Thị trấn
+Dairy farm|Trang trại bò sữa|Poultry farm|Trang trại gia cầm
+Orchard|Vườn cây ăn quả|Vegetable garden|Vườn rau
+Rice paddy|Ruộng lúa|Cornfield|Ruộng ngô
+Tea hill|Đồi chè|Coffee plantation|Đồn điền cà phê
+Terraced field|Ruộng bậc thang|Flat rice field|Ruộng lúa đồng bằng
+Lotus pond|Đầm sen|Fish pond|Ao cá
+Fishing village|Làng chài|Floating village|Làng nổi
+Village well|Giếng làng|Village pond|Ao làng
+Communal house|Đình làng|Village gate|Cổng làng
+Bamboo bridge|Cầu tre|Suspension bridge|Cầu treo
+Dirt road|Đường đất|Gravel road|Đường rải sỏi
+Thatched roof|Mái tranh|Tile roof|Mái ngói
+Stilt house|Nhà sàn|Hut|Túp lều
+Haystack|Đống cỏ khô|Straw bale|Kiện rơm
+Windmill|Cối xay gió|Waterwheel|Guồng nước
+Scarecrow|Bù nhìn|Bird net|Lưới chống chim
+Plow|Cái cày|Harrow|Cái bừa
+Sickle|Liềm|Scythe|Hái cán dài
+Sowing|Gieo hạt|Harvesting|Thu hoạch
+#Tourist attractions|Điểm tham quan
+Zoo|Sở thú|Aquarium|Thủy cung
+Safari park|Công viên động vật hoang dã|Zoo|Sở thú
+Botanical garden|Vườn bách thảo|Flower park|Công viên hoa
+National park|Vườn quốc gia|Nature reserve|Khu bảo tồn thiên nhiên
+Art gallery|Phòng tranh|Museum|Bảo tàng
+Planetarium|Nhà chiếu hình vũ trụ|Observatory|Đài thiên văn
+Amusement park|Công viên giải trí|Water park|Công viên nước
+Ferris wheel|Vòng đu quay khổng lồ|Carousel|Đu quay ngựa gỗ
+Roller coaster|Tàu lượn siêu tốc|Water slide|Cầu trượt nước
+Haunted house|Nhà ma|Mirror maze|Mê cung gương
+Circus|Rạp xiếc|Theater|Nhà hát
+Cinema|Rạp chiếu phim|Playhouse|Nhà hát kịch
+Stadium|Sân vận động|Arena|Nhà thi đấu
+Palace|Cung điện|Castle|Lâu đài
+Pagoda|Chùa|Temple|Đền
+Church|Nhà thờ|Mosque|Thánh đường Hồi giáo
+Fortress|Pháo đài|Citadel|Thành cổ
+Monument|Đài tưởng niệm|Statue|Tượng
+Watchtower|Tháp canh|Lighthouse|Hải đăng
+Night market|Chợ đêm|Floating market|Chợ nổi
+#Holiday stays|Nơi nghỉ và lưu trú
+Hotel|Khách sạn|Resort|Khu nghỉ dưỡng
+Hostel|Nhà nghỉ tập thể|Homestay|Nhà dân cho khách ở
+Motel|Nhà nghỉ ven đường|Hotel|Khách sạn
+Villa|Biệt thự|Bungalow|Nhà nghỉ một tầng
+Cabin|Nhà gỗ nhỏ|Treehouse|Nhà trên cây
+Tent|Lều cắm trại|Camper van|Xe cắm trại
+Beach house|Nhà ven biển|Houseboat|Nhà nổi trên thuyền
+Single room|Phòng đơn|Double room|Phòng giường đôi
+Twin beds|Hai giường đơn|Bunk beds|Giường tầng
+Suite|Phòng hạng sang|Standard room|Phòng tiêu chuẩn
+Reception desk|Quầy lễ tân|Hotel lobby|Sảnh khách sạn
+Check-in|Nhận phòng|Check-out|Trả phòng
+Hotel key|Chìa khóa phòng|Key card|Thẻ từ mở cửa
+Room service|Dịch vụ ăn uống tại phòng|Breakfast buffet|Tiệc sáng tự chọn
+Balcony|Ban công|Terrace|Sân hiên
+Sea view|Hướng biển|Mountain view|Hướng núi
+Swimming pool|Hồ bơi|Hot tub|Bồn tắm nước nóng
+Sauna|Phòng xông khô|Steam room|Phòng xông hơi ướt
+Housekeeping|Dịch vụ dọn phòng|Laundry service|Dịch vụ giặt ủi
+Hotel shuttle|Xe đưa đón khách sạn|Rental car|Xe thuê tự lái
+#On the road|Hành trang du lịch
+Passport|Hộ chiếu|Visa|Thị thực
+Passport|Hộ chiếu|ID card|Thẻ căn cước
+Boarding pass|Thẻ lên máy bay|Train ticket|Vé tàu hỏa
+Backpack|Ba lô|Suitcase|Va li
+Duffel bag|Túi trống|Suitcase|Va li
+Luggage tag|Thẻ hành lý|Luggage lock|Khóa hành lý
+Travel pillow|Gối du lịch|Eye mask|Bịt mắt ngủ
+Earplugs|Nút bịt tai|Headphones|Tai nghe chụp tai
+Power bank|Sạc dự phòng|Travel adapter|Đầu chuyển ổ cắm
+Water bottle|Bình nước|Thermos|Bình giữ nhiệt
+Sunscreen|Kem chống nắng|Bug spray|Xịt chống côn trùng
+Raincoat|Áo mưa|Umbrella|Ô
+Map|Bản đồ|Guidebook|Sách hướng dẫn du lịch
+Itinerary|Lịch trình|Packing list|Danh sách đồ cần mang
+Souvenir|Quà lưu niệm|Postcard|Bưu thiếp
+Tour guide|Hướng dẫn viên du lịch|Interpreter|Phiên dịch viên
+Group tour|Du lịch theo đoàn|Solo trip|Du lịch một mình
+Road trip|Đi chơi bằng ô tô|Backpacking|Du lịch ba lô
+Day trip|Chuyến đi trong ngày|Weekend getaway|Kỳ nghỉ cuối tuần
+Business trip|Chuyến công tác|Vacation|Kỳ nghỉ
+#Vehicles|Phương tiện đường bộ
+Bicycle|Xe đạp|Motorcycle|Xe máy
+Electric bicycle|Xe đạp điện|Electric motorbike|Xe máy điện
+Mountain bike|Xe đạp địa hình|Road bike|Xe đạp đua
+Motor scooter|Xe tay ga|Manual motorbike|Xe máy số
+Kick scooter|Xe trượt scooter|Skateboard|Ván trượt
+Tricycle|Xe đạp ba bánh|Unicycle|Xe đạp một bánh
+Cyclo|Xích lô|Rickshaw|Xe kéo tay
+Car|Ô tô|Motorcycle|Xe máy
+Sedan|Xe sedan|Hatchback|Xe hatchback
+SUV|Xe thể thao đa dụng|Pickup truck|Xe bán tải
+Sports car|Xe thể thao|Convertible|Xe mui trần
+Electric car|Ô tô điện|Gasoline car|Ô tô chạy xăng
+Taxi|Taxi|Ride-hailing car|Ô tô công nghệ
+Minibus|Xe buýt nhỏ|Van|Xe tải nhỏ chở hàng
+Bus|Xe buýt|Coach|Xe khách đường dài
+Truck|Xe tải|Dump truck|Xe ben
+Tow truck|Xe kéo cứu hộ|Crane truck|Xe cẩu
+Ambulance|Xe cứu thương|Fire engine|Xe cứu hỏa
+Excavator|Máy xúc|Bulldozer|Máy ủi
+Tractor|Máy kéo|Combine harvester|Máy gặt đập liên hợp
+#Roads and traffic|Đường sá và giao thông
+Street|Đường phố|Alley|Ngõ hẻm
+Highway|Đường quốc lộ|Expressway|Đường cao tốc
+Boulevard|Đại lộ|Ring road|Đường vành đai
+Sidewalk|Vỉa hè|Bike lane|Làn xe đạp
+Crosswalk|Vạch qua đường|Footbridge|Cầu vượt bộ hành
+Roundabout|Vòng xuyến|Four-way intersection|Ngã tư
+Overpass|Cầu vượt|Underpass|Hầm chui
+Bridge|Cầu|Tunnel|Đường hầm
+Traffic light|Đèn giao thông|Stop sign|Biển dừng xe
+Red light|Đèn đỏ|Yellow light|Đèn vàng
+Speed bump|Gờ giảm tốc|Pothole|Ổ gà
+Roadblock|Rào chắn đường|Traffic cone|Cọc tiêu hình nón
+Toll booth|Trạm thu phí|Checkpoint|Trạm kiểm soát
+Traffic jam|Tắc đường|Rush hour|Giờ cao điểm
+U-turn|Quay đầu xe|Lane change|Chuyển làn
+Headlight|Đèn pha|Taillight|Đèn hậu
+Brake|Phanh|Accelerator|Chân ga
+Handlebars|Tay lái xe đạp|Steering wheel|Vô lăng
+Horn|Còi xe|Siren|Còi hụ
+Seat belt|Dây an toàn|Airbag|Túi khí
+#By air and sea|Đường không và đường thủy
+Airplane|Máy bay|Helicopter|Trực thăng
+Glider|Tàu lượn|Hang glider|Diều lượn
+Hot air balloon|Khinh khí cầu|Airship|Khí cầu có động cơ
+Parachute|Dù nhảy|Paraglider|Dù lượn
+Drone|Máy bay không người lái|Model airplane|Máy bay mô hình
+Fighter jet|Máy bay chiến đấu|Passenger jet|Máy bay chở khách
+Seaplane|Thủy phi cơ|Helicopter|Trực thăng
+Rocket|Tên lửa|Space shuttle|Tàu con thoi
+Airport|Sân bay|Seaport|Cảng biển
+Airplane wing|Cánh máy bay|Propeller|Cánh quạt máy bay
+Boat|Thuyền|Ship|Tàu biển
+Sailboat|Thuyền buồm|Motorboat|Thuyền máy
+Canoe|Xuồng chèo|Kayak|Thuyền kayak
+Raft|Bè|Rowboat|Thuyền chèo
+Basket boat|Thuyền thúng|Sampan|Xuồng ba lá
+Cruise ship|Tàu du lịch lớn|Yacht|Du thuyền riêng
+Ferry|Phà|Speedboat|Ca nô cao tốc
+Fishing boat|Thuyền đánh cá|Cargo ship|Tàu chở hàng
+Submarine|Tàu ngầm|Warship|Tàu chiến
+Jet ski|Mô tô nước|Speedboat|Ca nô cao tốc
+#Public transport|Giao thông công cộng
+Subway|Tàu điện ngầm|Tram|Tàu điện mặt đất
+Bullet train|Tàu cao tốc chạy trên ray|Steam train|Tàu hỏa hơi nước
+Sleeper train|Tàu hỏa giường nằm|Sleeper bus|Xe khách giường nằm
+Cable car|Cáp treo|Monorail|Tàu điện một ray
+Train|Tàu hỏa|Bus|Xe buýt
+Bus station|Bến xe khách|Train station|Ga tàu hỏa
+Station platform|Sân ga|Waiting room|Phòng chờ
+Ticket booth|Quầy vé|Ticket machine|Máy bán vé
+Bus pass|Vé tháng xe buýt|Single ticket|Vé lượt
+One-way ticket|Vé một chiều|Round-trip ticket|Vé khứ hồi
+First class|Hạng nhất|Economy class|Hạng phổ thông
+Aisle seat|Ghế cạnh lối đi|Window seat|Ghế cạnh cửa sổ
+Seat number|Số ghế|Flight number|Số hiệu chuyến bay
+Departure|Khởi hành|Arrival|Đến nơi
+Layover|Dừng nối chuyến|Delay|Trễ chuyến
+Carry-on|Hành lý xách tay|Checked bag|Hành lý ký gửi
+Baggage claim|Khu nhận hành lý|Check-in counter|Quầy làm thủ tục
+Customs|Hải quan|Passport control|Cửa kiểm tra hộ chiếu
+Boarding gate|Cửa ra máy bay|Terminal|Nhà ga sân bay
+Takeoff|Cất cánh|Landing|Hạ cánh
+#Camping|Cắm trại
+Tent|Lều cắm trại|Hammock|Võng
+Sleeping bag|Túi ngủ|Sleeping mat|Thảm ngủ
+Tarp|Tấm bạt|Picnic blanket|Thảm dã ngoại
+Tent peg|Cọc ghim lều|Tent pole|Cột chống lều
+Campfire|Lửa trại|Barbecue grill|Bếp nướng
+Firewood|Củi|Charcoal|Than củi
+Matches|Diêm|Lighter|Bật lửa
+Flashlight|Đèn pin|Lantern|Đèn bão
+Headlamp|Đèn đội đầu|Glow stick|Que phát sáng
+Compass|La bàn|GPS|Máy định vị GPS
+Trail|Đường mòn|Campsite|Bãi cắm trại
+Hiking boots|Giày leo núi|Rain boots|Ủng đi mưa
+Walking stick|Gậy đi bộ|Ice axe|Rìu leo băng
+Climbing rope|Dây leo núi|Safety harness|Đai bảo hộ
+Pocketknife|Dao bỏ túi|Hatchet|Rìu nhỏ
+Cooler|Thùng giữ lạnh|Picnic basket|Giỏ dã ngoại
+Mosquito net|Màn chống muỗi|Insect repellent|Thuốc chống côn trùng
+First aid kit|Hộp sơ cứu|Survival kit|Bộ dụng cụ sinh tồn
+Binoculars|Ống nhòm|Telescope|Kính thiên văn
+Stargazing|Ngắm sao|Birdwatching|Ngắm chim
+#Outer space|Vũ trụ
+Sun|Mặt Trời|Moon|Mặt Trăng
+Earth|Trái Đất|Mars|Sao Hỏa
+Venus|Sao Kim|Mercury|Sao Thủy
+Saturn|Sao Thổ|Jupiter|Sao Mộc
+Neptune|Sao Hải Vương|Uranus|Sao Thiên Vương
+Star|Ngôi sao|Planet|Hành tinh
+Comet|Sao chổi|Shooting star|Sao băng
+Asteroid|Tiểu hành tinh|Meteorite|Thiên thạch rơi xuống đất
+Solar eclipse|Nhật thực|Lunar eclipse|Nguyệt thực
+Full moon|Trăng tròn|Crescent moon|Trăng lưỡi liềm
+Milky Way|Dải Ngân Hà|Solar system|Hệ Mặt Trời
+Galaxy|Thiên hà|Constellation|Chòm sao
+Black hole|Hố đen|Wormhole|Lỗ sâu
+Nebula|Tinh vân|Star cluster|Cụm sao
+Space station|Trạm vũ trụ|Satellite|Vệ tinh nhân tạo
+Astronaut|Phi hành gia|Astronomer|Nhà thiên văn học
+Space suit|Bộ đồ phi hành gia|Diving suit|Bộ đồ lặn
+Moon landing|Đổ bộ lên Mặt Trăng|Spacewalk|Đi bộ ngoài không gian
+Mars rover|Xe tự hành trên Sao Hỏa|Lunar rover|Xe thám hiểm Mặt Trăng
+Alien|Người ngoài hành tinh|Robot|Người máy
+#Physics|Vật lý
+Light|Ánh sáng|Sound|Âm thanh
+Refraction|Khúc xạ|Reflection|Phản xạ ánh sáng
+Mirror|Gương|Lens|Thấu kính
+Magnifying glass|Kính lúp|Microscope|Kính hiển vi
+Radio wave|Sóng vô tuyến|Sound wave|Sóng âm
+Echo|Tiếng vang|Vibration|Rung động
+Speed|Tốc độ|Acceleration|Gia tốc
+Mass|Khối lượng|Weight|Trọng lượng
+Gravity|Trọng lực|Friction|Ma sát
+Push|Đẩy|Pull|Kéo
+Energy|Năng lượng|Power|Công suất
+Lever|Đòn bẩy|Pulley|Ròng rọc
+Spring|Lò xo|Pendulum|Con lắc
+Magnet|Nam châm|Compass|La bàn
+Electricity|Điện|Magnetism|Từ tính
+Battery|Pin|Generator|Máy phát điện
+Solar panel|Tấm pin mặt trời|Wind turbine|Tua bin gió
+Voltage|Điện áp|Electric current|Dòng điện
+Heat|Nhiệt|Temperature|Nhiệt độ
+Conductor|Vật dẫn điện|Insulator|Vật cách điện
+#Chemistry|Hóa học
+Atom|Nguyên tử|Molecule|Phân tử
+Proton|Proton|Neutron|Nơtron
+Electron|Electron|Proton|Proton
+Oxygen|Oxy|Hydrogen|Hiđrô
+Nitrogen|Nitơ|Oxygen|Oxy
+Helium|Khí heli|Hydrogen|Khí hiđrô
+Carbon dioxide|Khí CO₂|Oxygen|Khí oxy
+Acid|Axit|Base|Bazơ
+Salt water|Nước muối|Sugar water|Nước đường
+Distilled water|Nước cất|Mineral water|Nước khoáng
+Solid|Chất rắn|Liquid|Chất lỏng
+Gas|Chất khí|Liquid|Chất lỏng
+Ice|Nước đá|Water vapor|Hơi nước
+Melting|Sự nóng chảy|Freezing|Sự đông đặc
+Evaporation|Sự bay hơi|Boiling|Sự sôi
+Dissolving|Hòa tan|Melting|Nóng chảy
+Rust|Gỉ sắt|Mold|Nấm mốc
+Test tube|Ống nghiệm|Beaker|Cốc thí nghiệm
+Funnel|Phễu|Dropper|Ống nhỏ giọt
+Filter|Lọc|Distill|Chưng cất
+#Human body|Cơ thể người
+Eye|Mắt|Ear|Tai
+Nose|Mũi|Mouth|Miệng
+Eyebrow|Lông mày|Eyelash|Lông mi
+Tongue|Lưỡi|Lip|Môi
+Cheek|Má|Chin|Cằm
+Forehead|Trán|Temple|Thái dương
+Tooth|Răng|Gum|Nướu
+Neck|Cổ|Shoulder|Vai
+Arm|Cánh tay|Leg|Chân
+Hand|Bàn tay|Foot|Bàn chân
+Thumb|Ngón tay cái|Index finger|Ngón trỏ
+Wrist|Cổ tay|Ankle|Cổ chân
+Elbow|Khuỷu tay|Knee|Đầu gối
+Palm|Lòng bàn tay|Sole|Lòng bàn chân
+Bone|Xương|Muscle|Cơ bắp
+Heart|Tim|Lung|Phổi
+Liver|Gan|Pancreas|Tụy
+Stomach|Dạ dày|Intestine|Ruột
+Brain|Não|Spinal cord|Tủy sống
+Artery|Động mạch|Vein|Tĩnh mạch
+#Metals and minerals|Kim loại và khoáng vật
+Gold|Vàng|Silver|Bạc
+Silver|Bạc|Platinum|Bạch kim
+Iron|Sắt|Steel|Thép
+Aluminum|Nhôm|Tin|Thiếc
+Copper|Đồng|Zinc|Kẽm
+Brass|Đồng thau|Bronze|Đồng thiếc
+Steel|Thép|Titanium|Titan
+Lead|Chì|Mercury|Thủy ngân
+Diamond|Kim cương|Ruby|Hồng ngọc
+Emerald|Ngọc lục bảo|Jade|Ngọc bích
+Sapphire|Lam ngọc|Ruby|Hồng ngọc
+Quartz|Thạch anh|Diamond|Kim cương
+Amethyst|Thạch anh tím|Rose quartz|Thạch anh hồng
+Limestone|Đá vôi|Marble|Đá cẩm thạch
+Granite|Đá hoa cương|Marble|Đá cẩm thạch
+Sandstone|Đá sa thạch|Limestone|Đá vôi
+Pumice|Đá bọt|Obsidian|Đá vỏ chai
+Clay|Đất sét|Sand|Cát
+Coal|Than đá|Graphite|Than chì
+Rock salt|Muối mỏ|Sea salt|Muối biển
+#Animal features|Đặc điểm động vật
+Wing|Cánh|Fin|Vây
+Beak|Mỏ chim|Snout|Mõm
+Claw|Móng vuốt|Hoof|Móng guốc
+Paw|Bàn chân thú|Flipper|Chân chèo của thú biển
+Fang|Răng nanh|Tusk|Ngà
+Rhino horn|Sừng tê giác|Deer antlers|Gạc hươu
+Fur|Lông thú|Feathers|Lông vũ
+Fish scales|Vảy cá|Turtle shell|Mai rùa
+Whiskers|Ria mèo|Antennae|Râu côn trùng
+Mane|Bờm|Tail|Đuôi
+Tentacle|Xúc tu|Elephant trunk|Vòi voi
+Gills|Mang cá|Lungs|Phổi
+Stripes|Sọc vằn|Spots|Đốm
+Stinger|Ngòi chích|Pincers|Càng
+Nest|Tổ chim|Burrow|Hang thú
+Flock of birds|Đàn chim|School of fish|Đàn cá
+Bark|Tiếng sủa|Howl|Tiếng hú
+Meow|Tiếng meo meo|Purr|Tiếng gừ gừ
+Roar|Tiếng gầm|Hiss|Tiếng rít
+Hibernation|Ngủ đông|Migration|Di cư
+#Pond life|Sinh vật ao hồ
+Frog|Ếch|Toad|Cóc
+Tadpole|Nòng nọc|Frog|Ếch
+Salamander|Kỳ giông|Lizard|Thằn lằn
+Pond turtle|Rùa ao|Softshell turtle|Ba ba
+Crocodile|Cá sấu|Monitor lizard|Kỳ đà
+Water snake|Rắn nước|Python|Trăn
+Carp|Cá chép|Goldfish|Cá vàng
+Catfish|Cá trê|Snakehead|Cá lóc
+Tilapia|Cá rô phi|Climbing perch|Cá rô đồng
+Grass carp|Cá trắm cỏ|Silver carp|Cá mè trắng
+Swamp eel|Lươn|Loach|Cá chạch
+Black apple snail|Ốc bươu đen|Golden apple snail|Ốc bươu vàng
+Freshwater mussel|Trai nước ngọt|Freshwater clam|Hến
+Rice field crab|Cua đồng|Crayfish|Tôm hùm đất
+Water strider|Gọng vó|Water beetle|Bọ cánh cứng nước
+Mosquito larva|Bọ gậy|Tadpole|Nòng nọc
+Cattail|Cây bồn bồn|Reed|Cây sậy
+Duckweed|Bèo tấm|Algae|Tảo
+Lotus leaf|Lá sen|Water lily pad|Lá súng
+Wild duck|Vịt trời|Heron|Diệc
+#Outdoor adventures|Phiêu lưu ngoài trời
+Hiking|Đi bộ đường dài|Mountaineering|Leo núi cao
+Climbing|Leo vách đá|Abseiling|Đu dây xuống vách đá
+Zip line|Trượt dây trên cao|Bungee jumping|Nhảy bungee
+Skydiving|Nhảy dù|Paragliding|Bay dù lượn
+Caving|Thám hiểm hang động|Canyoning|Vượt thác trong hẻm núi
+Rafting|Chèo bè vượt thác|Kayaking|Chèo kayak
+Rowing|Chèo thuyền|Sailing|Đi thuyền buồm
+Fishing|Câu cá|Crabbing|Bắt cua
+Snorkeling|Lặn với ống thở|Scuba diving|Lặn với bình dưỡng khí
+Surfing|Lướt sóng|Windsurfing|Lướt ván buồm
+Water skiing|Trượt nước|Wakeboarding|Lướt ván nhờ tàu kéo
+Skiing|Trượt tuyết hai ván|Snowboarding|Trượt tuyết một ván
+Ice skating|Trượt băng|Roller skating|Trượt patin
+Sledding|Trượt xe tuyết|Snowmobiling|Lái mô tô tuyết
+Mountain biking|Đạp xe địa hình|Off-road driving|Lái xe địa hình
+Horseback riding|Cưỡi ngựa|Camel riding|Cưỡi lạc đà
+Safari|Đi ngắm thú hoang|Whale watching|Ngắm cá voi
+Nature walk|Đi dạo trong thiên nhiên|Forest camping|Cắm trại trong rừng
+Stargazing|Ngắm sao|Cloud watching|Ngắm mây
+Picnic|Dã ngoại ăn uống|Camping|Cắm trại
+#Beach day|Một ngày ở biển
+Sandcastle|Lâu đài cát|Sand pit|Hố cát
+Seashell|Vỏ sò|Snail shell|Vỏ ốc
+Driftwood|Gỗ trôi dạt|Sea glass|Thủy tinh biển
+Beach umbrella|Ô che nắng bãi biển|Beach tent|Lều bãi biển
+Deck chair|Ghế nằm|Beach towel|Khăn tắm biển
+Sunglasses|Kính râm|Swim goggles|Kính bơi
+Sun hat|Mũ rộng vành|Swim cap|Mũ bơi
+Flip-flops|Dép xỏ ngón|Water shoes|Giày đi dưới nước
+Swimsuit|Đồ bơi|Wetsuit|Đồ lặn giữ nhiệt
+Snorkel|Ống thở|Diving mask|Mặt nạ lặn
+Surfboard|Ván lướt sóng|Paddleboard|Ván chèo đứng
+Beach ball|Bóng bãi biển|Water balloon|Bóng nước
+Inflatable ring|Phao tròn|Air mattress|Đệm hơi
+Life jacket|Áo phao|Lifebuoy|Phao cứu sinh
+Lifeguard|Nhân viên cứu hộ bãi biển|Swim coach|Huấn luyện viên bơi
+Beach volleyball|Bóng chuyền bãi biển|Beach soccer|Bóng đá bãi biển
+Sunbathing|Tắm nắng|Swimming in the sea|Tắm biển
+Sunburn|Cháy nắng|Suntan|Da rám nắng
+High tide|Nước lớn|Low tide|Nước ròng
+Beach bar|Quầy bar bãi biển|Ice cream cart|Xe bán kem
+#Gardening|Làm vườn
+Flowerpot|Chậu hoa|Hanging basket|Giỏ cây treo
+Flowerbed|Luống hoa|Vegetable patch|Luống rau
+Greenhouse|Nhà kính|Plant nursery|Vườn ươm
+Lawn|Bãi cỏ|Meadow|Đồng cỏ
+Shovel|Xẻng|Hoe|Cuốc
+Garden fork|Chĩa làm vườn|Rake|Cào
+Lawn mower|Máy cắt cỏ|Hedge trimmer|Máy tỉa hàng rào
+Garden hose|Vòi tưới cây|Watering can|Bình tưới cây
+Sprinkler|Vòi phun nước|Drip irrigation|Tưới nhỏ giọt
+Garden gloves|Găng tay làm vườn|Rubber boots|Ủng cao su
+Wheelbarrow|Xe cút kít|Handcart|Xe kéo tay
+Fertilizer|Phân bón|Pesticide|Thuốc trừ sâu
+Compost|Phân ủ|Manure|Phân chuồng
+Topsoil|Đất mặt|Potting mix|Đất trồng chậu
+Seedling|Cây con|Cutting|Cành giâm
+Weeding|Nhổ cỏ|Pruning|Cắt tỉa
+Watering|Tưới cây|Fertilizing|Bón phân
+Planting|Trồng cây|Transplanting|Chuyển cây sang chỗ mới
+Bonsai|Cây bonsai|Topiary|Cây cảnh cắt tỉa tạo hình
+Garden fence|Hàng rào vườn|Trellis|Giàn cây leo
+#Maps and geography|Bản đồ và địa lý
+North|Hướng bắc|South|Hướng nam
+East|Hướng đông|West|Hướng tây
+Northeast|Đông bắc|Northwest|Tây bắc
+Left turn|Rẽ trái|Right turn|Rẽ phải
+Destination|Điểm đến|Starting point|Điểm xuất phát
+Shortcut|Đường tắt|Detour|Đường vòng
+Map|Bản đồ|Globe|Quả địa cầu
+Atlas|Tập bản đồ|Travel guide|Cẩm nang du lịch
+Satellite image|Ảnh vệ tinh|Street map|Bản đồ đường phố
+Latitude|Vĩ độ|Longitude|Kinh độ
+Equator|Xích đạo|Prime meridian|Kinh tuyến gốc
+North Pole|Bắc Cực|South Pole|Nam Cực
+Tropics|Vùng nhiệt đới|Temperate zone|Vùng ôn đới
+Northern Hemisphere|Bắc bán cầu|Southern Hemisphere|Nam bán cầu
+Continent|Châu lục|Country|Quốc gia
+Province|Tỉnh|Urban district|Quận
+Capital city|Thủ đô|Port city|Thành phố cảng
+Border|Biên giới|Coastline|Đường bờ biển
+Altitude|Độ cao|Depth|Độ sâu
+Population|Dân số|Area|Diện tích
+#Time and dates|Thời gian và ngày tháng
+Second|Giây|Minute|Phút
+Hour|Giờ|Day|Ngày
+Week|Tuần|Month|Tháng
+Decade|Thập kỷ|Century|Thế kỷ
+Yesterday|Hôm qua|Tomorrow|Ngày mai
+Past|Quá khứ|Future|Tương lai
+Morning|Buổi sáng|Afternoon|Buổi chiều
+Evening|Buổi tối|Night|Ban đêm
+Noon|Buổi trưa|Midnight|Nửa đêm
+Weekday|Ngày trong tuần|Weekend|Cuối tuần
+Monday|Thứ Hai|Friday|Thứ Sáu
+Saturday|Thứ Bảy|Sunday|Chủ nhật
+January|Tháng Một|December|Tháng Mười hai
+Leap year|Năm nhuận|Regular year|Năm thường
+Wall calendar|Lịch treo tường|Desk calendar|Lịch để bàn
+New Year's Eve|Đêm giao thừa|New Year's Day|Ngày đầu năm
+Time zone|Múi giờ|Local time|Giờ địa phương
+Sundial|Đồng hồ mặt trời|Hourglass|Đồng hồ cát
+Stopwatch|Đồng hồ bấm giờ|Timer|Đồng hồ hẹn giờ
+Alarm clock|Đồng hồ báo thức|Wristwatch|Đồng hồ đeo tay
+#Colors|Màu sắc
+Red|Đỏ|Orange|Cam
+Yellow|Vàng|Orange|Cam
+Blue|Xanh dương|Green|Xanh lá
+Pink|Hồng|Purple|Tím
+Black|Đen|White|Trắng
+Brown|Nâu|Gray|Xám
+Beige|Màu be|Cream|Màu kem
+Ivory|Trắng ngà|Pure white|Trắng tinh
+Metallic gold|Vàng kim|Rose gold|Vàng hồng
+Navy blue|Xanh hải quân|Sky blue|Xanh da trời
+Turquoise|Xanh ngọc lam|Mint green|Xanh bạc hà
+Olive green|Xanh ô liu|Moss green|Xanh rêu
+Lime green|Xanh nõn chuối|Lemon yellow|Vàng chanh
+Lilac|Tím hoa cà|Plum purple|Tím mận
+Peach|Hồng đào|Coral pink|Hồng san hô
+Burgundy|Đỏ rượu vang|Scarlet|Đỏ tươi
+Chocolate brown|Nâu sô cô la|Caramel brown|Nâu caramel
+Pastel colors|Màu phấn nhạt|Neon colors|Màu neon
+Warm colors|Màu nóng|Cool colors|Màu lạnh
+Monochrome|Đơn sắc|Multicolor|Đa sắc
+#Planet and environment|Môi trường
+Recycling|Tái chế|Reusing|Tái sử dụng
+Paper bag|Túi giấy|Cloth bag|Túi vải
+Metal straw|Ống hút kim loại|Bamboo straw|Ống hút tre
+Glass bottle|Chai thủy tinh|Plastic bottle|Chai nhựa
+Landfill|Bãi chôn lấp rác|Incinerator|Lò đốt rác
+Food waste|Rác thực phẩm|Plastic waste|Rác thải nhựa
+Air pollution|Ô nhiễm không khí|Water pollution|Ô nhiễm nước
+Noise pollution|Ô nhiễm tiếng ồn|Light pollution|Ô nhiễm ánh sáng
+Smog|Khói mù|Dust|Bụi
+Exhaust fumes|Khí thải động cơ|Factory smoke|Khói nhà máy
+Solar power|Điện mặt trời|Wind power|Điện gió
+Hydropower|Thủy điện|Nuclear power|Điện hạt nhân
+Oil|Dầu mỏ|Natural gas|Khí tự nhiên
+Global warming|Nóng lên toàn cầu|Ozone depletion|Suy giảm tầng ôzôn
+Melting ice|Băng tan|Rising sea levels|Nước biển dâng
+Wildfire|Cháy rừng|Deforestation|Phá rừng
+Erosion|Xói mòn|Desertification|Sa mạc hóa
+Tree planting|Trồng cây|Beach cleanup|Dọn rác bãi biển
+Endangered species|Loài có nguy cơ tuyệt chủng|Extinct species|Loài đã tuyệt chủng
+Predator|Động vật săn mồi|Prey|Con mồi
+#Shapes and patterns|Hình dạng và họa tiết
+Circle|Hình tròn|Oval|Hình bầu dục
+Square|Hình vuông|Rectangle|Hình chữ nhật
+Triangle|Hình tam giác|Diamond shape|Hình thoi
+Pentagon|Hình ngũ giác|Hexagon|Hình lục giác
+Star shape|Hình ngôi sao|Heart shape|Hình trái tim
+Crescent|Hình lưỡi liềm|Semicircle|Hình bán nguyệt
+Cube|Hình lập phương|Sphere|Hình cầu
+Cone|Hình nón|Pyramid|Hình chóp
+Cylinder|Hình trụ|Cone|Hình nón
+Straight line|Đường thẳng|Curve|Đường cong
+Spiral|Hình xoắn ốc|Zigzag|Đường zích zắc
+Horizontal line|Đường ngang|Vertical line|Đường dọc
+Parallel lines|Hai đường song song|Perpendicular lines|Hai đường vuông góc
+Acute angle|Góc nhọn|Right angle|Góc vuông
+Radius|Bán kính|Diameter|Đường kính
+Length|Chiều dài|Width|Chiều rộng
+Checkerboard|Họa tiết bàn cờ|Stripes|Họa tiết kẻ sọc
+Polka dots|Họa tiết chấm bi|Plaid|Họa tiết ca rô
+Floral print|Họa tiết hoa|Leaf print|Họa tiết lá
+Leopard print|Họa tiết da báo|Zebra print|Họa tiết ngựa vằn
