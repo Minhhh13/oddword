@@ -9,6 +9,17 @@
       name="description"
       content="Play the secret word party game with friends in English and Vietnamese. Give a clue, bluff and vote out the spy."
     />
+    <meta property="og:title" content="Oddword • Find the spy" />
+    <meta
+      property="og:description"
+      content="Give a clue. Blend in. Find the spy. Play with 3–20 friends in English or Vietnamese."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="https://oddword-party.onrender.com/oddword.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Three masked Oddword spies above the city skyline" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="/mark.svg" type="image/svg+xml" />
     <link rel="preload" href="/lilita.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/style.css" />
@@ -18,7 +29,12 @@
   <body>
     <div id="shell">
       <header></header>
-      <main></main>
+      <main>
+        <div class="loading" role="status">
+          <img src="/mark.svg" alt="" /><strong>Oddword</strong
+          ><noscript>Enable JavaScript to play. Bật JavaScript để chơi.</noscript>
+        </div>
+      </main>
     </div>
     <dialog></dialog>
     <div id="toast" role="status"></div>

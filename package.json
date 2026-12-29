@@ -7,7 +7,8 @@
     "test": "node --test",
     "start": "node server.js",
     "build": "node scripts/build.mjs",
-    "test:browser": "node checks/multiplayer.mjs && node checks/local.mjs"
+    "test:browser": "node checks/multiplayer.mjs && node checks/local.mjs",
+    "test:responsive": "node checks/responsive.mjs"
   },
   "license": "UNLICENSED",
   "type": "module",
