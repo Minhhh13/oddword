@@ -147,10 +147,10 @@ function error(id) {
 function header() {
   $('header').innerHTML =
     `<button class="brand" data-a="brand"><img src="${shared?.logo || 'mark.svg'}" alt="">Oddword</button>
- <nav aria-label="${t('Preferences and help', 'Tùy chọn và trợ giúp')}">${button('rules', icon('circle-question-mark') + `<span>${t('How to play', 'Cách chơi')}</span>`, 'navbtn help', '', tip(t('How to play', 'Cách chơi')))}
- ${button('language', icon('globe', 19) + ' ' + t('EN', 'VI') + `<span class="chev">${icon('chevron-down', 16)}</span>`, 'navbtn', '', tip(t('Language', 'Ngôn ngữ')))}
- ${button('themes', icon('palette', 21), 'navbtn square', '', tip(t('Color theme', 'Màu giao diện')))}
- ${button('sound', icon(sound ? 'volume-2' : 'volume-x'), 'navbtn square', '', `aria-pressed="${sound}" ` + tip(t(sound ? 'Mute' : 'Unmute', sound ? 'Tắt tiếng' : 'Bật tiếng')))}
+ <nav aria-label="${t('Preferences and help', 'Tùy chọn và trợ giúp')}">${button('rules', icon('circle-question-mark', 17, 2.1) + `<span>${t('How to play', 'Cách chơi')}</span>`, 'navbtn help', '', tip(t('How to play', 'Cách chơi')))}
+ ${button('language', icon('globe', 16, 2.1) + ' ' + t('EN', 'VI') + `<span class="chev">${icon('chevron-down', 11, 2.6)}</span>`, 'navbtn', '', tip(t('Language', 'Ngôn ngữ')))}
+ ${button('themes', icon('palette', 17, 2.1), 'navbtn square', '', tip(t('Color theme', 'Màu giao diện')))}
+ ${button('sound', icon(sound ? 'volume-2' : 'volume-x', 18, 2.1), 'navbtn square', '', `aria-pressed="${sound}" ` + tip(t(sound ? 'Mute' : 'Unmute', sound ? 'Tắt tiếng' : 'Bật tiếng')))}
  </nav>`
 }
 function home() {

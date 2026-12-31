@@ -59,10 +59,17 @@ html[data-theme]:not([data-theme='midnight']) {
     background-color: var(--skyline);
     background-blend-mode: normal, luminosity;
   }
-  & :is(.facts, .finder, .codeSmall, .waitMessage, .sidebar > .navbtn, #toast) {
+  & :is(.facts, .finder, .waitMessage, .sidebar > .navbtn, #toast) {
     background: var(--night);
     border-color: var(--tone);
     box-shadow: 0 3px var(--ink);
+  }
+  @media (min-width: 791px) {
+    & .codeSmall {
+      background: var(--night);
+      border-color: var(--tone);
+      box-shadow: 0 3px var(--ink);
+    }
   }
   & .facts i {
     background: var(--tone);
