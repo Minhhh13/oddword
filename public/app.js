@@ -636,21 +636,7 @@ function room() {
      ? `<div class="columns lobby ${host ? 'hosting' : 'visiting'}"><div class="stack sidebar"><section class="panel between invite">
  <div><b>${t('Room code', 'Mã phòng')}</b>${button('copy', S.code + icon('copy', 20), 'codeText', S.code, tip(t('Copy code', 'Sao chép mã')))}</div>
  ${button('invite', icon('qr-code') + t('Invite', 'Mời bạn'), 'btn plum')}</section>
- ${
-   host
-     ? button(
-         'showRoster',
-         `<span class="stackFaces">${S.players
-           .slice(0, 5)
-           .map((p) => face(p.avatar, 34))
-           .join(
-             '',
-           )}</span><span>${S.players.filter((p) => p.online).length}/20 ${t('players', 'người')}</span>` +
-           icon('chevron-down', 16),
-         'showRoster',
-       )
-     : `<p class="waitMessage center">${icon('clock-3', 18)}${t('Waiting for the host to start…', 'Đang chờ chủ phòng bắt đầu…')}</p>`
- }
+ ${host ? '' : `<p class="waitMessage center">${icon('clock-3', 18)}${t('Waiting for the host to start…', 'Đang chờ chủ phòng bắt đầu…')}</p>`}
  ${roster()}</div>${settings()}</div>`
      : `<div class="columns game"><div class="stack"><section class="panel stack board phase-${S.phase}">${board()}</section>${clueHistory()}</div><div class="stack sidebar">${roster()}${host && isPlaying() ? button('reset', icon('rotate-ccw', 17) + t('End game', 'Kết thúc ván'), 'navbtn') : ''}</div></div>`
  }
@@ -1093,11 +1079,6 @@ async function act(a, v, b) {
       return
     case 'share':
       return navigator.share({ title: 'Oddword', url: v }).catch(() => {})
-    case 'showRoster':
-      $('#roster').scrollIntoView({ block: 'start' })
-      $('#roster h3').setAttribute('tabindex', '-1')
-      $('#roster h3').focus({ preventScroll: true })
-      return
     case 'invite':
       return invite()
     case 'manage': {

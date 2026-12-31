@@ -1712,9 +1712,6 @@ body:has(.room) {
   border: 1px solid #a98cdc8c;
   border-radius: 14px;
 }
-.showRoster {
-  display: none;
-}
 .roster {
   scroll-margin-top: 12px;
 }
@@ -1932,29 +1929,9 @@ summary {
   .lobby {
     gap: 16px;
   }
-  .waitMessage,
-  .showRoster {
+  .waitMessage {
     border-radius: 14px;
     font-size: 15px;
-  }
-  .showRoster {
-    display: flex;
-    padding: 8px 13px;
-    min-height: 52px;
-    gap: 10px;
-    background: #31205be8;
-    box-shadow:
-      0 2px 0 #130929,
-      inset 0 0 0 1px #ffffff47;
-  }
-  .showRoster .stackFaces {
-    margin-right: auto;
-    display: flex;
-    align-items: center;
-    padding-left: 8px;
-  }
-  .stackFaces .avatar {
-    margin-left: -8px;
   }
   .roster h3 {
     flex-wrap: wrap;
@@ -2014,10 +1991,6 @@ summary {
   }
   .selectWrap svg {
     right: 7px;
-  }
-  .showRoster .avatar {
-    max-width: 29px;
-    max-height: 29px;
   }
   .roomBar .navbtn {
     padding: 0 8px;
