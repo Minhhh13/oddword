@@ -286,8 +286,8 @@ const roleDesc = {
     'Khi chia từ, bạn biết tên một đồng đội phe dân. Hãy bảo vệ họ.',
   ],
   gambler: [
-    'Once per game during discussion, predict who will be voted out this round. A correct pick earns you 2 bonus points.',
-    'Mỗi ván một lần, khi thảo luận, dự đoán ai sẽ bị bầu loại trong vòng này. Đoán đúng được cộng 2 điểm.',
+    'Once per game during discussion, predict who will be voted out this round. Guess right and a shield saves you the next time you’re voted out.',
+    'Mỗi ván một lần, khi thảo luận, dự đoán ai sẽ bị bầu loại trong vòng này. Đoán đúng, bạn nhận lá chắn cứu mình trong lần bị bầu loại tiếp theo.',
   ],
 }
 const roleName = (r) => (roleNames[r] ? t(...roleNames[r]) : t('Spectator', 'Khán giả'))
@@ -347,8 +347,8 @@ function rules() {
    [
      t('Win the game', 'Giành chiến thắng'),
      t(
-       'Each winning teammate earns 1 point, even if voted out. Solo wins earn 3. A correct Gambler prediction adds 2. The host can reveal everyone’s roles at the end or set them to appear automatically.',
-       'Mỗi người phe thắng được 1 điểm, kể cả khi đã bị loại. Thắng một mình được 3 điểm. Tay cược đoán đúng được cộng 2 điểm. Chủ phòng có thể bật tự động hiện vai hoặc tự mở vai của mọi người khi hết ván.',
+       'Each winning teammate earns 1 point, even if voted out. Solo wins earn 3. The host can reveal everyone’s roles at the end or set them to appear automatically.',
+       'Mỗi người phe thắng được 1 điểm, kể cả khi đã bị loại. Thắng một mình được 3 điểm. Chủ phòng có thể bật tự động hiện vai hoặc tự mở vai của mọi người khi hết ván.',
      ),
    ],
  ]
@@ -777,6 +777,9 @@ function pair(w) {
     ? `${esc(w[lang])}<span class="translation">${esc(w[1 - lang])}</span>`
     : esc(w[words === 'vi' ? 1 : 0])
 }
+function shieldStatus(power) {
+  return power.shield ? t('Shield ready', 'Có lá chắn') : t('Shield used', 'Đã dùng lá chắn')
+}
 function secret() {
   const r = S.secret.role,
     dealing = S.phase === 'reveal'
@@ -787,8 +790,8 @@ function secret() {
   const content = revealed
     ? `<div class="center stack">
  <small class="secretRole row">${r ? face(rolePortrait[r], 34) + roleName(r) + roleTag(r) : t('Your word', 'Từ của bạn')}</small><h2>${pair(S.secret.word)}</h2>
- ${r === 'oracle' ? `<b class="oracleAlly">${icon('user-round-check', 19)}${S.secret.ally ? t('Your ally · ', 'Đồng đội · ') + esc(S.secret.ally) : t('No other civilians', 'Không còn dân thường khác')}</b>` : ''}
- ${r ? `<p>${t(...roleDesc[r])}</p>` : ''}</div>`
+ ${r === 'oracle' ? `<b class="roleStatus">${icon('user-round-check', 19)}${S.secret.ally ? t('Your ally · ', 'Đồng đội · ') + esc(S.secret.ally) : t('No other civilians', 'Không còn dân thường khác')}</b>` : ''}
+ ${r === 'gambler' && S.secret.power?.correct ? `<b class="roleStatus">${icon('shield-check', 19)}${shieldStatus(S.secret.power)}</b>` : r ? `<p>${t(...roleDesc[r])}</p>` : ''}</div>`
     : ''
   return `<div class="secret stack ${dealing ? 'deal' : ''} ${revealed ? 'opened' : ''}">
  ${content}${button('reveal', (!revealed ? hiddenGraphic : '') + `<span class="row">${icon(revealed ? 'eye-off' : 'eye')}${revealLabel}</span>`, 'full', '', `aria-expanded="${revealed}"`)}
@@ -856,7 +859,7 @@ const discussionActions = {
     action: 'predict',
     symbol: 'dices',
     title: ['Predict who goes out', 'Đoán ai bị loại'],
-    confirm: ['Bet on the elimination of', 'Đoán người bị loại là'],
+    confirm: ['Predict the group will vote out', 'Đoán người bị loại là'],
     used: ['Your pick', 'Bạn đã chọn'],
   },
 }
@@ -873,9 +876,9 @@ function discussionPower(choices) {
       power.correct == null
         ? ''
         : power.correct
-          ? t(' · Correct! +2', ' · Chính xác! +2')
+          ? ' · ' + shieldStatus(power)
           : t(' · Missed', ' · Đoán sai')
-    return `<div class="powerStatus row">${icon(symbol)}<div><b>${t(...used)} · ${esc(power.name)}</b><p class="small">${t('Round ', 'Vòng ')}${power.round}${result}</p></div></div>`
+    return `<div class="powerStatus row">${icon(power.shield ? 'shield-check' : symbol)}<div><b>${t(...used)} · ${esc(power.name)}</b><p class="small">${t('Round ', 'Vòng ')}${power.round}${result}</p></div></div>`
   }
   const label = `${icon(symbol)}<b class="grow">${t(...title)}</b>`
   if (shared) return `<div class="row">${label}</div>${choices(action)}`
@@ -949,7 +952,7 @@ function resultLine() {
   const prediction = !shared && S.secret?.power?.round === h.round && S.secret.power.correct
   return `<div class="stack summary"><h3>${voteOutcome(h)}</h3>
  ${h.sabotaged ? `<p class="small">${t('The Saboteur canceled one ballot.', 'Kẻ phá rối đã hủy một lá phiếu.')}</p>` : ''}
- ${prediction ? `<b>${t('You called it! +2 bonus points', 'Bạn đoán đúng! +2 điểm thưởng')}</b>` : ''}
+ ${prediction ? `<b class="row prediction">${icon('shield-check')}${S.phase === 'end' ? t('You predicted correctly!', 'Bạn đã đoán đúng!') : t('Correct! Your shield will save you the next time you’re voted out.', 'Đoán đúng! Lá chắn sẽ cứu bạn trong lần bị bầu loại tiếp theo.')}</b>` : ''}
  ${h.totals.length || h.abstained ? `<div class="actions">${h.totals.map((v) => `<span class="chip">${esc(v.name)} · ${v.count}</span>`).join('')}${h.abstained ? `<span class="chip">${icon('hand', 15)}${t('Skip', 'Không loại ai')} · ${h.abstained}</span>` : ''}</div>` : `<p class="small">${t('Everyone stays in.', 'Không ai bị loại.')}</p>`}
  ${S.guess ? `<p class="small">${t('Ghost’s guess', 'Bóng ma đoán')} · ${esc(S.guess)}</p>` : ''}</div>`
 }
@@ -1349,12 +1352,17 @@ async function act(a, v, b) {
         t(...ability.confirm) + ' ' + esc(player(v)?.name) + '?',
         a,
         v,
-        a === 'scan'
-          ? t('You can only investigate once per game.', 'Bạn chỉ được điều tra một lần mỗi ván.')
-          : t(
-              'Once per game. Applies this round, including a runoff.',
-              'Mỗi ván một lần. Có hiệu lực trong vòng này, kể cả khi bầu lại.',
-            ),
+        a === 'predict'
+          ? t(
+              'One prediction per game. If they go out this round, you gain a one-use shield.',
+              'Mỗi ván chỉ đoán một lần. Nếu họ bị bầu loại vòng này, bạn nhận lá chắn dùng một lần.',
+            )
+          : a === 'scan'
+            ? t('You can only investigate once per game.', 'Bạn chỉ được điều tra một lần mỗi ván.')
+            : t(
+                'Once per game. Applies this round, including a runoff.',
+                'Mỗi ván một lần. Có hiệu lực trong vòng này, kể cả khi bầu lại.',
+              ),
       )
     }
     case 'transfer':

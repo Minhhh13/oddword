@@ -42,11 +42,16 @@ try {
     await click('ready')
   }
 
-  const round = async (actions, target) => {
-    for (let i = 0; i < names.length; i++) await click('voice')
-    for (let i = 0; i < names.length; i++) {
+  const round = async (actions, target, shieldStatus) => {
+    const count = await page.evaluate(() => table.alive.length)
+    for (let i = 0; i < count; i++) await click('voice')
+    for (let i = 0; i < count; i++) {
       await click('localShow')
       const role = await page.evaluate(() => S.secret.role)
+      if (shieldStatus && role === 'gambler') {
+        assert.equal(await page.locator('.roleStatus').innerText(), shieldStatus)
+        assert.equal(await page.locator('[data-a=predict]').count(), 0)
+      }
       if (actions[role]) await choose(...actions[role])
       await click('nextCheck')
     }
@@ -55,7 +60,7 @@ try {
     assert.equal(await page.locator('.quirkPop b').count(), 0)
     await click('localDiscuss')
     assert.equal(await page.locator('.quirkTray').count(), 0)
-    for (let i = 0; i < names.length; i++) {
+    for (let i = 0; i < count; i++) {
       await click('localShow')
       const voter = await page.evaluate(() => me.id)
       if (voter === target.id) await choose('abstain')
@@ -74,13 +79,21 @@ try {
   assert.ok(await page.evaluate(() => S.players.every((p) => p.alive)))
 
   await click('advance')
-  await round({ gambler: ['predict', players.saboteur.id] }, players.saboteur)
+  await round({ gambler: ['predict', players.civil.id] }, players.civil)
+  assert.equal(await page.evaluate(() => S.phase), 'recap')
+  assert.equal(await page.locator('.prediction').count(), 0)
+  await click('advance')
+  await round({}, players.gambler, 'Shield ready')
+  assert.equal(await page.evaluate(() => S.history.at(-1).savedName), players.gambler.name)
+  assert.equal(await page.evaluate(() => table.alive.length), 4)
+  await click('advance')
+  await round({}, players.saboteur, 'Shield used')
   assert.equal(await page.evaluate(() => S.winner), 'civil')
   assert.equal(await page.evaluate(() => S.history.at(-1).name), players.saboteur.name)
   assert.equal(await page.locator('.award').count(), 0)
   await click('revealRoles')
   for (const role of roles) assert.equal(await page.locator('.award.' + role).count(), 1)
-  assert.equal(await page.evaluate(() => S.players.find((p) => p.role === 'gambler').points), 3)
+  assert.equal(await page.evaluate(() => S.players.find((p) => p.role === 'gambler').points), 1)
   assert.deepEqual(errors, [])
   console.log('Four-role pass & play game passed')
 } finally {

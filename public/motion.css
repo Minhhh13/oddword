@@ -182,6 +182,7 @@
   .powerPlayed {
     animation: pop 240ms ease-out;
   }
+  .enterPhase .prediction svg,
   .powerPlayed svg {
     animation: agentHop 500ms ease-in-out;
   }

@@ -252,7 +252,9 @@ export class Room {
   }
   settlePrediction(out) {
     const gambler = this.powerHolder('gambler')
-    if (gambler) gambler.power.correct ??= gambler.targetId === out?.id
+    if (!gambler || gambler.power.correct != null) return
+    gambler.power.correct = gambler.targetId === out?.id
+    if (gambler.power.correct) gambler.power.shield = true
   }
   tally() {
     const totals = new Map()
@@ -275,7 +277,12 @@ export class Room {
     const tie = leaders.length > 1 || (leaders.length === 1 && abstained === max)
     if (tie && !this.runoff) return this.beginVote(leaders)
     const target = !tie && leaders.length === 1 ? this.player(leaders[0]) : null
-    const saved = target && target.id === this.powerHolder('guardian')?.targetId
+    // Use the Guardian's round-only protection before spending a persistent shield.
+    let saved = target && target.id === this.powerHolder('guardian')?.targetId
+    if (!saved && target?.role === 'gambler' && target.power?.shield) {
+      target.power.shield = false
+      saved = true
+    }
     const out = saved ? null : target
     this.settlePrediction(out)
     this.out = out?.id
@@ -329,7 +336,6 @@ export class Room {
     for (const p of this.players) {
       const won = p.role && (winner === 'blank' ? p.id === this.out : side(p.role) === winner)
       p.points = won ? award : 0
-      if (p.role === 'gambler' && p.power?.correct) p.points += 2
       p.score += p.points
     }
   }

@@ -23,7 +23,7 @@ An English and Vietnamese social deduction game for 3–20 people. The deck incl
 | Guardian · Vệ sĩ | A civilian who can shield another player for one round. If the protected player wins the vote, nobody is eliminated. |
 | Saboteur · Kẻ phá rối | Takes one spy slot. Cancels another player’s ballot for one round, including a skip or the Mayor’s double vote. |
 | Oracle · Tiên tri | Privately learns the name of one other civilian, if available, when words are dealt. |
-| Gambler · Tay cược | A civilian who can predict who will be eliminated by vote that round. A correct prediction earns 2 extra points, even if their team loses. |
+| Gambler · Tay cược | A civilian who can predict who will be voted out that round. A correct prediction grants a shield that automatically prevents their next elimination by vote in this game. It stays available through skips, ties and Guardian saves. |
 
 The Guardian, Saboteur, Gambler and Detective each get one private action per game, during discussion. Effects carry through a runoff. In pass-and-play, everyone gets a private check so the actions stay secret.
 
