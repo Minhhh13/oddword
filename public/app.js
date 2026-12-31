@@ -147,10 +147,10 @@ function error(id) {
 function header() {
   $('header').innerHTML =
     `<button class="brand" data-a="brand"><img src="${shared?.logo || 'mark.svg'}" alt="">Oddword</button>
- <nav>${button('rules', icon('circle-question-mark') + `<span>${t('How to play', 'Cách chơi')}</span>`, 'navbtn help', '', tip(t('How to play', 'Cách chơi')))}
+ <nav aria-label="${t('Preferences and help', 'Tùy chọn và trợ giúp')}">${button('rules', icon('circle-question-mark') + `<span>${t('How to play', 'Cách chơi')}</span>`, 'navbtn help', '', tip(t('How to play', 'Cách chơi')))}
  ${button('language', icon('globe', 19) + ' ' + t('EN', 'VI') + `<span class="chev">${icon('chevron-down', 16)}</span>`, 'navbtn', '', tip(t('Language', 'Ngôn ngữ')))}
- ${button('themes', icon('palette', 20), 'navbtn square', '', tip(t('Color theme', 'Màu giao diện')))}
- ${button('sound', icon(sound ? 'volume-2' : 'volume-x'), 'navbtn square', '', tip(t(sound ? 'Mute' : 'Unmute', sound ? 'Tắt tiếng' : 'Bật tiếng')))}
+ ${button('themes', icon('palette', 21), 'navbtn square', '', tip(t('Color theme', 'Màu giao diện')))}
+ ${button('sound', icon(sound ? 'volume-2' : 'volume-x'), 'navbtn square', '', `aria-pressed="${sound}" ` + tip(t(sound ? 'Mute' : 'Unmute', sound ? 'Tắt tiếng' : 'Bật tiếng')))}
  </nav>`
 }
 function home() {
@@ -190,7 +190,6 @@ function home() {
  </div>
  </section></div>
  </div>
- <div class="sky" aria-hidden="true">${[1, 2, 3, 4, 5, 6].map(() => '<i></i>').join('')}</div>
  </div>`
 }
 function render() {
@@ -757,7 +756,7 @@ function room() {
   main.innerHTML = `<div class="room">
  <div class="roomBar between">
  ${button('leave', icon('log-out', 18) + `<span>${t('Leave', 'Rời phòng')}</span>`, 'leave navbtn')}
- ${S.phase === 'lobby' ? `<h2>${t('Lobby', 'Phòng chờ')}</h2>` : button('invite', S.code + icon('qr-code', 18), 'codeSmall')}
+ ${S.phase === 'lobby' ? `<h2>${t('Lobby', 'Phòng chờ')}</h2>` : button('invite', S.code + icon('qr-code', 18), 'codeSmall', '', tip(t('Invite friends', 'Mời bạn bè') + ' · ' + S.code))}
  ${button('chat', icon('message-circle', 18) + `<span>${t('Chat', 'Chat')}</span><b id="unread" ${unread ? '' : 'hidden'}>${unread}</b>`, 'navbtn')}
  </div>
  ${
@@ -786,7 +785,11 @@ function secret() {
   const hiddenGraphic = dealing
     ? `<span class="deck" aria-hidden="true"><span>${maskArt()}</span></span>`
     : ''
-  const revealLabel = revealed ? t('Hide word', 'Ẩn từ') : t('Reveal my word', 'Xem từ bí mật')
+  const revealLabel = revealed
+    ? t('Hide word', 'Ẩn từ')
+    : ['clues', 'discuss'].includes(S.phase) && !shared
+      ? t('My word', 'Từ của tôi')
+      : t('Reveal my word', 'Xem từ bí mật')
   const content = revealed
     ? `<div class="center stack">
  <small class="secretRole row">${r ? face(rolePortrait[r], 34) + roleName(r) + roleTag(r) : t('Your word', 'Từ của bạn')}</small><h2>${pair(S.secret.word)}</h2>
@@ -812,9 +815,11 @@ const waiting = () => `<p class="small center">${t('Waiting for the host…', '�
 function board() {
   if (S.phase === 'end') return results()
   const cat = categories[S.cat]?.name[lang] || ''
-  return `${phaseTrack()}<div class="between roundInfo"><span class="eyebrow">${S.round ? t('Round ', 'Vòng ') + S.round : t('Game ', 'Ván ') + S.game}</span>${cat ? `<span class="small row">${icon('layers', 16)} ${esc(cat)}</span>` : ''}</div>
+  const hand = `<div class="between roundInfo"><span class="eyebrow">${S.round ? t('Round ', 'Vòng ') + S.round : t('Game ', 'Ván ') + S.game}</span>${cat ? `<span class="small row">${icon('layers', 16)} ${esc(cat)}</span>` : ''}</div>
  ${!S.secret ? `<p class="note">${t('Watching this game. You’ll play next game.', 'Bạn đang xem và sẽ chơi ở ván sau.')}</p>` : secret()}
- ${!me.alive && S.secret && S.guesser !== S.me ? `<p class="small">${t('You’re out. Stay for the results!', 'Bạn đã bị loại. Hãy ở lại xem kết quả!')}</p>` : ''}
+`
+  const compact = !revealed && S.secret && ['clues', 'discuss'].includes(S.phase)
+  return `${phaseTrack()}${compact ? `<div class="compactHand">${hand}</div>` : hand} ${!me.alive && S.secret && S.guesser !== S.me ? `<p class="small">${t('You’re out. Stay for the results!', 'Bạn đã bị loại. Hãy ở lại xem kết quả!')}</p>` : ''}
  ${phaseView()}`
 }
 const spokenButton = () =>
@@ -905,27 +910,29 @@ function phaseView() {
   switch (S.phase) {
     case 'reveal':
       return `${S.secret ? `<p class="center">${me.ready ? t('You’re ready!', 'Bạn đã sẵn sàng!') : t('Check your word and keep it secret.', 'Xem từ và giữ bí mật nhé.')}</p>` : ''}
- ${ready(t('I’m ready', 'Sẵn sàng'))}${advance(t('Start clues now', 'Bắt đầu gợi ý ngay'), 'textLink')}`
+ ${ready(t('I’m ready', 'Sẵn sàng'))}${advance(t('Start clues now', 'Bắt đầu gợi ý ngay'), 'textLink')}${me.ready || !me.alive ? waitGame() : ''}`
     case 'clues': {
       const turn = player(S.turn)
       const mine = turn.id === S.me
-      return `<div role="status" class="row speaker ${mine ? 'mine' : ''}">${face(turn.avatar, 52)}<h3 class="grow">${mine ? t('Your turn!', 'Đến lượt bạn!') : esc(turn.name) + t(' is up', ' đang gợi ý')}</h3>${clockHtml}</div>${S.deadline ? '<div class="timeBar"><i></i></div>' : ''}
+      return `${turnTitle(turn, mine, clockHtml)}
+ ${meetingTable()}
  ${
    mine
      ? `<div class="stack clueActions">${spokenButton()}
  <div class="row"><input id="clue" class="grow" maxlength="90" autocomplete="off" placeholder="${t('Or type a clue', 'Hoặc nhập gợi ý')}" aria-label="${t('Your clue', 'Gợi ý của bạn')}">${button('sendClue', icon('send', 19) + t('Send', 'Gửi'), 'btn plum')}</div>
  ${button('skip', t('Pass', 'Bỏ lượt'), 'textLink')}</div>`
-     : `<p class="small">${t('Listen closely. Which clue doesn’t fit?', 'Lắng nghe nhé. Gợi ý nào khác biệt?')}</p>${advance(t('Skip turn', 'Bỏ lượt'), 'textLink')}`
+     : `${discussionQuirks()}${advance(t('Skip turn', 'Bỏ lượt'), 'textLink')}${waitGame()}`
  }`
     }
     case 'discuss':
-      return `<div class="discussIntro"><h2>${t('Who seems suspicious?', 'Ai đáng nghi?')}</h2><p class="small">${t('Compare the clues. Talk it over or join the chat.', 'So sánh gợi ý. Thảo luận trực tiếp hoặc qua chat.')}</p></div>
+      return `<div class="discussIntro"><h2>${t('Who seems suspicious?', 'Ai đáng nghi?')}</h2></div>
+ ${meetingTable()}
  ${discussionQuirks()}${discussionPower(choices)}
  <div class="discussActions">${button('chat', icon('message-circle') + t('Chat', 'Chat'), 'btn')}${ready(t('Ready to vote', 'Sẵn sàng bỏ phiếu'))}</div>${voteTools()}`
     case 'vote':
       return `<div class="between"><h2>${S.runoff ? t('Tied! Vote again', 'Hòa! Bầu lại') : t('Cast your vote', 'Bỏ phiếu')}</h2><span class="chip">${alive.filter((p) => p.voted).length}/${alive.length}</span></div>
  ${me.alive ? (me.voted ? `<p class="note row">${icon('check-check')} ${S.secret.vote === 'abstain' ? t('You voted to skip', 'Bạn đã bầu không loại ai') : t('Your vote', 'Phiếu của bạn') + ' · ' + esc(player(S.secret.vote)?.name)}</p>` : `<p class="small">${t('If Skip gets the most votes, everyone stays in.', 'Nếu “Không loại ai” được nhiều phiếu nhất, mọi người đều ở lại.')}</p>${abstainButton()}${choices('vote')}`) : ''}
- ${voteTools()}`
+ ${voteTools()}${me.voted || !me.alive ? waitGame() : ''}`
     case 'guess':
       return `<div class="between"><h2>${t('One last guess', 'Cơ hội cuối')}</h2>${clockHtml}</div>
  ${S.guesser === S.me ? `<p>${t('Guess the civilian word in either language. Close spellings and common synonyms can win.', 'Đoán từ của dân bằng tiếng Anh hoặc Việt. Viết gần đúng hoặc dùng từ đồng nghĩa thông dụng cũng có thể thắng.')}</p><input id="guess" autocomplete="off" placeholder="${t('Civilian word', 'Từ của dân')}">${button('guess', t('Submit guess', 'Xác nhận'), 'btn sun')}` : `<p>${esc(player(S.guesser)?.name)} ${t('is the Ghost. Can they guess the civilian word?', 'là Bóng ma. Liệu họ đoán được từ của dân?')}</p>`}`
@@ -1061,7 +1068,10 @@ function doAction(action, d = null, done) {
     return
   }
   socket.timeout(10000).emit('do', action, d, (err, res) => {
-    pending = false
+    if (['join', 'create', 'resume'].includes(action)) {
+      pending = false
+      $('.entry [aria-busy]')?.removeAttribute('aria-busy')
+    }
     if (err) {
       error('offline')
       return
@@ -1103,6 +1113,7 @@ function enter(action) {
   }
   if (!pending && socket.connected) {
     pending = true
+    $('.entry [data-a=' + action + ']')?.setAttribute('aria-busy', 'true')
     doAction(action, {
       name: nickname,
       avatar,
@@ -1379,6 +1390,14 @@ async function act(a, v, b) {
       return showChat()
     case 'sendChat':
       return sendChat()
+    case 'spot':
+      return playWaitGame(b)
+    case 'aim':
+      return aimAt(v)
+    case 'toss':
+      return tossTo(v)
+    case 'moreQuirks':
+      return flipQuirks()
     case 'quirk':
       return sendQuirk(v)
     case 'react':
@@ -1458,6 +1477,7 @@ if (!shared) {
   })
   function offline() {
     pending = false
+    $('.entry [aria-busy]')?.removeAttribute('aria-busy')
     $('#offline').hidden = false
     $('#offline').textContent = t('Reconnecting…', 'Đang kết nối lại…')
   }
@@ -1469,6 +1489,7 @@ if (!shared) {
   })
   socket.on('kicked', (person) => animateEvent('kick', person))
   socket.on('quirk', showQuirk)
+  socket.on('toss', showToss)
   socket.on('photo', ({ id, avatar }) => photoCache.set(id, avatar))
   socket.on('chat', (list) => {
     unpackPhotos(list)
@@ -1494,6 +1515,7 @@ if (!shared) {
       prev?.round !== S.round ||
       prev?.game !== S.game ||
       !!prev?.runoff !== !!S.runoff
+    if (phaseChanged || prev?.turn !== S.turn) aimedAt = ''
     if (phaseChanged) {
       closeModal()
       if (S.phase === 'reveal' || !isPlaying()) {

@@ -212,23 +212,42 @@ const quirks = new Map([
   ['shock', ['😱', 'No way!', 'Không thể nào!']],
   ['think', ['🤔', 'Suspicious…', 'Đáng nghi…']],
   ['bluff', ['🤥', 'Nice bluff!', 'Xạo ghê!']],
+  ['hype', ['🔥', 'On fire!', 'Cháy quá!']],
+  ['popcorn', ['🍿', 'Here for the drama', 'Hóng drama']],
+  ['applause', ['👏', 'Bravo!', 'Vỗ tay!']],
+  ['dizzy', ['😵‍💫', 'I’m lost', 'Rối quá!']],
+  ['sweat', ['😅', 'That was close', 'Hú hồn!']],
+  ['mindblown', ['🤯', 'Mind blown!', 'Không ngờ luôn!']],
 ])
 let nextQuirk = 0
+let moreQuirks = false
+const quirkPhase = () => S?.phase === 'discuss' || S?.phase === 'clues'
+const canReact = () => quirkPhase() && (shared || (me?.alive && S.turn !== me.id))
+
 function discussionQuirks() {
-  if (!shared && !me.alive) return ''
-  return `<div class="quirks" role="group" aria-label="${t('Quick reactions', 'Thả cảm xúc')}">${Array.from(
-    quirks,
-    ([kind, [emoji, en, vi]]) => button('quirk', emoji, '', kind, tip(t(en, vi))),
-  ).join('')}</div>`
+  if (!canReact()) return ''
+  const reactions = [...quirks].slice(moreQuirks ? 6 : 0, moreQuirks ? 12 : 6)
+  const label = moreQuirks
+    ? t('Previous reactions', 'Cảm xúc trước')
+    : t('More reactions', 'Thêm cảm xúc')
+  const arrow = icon(moreQuirks ? 'chevron-left' : 'chevron-right', 19, 3)
+  return `<div class="quirks" role="group" aria-label="${t('Quick reactions', 'Thả cảm xúc')}">${reactions.map(([kind, [emoji, en, vi]]) => button('quirk', emoji, '', kind, tip(t(en, vi)))).join('')}${button('moreQuirks', arrow, 'quirkPager', '', tip(label))}</div>`
+}
+function flipQuirks() {
+  const row = $('.quirks')
+  if (!row || !canReact()) return
+  moreQuirks = !moreQuirks
+  row.outerHTML = discussionQuirks()
+  $('.quirkPager').focus({ preventScroll: true })
 }
 function sendQuirk(kind) {
-  if (S?.phase !== 'discuss' || !quirks.has(kind) || Date.now() < nextQuirk) return
+  if (!canReact() || !quirks.has(kind) || Date.now() < nextQuirk) return
   nextQuirk = Date.now() + (shared ? 450 : 1600)
   if (shared) return showQuirk({ kind })
-  if (me.alive && socket.connected) doAction('quirk', kind)
+  if (socket.connected) doAction('quirk', kind)
 }
 function showQuirk({ id, kind }) {
-  if (S?.phase !== 'discuss' || !quirks.has(kind) || document.hidden) return
+  if (!quirkPhase() || !quirks.has(kind) || document.hidden) return
   const person = shared ? null : player(id)
   if (!shared && !person?.alive) return
   const [emoji, en, vi] = quirks.get(kind)
@@ -241,16 +260,23 @@ function showQuirk({ id, kind }) {
   }
   const host = dialog.open ? dialog : document.body
   if (tray.parentNode !== host) host.append(tray)
-  // A crowded room can send twenty reactions at once. Keep the three newest.
-  if (tray.childElementCount >= 3) tray.firstElementChild.remove()
+  // Keep clues readable even if a crowded room reacts all at once.
+  const limit = S.phase === 'clues' ? 1 : 3
+  while (tray.childElementCount >= limit) tray.firstElementChild.remove()
   const pop = document.createElement('div')
   pop.className = 'quirkPop'
   pop.dataset.kind = kind
   // Match the sticker with a little gesture from the sender's portrait.
-  const sender = person && document.getElementById('portrait-' + person.id)
-  if (sender) {
-    sender.dataset.kind = kind
-    setTimeout(() => delete sender.dataset.kind, 1150)
+  if (person) {
+    const seat = [...document.querySelectorAll('.seat')].find((b) => b.dataset.v === person.id)
+    for (const portrait of [
+      seat?.querySelector('.seatFace'),
+      document.getElementById('portrait-' + person.id),
+    ]) {
+      if (!portrait) continue
+      portrait.dataset.kind = kind
+      setTimeout(() => delete portrait.dataset.kind, 1150)
+    }
   }
   pop.innerHTML = `${person ? face(person.avatar, 30) + '<b>' + esc(person.name) + '</b>' : ''}<span role="img" aria-label="${esc(t(en, vi))}">${emoji}</span>`
   tray.append(pop)

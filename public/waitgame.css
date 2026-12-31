@@ -1,0 +1,128 @@
+.spotGame {
+  border-radius: 17px;
+  padding: 10px 12px;
+  background: linear-gradient(120deg, #fffdf9, var(--paper));
+  border: 1px solid var(--line);
+  color: var(--ink);
+  text-align: left;
+  container-type: inline-size;
+}
+.spotHead,
+.spotHead span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.spotHead > b {
+  font: 800 clamp(16px, 6.2cqw, 19px)/1.1 var(--display);
+  letter-spacing: -0.3px;
+  margin-right: auto;
+}
+.spotHead span {
+  font: 900 13px/1.25 nunito;
+  padding: 3px 7px;
+  border-radius: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.spotScore {
+  background: var(--theme-soft);
+  color: var(--theme-accent);
+}
+.spotBest {
+  background: var(--sun);
+}
+.spotPrompt {
+  font: 800 13px/1.3 nunito;
+  margin: 2px 0 7px;
+  color: var(--muted);
+}
+.spotHit .spotPrompt {
+  color: var(--theme-accent);
+}
+.spotMiss .spotPrompt {
+  color: #ad284b;
+}
+.spotFaces {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin-inline: -4px;
+}
+.spotFaces button {
+  position: relative;
+  border-radius: 16px;
+  min-height: 44px;
+  touch-action: manipulation;
+  padding: 2px 0;
+}
+.spotFaces .avatar {
+  max-width: min(17cqw, 52px);
+  max-height: min(17cqw, 52px);
+}
+.spotFaces button:focus-visible {
+  outline-offset: -1px;
+}
+@media (hover: hover) {
+  .spotFaces button:hover {
+    background: var(--theme-soft);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .spotHit .spotScore,
+  .spotMilestone .spotBest {
+    animation: spotRise 440ms ease;
+  }
+  .spotMiss .spotTapped .avatar {
+    animation: spotWiggle 280ms ease;
+  }
+  .spotHit .spotTapped .avatar {
+    animation: spotRise 340ms ease;
+  }
+  .spotMilestone .spotFaces .avatar {
+    animation: spotRise 400ms ease;
+  }
+  .spotMilestone button:nth-child(even) .avatar {
+    animation-delay: 90ms;
+  }
+  .spotHit .spotTapped::after {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+    width: 6px;
+    height: 6px;
+    box-shadow:
+      -22px -15px var(--sun),
+      21px -14px var(--plum),
+      -23px 13px var(--plum),
+      20px 15px var(--sun),
+      0 -24px var(--sun),
+      0 24px var(--plum);
+    border-radius: 2px;
+    animation: spotBurst 380ms ease-out both;
+  }
+  @keyframes spotRise {
+    40% {
+      transform: translateY(-4px) scale(1.12) rotate(6deg);
+    }
+    70% {
+      transform: scale(0.97) rotate(-3deg);
+    }
+  }
+  @keyframes spotWiggle {
+    25%,
+    75% {
+      transform: translateX(-3px) rotate(-8deg);
+    }
+    50% {
+      transform: translateX(3px) rotate(8deg);
+    }
+  }
+  @keyframes spotBurst {
+    from {
+      transform: scale(0.6) rotate(-28deg);
+    }
+    to {
+      transform: scale(1.45) rotate(25deg);
+      opacity: 0;
+    }
+  }
+}

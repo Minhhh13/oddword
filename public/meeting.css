@@ -1,0 +1,331 @@
+.tableStage {
+  container-type: inline-size;
+  isolation: isolate;
+}
+.meetingTable {
+  --size: clamp(35px, 13cqw, 50px);
+  --step: calc(var(--size) + 23px);
+  position: relative;
+  width: 100%;
+  height: max(min(75cqw, 300px), calc(var(--rows) * var(--step) + 14px));
+}
+.largeTable .meetingTable {
+  --size: clamp(32px, 11.5cqw, 45px);
+}
+.fullTable .meetingTable {
+  --size: clamp(30px, 10cqw, 41px);
+}
+.felt {
+  position: absolute;
+  inset: calc(var(--step) / 2) 11%;
+  border-radius: 50%;
+  border: 3px solid var(--ink);
+  background:
+    radial-gradient(ellipse at 50% 41%, #ffffff21, transparent 75%),
+    radial-gradient(#ffffff15 0.9px, transparent 1px) 0 0 / 6px 6px,
+    linear-gradient(170deg, var(--plum), var(--theme-accent));
+  box-shadow:
+    0 5px var(--ink),
+    inset 0 0 0 4px var(--sun),
+    inset 0 0 0 7px var(--ink),
+    inset 0 8px 19px #0004;
+}
+.felt::before {
+  content: '';
+  position: absolute;
+  inset: 13px;
+  border: 1.5px dashed #fff7;
+  border-radius: inherit;
+}
+.largeTable .felt {
+  border-radius: 20% / 22%;
+}
+.fullTable .felt {
+  inset-inline: 9%;
+}
+.tableMark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  color: var(--paper);
+  font: 800 clamp(15px, 5.6cqw, 21px)/1.05 var(--display);
+  text-shadow: 0 2px var(--ink);
+}
+.tableMark .maskArt {
+  width: clamp(35px, 14cqw, 60px);
+  height: auto;
+}
+.seat {
+  position: absolute;
+  left: var(--x);
+  top: calc(var(--step) / 2 + (100% - var(--step)) * var(--y));
+  translate: -50% -50%;
+  flex-direction: column;
+  gap: 0;
+  width: 23%;
+  padding: 0;
+  touch-action: manipulation;
+  border-radius: 12px;
+}
+.seat:disabled {
+  opacity: 1;
+}
+.seat:focus-visible {
+  outline-offset: 0;
+  outline-color: var(--sun);
+}
+.fullTable .seat {
+  width: 19%;
+}
+.seatFace {
+  display: grid;
+  place-items: center;
+  position: relative;
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow:
+    0 0 0 2px var(--paper),
+    0 1px 0 3px var(--ink);
+}
+.seat .avatar {
+  width: var(--size) !important;
+  height: var(--size) !important;
+  max-width: none;
+  max-height: none;
+}
+.seatName {
+  position: relative;
+  max-width: 100%;
+  margin-top: -1px;
+  background: var(--ink);
+  color: white;
+  padding: 2px 6px;
+  border-radius: 8px;
+  overflow: hidden;
+  font: 900 clamp(11px, 3.8cqw, 14px)/1.17 nunito;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.fullTable .seatName {
+  padding-inline: 4px;
+}
+.mySeat .seatFace,
+.centerSeat .seatFace {
+  box-shadow:
+    0 0 0 3px var(--sun),
+    0 1px 0 5px var(--ink);
+}
+.mySeat .seatName,
+.centerSeat .seatName {
+  color: var(--ink);
+  background: var(--sun);
+  box-shadow: 0 0 0 1.5px var(--ink);
+}
+.meetingTable .centerSeat {
+  --size: clamp(44px, 16cqw, 68px);
+  width: 39%;
+}
+.centerSeat .seatName {
+  font-size: clamp(13px, 4.3cqw, 16px);
+  padding: 3px 10px;
+}
+.centerSeat .seatFace:before {
+  content: '';
+  position: absolute;
+  inset: -10px;
+  border: 2px solid #fff9;
+  border-radius: 50%;
+  z-index: -1;
+}
+.micBadge {
+  border: 1.5px solid var(--ink);
+  background: var(--sun);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  position: absolute;
+  right: -8px;
+  bottom: 1px;
+}
+.seat.aimed .seatFace {
+  box-shadow:
+    0 0 0 3px #ff7055,
+    0 0 0 5px var(--paper);
+}
+.seat.aimed .seatName {
+  background: #ab2945;
+  color: white;
+}
+.tossTools {
+  margin-top: 6px;
+}
+.tossTip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: var(--muted);
+  gap: 6px;
+  font: 800 13px/1.25 nunito;
+}
+.tossChoice {
+  background: #ffffff9e;
+  padding: 5px 9px;
+  border-radius: 17px;
+  border: 1px solid var(--line);
+}
+.tossChoice .row {
+  padding-left: 5px;
+}
+.tossChoice b {
+  font-size: 14px;
+}
+.tossItems {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+}
+.tossItems button {
+  font-size: clamp(22px, 7.5cqw, 29px);
+  min-height: 44px;
+  border-radius: 12px;
+}
+.tossItems button:is(:hover, :focus-visible) {
+  background: var(--theme-soft);
+}
+.tossFlight {
+  position: absolute;
+  pointer-events: none;
+  top: 0;
+  left: 0;
+  margin: -18px 0 0 -18px;
+  z-index: 3;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  font-size: 30px;
+  line-height: 1;
+  filter: drop-shadow(0 2px 2px #13083488);
+}
+.tossFlight.landed::after {
+  content: '';
+  position: absolute;
+  inset: -21px;
+  background: repeating-conic-gradient(var(--popColor) 0 9deg, transparent 9deg 40deg);
+  mask-image: radial-gradient(circle, transparent 14px, black 15px, black 28px, transparent 29px);
+  border-radius: 50%;
+}
+.board .turnTitle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 0;
+  background: none;
+  min-height: 28px;
+  margin-bottom: -8px;
+  text-align: center;
+}
+.turnTitle h3 {
+  font-size: 21px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.turnTitle .chip {
+  min-width: 68px;
+  justify-content: center;
+}
+.game .board:is(.phase-clues, .phase-discuss) {
+  gap: 14px;
+}
+.game .phase-discuss .discussIntro {
+  text-align: center;
+}
+.game .phase-discuss .discussIntro p {
+  margin-top: 3px;
+}
+.voiceBars {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 19px;
+}
+.voiceBars i {
+  width: 3px;
+  background: var(--plum);
+  border-radius: 4px;
+  height: 8px;
+}
+.voiceBars i:nth-child(2) {
+  height: 17px;
+  animation-delay: -0.56s;
+}
+.voiceBars i:nth-child(3) {
+  height: 12px;
+  animation-delay: -0.25s;
+}
+.voiceBars i:nth-child(4) {
+  height: 6px;
+  animation-delay: -0.4s;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .centerSeat .seatFace:before {
+    animation: micPulse 2s ease-out infinite;
+  }
+  .voiceBars i {
+    animation: talk 0.85s ease-in-out infinite alternate;
+  }
+  .seat.aimed .seatFace {
+    animation: agentHop 0.4s ease-out;
+  }
+  .tossItems button,
+  .enterPhase .seatFace,
+  .newSpeaker ~ .tableStage .centerSeat .seatFace {
+    animation: agentHop 0.37s ease-out backwards;
+  }
+  .enterPhase .seat:nth-child(even) .seatFace,
+  .tossItems button:nth-child(even) {
+    animation-delay: 0.08s;
+  }
+  .tableMark .maskArt {
+    animation: tiltSpy 5s ease-in-out infinite;
+  }
+  @keyframes micPulse {
+    0% {
+      opacity: 0.9;
+      transform: scale(0.87);
+    }
+    90%,
+    100% {
+      opacity: 0;
+      transform: scale(1.18);
+    }
+  }
+  @keyframes talk {
+    from {
+      transform: scaleY(0.5);
+    }
+    to {
+      transform: scaleY(1.25);
+    }
+  }
+  @keyframes tiltSpy {
+    0%,
+    70%,
+    100% {
+      transform: none;
+    }
+    78% {
+      transform: rotate(-9deg);
+    }
+    88% {
+      transform: rotate(7deg);
+    }
+  }
+}

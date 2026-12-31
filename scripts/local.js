@@ -75,11 +75,12 @@ function localBoard() {
   if (phase === 'end') return results()
   if (phase === 'recap') return resultLine() + advance(t('Next round', 'Vòng tiếp theo'), 'btn sun')
   if (phase === 'clues')
-    return `<div class="center stack">${face(me.avatar, 70)}<h2>${esc(me.name)}</h2><p>${t('Give a clue out loud.', 'Hãy nói gợi ý của bạn.')}</p><b id="clock"></b></div>
- ${spokenButton()}${button('skip', t('Pass', 'Bỏ lượt'), 'textLink')}`
+    return `${turnTitle(me, false, S.deadline ? '<b id="clock"></b>' : '')}
+ ${meetingTable()}
+ ${spokenButton()}${discussionQuirks()}${button('skip', t('Pass', 'Bỏ lượt'), 'textLink')}`
   if (phase === 'discuss' && !localPlayer)
     return `<h2>${t('Discuss together', 'Cùng thảo luận')}</h2><p>${t('Who has a different word? Talk it over, then pass the device for a secret vote.', 'Ai có từ khác? Hãy thảo luận rồi chuyền máy để bỏ phiếu kín.')}</p>
- ${discussionQuirks()}
+ ${meetingTable()}${discussionQuirks()}
  ${button('localDiscuss', t('Begin voting', 'Bắt đầu bỏ phiếu'), 'btn sun')}${skipVoteButton()}`
   if (!revealed)
     return `<div class="center stack"><b>${phase === 'vote' ? (S.runoff ? t('Runoff', 'Bầu lại') : t('Secret ballot', 'Bỏ phiếu kín')) : phase === 'guess' ? t('Ghost’s guess', 'Bóng ma đoán') : phase === 'discuss' ? t('Private check', 'Kiểm tra riêng') : t('Secret word', 'Từ bí mật')}</b>
@@ -105,6 +106,7 @@ function localBoard() {
 function renderShared() {
   const prev = S
   const phase = table.phase
+  if (phase !== localPhase || table.turn !== prev?.turn) aimedAt = ''
   if (localPhase !== phase) {
     closeModal()
     localPhase = phase

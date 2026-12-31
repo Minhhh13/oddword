@@ -2789,6 +2789,9 @@ summary {
     animation: pop 0.25s ease-out;
   }
   .modal .palette,
+  .roleOption.roleChanged.on .checkbox svg {
+    animation: pop 0.22s ease-out;
+  }
   @keyframes banner {
     0% {
       opacity: 0;
@@ -2840,5 +2843,181 @@ summary {
       opacity: 1;
       transform: none;
     }
+  }
+}
+
+/* Room shortcuts stay under the player's thumb, including on narrow phones. */
+header nav .navbtn {
+  touch-action: manipulation;
+}
+header nav [data-a='sound'][aria-pressed='false'] {
+  color: #ffcea8;
+}
+header .brand {
+  min-height: 44px;
+}
+.roomBar .navbtn {
+  min-height: 44px;
+  position: relative;
+}
+#unread {
+  position: absolute;
+  top: 0;
+  right: -4px;
+  min-width: 20px;
+  text-shadow: none;
+  border: 1px solid var(--ink);
+}
+.roomBar .codeSmall {
+  min-height: 44px;
+}
+.compactHand {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.compactHand .roundInfo {
+  flex: 1;
+  justify-content: flex-start;
+  gap: 9px;
+}
+.compactHand .roundInfo .small {
+  text-align: left;
+}
+.compactHand .secret {
+  flex: none;
+  padding: 0;
+  border-radius: 14px;
+  border-width: 0;
+  box-shadow: 0 2px var(--ink);
+}
+.compactHand .secret button {
+  padding-inline: 14px;
+  min-height: 44px;
+  font-size: 15px;
+}
+.compactHand .secret button .row {
+  gap: 7px;
+}
+@media (max-width: 790px) {
+  #shell header,
+  #shell:has(.room) header {
+    padding: max(10px, env(safe-area-inset-top)) 14px 9px;
+    width: min(100%, 548px);
+  }
+  header nav {
+    border: 0;
+    gap: clamp(4px, 1.5vw, 9px);
+    background: none;
+  }
+  header nav .navbtn,
+  header nav .navbtn.square {
+    padding: 0;
+    width: 44px;
+    min-height: 44px;
+    border: 1px solid #ffffff42;
+    border-radius: 14px;
+    background:
+      linear-gradient(#ffffff21, #ffffff0f), color-mix(in srgb, var(--plum) 23%, var(--night, #10083a));
+    box-shadow:
+      inset 0 1px #ffffff1a,
+      0 3px 0 #07021b87;
+    -webkit-tap-highlight-color: transparent;
+  }
+  header nav .navbtn::before,
+  header .help span,
+  header [data-a='language'] > svg {
+    display: none;
+  }
+  header nav .navbtn[data-a='language'] {
+    width: 54px;
+    font-size: 14px;
+    gap: 2px;
+  }
+  header .navbtn .chev {
+    display: inline-flex;
+  }
+  header .navbtn .chev svg {
+    width: 14px;
+  }
+  .room > .roomBar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    margin-bottom: 12px;
+  }
+  .room > .roomBar .leave {
+    justify-self: start;
+    padding-inline: 4px 10px;
+  }
+  .room > .roomBar [data-a='chat'] {
+    justify-self: end;
+    padding-inline: 10px 4px;
+  }
+  .room > .roomBar .codeSmall {
+    border: 1px solid #ffffff44;
+    letter-spacing: 1.4px;
+    background: #ffffff12;
+    font-size: 18px;
+    padding-inline: 13px;
+    border-radius: 22px;
+    gap: 8px;
+  }
+  .compactHand .roundInfo {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+  .compactHand .roundInfo .small {
+    font-size: 13px;
+    line-height: 1.2;
+  }
+  .compactHand .roundInfo .small svg {
+    display: none;
+  }
+  .compactHand .eyebrow {
+    font-size: 11px;
+    padding: 2px 8px;
+  }
+  .board:has(.compactHand) .track {
+    padding-bottom: 9px;
+  }
+  .board:has(.compactHand) .track span {
+    width: 27px;
+    height: 27px;
+  }
+  .board:has(.compactHand) .track li {
+    gap: 3px;
+  }
+}
+@media (max-width: 379px) {
+  #shell header,
+  #shell:has(.room) header {
+    padding-inline: 11px;
+  }
+  header nav {
+    gap: 4px;
+  }
+  header .brand {
+    font-size: clamp(18px, 5.7vw, 22px);
+    gap: 3px;
+  }
+  header nav .navbtn[data-a='language'] {
+    width: 45px;
+    gap: 0;
+  }
+  header .brand img {
+    width: clamp(25px, 8vw, 30px);
+  }
+  .room > .roomBar .navbtn {
+    gap: 5px;
+  }
+  .room > .roomBar .codeSmall {
+    font-size: 16px;
+    letter-spacing: 1px;
+    padding-inline: 9px;
+  }
+  .compactHand .secret button {
+    padding-inline: 10px;
+    font-size: 14px;
   }
 }

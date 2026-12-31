@@ -203,7 +203,7 @@ html[data-theme]:not([data-theme='midnight']) {
 /* Reactions stay out of the way of the conversation and voting controls. */
 .quirks {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr)) clamp(32px, 10vw, 44px);
   background: var(--theme-soft);
   border-radius: 18px;
   padding: 4px;
@@ -213,6 +213,11 @@ html[data-theme]:not([data-theme='midnight']) {
   border-radius: 14px;
   font-size: clamp(20px, 6vw, 25px);
   min-height: 44px;
+}
+.quirks .quirkPager {
+  color: var(--theme-accent);
+  background: #ffffffaa;
+  border-radius: 12px;
 }
 .quirks button:is(:hover, :focus-visible) {
   background: white;
@@ -231,7 +236,13 @@ html[data-theme]:not([data-theme='midnight']) {
   justify-items: end;
   gap: 9px;
 }
-body:not(:has(.phase-discuss)) .quirkTray {
+body:has(.phase-clues) .quirkTray {
+  top: max(6px, env(safe-area-inset-top));
+  right: 50%;
+  transform: translateX(50%);
+  width: max-content;
+}
+body:not(:has(.phase-discuss, .phase-clues)) .quirkTray {
   display: none;
 }
 .quirkPop {

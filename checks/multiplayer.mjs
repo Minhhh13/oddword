@@ -97,7 +97,8 @@ try {
   for (const p of players) {
     await p.waitForSelector('.voteGrid .avatar')
     const avatar = await p.locator('.voteGrid .avatar').first().boundingBox()
-    assert.equal(avatar.width, avatar.height, 'voting avatars should be square')
+    // A moving icon's transformed box can have subpixel rounding differences in Chromium.
+    assert.ok(Math.abs(avatar.width - avatar.height) < 0.001, 'voting avatars should be square')
   }
   const hands = await Promise.all(players.map((p) => p.evaluate(() => S.secret.word[0])))
   const odd = hands.findIndex((w) => hands.filter((v) => v === w).length === 1)

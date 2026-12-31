@@ -26,16 +26,35 @@
     <script defer src="/socket.io/socket.io.js"></script>
     <link rel="stylesheet" href="/themes.css" />
     <link rel="stylesheet" href="/motion.css" />
+    <link rel="stylesheet" href="/city.css" />
     <script defer src="/extras.js"></script>
+    <link rel="stylesheet" href="/waitgame.css" />
+    <link rel="stylesheet" href="/meeting.css" />
+    <script defer src="/waitgame.js"></script>
+    <script defer src="/meeting.js"></script>
     <script defer src="/app.js"></script>
   </head>
   <body>
+    <div class="nightScene" aria-hidden="true">
+      <div class="sky"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <svg class="moon" viewBox="0 0 44 44">
+        <path d="M28 2a20 20 0 1 0 13 28A19 19 0 0 1 28 2" fill="currentColor" />
+      </svg>
+      <div class="wisps"></div>
+      <div class="meteors"><i></i><i></i></div>
+      <div class="rooftops">
+        <div class="beams"><i></i><i></i><i></i></div>
+        <div class="windows"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+    </div>
     <div id="shell">
       <header></header>
       <main>
         <div class="loading" role="status">
-          <img src="/mark.svg" alt="" /><strong>Oddword</strong
-          ><noscript>Enable JavaScript to play. Bật JavaScript để chơi.</noscript>
+          <span class="spyOrbit"><img src="/mark.svg" alt="" /></span>
+          <strong>Oddword</strong>
+          <span class="loadingDots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <noscript>Enable JavaScript to play. Bật JavaScript để chơi.</noscript>
         </div>
       </main>
     </div>

@@ -363,3 +363,80 @@ test('discussion reactions are public in one room, transient and rate limited pe
   assert.deepEqual(received, [])
   assert.deepEqual(recipient.chat, [])
 })
+
+test('only living listeners can react while a clue is in progress', async (t) => {
+  const players = await group(t, 7)
+  const [host] = players
+  await host.act('start')
+  await host.act('advance', 'reveal')
+  await phase(players, 'clues')
+  const speaker = players.find((p) => p.id === host.state.turn)
+  const listeners = players.filter((p) => p !== speaker)
+  const watcher = await (await client(t)).enter('join', { code: host.session.code, name: 'Watcher' })
+  assert.equal((await watcher.request('quirk', 'popcorn')).error, 'invalid')
+  assert.equal((await speaker.request('quirk', 'applause')).error, 'invalid')
+  const kinds = ['hype', 'popcorn', 'applause', 'dizzy', 'sweat', 'mindblown']
+  for (const [i, sender] of listeners.entries()) {
+    const kind = kinds[i]
+    const received = event(speaker, 'quirk')
+    const publicView = event(watcher, 'quirk')
+    await sender.act('quirk', kind)
+    assert.deepEqual(await received, [{ id: sender.id, kind }])
+    assert.deepEqual(await publicView, [{ id: sender.id, kind }])
+  }
+  assert.deepEqual(speaker.chat, [])
+  assert.equal(speaker.state.turn, speaker.id)
+  assert.equal(speaker.state.clues.length, 0)
+  await speaker.act('clue', { kind: 'voice' })
+  await speaker.wait((s) => s.turn !== speaker.id)
+  await speaker.act('quirk', 'hype')
+})
+
+test('tosses target other living players and share the reaction cooldown across tabs', async (t) => {
+  const players = await group(t, 7)
+  const [host] = players
+  const [outsider] = await group(t, 1)
+  const leaked = []
+  outsider.socket.on('toss', (effect) => leaked.push(effect))
+  const item = (p, kind = 'tomato') => ({ target: p.id, kind })
+  assert.equal((await host.request('toss', item(players[1]))).error, 'invalid')
+  await host.act('start')
+  await host.act('advance', 'reveal')
+  await phase(players, 'clues')
+  const speaker = players.find((p) => p.id === host.state.turn)
+  const [listener, ...rest] = players.filter((p) => p !== speaker)
+  const watcher = await (await client(t)).enter('join', { code: host.session.code, name: 'Watcher' })
+  const twin = await (await client(t)).enter('resume', speaker.session)
+  const room = [...players, watcher, twin]
+  await phase(room, 'clues')
+  assert.equal((await watcher.request('toss', item(speaker))).error, 'invalid')
+  for (const bad of [null, item(outsider), item(speaker), item(watcher), item(listener, 'unknown')])
+    assert.equal((await speaker.request('toss', bad)).error, 'invalid')
+  const broadcast = async (from, to, kind) => {
+    const receipts = room.map((p) => event(p, 'toss'))
+    await from.act('toss', { ...item(to, kind), id: outsider.id, text: 'ignore this' })
+    for (const [payload] of await Promise.all(receipts))
+      assert.deepEqual(payload, { id: from.id, target: to.id, kind })
+  }
+  await listener.act('quirk', 'popcorn')
+  assert.equal((await listener.request('toss', item(speaker))).error, 'slow')
+  const before = listener.state
+  await broadcast(speaker, listener, 'tomato')
+  assert.equal(listener.state, before)
+  assert.equal((await twin.request('toss', item(listener))).error, 'slow')
+  for (const _ of players) {
+    const active = players.find((p) => p.id === host.state.turn)
+    const turn = active.id
+    await active.act('clue', { kind: 'voice' })
+    await host.wait((s) => s.turn !== turn)
+  }
+  await phase(room, 'discuss')
+  assert.equal((await twin.request('quirk', 'eyes')).error, 'slow')
+  const kinds = ['heart', 'snowball', 'pie', 'rose', 'paper']
+  for (const [i, sender] of rest.entries()) await broadcast(sender, speaker, kinds[i])
+  await host.act('advance', 'discuss')
+  await phase(room, 'vote')
+  assert.equal((await speaker.request('toss', item(listener))).error, 'invalid')
+  assert.deepEqual(leaked, [])
+  assert.deepEqual(listener.chat, [])
+})

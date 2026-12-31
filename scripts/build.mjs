@@ -7,20 +7,20 @@ import { pairsData } from '../deck-core.js'
 const text = (path) => read(path, 'utf8')
 const inline = (path, type) => 'data:' + type + ';base64,' + read(path).toString('base64')
 const logo = inline('public/mark.svg', 'image/svg+xml')
-const css = (
-  text('public/style.css') +
-  '\n' +
-  text('public/themes.css') +
-  '\n' +
-  text('public/motion.css')
-).replace(/url\((['"]?)\/([a-z0-9.-]+)\1\)/gi, (_, quote, file) => {
-  if (file.endsWith('.webp')) return 'url(' + inline('public/' + file, 'image/webp') + ')'
-  const path =
-    file === 'lilita.woff2'
-      ? '@fontsource/lilita-one/files/lilita-one-latin-400-normal.woff2'
-      : '@fontsource-variable/' + (file.startsWith('nunito') ? 'nunito' : 'baloo-2') + '/files/' + file
-  return 'url(' + inline('node_modules/' + path, 'font/woff2') + ')'
-})
+const nightScene = text('public/index.html').match(
+  /<div class="nightScene"[\s\S]*?(?=<div id="shell">)/,
+)[0]
+const css = ['style', 'themes', 'motion', 'city', 'waitgame', 'meeting']
+  .map((name) => text('public/' + name + '.css'))
+  .join('\n')
+  .replace(/url\((['"]?)\/([a-z0-9.-]+)\1\)/gi, (_, quote, file) => {
+    if (file.endsWith('.webp')) return 'url(' + inline('public/' + file, 'image/webp') + ')'
+    const path =
+      file === 'lilita.woff2'
+        ? '@fontsource/lilita-one/files/lilita-one-latin-400-normal.woff2'
+        : '@fontsource-variable/' + (file.startsWith('nunito') ? 'nunito' : 'baloo-2') + '/files/' + file
+    return 'url(' + inline('node_modules/' + path, 'font/woff2') + ')'
+  })
 // The online entry screen only loads this decoder when a player chooses to scan.
 await build({
   entryPoints: ['jsqr'],
@@ -73,6 +73,8 @@ const code = [
   engine.outputFiles[0].text,
   text('scripts/local.js'),
   text('public/extras.js'),
+  text('public/waitgame.js'),
+  text('public/meeting.js'),
   text('public/app.js'),
 ]
   .join('\n;\n')
@@ -93,6 +95,6 @@ writeFileSync(
 <meta name="script-hash" content="${hash}">
 <title>Oddword • Pass &amp; play</title><link rel="icon" href="${logo}"><style>${css}</style></head>
 <body>${sprite.replaceAll('<symbol id="', '<symbol id="icon-').replace('<svg ', '<svg style="position:absolute;width:0;height:0" ')}
-<div id="shell"><header></header><main></main></div><dialog></dialog><div id="toast" role="status"></div>
+${nightScene}<div id="shell"><header></header><main></main></div><dialog></dialog><div id="toast" role="status"></div>
 <script>${code}</script><!--\n${licenses.replaceAll('--', '—')}\n--></body></html>`,
 )

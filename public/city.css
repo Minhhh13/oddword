@@ -1,0 +1,343 @@
+/* The fixed backdrop stays in place while room panels and the lobby change. */
+.nightScene {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  container-type: size;
+}
+.nightScene .sky {
+  position: absolute;
+}
+.nightScene .sky i {
+  background: linear-gradient(white, #ffe793);
+}
+.nightScene .sky i:nth-child(6) {
+  top: 42%;
+  left: 61%;
+  width: 16px;
+}
+.moon {
+  position: absolute;
+  width: clamp(24px, 3.2vw, 48px);
+  top: 19%;
+  right: 4.5%;
+  color: #ffe499;
+  filter: drop-shadow(0 0 13px #ffc45273);
+  transform: rotate(-12deg);
+}
+.wisps::before,
+.wisps::after {
+  content: '';
+  position: absolute;
+  top: 29%;
+  right: -3%;
+  width: clamp(150px, 19vw, 400px);
+  aspect-ratio: 6;
+  clip-path: polygon(
+    0 88%,
+    28% 68%,
+    40% 43%,
+    55% 40%,
+    65% 22%,
+    82% 7%,
+    100% 0,
+    96% 52%,
+    71% 61%,
+    53% 80%,
+    62% 64%,
+    37% 78%,
+    43% 68%
+  );
+  background: linear-gradient(165deg, var(--plum), #fff6);
+  -webkit-mask-image: linear-gradient(90deg, black 65%, transparent);
+  mask-image: linear-gradient(90deg, black 65%, transparent);
+  opacity: 0.32;
+}
+.wisps::after {
+  left: -2%;
+  top: 16%;
+  transform: scaleX(-1);
+  opacity: 0.23;
+}
+.meteors i {
+  position: absolute;
+  top: 3%;
+  right: 9%;
+  width: clamp(70px, 12vw, 190px);
+  height: 2px;
+  opacity: 0;
+  background: linear-gradient(90deg, #ffecae, transparent);
+  border-radius: 2px;
+}
+.meteors i::after {
+  position: absolute;
+  content: '';
+  left: -1px;
+  top: -1px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 0 8px 1px #ffe28d;
+}
+.meteors i + i {
+  right: 71%;
+  top: 10%;
+}
+/* Register the lamps and searchlights to the 1672 × 941 image's bottom-center cover crop. */
+.rooftops {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: max(100vw, 177.683vh);
+  width: max(100cqw, 177.683cqh);
+  aspect-ratio: 1672 / 941;
+  transform: translateX(-50%);
+}
+.beams i {
+  position: absolute;
+  top: 5%;
+  left: 18.8%;
+  margin-left: -6%;
+  width: 12%;
+  height: 62%;
+  transform-origin: 50% 100%;
+  transform: rotate(-16deg);
+  background: conic-gradient(
+    from -9deg at 50% 100%,
+    transparent,
+    #fff4cf17 3deg,
+    #fffffc32 9deg,
+    #fff4cf17 15deg,
+    transparent 18deg
+  );
+  -webkit-mask-image: linear-gradient(transparent, black);
+  mask-image: linear-gradient(transparent, black);
+}
+.beams i:nth-child(2) {
+  left: 79.7%;
+  top: 7.5%;
+  transform: rotate(12deg);
+}
+.beams i:nth-child(3) {
+  left: 44.3%;
+  top: 9%;
+  opacity: 0.62;
+}
+.windows i {
+  position: absolute;
+  width: 5%;
+  aspect-ratio: 0.75;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(closest-side, #ffe7828f, #ffae3f38 58%, transparent);
+  opacity: 0.35;
+}
+.windows i:nth-child(1) {
+  left: 5.8%;
+  top: 82.9%;
+  width: 8%;
+}
+.windows i:nth-child(2) {
+  left: 7.3%;
+  top: 50.5%;
+}
+.windows i:nth-child(3) {
+  left: 25.1%;
+  top: 82.5%;
+  width: 3%;
+}
+.windows i:nth-child(4) {
+  left: 37%;
+  top: 81.8%;
+  aspect-ratio: 1.7;
+  width: 9%;
+}
+.windows i:nth-child(5) {
+  left: 52.7%;
+  top: 89%;
+  aspect-ratio: 1.3;
+}
+.windows i:nth-child(6) {
+  left: 75.7%;
+  top: 69%;
+  width: 7%;
+}
+.windows i:nth-child(7) {
+  left: 84.8%;
+  top: 83%;
+}
+.windows i:nth-child(8) {
+  left: 96.4%;
+  top: 64%;
+  width: 7%;
+}
+@media (max-width: 1050px), (min-aspect-ratio: 21/10) {
+  .moon {
+    display: none;
+  }
+}
+@media (max-width: 790px) {
+  .nightScene .sky i:nth-child(2) {
+    width: 10px;
+    top: 14%;
+  }
+  .nightScene .sky i:nth-child(1) {
+    left: 1%;
+    top: 24%;
+  }
+  .nightScene .sky i:nth-child(4) {
+    right: 1%;
+    width: 13px;
+  }
+  .wisps::before {
+    top: 10%;
+  }
+  .beams i:nth-child(3) {
+    opacity: 0.95;
+  }
+}
+
+.loading {
+  position: fixed;
+  inset: 0;
+  gap: 11px;
+}
+.spyOrbit {
+  display: grid;
+  place-items: center;
+  width: 132px;
+  height: 132px;
+  border-radius: 50%;
+  background: #170b3f91;
+  box-shadow:
+    inset 0 0 0 4px #ffffff25,
+    0 0 42px #ffcb4126;
+  position: relative;
+}
+.spyOrbit::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 4px solid transparent;
+  border-top-color: var(--sun);
+  border-bottom-color: #ffefae;
+}
+.loading strong {
+  font-size: 40px;
+}
+.loadingDots {
+  display: flex;
+  gap: 7px;
+}
+.loadingDots i {
+  width: 8px;
+  height: 8px;
+  background: var(--sun);
+  border-radius: 50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wisps::before {
+    animation: driftWisp 24s ease-in-out infinite alternate;
+  }
+  .wisps::after {
+    animation: driftWisp 30s ease-in-out -15s infinite alternate-reverse;
+  }
+  .meteors i {
+    animation: shootingStar 14s linear -2s infinite;
+  }
+  .meteors i + i {
+    animation-delay: -9s;
+  }
+  .beams i {
+    animation: searchCity 14s ease-in-out -3s infinite alternate;
+  }
+  .beams i:nth-child(2) {
+    animation: searchCity 11s ease-in-out -2s infinite alternate-reverse;
+  }
+  .beams i:nth-child(3) {
+    animation: searchCity 9s ease-in-out -6s infinite alternate;
+  }
+  .windows i {
+    animation: warmLights 6s ease-in-out infinite alternate;
+  }
+  .windows i:nth-child(even) {
+    animation-delay: -6s;
+  }
+  .windows i:nth-child(3n) {
+    animation-duration: 4s;
+  }
+  .spyOrbit::before {
+    animation: spinHat 1.7s linear infinite;
+  }
+  .spyOrbit img {
+    animation: spyPeek 1.9s ease-in-out infinite;
+  }
+  .loadingDots i {
+    animation: spyPeek 1.2s ease-in-out infinite;
+  }
+  .loadingDots i:nth-child(2) {
+    animation-delay: 0.12s;
+  }
+  .loadingDots i:nth-child(3) {
+    animation-delay: 0.24s;
+  }
+  @keyframes warmLights {
+    0%,
+    18% {
+      opacity: 0.04;
+    }
+    82%,
+    100% {
+      opacity: 0.92;
+    }
+  }
+  @keyframes searchCity {
+    from {
+      transform: rotate(-29deg);
+    }
+    to {
+      transform: rotate(28deg);
+    }
+  }
+  @keyframes driftWisp {
+    from {
+      translate: -20% 0;
+    }
+    to {
+      translate: 18% -6px;
+    }
+  }
+  @keyframes shootingStar {
+    0% {
+      opacity: 0;
+      transform: rotate(-28deg) translateX(120%);
+    }
+    2%,
+    6% {
+      opacity: 0.94;
+    }
+    9%,
+    100% {
+      opacity: 0;
+      transform: rotate(-28deg) translateX(-155%);
+    }
+  }
+  @keyframes spinHat {
+    to {
+      transform: rotate(1turn);
+    }
+  }
+  @keyframes spyPeek {
+    0%,
+    68%,
+    100% {
+      transform: none;
+    }
+    34% {
+      transform: translateY(-5px) rotate(-6deg);
+    }
+  }
+}

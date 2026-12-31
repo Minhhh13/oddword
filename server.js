@@ -19,7 +19,21 @@ const io = new Server(server, {
   },
 })
 const rooms = new Map()
-const quirks = new Set(['eyes', 'laugh', 'shush', 'shock', 'think', 'bluff'])
+const tosses = new Set(['tomato', 'heart', 'snowball', 'pie', 'rose', 'paper'])
+const quirks = new Set([
+  'eyes',
+  'laugh',
+  'shush',
+  'shock',
+  'think',
+  'bluff',
+  'hype',
+  'popcorn',
+  'applause',
+  'dizzy',
+  'sweat',
+  'mindblown',
+])
 const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 const newCode = () => Array.from({ length: 5 }, () => alphabet[randomInt(alphabet.length)]).join('')
 app.use((_req, res, next) => {
@@ -153,13 +167,21 @@ io.on('connection', (socket) => {
       }
       check(p.socket?.has(socket) && rooms.get(room.code) === room)
       if (action === 'leave') drop(room, p, 'left')
-      else if (action === 'quirk') {
-        check(room.phase === 'discuss' && p.alive && quirks.has(d))
+      else if (action === 'quirk' || action === 'toss') {
+        check(p.alive && (room.phase === 'clues' || room.phase === 'discuss'))
+        let payload
+        if (action === 'toss') {
+          const target = room.player(d?.target)
+          check(target?.alive && target !== p && tosses.has(d.kind))
+          payload = { id: p.id, target: target.id, kind: d.kind }
+        } else {
+          check((room.phase !== 'clues' || room.turn !== p.id) && quirks.has(d))
+          payload = { id: p.id, kind: d }
+        }
         check(now >= (p.nextQuirk ?? 0), 'slow')
         p.nextQuirk = now + 1500
         // The roster already holds each player's public name and avatar.
-        for (const q of room.online)
-          for (const peer of q.socket) peer.emit('quirk', { id: p.id, kind: d })
+        for (const q of room.online) for (const peer of q.socket) peer.emit(action, payload)
       } else if (action === 'kick') {
         check(room.host === p.id && d !== p.id && room.player(d), 'host')
         drop(room, room.player(d), 'removed')
