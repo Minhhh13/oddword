@@ -1849,6 +1849,28 @@ body:has(.room) {
 .settings .starter {
   margin-bottom: 6px;
 }
+.defaultControls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0 16px;
+  margin: -8px 0 -10px;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--theme-accent);
+}
+.settings .defaultControls button {
+  min-height: 42px;
+}
+.defaultControls .row {
+  gap: 6px;
+}
+.defaultControls [data-a='clearDefaults'] {
+  color: var(--muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .roleOption:hover,
 .voteGrid .choice:hover {
   border-color: #8e69d7;

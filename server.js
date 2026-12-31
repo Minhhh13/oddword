@@ -132,6 +132,7 @@ io.on('connection', (socket) => {
           let code = newCode()
           while (rooms.has(code)) code = newCode()
           room = new Room(code)
+          room.applyDefaults(d.defaults)
         } else room = rooms.get(d.code)
         check(room, 'missing')
         if (action === 'resume') {

@@ -605,6 +605,43 @@ test('A voted-out jester wins alone for three points', () => {
   assert.equal(r.winner, 'jester')
   for (const p of r.players) assert.equal(p.score, p === jester ? 3 : 0)
 })
+test('Voting out the last spy immediately beats a surviving Ghost without a guess', () => {
+  const r = game(5, { blank: true, mayor: true, detective: true, jester: true })
+  const ghost = role(r, 'blank')
+  vote(r)
+  eject(r, role(r, 'spy'))
+  assert.equal(r.phase, 'end')
+  assert.equal(r.winner, 'civil')
+  assert.equal(ghost.alive, true)
+  assert.equal(r.view(ghost).guesser, null)
+  assert.equal(r.deadline, 0)
+  assert.throws(() => r.act(ghost, 'guess', r.words.common[0]), /invalid/)
+  for (const p of r.players) assert.equal(p.score, ['mayor', 'detective'].includes(p.role) ? 1 : 0)
+})
+test('A surviving Ghost and one remaining spy keep the game going until the final spy is voted out', () => {
+  const r = game(7, { spies: 2, blank: true })
+  vote(r)
+  eject(r, role(r, 'spy'))
+  assert.equal(r.phase, 'recap')
+  assert.equal(r.winner, null)
+  vote(r)
+  eject(r, role(r, 'spy'))
+  assert.equal(r.phase, 'end')
+  assert.equal(r.winner, 'civil')
+  assert.equal(r.history.length, 2)
+  for (const p of r.players) assert.equal(p.score, p.role === 'civil' ? 1 : 0)
+})
+test('A Jester does not give the civilians a majority over the Ghost', () => {
+  const r = game(5, { blank: true, jester: true })
+  const [first, last] = r.players.filter((p) => p.role === 'civil')
+  first.alive = false
+  role(r, 'spy').alive = false
+  assert.equal(r.win(), false)
+  assert.equal(r.winner, null)
+  r.remove(role(r, 'jester'))
+  assert.equal(last.alive, true)
+  assert.equal(r.winner, 'spy')
+})
 test('An eliminated Ghost wins alone with either language, including a close spelling', () => {
   for (const answer of ['RED BEAN!', 'dau do', 'red bena']) {
     const r = game(5, { blank: true })

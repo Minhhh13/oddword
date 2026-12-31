@@ -246,16 +246,16 @@ const roleNames = {
 }
 const roleDesc = {
   civil: [
-    'Share the majority word. Find all spies and the Ghost before they reach half the survivors.',
-    'Cùng từ với số đông. Loại hết gián điệp và Bóng ma trước khi phe đó chiếm một nửa số người còn lại.',
+    'Vote out every spy. If your team outnumbers the surviving Ghost (Mr. White), you win immediately.',
+    'Loại hết gián điệp. Nếu phe dân đông hơn Bóng ma (Mr. White) còn sống, phe dân thắng ngay.',
   ],
   spy: [
     'Get a similar word. Blend in and survive with the Ghost until your team reaches half.',
     'Nhận một từ tương tự. Trà trộn cùng Bóng ma đến khi phe bạn chiếm ít nhất một nửa.',
   ],
   blank: [
-    'No word. Bluff with the spies. If voted out, guess the civilian word in either language to win alone. Close spellings and some synonyms count.',
-    'Không có từ. Cùng phe gián điệp. Nếu bị loại, đoán đúng từ của dân bằng một trong hai ngôn ngữ để thắng một mình.',
+    'Mr. White gets no word. If voted out, guess the civilian word in either language to win alone. Close spellings and some synonyms count. If the last spy is out and civilians outnumber you, you lose without a guess.',
+    'Mr. White không có từ. Nếu bị bầu loại, bạn có thể đoán từ của dân bằng tiếng Anh hoặc tiếng Việt để thắng một mình. Nếu gián điệp cuối cùng bị loại và phe dân đông hơn, bạn thua ngay và không được đoán.',
   ],
   jester: [
     'Get the civilian word. Trick everyone into voting you out to win alone.',
@@ -578,6 +578,58 @@ const settingLabels = {
   reveal: ['Reveal eliminated roles', 'Hiện vai người bị loại'],
   autoReveal: ['Auto-reveal roles at game end', 'Tự động hiện vai khi hết ván'],
 }
+const defaultsKey = 'oddword.gameDefaults.v1'
+function readGameDefaults() {
+  try {
+    const saved = preferences.getItem(defaultsKey)
+    if (saved && saved.length < 2048) return JSON.parse(saved)
+  } catch {}
+  return null
+}
+function defaultControls() {
+  const saved = readGameDefaults()
+  const matches =
+    saved &&
+    Object.keys(S.options).every((key) => JSON.stringify(saved[key]) === JSON.stringify(S.options[key]))
+  const save = matches
+    ? `<span class="row">${icon('bookmark-check', 18)}${t('Saved as default', 'Đã lưu mặc định')}</span>`
+    : button('saveDefaults', icon('bookmark', 17) + t('Save as default', 'Lưu làm mặc định'), 'textLink')
+  const clear = saved
+    ? button(
+        'clearDefaults',
+        t('Clear', 'Xóa'),
+        'textLink',
+        '',
+        tip(t('Clear saved defaults', 'Xóa cài đặt mặc định đã lưu')),
+      )
+    : ''
+  return save + clear
+}
+function updateDefaultControls() {
+  const row = $('.defaultControls')
+  if (row) row.innerHTML = defaultControls()
+}
+window.addEventListener('storage', (event) => {
+  if (event.key === defaultsKey || event.key === null) updateDefaultControls()
+})
+function storeGameDefaults(clear) {
+  if (!host || S?.phase !== 'lobby') return
+  try {
+    if (clear) preferences.removeItem(defaultsKey)
+    else preferences.setItem(defaultsKey, JSON.stringify(S.options))
+  } catch {
+    return toast(t('This browser blocked saving settings.', 'Trình duyệt không cho phép lưu cài đặt.'))
+  }
+  updateDefaultControls()
+  toast(
+    clear
+      ? t(
+          'Defaults cleared. This room stays the same.',
+          'Đã xóa mặc định. Phòng này vẫn giữ cài đặt cũ.',
+        )
+      : t('Saved for new games in this browser.', 'Đã lưu cho các phòng mới trên trình duyệt này.'),
+  )
+}
 function settings() {
   const o = S.options,
     n = S.players.filter((p) => p.online).length,
@@ -651,6 +703,7 @@ function settings() {
  ${revealOptions}
  <div class="stack starter">${n >= 3 && invalid ? `<p class="small center">${t('Add players or reduce spies and special roles.', 'Thêm người chơi hoặc giảm gián điệp và vai đặc biệt.')}</p>` : ''}
  ${button('start', n < 3 ? icon('users-round', 19) + t('Waiting for ' + (3 - n) + ' more player' + (n === 2 ? '' : 's'), 'Cần thêm ' + (3 - n) + ' người chơi') : icon('play') + t('Start game', 'Bắt đầu'), 'btn sun full', '', block ? 'disabled' : '')}</div>
+ <div class="defaultControls" aria-live="polite">${defaultControls()}</div>
   </section>`
 }
 function room() {
@@ -942,7 +995,12 @@ function enter(action) {
   }
   if (!pending && socket.connected) {
     pending = true
-    doAction(action, { name: nickname, avatar, code })
+    doAction(action, {
+      name: nickname,
+      avatar,
+      code,
+      ...(action === 'create' && { defaults: readGameDefaults() }),
+    })
   } else if (!socket.connected) error('offline')
 }
 function setOption(key, value) {
@@ -1083,6 +1141,9 @@ async function act(a, v, b) {
         t('Role guide', 'Các vai trò'),
         `<div class="stack">${Object.keys(roleNames).map(roleInfo).join('')}</div>`,
       )
+    case 'saveDefaults':
+    case 'clearDefaults':
+      return storeGameDefaults(a === 'clearDefaults')
     case 'toggle':
       if (v === 'hideCategories')
         toast(
@@ -1347,5 +1408,6 @@ if (!shared) {
   socket.connect()
 } else {
   categories = shared.categories
+  table.applyDefaults(readGameDefaults())
   render()
 }

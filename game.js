@@ -117,6 +117,15 @@ export class Room {
     } else if (this.phase === 'reveal' && this.alive.every((q) => q.ready)) this.roundStart()
     else if (this.phase === 'discuss' && this.alive.every((q) => q.ready)) this.beginVote()
   }
+  applyDefaults(opts) {
+    if (!opts) return
+    // Stale settings, e.g. a removed category, must not block room creation.
+    try {
+      this.settings(opts)
+    } catch (error) {
+      if (error.message !== 'invalid') throw error
+    }
+  }
   settings(opts) {
     check(this.phase === 'lobby' && opts && typeof opts === 'object')
     const { spies, timer, cats } = opts
@@ -264,10 +273,12 @@ export class Room {
   }
   win() {
     const alive = this.alive,
-      spies = alive.filter((p) => side(p.role) === 'spy').length
+      spies = alive.filter((p) => p.role === 'spy').length,
+      ghosts = alive.filter((p) => p.role === 'blank').length,
+      civilians = alive.filter((p) => side(p.role) === 'civil').length
     if (!alive.length) this.end('draw')
-    else if (!spies) this.end('civil')
-    else if (spies * 2 >= alive.length) this.end('spy')
+    else if (!spies && (!ghosts || civilians > ghosts)) this.end('civil')
+    else if ((spies + ghosts) * 2 >= alive.length) this.end('spy')
     else return false
     return true
   }

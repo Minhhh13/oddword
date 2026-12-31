@@ -120,7 +120,7 @@ function renderShared() {
   if (phase === 'discuss')
     p = table.options.detective ? table.alive.find((q) => !checked.has(q.id)) : null
   localPlayer = p?.id
-  S = table.view(p || table.players[0] || {})
+  S = table.view(p || table.players[0] || { id: table.host })
   me = player(localPlayer)
   host = true
   document.documentElement.lang = lang ? 'vi' : 'en'
