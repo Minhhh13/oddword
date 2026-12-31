@@ -207,6 +207,33 @@ nav,
   white-space: nowrap;
   font-size: 15px;
 }
+nav {
+  gap: 0;
+  background: #ffffff10;
+  border: 1px solid #ffffff30;
+  border-radius: 15px;
+}
+nav .navbtn,
+.roomBar .navbtn {
+  box-shadow: none;
+  background: transparent;
+  backdrop-filter: none;
+}
+nav .navbtn:hover,
+.roomBar .navbtn:hover {
+  background: #ffffff18;
+}
+nav .navbtn + .navbtn {
+  position: relative;
+}
+nav .navbtn + .navbtn::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  height: 18px;
+  width: 1px;
+  background: #ffffff36;
+}
 .square {
   width: 44px;
   padding: 0;
@@ -908,9 +935,6 @@ dialog::backdrop {
   .brand img {
     width: 37px;
   }
-  nav {
-    gap: 7px;
-  }
   .navbtn {
     min-height: 42px;
     padding: 0 10px;
@@ -1169,8 +1193,8 @@ dialog::backdrop {
   gap: 9px;
   padding: 9px 10px;
   border-radius: 13px;
-  background: #fffcf6;
-  border: 2px solid #ddcfbe;
+  background: #fffdf8;
+  border: 1px solid #d7c9b9;
   text-align: left;
   font-size: 15px;
 }
@@ -1555,6 +1579,21 @@ body:has(.room) {
 #shell:has(.room) header {
   padding-block: 17px;
 }
+.room .panel:not(.invite) {
+  border-width: 2px;
+  box-shadow:
+    0 4px #10091e,
+    0 12px 26px #0802183d;
+}
+.room .person {
+  padding-block: 10px;
+}
+.room .roster {
+  gap: 10px;
+}
+.room .roster .person:last-child {
+  padding-bottom: 2px;
+}
 
 .roomBar {
   gap: 8px;
@@ -1632,34 +1671,27 @@ body:has(.room) {
 .person.highlight small {
   color: inherit;
 }
-.presence {
-  font-size: 14px;
-  color: #20705f;
-  font-weight: 800;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
+.portrait {
+  position: relative;
+  flex: none;
 }
-.presence:before {
-  content: '';
-  width: 8px;
-  height: 8px;
+.presence {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  border: 2px solid var(--paper);
+  width: 13px;
+  height: 13px;
   border-radius: 50%;
-  background: #27b896;
+  background: #18b38a;
 }
 .dots {
   min-height: 42px;
   min-width: 34px;
-  background: #ede5d958;
   border-radius: 10px;
 }
-.emptySeat {
-  border: 2px dashed #bbaacc;
-  background: #f9f4ff98;
-  min-height: 56px;
-  color: #6630b5;
-  border-radius: 15px;
-  font-size: 16px;
+.dots:hover {
+  background: #ede5d9;
 }
 .selectWrap {
   position: relative;
@@ -1676,10 +1708,15 @@ body:has(.room) {
   appearance: none;
   padding: 0 32px 0 12px;
   cursor: pointer;
+  border: 1px solid #c5b7ae;
+  box-shadow: none;
+  border-radius: 12px;
 }
 .settings .choice {
   color: #4f299c;
-  min-height: 52px;
+  min-height: 50px;
+  background: #f2ecff;
+  border: 1px solid #b198e9;
 }
 .guestRole {
   font-weight: 900;
@@ -1687,19 +1724,51 @@ body:has(.room) {
   gap: 6px;
 }
 
+.roleHeading {
+  margin-bottom: -7px;
+}
+.revealOptions {
+  border-block: 1px solid var(--line);
+}
+.revealOptions summary {
+  display: flex;
+  align-items: center;
+  list-style: none;
+  gap: 9px;
+  min-height: 50px;
+  font-size: 15px;
+  color: var(--ink);
+}
+.revealOptions summary::-webkit-details-marker {
+  display: none;
+}
+.revealOptions summary svg {
+  color: #6539c6;
+}
+.revealOptions summary small {
+  font-size: 14px;
+  font-weight: 800;
+}
+.revealOptions[open] summary svg:last-child {
+  transform: rotate(180deg);
+}
 .switches {
   display: flex;
   flex-direction: column;
-  padding-top: 9px;
-  border-top: 2px dashed #dccfc4;
+  padding-bottom: 9px;
 }
-.toggle {
-  min-height: 39px;
+.switches > * {
+  min-height: 44px;
+  font-weight: 800;
+}
+.switches > div {
+  min-height: 33px;
 }
 .settings .starter button:disabled {
+  font-size: 17px;
   background: #e5dfd8;
   border-color: #a79c99;
-  color: #746c6f;
+  color: #63595e;
   box-shadow: 0 3px #a79c99;
 }
 
@@ -1839,6 +1908,12 @@ summary {
   .game > .stack {
     gap: 18px;
   }
+  .game > .stack:has(.phase-end) {
+    display: contents;
+  }
+  .game:has(.phase-end) .history {
+    order: 2;
+  }
 }
 @media (max-width: 380px) {
   .brand {
@@ -1888,10 +1963,6 @@ summary {
     gap: 5px;
     font-size: 16px;
     letter-spacing: 1px;
-  }
-  .roster .presence {
-    font-size: 0;
-    gap: 0;
   }
   .room .row {
     gap: 7px;
@@ -2144,7 +2215,37 @@ summary {
   color: var(--ink);
 }
 .award {
+  font-weight: 900;
+  color: #25665d;
+  background: none;
+}
+.award.spy,
+.award.blank {
+  color: #ac354a;
+}
+.award.jester {
+  color: #6e3acc;
+}
+.gain {
+  color: #187460;
   font-size: 15px;
+}
+.resultActions {
+  gap: 9px;
+}
+.phase-end .summary {
+  padding: 0;
+  gap: 9px;
+  background: none;
+}
+.phase-end .summary h3 {
+  font:
+    900 16px/1.35 nunito,
+    sans-serif;
+  letter-spacing: 0;
+}
+.phase-end .summary .actions {
+  gap: 7px;
 }
 @media (max-width: 1020px) {
   .track li {
@@ -2183,6 +2284,9 @@ summary {
   }
   .room .award {
     font-size: 14px;
+  }
+  .roster .dots {
+    margin-right: -6px;
   }
   .timeBar {
     margin-top: -8px;

@@ -140,12 +140,14 @@ test('room membership, private chat, host handover and removal', async (t) => {
   await host.wait((s) => s.host === s.me && s.players.length === 1)
 })
 
-test('private bilingual deal survives disconnection and replacement, spectators see no secrets', async (t) => {
+test('private bilingual deal survives reconnection and only the host can reveal roles to the room', async (t) => {
   const players = await group(t, 4)
   const [host, guest] = players
+  assert.equal(host.state.options.autoReveal, false)
   await host.act('settings', { ...host.state.options, cats: [0], timer: 0 })
   await host.act('start')
   await phase(players, 'reveal')
+  assert.equal((await host.request('revealRoles')).error, 'invalid')
   for (const { state } of players) {
     assert.equal(state.cat, 0)
     assert.equal(state.secret.role, null)
@@ -199,21 +201,43 @@ test('private bilingual deal survives disconnection and replacement, spectators 
   assert.equal((await voters[0].request('vote', spy.id)).error, 'invalid')
   await players.find((p) => p.id === spy.id).act('vote', voters[0].id)
   await Promise.all(voters.slice(1).map((p) => p.act('vote', spy.id)))
-  await phase([...players, watcher], 'end')
+  const room = [...players, watcher]
+  await phase(room, 'end')
   assert.equal(watcher.state.winner, 'civil')
   assert.deepEqual(watcher.state.words.odd, spy.state.secret.word)
-  assert.equal(watcher.state.players.find((p) => p.id === spy.id).role, 'spy')
+  for (const { state } of room) {
+    assert.equal(state.rolesRevealed, false)
+    for (const p of state.players) {
+      assert.ok(!('role' in p) && !('points' in p))
+      assert.equal(p.score, 0)
+    }
+  }
+  assert.equal((await players[1].request('revealRoles')).error, 'host')
+  assert.equal((await watcher.request('revealRoles')).error, 'host')
+  await host.act('revealRoles')
+  await Promise.all(room.map((p) => p.wait((s) => s.rolesRevealed)))
+  for (const { state } of room) {
+    assert.equal(state.players.find((p) => p.id === spy.id).role, 'spy')
+    assert.equal(state.players.find((p) => p.id === voters[0].id).points, 1)
+    assert.equal(state.players.filter((p) => p.role).length, players.length)
+  }
   assert.equal(voters[0].state.players.find((p) => p.id === voters[0].id).score, 1)
   await host.act('reset')
-  await phase([...players, watcher], 'lobby')
+  await phase(room, 'lobby')
   assert.equal(watcher.state.words, undefined)
   assert.equal(host.state.secret, undefined)
 })
 
-test('detective scan stays private and only the eliminated blank can guess', async (t) => {
+test('private detective scan, exclusive blank guess and automatic role reveal on win', async (t) => {
   const players = await group(t, 6)
   const [host] = players
-  await host.act('settings', { ...host.state.options, blank: true, detective: true, aware: true })
+  await host.act('settings', {
+    ...host.state.options,
+    blank: true,
+    detective: true,
+    aware: true,
+    autoReveal: true,
+  })
   await host.act('start')
   await phase(players, 'reveal')
   const byRole = (role) => players.find((p) => p.state.secret.role === role)
@@ -238,9 +262,14 @@ test('detective scan stays private and only the eliminated blank can guess', asy
   for (const p of players.filter((p) => p !== detective)) assert.equal(p.state.secret.scan, null)
   await Promise.all(players.map((p) => p.act('vote', p === blank ? spy.id : blank.id)))
   await phase(players, 'guess')
+  assert.ok(host.state.players.every((p) => !('role' in p)))
   assert.equal((await spy.request('guess', 'secret')).error, 'invalid')
   await blank.act('guess', detective.state.secret.word[1])
   await phase(players, 'end')
   assert.equal(host.state.winner, 'blank')
-  assert.equal(host.state.players.find((p) => p.id === blank.id).points, 3)
+  for (const { state } of players) {
+    assert.equal(state.rolesRevealed, true)
+    assert.equal(state.players.find((p) => p.id === blank.id).points, 3)
+    assert.equal(state.players.find((p) => p.id === detective.id).role, 'detective')
+  }
 })

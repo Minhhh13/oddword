@@ -190,7 +190,7 @@ function render() {
   if (focus && $('#' + focus.id)) {
     const el = $('#' + focus.id)
     el.focus({ preventScroll: true })
-    el.setSelectionRange(focus.pos, focus.pos)
+    if (focus.pos != null) el.setSelectionRange(focus.pos, focus.pos)
   }
   tick()
 }
@@ -277,8 +277,8 @@ function rules() {
    [
      t('Win the game', 'Giành chiến thắng'),
      t(
-       'Everyone on the winning team earns 1 point, even eliminated teammates. Solo wins earn 3 points. Scores carry over until the room resets them.',
-       'Mỗi người phe thắng được 1 điểm, kể cả khi đã bị loại. Thắng một mình được 3 điểm. Điểm được giữ qua các ván đến khi chủ phòng đặt lại.',
+       'Each winning teammate earns 1 point, even if voted out. Solo wins earn 3. The host can reveal everyone’s roles at the end or set them to appear automatically.',
+       'Mỗi người phe thắng được 1 điểm, kể cả khi đã bị loại. Thắng một mình được 3 điểm. Chủ phòng có thể bật tự động hiện vai hoặc tự mở vai của mọi người khi hết ván.',
      ),
    ],
  ]
@@ -395,10 +395,18 @@ function invite() {
 const player = (id) => S.players.find((p) => p.id === id)
 const isPlaying = () => S && !['lobby', 'end'].includes(S.phase)
 function roster() {
+  const shown = S.rolesRevealed
+  const players = shown ? [...S.players].sort((a, b) => (b.points || 0) - (a.points || 0)) : S.players
+  const showScores = shown || (S.phase !== 'end' && players.some((p) => p.score))
+  const heading = shown
+    ? icon('venetian-mask') + t('Roles & scores', 'Vai trò và điểm')
+    : icon('users-round') +
+      t('Players', 'Người chơi') +
+      `<small class="capacity">${players.filter((p) => p.online).length}/20</small>`
   return `<section id="roster" class="panel stack roster">
- <div class="between"><h3 class="row">${icon('users-round')}${t('Players', 'Người chơi')} <small class="capacity">${S.players.filter((p) => p.online).length}/20</small></h3>
+ <div class="between"><h3 class="row" aria-live="polite">${heading}</h3>
  ${host && S.phase === 'lobby' && S.players.some((p) => p.score) ? button('clear', t('Reset scores', 'Xóa điểm'), 'textLink') : ''}</div>
- <div class="people">${S.players
+ <div class="people">${players
    .map((p) => {
      const inactive = !p.online || (isPlaying() && !p.alive)
      const status = !p.online
@@ -411,16 +419,19 @@ function roster() {
              ? t('Giving a clue', 'Đang gợi ý')
              : S.phase === 'vote' && p.voted
                ? t('Voted', 'Đã bầu')
-               : p.ready
+               : p.ready && isPlaying()
                  ? t('Ready', 'Sẵn sàng')
                  : ''
-     return `<div class="person row ${inactive ? 'inactive' : ''} ${S.turn === p.id ? 'highlight' : ''}">${face(p.avatar, 44)}
- <div class="grow"><div class="name">${esc(p.name)} ${p.id === S.me ? `<small>${t('(you)', '(bạn)')}</small>` : ''}${p.id === S.host ? icon('crown', 17) : ''}</div>${status ? `<small>${status}</small>` : ''}</div>
- ${p.score || S.game ? `<span class="points">${icon('star', 15)} ${p.score}</span>` : !status ? `<span class="presence">${t('Online', 'Đang online')}</span>` : ''}
- ${host && p.id !== S.me ? button('manage', icon('ellipsis-vertical', 19), 'dots', p.id, tip(t('Manage', 'Quản lý') + ' ' + p.name)) : ''}</div>`
+     const role = shown && p.role ? `<small class="award ${p.role}">${roleName(p.role)}</small>` : ''
+     const online = !shared && p.online && !inactive
+     return `<div class="person row ${inactive ? 'inactive' : ''} ${S.turn === p.id ? 'highlight' : ''}">
+ <span class="portrait">${face(p.avatar, 42)}${online ? `<span class="presence" role="img" ${tip(t('Online', 'Trực tuyến'))}></span>` : ''}</span>
+ <div class="grow"><div class="name">${esc(p.name)} ${!shared && p.id === S.me ? `<small>${t('(you)', '(bạn)')}</small>` : ''}${!shared && p.id === S.host ? icon('crown', 17) : ''}</div>${role}${status ? ` <small>${status}</small>` : ''}</div>
+ ${p.points ? `<b class="gain">+${p.points}</b>` : ''}
+ ${showScores ? `<span class="points">${icon('star', 15)} ${p.score}</span>` : ''}
+ ${!shared && host && p.id !== S.me ? button('manage', icon('ellipsis-vertical', 19), 'dots', p.id, tip(t('Manage', 'Quản lý') + ' ' + p.name)) : ''}</div>`
    })
    .join('')}</div>
- ${S.phase === 'lobby' && S.players.length < 3 ? button('invite', icon('plus', 18, 3) + t('Invite a friend', 'Mời thêm bạn'), 'emptySeat') : ''}
  </section>`
 }
 const settingLabels = {
@@ -428,6 +439,7 @@ const settingLabels = {
   timer: ['Clue timer', 'Thời gian gợi ý'],
   aware: ['Show team on deal', 'Cho biết phe khi chia từ'],
   reveal: ['Reveal eliminated roles', 'Hiện vai người bị loại'],
+  autoReveal: ['Auto-reveal roles at game end', 'Tự động hiện vai khi hết ván'],
 }
 function settings() {
   const o = S.options,
@@ -446,8 +458,24 @@ function settings() {
       `<span class="grow">${t(...settingLabels[key])}</span><span class="switch"></span>`,
       'toggle',
       key,
-      `role="switch" aria-checked="${o[key]}" ${!host ? 'disabled' : ''}`,
+      `id="toggle-${key}" role="switch" aria-checked="${o[key]}"`,
     )
+  const mode =
+    o.aware || o.reveal
+      ? t('Custom', 'Tùy chỉnh')
+      : o.autoReveal
+        ? t('Auto at end', 'Tự động cuối ván')
+        : t('Manual', 'Thủ công')
+  const revealOptions = `<details class="revealOptions" ${$('.revealOptions')?.open ? 'open' : ''}>
+ <summary>${icon('eye', 19)}<span class="grow">${t('Role reveals', 'Hiện vai trò')}</span><small>${mode}</small>${icon('chevron-down', 17)}</summary>
+ <div class="switches">${['aware', 'reveal', 'autoReveal']
+   .map((key) =>
+     host
+       ? toggle(key)
+       : `<div class="between small"><span>${t(...settingLabels[key])}</span><b>${o[key] ? t('On', 'Bật') : t('Off', 'Tắt')}</b></div>`,
+   )
+   .join('')}</div>
+ </details>`
   const cats =
     o.cats.length === 1
       ? categories[o.cats[0]]?.name[lang]
@@ -470,17 +498,17 @@ function settings() {
    .map((r) => `<span class="row guestRole">${face(rolePortrait[r], 29)} ${roleName(r)}</span>`)
    .join('')}
  ${button('roles', icon('circle-question-mark', 17) + t('Role guide', 'Xem vai trò'), 'textLink')}</div>
- <p class="small">${o.aware ? t('Teams shown', 'Hiện phe') : t('Teams hidden', 'Ẩn phe')} · ${o.reveal ? t('Roles revealed on exit', 'Hiện vai khi bị loại') : t('Roles hidden on exit', 'Ẩn vai khi bị loại')}</p>
+ ${revealOptions}
  </section>`
   return `<section class="panel settings stack">
  <h2 class="row">${icon('settings-2', 25)}${t('Game settings', 'Cài đặt ván chơi')}</h2>
  ${categoryButton}
  <div class="row">${select('spies', [0, 1, 2, 3, 4, 5, 6])}${select('timer', [0, 20, 40, 60, 90, 120])}</div>
- <div class="between"><b>${t('Special roles', 'Vai đặc biệt')}</b>${button('roles', icon('circle-question-mark', 16) + t('Role guide', 'Xem vai trò'), 'textLink')}</div>
+ <div class="between roleHeading"><b>${t('Special roles', 'Vai đặc biệt')}</b>${button('roles', icon('circle-question-mark', 16) + t('Role guide', 'Xem vai trò'), 'textLink')}</div>
  <div class="roleGrid">${special.map((r) => button('toggle', face(rolePortrait[r], 33) + `<span class="grow">${roleName(r)}</span><span class="checkbox">${o[r] ? icon('check', 14, 3) : ''}</span>`, 'roleOption ' + (o[r] ? 'on' : ''), r, `aria-pressed="${o[r]}" ${!host ? 'disabled' : ''}`)).join('')}</div>
- <div class="switches">${toggle('aware')}${toggle('reveal')}</div>
- <div class="stack starter">${block ? `<p class="small center">${n < 3 ? t('Waiting for ' + (3 - n) + ' more player' + (n === 2 ? '' : 's'), 'Cần thêm ' + (3 - n) + ' người chơi') : t('Add players or reduce spies and special roles.', 'Thêm người chơi hoặc giảm gián điệp và vai đặc biệt.')}</p>` : ''}
- ${button('start', icon('play') + t('Start game', 'Bắt đầu'), 'btn sun full', '', block ? 'disabled' : '')}</div>
+ ${revealOptions}
+ <div class="stack starter">${n >= 3 && invalid ? `<p class="small center">${t('Add players or reduce spies and special roles.', 'Thêm người chơi hoặc giảm gián điệp và vai đặc biệt.')}</p>` : ''}
+ ${button('start', n < 3 ? icon('users-round', 19) + t('Waiting for ' + (3 - n) + ' more player' + (n === 2 ? '' : 's'), 'Cần thêm ' + (3 - n) + ' người chơi') : icon('play') + t('Start game', 'Bắt đầu'), 'btn sun full', '', block ? 'disabled' : '')}</div>
   </section>`
 }
 function room() {
@@ -554,7 +582,7 @@ function board() {
   const cat = categories[S.cat]?.name[lang] || ''
   return `${phaseTrack()}<div class="between roundInfo"><span class="eyebrow">${S.round ? t('Round ', 'Vòng ') + S.round : t('Game ', 'Ván ') + S.game}</span><span class="small row">${icon('layers', 16)} ${esc(cat)}</span></div>
  ${!S.secret ? `<p class="note">${t('Watching this game. You’ll play next game.', 'Bạn đang xem và sẽ chơi ở ván sau.')}</p>` : secret()}
- ${!me.alive && S.secret && S.guesser !== S.me ? `<p class="small">${t('You’re out. Stay to watch the reveal!', 'Bạn đã bị loại. Hãy ở lại xem kết quả!')}</p>` : ''}
+ ${!me.alive && S.secret && S.guesser !== S.me ? `<p class="small">${t('You’re out. Stay for the results!', 'Bạn đã bị loại. Hãy ở lại xem kết quả!')}</p>` : ''}
  ${phaseView()}`
 }
 function phaseView() {
@@ -614,6 +642,10 @@ function resultLine() {
  <div class="actions">${h.totals.map((v) => `<span class="chip">${esc(v.name)} · ${v.count}</span>`).join('')}</div>
  ${S.guess ? `<p class="small">${t('Ghost’s guess', 'Bóng ma đoán')} · ${esc(S.guess)}</p>` : ''}</div>`
 }
+function showAwards() {
+  $('.people').scrollTop = 0
+  $('#roster').scrollIntoView({ block: 'nearest' })
+}
 function results() {
   const winners = {
     civil: t('Civilians win!', 'Dân thường thắng!'),
@@ -622,26 +654,30 @@ function results() {
     blank: t('Ghost wins!', 'Bóng ma thắng!'),
     draw: t('Draw', 'Hòa'),
   }
-  return `<div class="victory center">${rays}<div>${icon('trophy', 38)}<h2>${winners[S.winner]}</h2></div>${rays}</div>
- <div class="revealGrid">${['common', 'odd'].map((k, i) => `<div><small>${face(i ? 0 : 1, 32)} ${roleName(i ? 'spy' : 'civil')}</small><h3>${pair(S.words[k])}</h3></div>`).join('')}</div>
+  const controls = host
+    ? (S.rolesRevealed
+        ? ''
+        : button('revealRoles', icon('eye') + t('Reveal roles', 'Hiện vai trò'), 'btn sun full')) +
+      button(
+        'again',
+        icon('rotate-ccw', 18) + t('Back to lobby', 'Về phòng chờ'),
+        S.rolesRevealed ? 'btn sun full' : 'textLink',
+      )
+    : S.rolesRevealed
+      ? waiting()
+      : `<p class="small center" role="status">${icon('eye-off', 17)}${t('The host can reveal everyone’s roles.', 'Chủ phòng có thể hiện vai của mọi người.')}</p>`
+  return `<div class="victory center">${rays}<div>${icon('trophy', 36)}<h2>${winners[S.winner]}</h2></div>${rays}</div>
+ <div class="revealGrid">${['common', 'odd'].map((k, i) => `<div><small>${face(i ? 0 : 1, 30)} ${roleName(i ? 'spy' : 'civil')}</small><h3>${pair(S.words[k])}</h3></div>`).join('')}</div>
  ${resultLine()}
- <div>${S.players
-   .filter((p) => p.role)
-   .sort((a, b) => b.points - a.points)
-   .map(
-     (p) =>
-       `<div class="row person award">${face(p.avatar, 38)}<b class="grow">${esc(p.name)}</b><span>${roleName(p.role)}</span>${p.points ? `<b class="points">+${p.points}</b>` : ''}</div>`,
-   )
-   .join('')}</div>
- ${host ? button('again', icon('rotate-ccw') + t('Back to lobby', 'Về phòng chờ'), 'btn sun') : waiting()}`
+ <div class="stack resultActions">${controls}</div>`
 }
 function clueHistory() {
   if (!S.clues.length) return ''
   const rounds = [...new Set(S.clues.map((c) => c.round))].reverse()
-  return `<section class="panel stack"><h3>${t('Clue history', 'Lịch sử gợi ý')}</h3>${rounds
+  return `<section class="panel stack history"><h3>${t('Clue history', 'Lịch sử gợi ý')}</h3>${rounds
     .map((r, i) => {
       const past = S.history.find((h) => h.round === r)
-      return `<details data-keep="round-${r}" ${!i ? 'open' : ''}><summary>${t('Round ', 'Vòng ') + r}</summary>
+      return `<details data-keep="round-${r}" ${!i && S.phase !== 'end' ? 'open' : ''}><summary>${t('Round ', 'Vòng ') + r}</summary>
  ${S.clues
    .filter((c) => c.round === r)
    .map(
@@ -878,6 +914,7 @@ async function act(a, v, b) {
     case 'toggle':
       return setOption(v, !S.options[v])
     case 'start':
+    case 'revealRoles':
     case 'ready':
       if (a === 'ready') revealed = false
       return doAction(a)
@@ -1080,6 +1117,7 @@ if (!shared) {
     if (myTurn && modal === 'chat') closeModal()
     if (myTurn || (phaseChanged && S.phase !== 'lobby')) beep(true)
     render()
+    if (S.rolesRevealed && prev?.phase === 'end' && !prev.rolesRevealed && !dialog.open) showAwards()
     if (myTurn && !dialog.open) {
       const form = $('#clue')
       if (

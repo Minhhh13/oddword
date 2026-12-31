@@ -51,7 +51,8 @@ function localAction(action, value) {
     else table.act(actor, action, value)
     if (!['settings', 'scan'].includes(action)) revealed = false
     renderShared()
-    if (action !== 'settings') window.scrollTo(0, 0)
+    if (action === 'revealRoles') showAwards()
+    else if (action !== 'settings') window.scrollTo(0, 0)
   } catch (e) {
     error(e.message)
   }
@@ -127,7 +128,7 @@ function renderShared() {
       ? localLobby()
       : `<div class="stack localBoard">
  <div class="roomBar between"><b>${t('Game ', 'Ván ') + S.game} ${S.round ? ' · ' + t('Round ', 'Vòng ') + S.round : ''}</b>${table.active ? button('reset', t('End game', 'Kết thúc ván'), 'navbtn') : ''}</div>
- <section class="panel stack board">${localBoard()}</section>${clueHistory()}</div>`
+ <section class="panel stack board phase-${phase}">${localBoard()}</section>${S.rolesRevealed ? roster() : ''}${clueHistory()}</div>`
   }</div>`
   tick()
 }

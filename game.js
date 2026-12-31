@@ -35,6 +35,7 @@ export class Room {
     this.players = []
     this.host = null
     this.phase = 'lobby'
+    this.rolesRevealed = false
     this.game = 0
     this.used = new Set()
     this.options = {
@@ -47,6 +48,7 @@ export class Room {
       mayor: false,
       aware: false,
       reveal: false,
+      autoReveal: false,
     }
     this.chat = []
     this.deadline = 0
@@ -109,7 +111,8 @@ export class Room {
         cats.every((id) => Number.isInteger(id) && categories[id]),
     )
     const o = { spies, timer, cats: [...new Set(cats)] }
-    for (const key of ['aware', 'reveal', 'blank', 'detective', 'mayor', 'jester']) o[key] = !!opts[key]
+    for (const key of ['aware', 'reveal', 'autoReveal', 'blank', 'detective', 'mayor', 'jester'])
+      o[key] = !!opts[key]
     this.options = o
   }
   start() {
@@ -237,6 +240,7 @@ export class Room {
   end(winner) {
     this.winner = winner
     this.phase = 'end'
+    this.rolesRevealed = this.options.autoReveal
     this.deadline = 0
     for (const p of this.players) {
       p.points = (winner === 'blank' ? p.id === this.out : side(p.role) === winner)
@@ -256,19 +260,24 @@ export class Room {
   act(p, action, d) {
     const host = p.id === this.host,
       phase = this.phase
-    if (['settings', 'start', 'advance', 'reset', 'transfer', 'clear'].includes(action))
+    if (['settings', 'start', 'advance', 'reset', 'transfer', 'clear', 'revealRoles'].includes(action))
       check(host, 'host')
     switch (action) {
       case 'settings':
         return this.settings(d)
       case 'start':
         return this.start()
+      case 'revealRoles':
+        check(phase === 'end')
+        this.rolesRevealed = true
+        break
       case 'clear':
         check(phase === 'lobby')
         this.players.forEach((q) => (q.score = 0))
         break
       case 'reset':
         this.phase = 'lobby'
+        this.rolesRevealed = false
         this.deadline = 0
         this.chat = []
         this.players.forEach((q) =>
@@ -349,9 +358,10 @@ export class Room {
   }
   view(p) {
     const end = this.phase === 'end',
+      rolesRevealed = end && this.rolesRevealed,
       playing = this.phase !== 'lobby'
     const personal =
-      ['blank', 'jester', 'detective', 'mayor'].includes(p.role) || this.options.aware || end
+      ['blank', 'jester', 'detective', 'mayor'].includes(p.role) || this.options.aware || rolesRevealed
     return {
       code: this.code,
       host: this.host,
@@ -364,12 +374,13 @@ export class Room {
         name: q.name,
         avatar: q.avatar,
         online: !!q.socket,
-        score: q.score,
+        // Updated totals would give away the winning players before the host reveals them.
+        score: end && !rolesRevealed ? q.score - (q.points ?? 0) : q.score,
         alive: q.alive,
         ready: !!q.ready,
         voted: !!q.vote,
         watch: playing && !q.role,
-        ...(end && { role: q.role, points: q.points }),
+        ...(rolesRevealed && { role: q.role, points: q.points }),
       })),
       ...(playing && {
         round: this.round,
@@ -383,7 +394,7 @@ export class Room {
           : null,
         guesser: this.phase === 'guess' ? this.out : null,
         guess: this.guess,
-        ...(end && { words: this.words, winner: this.winner }),
+        ...(end && { words: this.words, winner: this.winner, rolesRevealed }),
       }),
       deadline: this.deadline,
       now: Date.now(),

@@ -165,6 +165,7 @@ test('New rooms deal one spy, no timer, all categories and no optional reveals o
       mayor: false,
       aware: false,
       reveal: false,
+      autoReveal: false,
     })
     assert.equal(r.alive.filter((p) => p.role === 'spy').length, 1)
     ready(r)
@@ -193,7 +194,7 @@ test('Automatic spy counts scale from 3 to 20. Optional roles replace civilians'
     'spy',
   ])
 })
-test('Personal views hide tokens, others’ cards and ordinary roles until end', () => {
+test('Personal views hide tokens, others’ cards and ordinary roles until revealed', () => {
   const r = game(8, { blank: true, detective: true, mayor: true, jester: true })
   for (const p of r.players) {
     const v = r.view(p)
@@ -431,8 +432,60 @@ test('Wrong or expired blank guesses return to normal play after 45 seconds at m
     assert.throws(() => r.act(blank, 'guess', r.words.common[1]), /invalid/)
   }
 })
+test('Only the host can reveal roles and points at game end, once per game', () => {
+  const r = lobby(5)
+  assert.throws(() => host(r, 'revealRoles'), /invalid/)
+  for (let round = 1; round <= 2; round++) {
+    const previous = r.players.map((p) => p.score)
+    host(r, 'start')
+    assert.throws(() => host(r, 'revealRoles'), /invalid/)
+    const spy = role(r, 'spy')
+    vote(r)
+    eject(r, spy)
+    const watcher = join(r, 'Watcher')
+    assert.throws(() => r.act(r.players[1], 'revealRoles'), /host/)
+    for (const p of r.players) {
+      const view = r.view(p)
+      assert.equal(view.rolesRevealed, false)
+      assert.equal(view.winner, 'civil')
+      assert.deepEqual(view.words, r.words)
+      assert.equal(view.secret?.role ?? null, null)
+      assert.ok(view.players.every((q) => !('role' in q) && !('points' in q)))
+      assert.deepEqual(
+        view.players.map((q) => q.score),
+        [...previous, 0],
+      )
+    }
+    host(r, 'revealRoles')
+    host(r, 'revealRoles')
+    const view = r.view(watcher)
+    assert.equal(view.rolesRevealed, true)
+    assert.equal(r.view(spy).secret.role, 'spy')
+    for (const [i, q] of view.players.slice(0, -1).entries()) {
+      assert.equal(q.role, r.player(q.id).role)
+      assert.equal(q.points, q.id === spy.id ? 0 : 1)
+      assert.equal(q.score, previous[i] + q.points)
+    }
+    r.remove(watcher)
+    host(r, 'reset')
+    assert.equal(r.options.autoReveal, false)
+  }
+})
+test('Revealing eliminated roles does not reveal every role. Skipping the reveal preserves scores', () => {
+  const r = game(5, { reveal: true, mayor: true })
+  const mayor = role(r, 'mayor')
+  vote(r)
+  eject(r, role(r, 'spy'))
+  const view = r.view(mayor)
+  assert.equal(view.history[0].role, 'spy')
+  assert.equal(view.secret.role, 'mayor')
+  assert.equal(view.rolesRevealed, false)
+  assert.ok(view.players.every((q) => !('role' in q) && q.score === 0))
+  host(r, 'reset')
+  assert.equal(r.view(mayor).players.find((q) => q.id === mayor.id).score, 1)
+})
 test('Eliminating the last spy awards the civilian team even if a civilian was voted out earlier', () => {
-  const r = game(5, { reveal: false })
+  const r = game(5, { reveal: false, autoReveal: true })
   const civilian = role(r, 'civil'),
     spy = role(r, 'spy')
   vote(r)
@@ -446,6 +499,7 @@ test('Eliminating the last spy awards the civilian team even if a civilian was v
   eject(r, spy)
   const view = r.view(spy)
   assert.equal(view.phase, 'end')
+  assert.equal(view.rolesRevealed, true)
   assert.equal(view.winner, 'civil')
   assert.deepEqual(view.words, r.words)
   for (const p of view.players) {
