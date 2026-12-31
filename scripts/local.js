@@ -45,12 +45,14 @@ function sharedClick(a, v) {
 function localAction(action, value) {
   try {
     const p = table.player(localPlayer)
-    const actor = ['ready', 'scan', 'clue', 'vote', 'abstain', 'guess'].includes(action)
-      ? p
-      : table.player(table.host)
+    const isPower = Object.values(discussionActions).some((ability) => ability.action === action)
+    const actor =
+      isPower || ['ready', 'clue', 'vote', 'abstain', 'guess'].includes(action)
+        ? p
+        : table.player(table.host)
     if (action === 'settings') table.settings(value)
     else table.act(actor, action, value)
-    if (!['settings', 'scan'].includes(action)) revealed = false
+    if (action !== 'settings' && !isPower) revealed = false
     renderShared()
     if (action === 'revealRoles') showAwards()
     else if (action !== 'settings') window.scrollTo(0, 0)
@@ -77,6 +79,7 @@ function localBoard() {
  ${spokenButton()}${button('skip', t('Pass', 'Bỏ lượt'), 'textLink')}`
   if (phase === 'discuss' && !localPlayer)
     return `<h2>${t('Discuss together', 'Cùng thảo luận')}</h2><p>${t('Who has a different word? Talk it over, then pass the device for a secret vote.', 'Ai có từ khác? Hãy thảo luận rồi chuyền máy để bỏ phiếu kín.')}</p>
+ ${discussionQuirks()}
  ${button('localDiscuss', t('Begin voting', 'Bắt đầu bỏ phiếu'), 'btn sun')}${skipVoteButton()}`
   if (!revealed)
     return `<div class="center stack"><b>${phase === 'vote' ? (S.runoff ? t('Runoff', 'Bầu lại') : t('Secret ballot', 'Bỏ phiếu kín')) : phase === 'guess' ? t('Ghost’s guess', 'Bóng ma đoán') : phase === 'discuss' ? t('Private check', 'Kiểm tra riêng') : t('Secret word', 'Từ bí mật')}</b>
@@ -94,11 +97,7 @@ function localBoard() {
   if (phase === 'discuss')
     return (
       secret() +
-      (S.secret.scan
-        ? `<p>${esc(S.secret.scan.name)} ${S.secret.scan.match ? t('has your word.', 'có cùng từ.') : t('has a different word.', 'có từ khác.')}</p>`
-        : S.secret.role === 'detective'
-          ? choices('scan')
-          : '') +
+      discussionPower(choices) +
       button('nextCheck', t('Hide & pass', 'Ẩn và chuyền máy'), 'btn sun')
     )
   return `<h3>${esc(me.name)} · ${t('Cast your vote', 'Bỏ phiếu')}</h3>${abstainButton()}${choices('vote')}`
@@ -118,7 +117,9 @@ function renderShared() {
   if (phase === 'vote') p = table.alive.find((q) => !q.vote)
   if (phase === 'guess') p = table.player(table.out)
   if (phase === 'discuss')
-    p = table.options.detective ? table.alive.find((q) => !checked.has(q.id)) : null
+    p = Object.keys(discussionActions).some((role) => table.options[role])
+      ? table.alive.find((q) => !checked.has(q.id))
+      : null
   localPlayer = p?.id
   S = table.view(p || table.players[0] || { id: table.host })
   me = player(localPlayer)

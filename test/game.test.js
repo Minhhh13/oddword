@@ -245,6 +245,10 @@ test('New rooms deal one spy, no timer, all categories and no optional reveals o
       detective: false,
       jester: false,
       mayor: false,
+      guardian: false,
+      saboteur: false,
+      oracle: false,
+      gambler: false,
       aware: false,
       reveal: false,
       autoReveal: false,
@@ -823,4 +827,220 @@ test('Removing the eliminated blank during a final guess ends the wait immediate
   r.remove(blank)
   assert.equal(r.phase, 'recap')
   assert.equal(r.deadline, 0)
+})
+
+test('A Saboteur replaces one spy, even in a three-player game, and counts towards parity', () => {
+  const r = game(3, { guardian: true, oracle: true, saboteur: true })
+  assert.deepEqual(counts(r.options, 3), { spy: 1, civil: 0 })
+  const saboteur = role(r, 'saboteur')
+  for (const p of r.alive) {
+    const card = r.view(p).secret
+    assert.equal(card.role, p.role)
+    assert.deepEqual(card.word, p === saboteur ? r.words.odd : r.words.common)
+  }
+  vote(r)
+  eject(r, role(r, 'guardian'))
+  assert.equal(r.winner, 'spy')
+  assert.equal(saboteur.score, 1)
+  assert.throws(() => game(3, { guardian: true, gambler: true, oracle: true }), /balance/)
+})
+
+test('The Detective sees a Saboteur as a spy, and eliminating the last Saboteur beats Ghost', () => {
+  const r = game(7, { spies: 2, saboteur: true, blank: true, detective: true })
+  const detective = role(r, 'detective')
+  const saboteur = role(r, 'saboteur')
+  discuss(r)
+  r.act(detective, 'scan', saboteur.id)
+  assert.deepEqual(r.view(detective).secret.scan, { name: saboteur.name, match: false })
+  ready(r)
+  eject(r, role(r, 'spy'))
+  assert.equal(r.phase, 'recap')
+  vote(r)
+  eject(r, saboteur)
+  assert.equal(r.winner, 'civil')
+  assert.ok(role(r, 'blank').alive)
+})
+
+test('Only Oracle sees a fixed civilian ally, excluding Jester, spies, Ghost and self', () => {
+  const r = game(5, { oracle: true, jester: true, saboteur: true, blank: true, guardian: true })
+  const oracle = role(r, 'oracle')
+  const guardian = role(r, 'guardian')
+  for (const p of r.alive) assert.equal(r.view(p).secret.ally, p === oracle ? guardian.name : null)
+  vote(r)
+  eject(r, guardian)
+  assert.equal(r.view(oracle).secret.ally, guardian.name)
+  const alone = game(3, { oracle: true, jester: true })
+  assert.equal(alone.view(role(alone, 'oracle')).secret.ally, null)
+})
+
+test('Discussion powers are private, once per game, and only target another living player', () => {
+  const r = game(7, { guardian: true, saboteur: true, gambler: true, oracle: true })
+  const target = role(r, 'oracle')
+  const actions = [
+    [role(r, 'guardian'), 'protect'],
+    [role(r, 'saboteur'), 'sabotage'],
+    [role(r, 'gambler'), 'predict'],
+  ]
+  for (const [actor, action] of actions) {
+    assert.equal(r.view(actor).secret.power, null)
+    assert.throws(() => r.act(actor, action, target.id), /invalid/)
+  }
+  const lost = role(r, 'civil')
+  vote(r)
+  eject(r, lost)
+  discuss(r)
+  for (const [actor, action] of actions) {
+    assert.throws(() => r.act(target, action, actor.id), /invalid/)
+    for (const id of [actor.id, lost.id, 'missing'])
+      assert.throws(() => r.act(actor, action, id), /invalid/)
+    r.act(actor, action, target.id)
+    assert.deepEqual(r.view(actor).secret.power, { name: target.name, round: 2 })
+    assert.throws(() => r.act(actor, action, target.id), /invalid/)
+  }
+  const view = r.view(target)
+  assert.equal(view.secret.power, null)
+  for (const p of view.players) for (const key of ['power', 'targetId', 'ally']) assert.ok(!(key in p))
+  host(r, 'skipVote')
+  assert.equal(r.view(role(r, 'gambler')).secret.power.correct, false)
+  discuss(r)
+  for (const [actor, action] of actions) assert.throws(() => r.act(actor, action, target.id), /invalid/)
+  host(r, 'reset')
+  for (const p of r.players) assert.ok(!p.power && !p.ally && !p.targetId)
+  host(r, 'start')
+  for (const p of r.players) assert.equal(r.view(p).secret.power, null)
+})
+
+test('Guardian blocks Ghost and Jester before their special effects, including in a runoff', () => {
+  for (const chosen of ['blank', 'jester']) {
+    const r = game(5, { guardian: true, gambler: true, [chosen]: true, reveal: true })
+    const guardian = role(r, 'guardian')
+    const gambler = role(r, 'gambler')
+    const target = role(r, chosen)
+    discuss(r)
+    r.act(guardian, 'protect', target.id)
+    r.act(gambler, 'predict', target.id)
+    ready(r)
+    r.act(guardian, 'vote', target.id)
+    r.act(target, 'abstain')
+    host(r)
+    assert.deepEqual(r.runoff, [target.id])
+    assert.ok(!('correct' in r.view(gambler).secret.power))
+    r.act(guardian, 'vote', target.id)
+    host(r)
+    assert.equal(r.phase, 'recap')
+    assert.equal(r.history[0].savedName, target.name)
+    for (const key of ['name', 'role', 'avatar', 'id']) assert.ok(!(key in r.history[0]))
+    assert.equal(target.alive, true)
+    assert.equal(r.view(gambler).secret.power.correct, false)
+    vote(r)
+    eject(r, target)
+    assert.equal(r.phase, chosen === 'blank' ? 'guess' : 'end')
+    assert.equal(r.view(gambler).secret.power.correct, false)
+  }
+})
+
+test('Sabotage cancels a Mayor’s entire ballot for a round, including Skip and a runoff', () => {
+  const r = game(5, { mayor: true, saboteur: true })
+  const saboteur = role(r, 'saboteur')
+  const mayor = role(r, 'mayor')
+  const target = role(r, 'civil')
+  discuss(r)
+  r.act(saboteur, 'sabotage', mayor.id)
+  ready(r)
+  r.act(mayor, 'abstain')
+  r.act(saboteur, 'vote', target.id)
+  r.act(target, 'abstain')
+  assert.equal(r.view(mayor).secret.vote, 'abstain')
+  assert.deepEqual(r.view(target).history, [])
+  host(r)
+  assert.deepEqual(r.runoff, [target.id])
+  r.act(mayor, 'vote', target.id)
+  r.act(saboteur, 'abstain')
+  host(r)
+  assert.deepEqual(r.history[0], { round: 1, abstained: 1, skipped: true, sabotaged: true, totals: [] })
+  vote(r)
+  r.act(mayor, 'vote', target.id)
+  host(r)
+  assert.deepEqual(r.history[1].totals, [{ name: target.name, count: 2 }])
+  assert.ok(!r.history[1].sabotaged)
+})
+
+test('Only actual canceled ballots reveal sabotage and a canceled lone ballot eliminates nobody', () => {
+  for (const canceled of [false, true]) {
+    const r = game(3, { saboteur: true })
+    const saboteur = role(r, 'saboteur')
+    const target = role(r, 'civil')
+    discuss(r)
+    r.act(saboteur, 'sabotage', target.id)
+    ready(r)
+    assert.throws(() => host(r), /novote/)
+    r.act(canceled ? target : saboteur, 'abstain')
+    host(r)
+    assert.equal(r.phase, 'recap')
+    assert.equal(r.alive.length, 3)
+    assert.equal(!!r.history[0].sabotaged, canceled)
+    assert.equal(r.history[0].skipped, !canceled)
+    assert.deepEqual(r.history[0].totals, [])
+  }
+})
+
+test('A correct prediction pays two points at game end, independently of the team outcome', () => {
+  for (const win of [false, true]) {
+    const r = game(4, { gambler: true })
+    const gambler = role(r, 'gambler')
+    const target = role(r, 'civil')
+    discuss(r)
+    r.act(gambler, 'predict', target.id)
+    ready(r)
+    eject(r, target)
+    assert.equal(r.view(gambler).secret.power.correct, true)
+    assert.equal(gambler.score, 0)
+    vote(r)
+    eject(r, win ? role(r, 'spy') : gambler)
+    assert.equal(r.phase, 'end')
+    assert.equal(gambler.score, win ? 3 : 2)
+    assert.equal(r.view(gambler).secret.power.correct, true)
+  }
+})
+
+test('Ties, skips and removals never reward a prediction', () => {
+  for (const outcome of ['tie', 'skip', 'remove']) {
+    const r = game(4, { gambler: true })
+    const gambler = role(r, 'gambler')
+    const target = role(r, 'spy')
+    discuss(r)
+    r.act(gambler, 'predict', target.id)
+    ready(r)
+    if (outcome === 'remove') r.remove(target)
+    else {
+      if (outcome === 'tie') {
+        tiedBallot(r)
+        tiedBallot(r)
+      } else for (const p of r.alive) r.act(p, 'abstain')
+      vote(r)
+      eject(r, target)
+    }
+    assert.equal(r.winner, 'civil')
+    assert.equal(r.view(gambler).secret.power.correct, false)
+    assert.equal(gambler.score, 1)
+  }
+})
+
+test('Revealing a decisive prediction shows the bonus without awarding spectators a team point', () => {
+  const r = game(4, { gambler: true, saboteur: true })
+  const gambler = role(r, 'gambler')
+  const target = role(r, 'saboteur')
+  const watcher = join(r, 'Watcher')
+  discuss(r)
+  r.act(gambler, 'predict', target.id)
+  ready(r)
+  eject(r, target)
+  assert.equal(r.winner, 'civil')
+  assert.equal(r.view(gambler).secret.power.correct, true)
+  assert.ok(r.view(watcher).players.every((p) => p.score === 0 && !('points' in p)))
+  host(r, 'revealRoles')
+  const result = r.view(watcher)
+  assert.equal(result.players.find((p) => p.id === gambler.id).points, 3)
+  assert.equal(result.players.find((p) => p.id === watcher.id).points, 0)
+  assert.ok(result.players.every((p) => !('power' in p)))
 })

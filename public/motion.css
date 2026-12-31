@@ -1,0 +1,281 @@
+/* Use the room palette for public feedback. The banner never names the Guardian. */
+.shieldMark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--theme-soft);
+  color: var(--theme-accent);
+}
+.shieldMark svg {
+  fill: var(--paper);
+}
+.track [aria-current] span,
+.newSpeaker .avatar {
+  outline: 3px solid transparent;
+  outline-offset: 2px;
+}
+.speaker.mine .avatar {
+  outline: 3px solid var(--paper);
+  outline-offset: 1px;
+}
+.confetti {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  z-index: -1;
+  /* Keep the center of the banner clear for the winning team. */
+  mask-image: linear-gradient(to right, black, #0003 35% 65%, black);
+}
+.confetti i {
+  position: absolute;
+  top: -12px;
+  width: 6px;
+  height: 11px;
+  border-radius: 2px;
+  background: var(--plum);
+}
+.confetti i:nth-child(even) {
+  background: var(--paper);
+}
+.confetti i:nth-child(3n) {
+  background: #e34a67;
+  height: 6px;
+  border-radius: 50%;
+}
+
+/* Keep tap targets still. Animate their art only when the corresponding state changes. */
+@media (prefers-reduced-motion: no-preference) {
+  .roleOption:not(.roleChanged) .checkbox svg,
+  .board:not(.enterPhase) .victory svg,
+  .board.enterPhase .voteGrid .choice {
+    animation: none;
+  }
+  .roleChanged.on .avatar,
+  .board .newSpeaker .avatar,
+  .shieldMark svg {
+    animation: agentHop 420ms ease-out;
+  }
+  .roleChanged:not(.on) .avatar {
+    animation: agentRest 210ms ease-out;
+  }
+  .enterPhase .deck {
+    animation: cardLand 380ms ease-out;
+  }
+  .enterPhase .deck::before,
+  .enterPhase .deck::after {
+    animation: fanOut 320ms 110ms cubic-bezier(0.2, 1.45, 0.5, 1) backwards;
+  }
+  .secret.justOpened .center {
+    animation: flipWord 245ms ease-out;
+  }
+  .enterPhase .track [aria-current] span,
+  .shieldMark {
+    animation: signalRing 650ms ease-out;
+  }
+  .enterPhase .track [aria-current] svg,
+  .enterPhase.phase-discuss [data-a='chat'] svg,
+  .newSpeaker.mine ~ .clueActions .spoken svg {
+    animation: agentHop 380ms ease-out;
+  }
+  .enterPhase .voteGrid .choice .avatar,
+  .enterPhase .abstain svg,
+  .enterPhase .summary .chip,
+  .enterPhase .revealGrid > div,
+  .voteCounted {
+    animation: pop 240ms ease-out backwards;
+  }
+  .enterPhase .voteGrid .choice:nth-child(even) .avatar,
+  .enterPhase .summary .chip:nth-child(even),
+  .enterPhase .revealGrid > div:nth-child(2) {
+    animation-delay: 75ms;
+  }
+  .ballotBox::after {
+    animation: catchVote 270ms 465ms ease-out;
+    transform-origin: center bottom;
+  }
+  .confetti i {
+    animation: confettiFall 1200ms ease-in both;
+  }
+  .confetti i:nth-child(even) {
+    --drift: -18px;
+    animation-duration: 980ms;
+  }
+  @keyframes agentHop {
+    0% {
+      transform: scale(0.9);
+    }
+    38% {
+      transform: translateY(-4px) rotate(-9deg) scale(1.06);
+    }
+    68% {
+      transform: rotate(5deg);
+    }
+    100% {
+      transform: none;
+    }
+  }
+  @keyframes agentRest {
+    45% {
+      transform: translateY(2px) scale(0.88);
+    }
+  }
+  @keyframes cardLand {
+    from {
+      transform: translate(-25px, -36px) rotate(-19deg) scale(0.85);
+    }
+    62% {
+      transform: translateY(3px) rotate(1deg);
+    }
+    to {
+      transform: rotate(-5deg);
+    }
+  }
+  @keyframes fanOut {
+    from {
+      transform: none;
+    }
+  }
+  @keyframes flipWord {
+    from {
+      transform: perspective(550px) rotateX(-28deg) scale(0.95);
+      opacity: 0.45;
+    }
+    to {
+      transform: none;
+      opacity: 1;
+    }
+  }
+  @keyframes signalRing {
+    0% {
+      outline: 3px solid var(--plum);
+      outline-offset: 0;
+    }
+    100% {
+      outline: 1px solid transparent;
+      outline-offset: 10px;
+    }
+  }
+  @keyframes catchVote {
+    35% {
+      transform: scale(1.13, 0.8);
+    }
+    65% {
+      transform: scale(0.94, 1.08);
+    }
+  }
+  @keyframes confettiFall {
+    from {
+      transform: translateY(0) rotate(25deg);
+    }
+    to {
+      transform: translate(var(--drift, 18px), 235px) rotate(520deg);
+    }
+  }
+}
+
+/* Let the same gesture play in the reaction bubble and the room roster. */
+@media (prefers-reduced-motion: no-preference) {
+  .powerPlayed {
+    animation: pop 240ms ease-out;
+  }
+  .powerPlayed svg {
+    animation: agentHop 500ms ease-in-out;
+  }
+  .enterPhase .quirks button {
+    animation: pop 220ms both;
+  }
+  .enterPhase .quirks button:nth-child(even) {
+    animation-delay: 85ms;
+  }
+  [data-kind='eyes'] {
+    --gesture: sideEye;
+  }
+  [data-kind='laugh'] {
+    --gesture: giggle;
+  }
+  [data-kind='shock'] {
+    --gesture: jumpScare;
+  }
+  [data-kind='think'] {
+    --gesture: headTilt;
+  }
+  [data-kind='bluff'] {
+    --gesture: fib;
+  }
+  [data-kind='shush'] {
+    --gesture: hush;
+  }
+  .quirkPop [role='img'],
+  .portrait[data-kind] .avatar {
+    animation: var(--gesture) 940ms 100ms ease-in-out;
+    transform-origin: 50% 70%;
+  }
+  @keyframes sideEye {
+    22%,
+    35% {
+      transform: translateX(-4px) rotate(-8deg);
+    }
+    55%,
+    78% {
+      transform: translateX(4px) rotate(9deg);
+    }
+  }
+  @keyframes giggle {
+    15%,
+    45%,
+    75% {
+      transform: translateY(-5px) rotate(-12deg);
+    }
+    30%,
+    60%,
+    90% {
+      transform: rotate(9deg) scaleY(0.88);
+    }
+  }
+  @keyframes jumpScare {
+    15% {
+      transform: scaleY(0.82);
+    }
+    35% {
+      transform: translateY(-9px) scale(1.18);
+    }
+    62% {
+      transform: scale(1.1, 0.9);
+    }
+    77% {
+      transform: translateY(-3px);
+    }
+  }
+  @keyframes headTilt {
+    27%,
+    55% {
+      transform: rotate(-19deg) scale(1.07);
+    }
+    80% {
+      transform: rotate(6deg);
+    }
+  }
+  @keyframes fib {
+    18%,
+    51% {
+      transform: translateX(-3px) rotate(-6deg) scaleX(1.12);
+    }
+    35%,
+    67% {
+      transform: translateX(2px) rotate(7deg);
+    }
+  }
+  @keyframes hush {
+    29%,
+    47% {
+      transform: scale(1.18) rotate(5deg);
+    }
+    74% {
+      transform: scale(0.91) translateY(2px);
+    }
+  }
+}

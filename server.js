@@ -19,6 +19,7 @@ const io = new Server(server, {
   },
 })
 const rooms = new Map()
+const quirks = new Set(['eyes', 'laugh', 'shush', 'shock', 'think', 'bluff'])
 const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 const newCode = () => Array.from({ length: 5 }, () => alphabet[randomInt(alphabet.length)]).join('')
 app.use((_req, res, next) => {
@@ -85,9 +86,9 @@ function sendList(socket, entries) {
     return { ...entry, avatar: '@' + id }
   })
 }
-function send(room) {
+function send(room, recipients = room.online) {
   room.changed = Date.now()
-  for (const p of room.online) {
+  for (const p of recipients) {
     const state = room.view(p)
     for (const socket of p.socket) {
       socket.emit('state', {
@@ -152,7 +153,14 @@ io.on('connection', (socket) => {
       }
       check(p.socket?.has(socket) && rooms.get(room.code) === room)
       if (action === 'leave') drop(room, p, 'left')
-      else if (action === 'kick') {
+      else if (action === 'quirk') {
+        check(room.phase === 'discuss' && p.alive && quirks.has(d))
+        check(now >= (p.nextQuirk ?? 0), 'slow')
+        p.nextQuirk = now + 1500
+        // The roster already holds each player's public name and avatar.
+        for (const q of room.online)
+          for (const peer of q.socket) peer.emit('quirk', { id: p.id, kind: d })
+      } else if (action === 'kick') {
         check(room.host === p.id && d !== p.id && room.player(d), 'host')
         drop(room, room.player(d), 'removed')
       } else {
@@ -161,7 +169,9 @@ io.on('connection', (socket) => {
           for (const q of room.online)
             for (const peer of q.socket) peer.emit('chat', sendList(peer, room.chat))
         }
-        if (action !== 'chat') send(room)
+        // A private action should not interrupt other players or disclose its timing.
+        if (['scan', 'protect', 'sabotage', 'predict'].includes(action)) send(room, [p])
+        else if (action !== 'chat') send(room)
       }
       ack({})
     } catch (e) {

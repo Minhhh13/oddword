@@ -243,6 +243,10 @@ const roleNames = {
   jester: ['Jester', 'Hề'],
   detective: ['Detective', 'Thám tử'],
   mayor: ['Mayor', 'Thị trưởng'],
+  guardian: ['Guardian', 'Vệ sĩ'],
+  saboteur: ['Saboteur', 'Kẻ phá rối'],
+  oracle: ['Oracle', 'Tiên tri'],
+  gambler: ['Gambler', 'Tay cược'],
 }
 const roleDesc = {
   civil: [
@@ -269,11 +273,49 @@ const roleDesc = {
     'A civilian whose vote counts twice, including in a runoff.',
     'Phe dân. Phiếu bầu có giá trị gấp đôi, kể cả khi bỏ phiếu lại.',
   ],
+  guardian: [
+    'Once per game during discussion, shield another player. If they’re voted out this round, everyone stays in.',
+    'Mỗi ván một lần, chọn người khác để bảo vệ khi thảo luận. Nếu người đó bị bầu loại trong vòng này, tất cả đều ở lại.',
+  ],
+  saboteur: [
+    'You take one spy slot. Once per game during discussion, cancel another player’s ballot for the round, even a double vote.',
+    'Bạn chiếm một suất gián điệp. Mỗi ván một lần, khi thảo luận, vô hiệu hóa phiếu của người khác trong vòng này, kể cả phiếu đôi.',
+  ],
+  oracle: [
+    'You learn the name of one fellow civilian when the words are dealt. Keep them safe.',
+    'Khi chia từ, bạn biết tên một đồng đội phe dân. Hãy bảo vệ họ.',
+  ],
+  gambler: [
+    'Once per game during discussion, predict who will be voted out this round. A correct pick earns you 2 bonus points.',
+    'Mỗi ván một lần, khi thảo luận, dự đoán ai sẽ bị bầu loại trong vòng này. Đoán đúng được cộng 2 điểm.',
+  ],
 }
 const roleName = (r) => (roleNames[r] ? t(...roleNames[r]) : t('Spectator', 'Khán giả'))
-const rolePortrait = { civil: 1, spy: 0, blank: 12, jester: 13, detective: 14, mayor: 15 }
+const rolePortrait = {
+  civil: 1,
+  spy: 0,
+  blank: 12,
+  jester: 13,
+  detective: 14,
+  mayor: 15,
+  guardian: 6,
+  saboteur: 8,
+  oracle: 10,
+  gambler: 4,
+}
+const specialRoles = Object.keys(roleNames).filter((r) => !['civil', 'spy'].includes(r))
+function roleTag(r) {
+  const team = ['spy', 'saboteur', 'blank'].includes(r) ? 'spy' : r === 'jester' ? 'solo' : 'civil'
+  const label =
+    team === 'solo'
+      ? t('Solo', 'Độc lập')
+      : team === 'spy'
+        ? t('Spy team', 'Phe gián điệp')
+        : t('Civilian team', 'Phe dân')
+  return `<span class="teamTag ${team}">${label}</span>`
+}
 const roleInfo = (r) =>
-  `<div class="row role">${face(rolePortrait[r], 44)}<div class="grow"><b>${roleName(r)}</b><p class="small">${t(...roleDesc[r])}</p></div></div>`
+  `<div class="row role roleGuideItem">${face(rolePortrait[r], 46)}<div class="grow"><div class="roleTitle"><b>${roleName(r)}</b>${roleTag(r)}</div><p class="small">${t(...roleDesc[r])}</p></div></div>`
 function rules() {
   show(
     'rules',
@@ -305,8 +347,8 @@ function rules() {
    [
      t('Win the game', 'Giành chiến thắng'),
      t(
-       'Each winning teammate earns 1 point, even if voted out. Solo wins earn 3. The host can reveal everyone’s roles at the end or set them to appear automatically.',
-       'Mỗi người phe thắng được 1 điểm, kể cả khi đã bị loại. Thắng một mình được 3 điểm. Chủ phòng có thể bật tự động hiện vai hoặc tự mở vai của mọi người khi hết ván.',
+       'Each winning teammate earns 1 point, even if voted out. Solo wins earn 3. A correct Gambler prediction adds 2. The host can reveal everyone’s roles at the end or set them to appear automatically.',
+       'Mỗi người phe thắng được 1 điểm, kể cả khi đã bị loại. Thắng một mình được 3 điểm. Tay cược đoán đúng được cộng 2 điểm. Chủ phòng có thể bật tự động hiện vai hoặc tự mở vai của mọi người khi hết ván.',
      ),
    ],
  ]
@@ -316,7 +358,7 @@ function rules() {
    )
    .join('')}
  <h3>${t('Classic roles', 'Vai cơ bản')}</h3>${roleInfo('civil')}${roleInfo('spy')}
- <h3>${t('Optional roles', 'Vai tùy chọn')}</h3>${['blank', 'jester', 'detective', 'mayor'].map(roleInfo).join('')}
+ <h3>${t('Optional roles', 'Vai tùy chọn')}</h3>${specialRoles.map(roleInfo).join('')}
  ${button('close', t('Got it', 'Đã hiểu'), 'btn sun')}</div>`,
   )
 }
@@ -561,7 +603,7 @@ function roster() {
      const role = shown && p.role ? `<small class="award ${p.role}">${roleName(p.role)}</small>` : ''
      const online = !shared && p.online && !inactive
      return `<div class="person row ${inactive ? 'inactive' : ''} ${S.turn === p.id ? 'highlight' : ''}">
- <span class="portrait">${face(p.avatar, 42)}${online ? `<span class="presence" role="img" ${tip(t('Online', 'Trực tuyến'))}></span>` : ''}</span>
+ <span class="portrait" id="portrait-${esc(p.id)}">${face(p.avatar, 42)}${online ? `<span class="presence" role="img" ${tip(t('Online', 'Trực tuyến'))}></span>` : ''}</span>
  <div class="grow"><div class="name">${esc(p.name)} ${!shared && p.id === S.me ? `<small>${t('(you)', '(bạn)')}</small>` : ''}${!shared && p.id === S.host ? icon('crown', 17) : ''}</div>${role}${status ? ` <small>${status}</small>` : ''}</div>
  ${p.points ? `<b class="gain">+${p.points}</b>` : ''}
  ${showScores ? `<span class="points">${icon('star', 15)} ${p.score}</span>` : ''}
@@ -590,7 +632,9 @@ function defaultControls() {
   const saved = readGameDefaults()
   const matches =
     saved &&
-    Object.keys(S.options).every((key) => JSON.stringify(saved[key]) === JSON.stringify(S.options[key]))
+    Object.keys(S.options).every(
+      (key) => JSON.stringify(saved[key] ?? false) === JSON.stringify(S.options[key]),
+    )
   const save = matches
     ? `<span class="row">${icon('bookmark-check', 18)}${t('Saved as default', 'Đã lưu mặc định')}</span>`
     : button('saveDefaults', icon('bookmark', 17) + t('Save as default', 'Lưu làm mặc định'), 'textLink')
@@ -635,10 +679,14 @@ function settings() {
     n = S.players.filter((p) => p.online).length,
     autoSpies = Math.max(1, Math.floor(n / 4)),
     spy = o.spies || autoSpies
-  const invalid =
-    spy + ['blank', 'jester', 'detective', 'mayor'].filter((r) => o[r]).length > n ||
-    (spy + Number(o.blank)) * 2 >= n
-  const block = n < 3 || invalid
+  const slots = specialRoles.filter((r) => r !== 'saboteur' && o[r]).length
+  // The automatic spy count can increase as new players fill the room.
+  let minimum = 3
+  for (; minimum <= 20; minimum++) {
+    const count = o.spies || Math.max(1, Math.floor(minimum / 4))
+    if (count + slots <= minimum && (count + Number(o.blank)) * 2 < minimum) break
+  }
+  const block = n < minimum
   const select = (key, values) =>
     `<label class="grow">${t(...settingLabels[key])}<span class="selectWrap">${icon('chevron-down', 18)}<select class="full" data-set="${key}" ${!host ? 'disabled' : ''}>${values.map((v) => `<option value="${v}" ${v === o[key] ? 'selected' : ''}>${v ? v + (key === 'timer' ? t(' sec', ' giây') : '') : key === 'timer' ? t('Off', 'Tắt') : t('Auto', 'Tự động') + ' (' + autoSpies + ')'}</option>`).join('')}</select></span></label>`
   const toggle = (key) =>
@@ -671,7 +719,6 @@ function settings() {
       : o.cats.length
         ? o.cats.length + t(' selected', ' đã chọn')
         : t('All categories', 'Tất cả chủ đề') + ' (' + categories.length + ')'
-  const special = ['blank', 'jester', 'detective', 'mayor']
   const categoryButton =
     o.hideCategories && !host
       ? `<div class="row concealed">${icon('eye-off', 18)}${t('Categories hidden', 'Đã ẩn chủ đề')}</div>`
@@ -687,7 +734,7 @@ function settings() {
  <h3 class="row">${icon('settings-2')}${t('Game settings', 'Cài đặt ván chơi')}</h3>
  ${categoryButton}
  <div class="between"><b class="row">${icon('venetian-mask')}${spy} ${spy === 1 ? t('spy', 'gián điệp') : t('spies', 'gián điệp')}</b><b class="row">${icon('timer')}${o.timer ? o.timer + t(' sec', ' giây') : t('No timer', 'Không giới hạn')}</b></div>
- <div class="actions">${special
+ <div class="actions">${specialRoles
    .filter((r) => o[r])
    .map((r) => `<span class="row guestRole">${face(rolePortrait[r], 29)} ${roleName(r)}</span>`)
    .join('')}
@@ -699,10 +746,10 @@ function settings() {
  <div class="row deckChoice">${categoryButton}${button('toggle', icon(o.hideCategories ? 'eye-off' : 'eye', 20), 'visibilityBtn', 'hideCategories', `aria-pressed="${o.hideCategories}" ` + tip(o.hideCategories ? t('Show categories', 'Hiện chủ đề') : t('Hide categories', 'Ẩn chủ đề')))}</div>
  <div class="row">${select('spies', [0, 1, 2, 3, 4, 5, 6])}${select('timer', [0, 20, 40, 60, 90, 120])}</div>
  <div class="between roleHeading"><b>${t('Special roles', 'Vai đặc biệt')}</b>${button('roles', icon('circle-question-mark', 16) + t('Role guide', 'Xem vai trò'), 'textLink')}</div>
- <div class="roleGrid">${special.map((r) => button('toggle', face(rolePortrait[r], 33) + `<span class="grow">${roleName(r)}</span><span class="checkbox">${o[r] ? icon('check', 14, 3) : ''}</span>`, 'roleOption ' + (o[r] ? 'on' : ''), r, `aria-pressed="${o[r]}" ${!host ? 'disabled' : ''}`)).join('')}</div>
+ <div class="roleGrid">${specialRoles.map((r) => button('toggle', face(rolePortrait[r], 42) + `<span>${roleName(r)}</span>${o[r] ? `<span class="checkbox">${icon('check', 13, 3.5)}</span>` : ''}`, 'roleOption ' + (o[r] ? 'on' : ''), r, `aria-pressed="${o[r]}" ${!host ? 'disabled' : ''}`)).join('')}</div>
  ${revealOptions}
- <div class="stack starter">${n >= 3 && invalid ? `<p class="small center">${t('Add players or reduce spies and special roles.', 'Thêm người chơi hoặc giảm gián điệp và vai đặc biệt.')}</p>` : ''}
- ${button('start', n < 3 ? icon('users-round', 19) + t('Waiting for ' + (3 - n) + ' more player' + (n === 2 ? '' : 's'), 'Cần thêm ' + (3 - n) + ' người chơi') : icon('play') + t('Start game', 'Bắt đầu'), 'btn sun full', '', block ? 'disabled' : '')}</div>
+ <div class="stack starter">${block && minimum > 3 ? `<p class="small center">${t('These roles need at least ' + minimum + ' players.', 'Cần ít nhất ' + minimum + ' người cho các vai này.')}</p>` : ''}
+ ${button('start', block ? icon('users-round', 19) + t('Waiting for ' + (minimum - n) + ' more player' + (minimum - n === 1 ? '' : 's'), 'Cần thêm ' + (minimum - n) + ' người chơi') : icon('play') + t('Start game', 'Bắt đầu'), 'btn sun full', '', block ? 'disabled' : '')}</div>
  <div class="defaultControls" aria-live="polite">${defaultControls()}</div>
   </section>`
 }
@@ -739,7 +786,8 @@ function secret() {
   const revealLabel = revealed ? t('Hide word', 'Ẩn từ') : t('Reveal my word', 'Xem từ bí mật')
   const content = revealed
     ? `<div class="center stack">
- <small>${r ? roleName(r) : t('Your word', 'Từ của bạn')}</small><h2>${pair(S.secret.word)}</h2>
+ <small class="secretRole row">${r ? face(rolePortrait[r], 34) + roleName(r) + roleTag(r) : t('Your word', 'Từ của bạn')}</small><h2>${pair(S.secret.word)}</h2>
+ ${r === 'oracle' ? `<b class="oracleAlly">${icon('user-round-check', 19)}${S.secret.ally ? t('Your ally · ', 'Đồng đội · ') + esc(S.secret.ally) : t('No other civilians', 'Không còn dân thường khác')}</b>` : ''}
  ${r ? `<p>${t(...roleDesc[r])}</p>` : ''}</div>`
     : ''
   return `<div class="secret stack ${dealing ? 'deal' : ''} ${revealed ? 'opened' : ''}">
@@ -783,6 +831,57 @@ function voteTools() {
   if (!host) return ''
   return `<div class="voteTools">${S.phase === 'discuss' ? advance(t('Call vote now', 'Bỏ phiếu ngay'), 'textLink') : S.players.some((q) => q.alive && q.voted) ? advance(t('Close voting early', 'Chốt phiếu sớm'), 'textLink') : ''}${skipVoteButton()}</div>`
 }
+const discussionActions = {
+  detective: {
+    action: 'scan',
+    symbol: 'scan-search',
+    title: ['Investigate someone', 'Điều tra một người'],
+    confirm: ['Investigate', 'Điều tra'],
+  },
+  guardian: {
+    action: 'protect',
+    symbol: 'shield-check',
+    title: ['Shield a player', 'Bảo vệ một người'],
+    confirm: ['Shield', 'Bảo vệ'],
+    used: ['Shielded', 'Đã bảo vệ'],
+  },
+  saboteur: {
+    action: 'sabotage',
+    symbol: 'circle-minus',
+    title: ['Cancel a ballot', 'Hủy một lá phiếu'],
+    confirm: ['Block the vote of', 'Hủy phiếu của'],
+    used: ['Blocked', 'Đã chặn'],
+  },
+  gambler: {
+    action: 'predict',
+    symbol: 'dices',
+    title: ['Predict who goes out', 'Đoán ai bị loại'],
+    confirm: ['Bet on the elimination of', 'Đoán người bị loại là'],
+    used: ['Your pick', 'Bạn đã chọn'],
+  },
+}
+function discussionPower(choices) {
+  if (!me?.alive || !S.secret) return ''
+  const { role, power, scan } = S.secret
+  const ability = discussionActions[role]
+  if (!ability) return ''
+  if (scan)
+    return `<p class="note powerStatus">${esc(scan.name)} ${scan.match ? t('has your word.', 'có cùng từ.') : t('doesn’t have your word.', 'không có cùng từ.')}</p>`
+  const { action, symbol, title, used } = ability
+  if (power) {
+    const result =
+      power.correct == null
+        ? ''
+        : power.correct
+          ? t(' · Correct! +2', ' · Chính xác! +2')
+          : t(' · Missed', ' · Đoán sai')
+    return `<div class="powerStatus row">${icon(symbol)}<div><b>${t(...used)} · ${esc(power.name)}</b><p class="small">${t('Round ', 'Vòng ')}${power.round}${result}</p></div></div>`
+  }
+  const label = `${icon(symbol)}<b class="grow">${t(...title)}</b>`
+  if (shared) return `<div class="row">${label}</div>${choices(action)}`
+  return `<details data-keep="${action}" class="powerMenu"><summary>${label}${icon('chevron-down', 18)}</summary>
+    <p class="small">${t(...roleDesc[role])}</p>${choices(action)}</details>`
+}
 function phaseView() {
   const alive = S.players.filter((p) => p.alive),
     remaining = alive.filter((p) => !p.ready).length
@@ -817,9 +916,9 @@ function phaseView() {
  }`
     }
     case 'discuss':
-      return `<h2>${t('Who seems suspicious?', 'Ai đáng nghi?')}</h2><p>${t('Compare clues below. Talk together or use the room chat.', 'So sánh gợi ý bên dưới. Thảo luận trực tiếp hoặc trong chat.')}</p>
- ${S.secret?.scan ? `<p class="note">${esc(S.secret.scan.name)} ${S.secret.scan.match ? t('has your word.', 'có cùng từ.') : t('doesn’t have your word.', 'không có cùng từ.')}</p>` : S.secret?.role === 'detective' && me.alive ? `<details data-keep="scan"><summary>${t('Investigate one player', 'Điều tra một người')}</summary>${choices('scan')}</details>` : ''}
- ${button('chat', icon('message-circle') + t('Open chat', 'Mở chat'), 'btn')}${ready(t('Ready to vote', 'Sẵn sàng bỏ phiếu'))}${voteTools()}`
+      return `<div class="discussIntro"><h2>${t('Who seems suspicious?', 'Ai đáng nghi?')}</h2><p class="small">${t('Compare the clues. Talk it over or join the chat.', 'So sánh gợi ý. Thảo luận trực tiếp hoặc qua chat.')}</p></div>
+ ${discussionQuirks()}${discussionPower(choices)}
+ <div class="discussActions">${button('chat', icon('message-circle') + t('Chat', 'Chat'), 'btn')}${ready(t('Ready to vote', 'Sẵn sàng bỏ phiếu'))}</div>${voteTools()}`
     case 'vote':
       return `<div class="between"><h2>${S.runoff ? t('Tied! Vote again', 'Hòa! Bầu lại') : t('Cast your vote', 'Bỏ phiếu')}</h2><span class="chip">${alive.filter((p) => p.voted).length}/${alive.length}</span></div>
  ${me.alive ? (me.voted ? `<p class="note row">${icon('check-check')} ${S.secret.vote === 'abstain' ? t('You voted to skip', 'Bạn đã bầu không loại ai') : t('Your vote', 'Phiếu của bạn') + ' · ' + esc(player(S.secret.vote)?.name)}</p>` : `<p class="small">${t('If Skip gets the most votes, everyone stays in.', 'Nếu “Không loại ai” được nhiều phiếu nhất, mọi người đều ở lại.')}</p>${abstainButton()}${choices('vote')}`) : ''}
@@ -835,6 +934,9 @@ function phaseView() {
   }
 }
 function voteOutcome(h) {
+  if (h.savedName) return esc(h.savedName) + t(' was shielded!', ' đã được bảo vệ!')
+  if (h.sabotaged && !h.totals.length && !h.abstained)
+    return t('No votes counted', 'Không có phiếu hợp lệ')
   if (h.skipped && h.abstained)
     return t('Skip wins! No one is out.', 'Không ai bị loại theo kết quả bầu chọn.')
   if (h.skipped) return t('Vote skipped', 'Đã bỏ qua bầu chọn')
@@ -844,7 +946,10 @@ function voteOutcome(h) {
 function resultLine() {
   const h = S.history.at(-1)
   if (!h) return ''
+  const prediction = !shared && S.secret?.power?.round === h.round && S.secret.power.correct
   return `<div class="stack summary"><h3>${voteOutcome(h)}</h3>
+ ${h.sabotaged ? `<p class="small">${t('The Saboteur canceled one ballot.', 'Kẻ phá rối đã hủy một lá phiếu.')}</p>` : ''}
+ ${prediction ? `<b>${t('You called it! +2 bonus points', 'Bạn đoán đúng! +2 điểm thưởng')}</b>` : ''}
  ${h.totals.length || h.abstained ? `<div class="actions">${h.totals.map((v) => `<span class="chip">${esc(v.name)} · ${v.count}</span>`).join('')}${h.abstained ? `<span class="chip">${icon('hand', 15)}${t('Skip', 'Không loại ai')} · ${h.abstained}</span>` : ''}</div>` : `<p class="small">${t('Everyone stays in.', 'Không ai bị loại.')}</p>`}
  ${S.guess ? `<p class="small">${t('Ghost’s guess', 'Bóng ma đoán')} · ${esc(S.guess)}</p>` : ''}</div>`
 }
@@ -1234,14 +1339,30 @@ async function act(a, v, b) {
         `<div class="stack">${p.online ? button('transfer', icon('crown') + t('Make host', 'Chuyển chủ phòng'), 'btn', v) : ''}${button('kick', icon('user-round-x') + t('Remove player', 'Mời ra khỏi phòng'), 'btn', v)}</div>`,
       )
     }
+    case 'scan':
+    case 'predict':
+    case 'sabotage':
+    case 'protect': {
+      const ability = discussionActions[S.secret?.role]
+      if (ability?.action !== a) return
+      return confirmAction(
+        t(...ability.confirm) + ' ' + esc(player(v)?.name) + '?',
+        a,
+        v,
+        a === 'scan'
+          ? t('You can only investigate once per game.', 'Bạn chỉ được điều tra một lần mỗi ván.')
+          : t(
+              'Once per game. Applies this round, including a runoff.',
+              'Mỗi ván một lần. Có hiệu lực trong vòng này, kể cả khi bầu lại.',
+            ),
+      )
+    }
     case 'transfer':
     case 'kick':
-    case 'scan':
     case 'vote': {
       const titles = {
         transfer: t('Transfer host to', 'Chuyển quyền cho'),
         kick: t('Remove', 'Mời ra'),
-        scan: t('Investigate', 'Điều tra'),
         vote: t('Vote out', 'Bỏ phiếu loại'),
       }
       return confirmAction(titles[a] + ' ' + esc(player(v)?.name) + '?', a, v)
@@ -1250,6 +1371,8 @@ async function act(a, v, b) {
       return showChat()
     case 'sendChat':
       return sendChat()
+    case 'quirk':
+      return sendQuirk(v)
     case 'react':
       return doAction('chat', v)
     case 'reveal':
@@ -1337,6 +1460,7 @@ if (!shared) {
     if (reason !== 'left') error(reason)
   })
   socket.on('kicked', (person) => animateEvent('kick', person))
+  socket.on('quirk', showQuirk)
   socket.on('photo', ({ id, avatar }) => photoCache.set(id, avatar))
   socket.on('chat', (list) => {
     unpackPhotos(list)

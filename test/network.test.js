@@ -276,3 +276,90 @@ test('private detective scan, exclusive blank guess and automatic role reveal on
     assert.equal(state.players.find((p) => p.id === detective.id).role, 'detective')
   }
 })
+
+test('role powers and Oracle ally stay private across spectators and reconnects', async (t) => {
+  const players = await group(t, 5)
+  const [host] = players
+  await host.act('settings', {
+    ...host.state.options,
+    spies: 1,
+    guardian: true,
+    saboteur: true,
+    oracle: true,
+    gambler: true,
+    aware: true,
+  })
+  await host.act('start')
+  await phase(players, 'reveal')
+  const byRole = Object.fromEntries(players.map((p) => [p.state.secret.role, p]))
+  assert.deepEqual(Object.keys(byRole).sort(), ['civil', 'gambler', 'guardian', 'oracle', 'saboteur'])
+  const { civil, gambler, guardian, oracle, saboteur } = byRole
+  const name = (player) => host.state.players.find((p) => p.id === player.id).name
+  const ally = oracle.state.secret.ally
+  assert.ok([civil, gambler, guardian].some((p) => name(p) === ally))
+
+  const watcher = await (await client(t)).enter('join', { name: 'Kiên', code: host.session.code })
+  await host.act('advance', 'reveal')
+  for (let i = 0; i < players.length; i++) await host.act('advance', 'clues')
+  await phase([...players, watcher], 'discuss')
+  assert.equal((await watcher.request('protect', civil.id)).error, 'invalid')
+  const privateUpdates = []
+  watcher.socket.on('state', (s) => {
+    if (s.phase === 'discuss') privateUpdates.push(s)
+  })
+  const powers = new Map()
+  for (const [actor, action, target] of [
+    [guardian, 'protect', oracle],
+    [saboteur, 'sabotage', civil],
+    [gambler, 'predict', saboteur],
+  ]) {
+    assert.equal(actor.state.secret.power, null)
+    await actor.act(action, target.id)
+    await actor.wait((s) => s.secret.power?.name === name(target))
+    powers.set(actor.id, { name: name(target), round: 1 })
+    assert.equal((await actor.request(action, target.id)).error, 'invalid')
+  }
+  await host.act('advance', 'discuss')
+  await phase([...players, watcher], 'vote')
+  assert.deepEqual(privateUpdates, [])
+  assert.equal(watcher.state.secret, null)
+  for (const p of [...players, watcher]) {
+    if (p !== watcher) {
+      assert.deepEqual(p.state.secret.power, powers.get(p.id) ?? null)
+      assert.equal(p.state.secret.ally, p === oracle ? ally : null)
+    }
+    for (const q of p.state.players)
+      for (const key of ['role', 'secret', 'power', 'ally']) assert.ok(!(key in q))
+  }
+  gambler.socket.disconnect()
+  await watcher.wait((s) => s.players.some((p) => p.id === gambler.id && !p.online))
+  const resumed = await (await client(t)).enter('resume', gambler.session)
+  assert.deepEqual(resumed.state.secret, gambler.state.secret)
+})
+
+test('discussion reactions are public in one room, transient and rate limited per seat', async (t) => {
+  const players = await group(t, 3)
+  const [host, sender, recipient] = players
+  const [outsider] = await group(t, 1)
+  const received = []
+  outsider.socket.on('quirk', (d) => received.push(d))
+  assert.equal((await sender.request('quirk', 'eyes')).error, 'invalid')
+  await host.act('start')
+  await host.act('advance', 'reveal')
+  for (const _ of players) await host.act('advance', 'clues')
+  await phase(players, 'discuss')
+  const watcher = await (await client(t)).enter('join', { code: host.session.code, name: 'Watcher' })
+  const twin = await (await client(t)).enter('resume', sender.session)
+  assert.equal((await watcher.request('quirk', 'eyes')).error, 'invalid')
+  assert.equal((await sender.request('quirk', 'unknown')).error, 'invalid')
+  const reactions = [sender, recipient, watcher, twin].map((p) => event(p, 'quirk'))
+  await sender.act('quirk', 'laugh')
+  for (const [data] of await Promise.all(reactions))
+    assert.deepEqual(data, { id: sender.id, kind: 'laugh' })
+  assert.equal((await twin.request('quirk', 'laugh')).error, 'slow')
+  await host.act('advance', 'discuss')
+  await phase(players, 'vote')
+  assert.equal((await recipient.request('quirk', 'eyes')).error, 'invalid')
+  assert.deepEqual(received, [])
+  assert.deepEqual(recipient.chat, [])
+})

@@ -141,18 +141,121 @@ function animateEvent(kind, person) {
   node.className = 'eventBanner ' + kind
   node.setAttribute('role', 'status')
   const vote = kind === 'ballot'
-  node.innerHTML = vote
-    ? `<span class="ballotBox">${icon('check', 17, 3)}</span>${t('Vote submitted', 'Đã gửi phiếu')}`
-    : `<span class="launch">${face(person.avatar, 48)}</span><span>${esc(person.name)} ${kind === 'kick' ? t('was removed', 'đã rời phòng') : t('was voted out', 'đã bị loại')}</span>`
+  if (kind === 'shield')
+    node.innerHTML = `<span class="shieldMark">${icon('shield-check', 31)}</span><span>${esc(person.savedName)} ${t('was protected!', 'đã được bảo vệ!')}</span>`
+  else if (vote)
+    node.innerHTML = `<span class="ballotBox">${icon('check', 17, 3)}</span>${t('Vote submitted', 'Đã gửi phiếu')}`
+  else
+    node.innerHTML = `<span class="launch">${face(person.avatar, 48)}</span><span>${esc(person.name)} ${kind === 'kick' ? t('was removed', 'đã rời phòng') : t('was voted out', 'đã bị loại')}</span>`
   $('.eventBanner')?.remove()
   document.body.append(node)
   setTimeout(() => node.remove(), vote ? 1000 : 1950)
 }
+function celebrateWin() {
+  const victory = $('.victory')
+  if (!victory || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  const shower = document.createElement('span')
+  shower.className = 'confetti'
+  shower.setAttribute('aria-hidden', 'true')
+  for (let i = 0; i < 24; i++) {
+    const piece = document.createElement('i')
+    piece.style.left = ((i + 0.5) * 100) / 24 + '%'
+    piece.style.animationDelay = ((i * 293) % 560) + 'ms'
+    shower.append(piece)
+  }
+  victory.prepend(shower)
+  setTimeout(() => shower.remove(), 2000)
+}
+let localCardOpen = false
 function animateRound(prev) {
-  if (!prev || S.game !== prev.game || S.phase !== prev.phase || !!S.runoff !== !!prev.runoff)
-    $('.board')?.classList.add('enterPhase')
-  if (prev && S.history?.length > prev.history?.length && S.history.at(-1)?.name)
-    animateEvent('ejection', S.history.at(-1))
+  if (S.phase === 'lobby' && prev?.phase === 'lobby') {
+    for (const card of document.querySelectorAll('.roleOption[data-v]')) {
+      const key = card.dataset.v
+      if (prev.options[key] !== S.options[key]) card.classList.add('roleChanged')
+    }
+  }
+  const entered = S.game !== prev?.game || S.phase !== prev?.phase || !!S.runoff !== !!prev?.runoff
+  const board = $('.board')
+  if (entered) {
+    board?.classList.add('enterPhase')
+    $('.quirkTray')?.remove()
+  }
+  if ((S.secret?.power && !prev?.secret?.power) || (S.secret?.scan && !prev?.secret?.scan))
+    $('.powerStatus')?.classList.add('powerPlayed')
+  if (shared) {
+    if (revealed && !localCardOpen) {
+      if (S.phase === 'vote') board?.classList.add('enterPhase')
+      $('.secret')?.classList.add('justOpened')
+    }
+    localCardOpen = revealed
+  }
+  // Pass & play shares its history array between snapshots. Use the phase boundary instead.
+  const last = S.history?.at(-1)
+  if (entered && prev?.phase === 'vote' && last?.round === S.round) {
+    if (last.savedName) animateEvent('shield', last)
+    else if (last.name) animateEvent('ejection', last)
+  }
+  if (S.phase === 'vote' && !entered && !shared) {
+    const count = (state) => state.players.filter((p) => p.alive && p.voted).length
+    if (count(S) > count(prev)) $('.phase-vote > .between .chip')?.classList.add('voteCounted')
+  }
+  if (entered && S.phase === 'end' && S.winner !== 'draw') celebrateWin()
   if (S.rolesRevealed && !prev?.rolesRevealed) $('#roster')?.classList.add('showAwards')
-  if (S.turn && prev?.turn !== S.turn) $('.speaker')?.classList.add('newSpeaker')
+  if (S.turn && prev?.turn !== S.turn)
+    $('.speaker, .localBoard .phase-clues > .center')?.classList.add('newSpeaker')
+}
+
+const quirks = new Map([
+  ['eyes', ['👀', 'Side-eye', 'Liếc nhìn']],
+  ['laugh', ['😂', 'Too funny', 'Cười xỉu']],
+  ['shush', ['🤫', 'Shhh!', 'Suỵt!']],
+  ['shock', ['😱', 'No way!', 'Không thể nào!']],
+  ['think', ['🤔', 'Suspicious…', 'Đáng nghi…']],
+  ['bluff', ['🤥', 'Nice bluff!', 'Xạo ghê!']],
+])
+let nextQuirk = 0
+function discussionQuirks() {
+  if (!shared && !me.alive) return ''
+  return `<div class="quirks" role="group" aria-label="${t('Quick reactions', 'Thả cảm xúc')}">${Array.from(
+    quirks,
+    ([kind, [emoji, en, vi]]) => button('quirk', emoji, '', kind, tip(t(en, vi))),
+  ).join('')}</div>`
+}
+function sendQuirk(kind) {
+  if (S?.phase !== 'discuss' || !quirks.has(kind) || Date.now() < nextQuirk) return
+  nextQuirk = Date.now() + (shared ? 450 : 1600)
+  if (shared) return showQuirk({ kind })
+  if (me.alive && socket.connected) doAction('quirk', kind)
+}
+function showQuirk({ id, kind }) {
+  if (S?.phase !== 'discuss' || !quirks.has(kind) || document.hidden) return
+  const person = shared ? null : player(id)
+  if (!shared && !person?.alive) return
+  const [emoji, en, vi] = quirks.get(kind)
+  let tray = $('.quirkTray')
+  if (!tray) {
+    tray = document.createElement('div')
+    tray.className = 'quirkTray'
+    tray.setAttribute('role', 'status')
+    tray.setAttribute('aria-atomic', 'false')
+  }
+  const host = dialog.open ? dialog : document.body
+  if (tray.parentNode !== host) host.append(tray)
+  // A crowded room can send twenty reactions at once. Keep the three newest.
+  if (tray.childElementCount >= 3) tray.firstElementChild.remove()
+  const pop = document.createElement('div')
+  pop.className = 'quirkPop'
+  pop.dataset.kind = kind
+  // Match the sticker with a little gesture from the sender's portrait.
+  const sender = person && document.getElementById('portrait-' + person.id)
+  if (sender) {
+    sender.dataset.kind = kind
+    setTimeout(() => delete sender.dataset.kind, 1150)
+  }
+  pop.innerHTML = `${person ? face(person.avatar, 30) + '<b>' + esc(person.name) + '</b>' : ''}<span role="img" aria-label="${esc(t(en, vi))}">${emoji}</span>`
+  tray.append(pop)
+  setTimeout(() => {
+    pop.remove()
+    if (!tray.childElementCount) tray.remove()
+  }, 1850)
 }

@@ -31,12 +31,28 @@ function shuffle(list) {
   }
   return copy
 }
-const side = (role) => (['spy', 'blank'].includes(role) ? 'spy' : role === 'jester' ? 'jester' : 'civil')
+const extraRoles = ['blank', 'detective', 'jester', 'mayor', 'guardian', 'oracle', 'gambler']
+const powers = { guardian: 'protect', saboteur: 'sabotage', gambler: 'predict' }
+const isSpy = (role) => role === 'spy' || role === 'saboteur'
+const side = (role) => (isSpy(role) || role === 'blank' ? 'spy' : role === 'jester' ? 'jester' : 'civil')
+function assignRole(p, role) {
+  Object.assign(p, {
+    role,
+    alive: !!role,
+    scan: null,
+    power: null,
+    targetId: null,
+    ally: null,
+    vote: null,
+    ready: false,
+    points: 0,
+  })
+}
 export function counts(o, n) {
   const spies = o.spies || Math.max(1, Math.floor(n / 4))
   return {
     spy: spies,
-    civil: n - spies - Number(o.blank) - Number(o.jester) - Number(o.detective) - Number(o.mayor),
+    civil: n - spies - extraRoles.filter((role) => o[role]).length,
   }
 }
 export class Room {
@@ -57,6 +73,10 @@ export class Room {
       detective: false,
       jester: false,
       mayor: false,
+      guardian: false,
+      saboteur: false,
+      oracle: false,
+      gambler: false,
       aware: false,
       reveal: false,
       autoReveal: false,
@@ -136,16 +156,7 @@ export class Room {
         cats.every((id) => Number.isInteger(id) && categories[id]),
     )
     const o = { spies, timer, cats: [...new Set(cats)] }
-    for (const key of [
-      'hideCategories',
-      'aware',
-      'reveal',
-      'autoReveal',
-      'blank',
-      'detective',
-      'mayor',
-      'jester',
-    ])
+    for (const key of ['hideCategories', 'aware', 'reveal', 'autoReveal', ...extraRoles, 'saboteur'])
       o[key] = !!opts[key]
     this.options = o
   }
@@ -160,13 +171,17 @@ export class Room {
     this.game++
     this.words = deal(this)
     const roles = shuffle([
-      ...Array(spy).fill('spy'),
+      ...Array(spy - Number(o.saboteur)).fill('spy'),
+      ...(o.saboteur ? ['saboteur'] : []),
       ...Array(civil).fill('civil'),
-      ...['blank', 'detective', 'jester', 'mayor'].filter((r) => o[r]),
+      ...extraRoles.filter((r) => o[r]),
     ])
-    this.online.forEach((p, i) =>
-      Object.assign(p, { alive: true, role: roles[i], scan: null, vote: null, ready: false, points: 0 }),
-    )
+    this.online.forEach((p, i) => assignRole(p, roles[i]))
+    const oracle = this.alive.find((p) => p.role === 'oracle')
+    if (oracle) {
+      const allies = this.alive.filter((p) => p !== oracle && side(p.role) === 'civil')
+      if (allies.length) oracle.ally = allies[randomInt(allies.length)].name
+    }
     this.phase = 'reveal'
     this.round = 0
     this.chat = []
@@ -221,7 +236,7 @@ export class Room {
     this.nextClue()
   }
   word(p) {
-    return !p.role || p.role === 'blank' ? null : p.role === 'spy' ? this.words.odd : this.words.common
+    return !p.role || p.role === 'blank' ? null : isSpy(p.role) ? this.words.odd : this.words.common
   }
   beginVote(runoff = null) {
     this.phase = 'vote'
@@ -231,29 +246,51 @@ export class Room {
       p.vote = null
     })
   }
+  powerHolder(role) {
+    // A runoff is still the same round. Keep the private card after the effect expires.
+    return this.players.find((p) => p.role === role && p.power?.round === this.round)
+  }
+  settlePrediction(out) {
+    const gambler = this.powerHolder('gambler')
+    if (gambler) gambler.power.correct ??= gambler.targetId === out?.id
+  }
   tally() {
     const totals = new Map()
+    const blocked = this.powerHolder('saboteur')?.targetId
+    let sabotaged = false
     let abstained = 0
     for (const p of this.alive) {
+      if (p.id === blocked && p.vote) {
+        sabotaged = true
+        continue
+      }
       const weight = p.role === 'mayor' ? 2 : 1
       if (p.vote === 'abstain') abstained += weight
       else if (p.vote) totals.set(p.vote, (totals.get(p.vote) || 0) + weight)
     }
-    check(totals.size || abstained, 'novote')
+    check(totals.size || abstained || sabotaged, 'novote')
     // Skip competes with each suspect individually and is always available in runoffs.
     const max = Math.max(abstained, ...totals.values())
     const leaders = [...totals.keys()].filter((id) => totals.get(id) === max)
     const tie = leaders.length > 1 || (leaders.length === 1 && abstained === max)
     if (tie && !this.runoff) return this.beginVote(leaders)
-    const out = !tie && leaders.length === 1 ? this.player(leaders[0]) : null
+    const target = !tie && leaders.length === 1 ? this.player(leaders[0]) : null
+    const saved = target && target.id === this.powerHolder('guardian')?.targetId
+    const out = saved ? null : target
+    this.settlePrediction(out)
     this.out = out?.id
     this.history.push({
       round: this.round,
       abstained,
-      skipped: leaders.length === 0,
-      ...(out && { id: out.id, avatar: out.avatar }),
-      name: out?.name,
-      role: this.options.reveal ? out?.role : null,
+      skipped: abstained > 0 && leaders.length === 0,
+      ...(sabotaged && { sabotaged: true }),
+      ...(saved && { savedName: target.name }),
+      ...(out && {
+        id: out.id,
+        avatar: out.avatar,
+        name: out.name,
+        role: this.options.reveal ? out.role : null,
+      }),
       totals: [...totals].map(([id, count]) => ({ name: this.player(id).name, count })),
     })
     if (out) {
@@ -273,7 +310,7 @@ export class Room {
   }
   win() {
     const alive = this.alive,
-      spies = alive.filter((p) => p.role === 'spy').length,
+      spies = alive.filter((p) => isSpy(p.role)).length,
       ghosts = alive.filter((p) => p.role === 'blank').length,
       civilians = alive.filter((p) => side(p.role) === 'civil').length
     if (!alive.length) this.end('draw')
@@ -283,16 +320,16 @@ export class Room {
     return true
   }
   end(winner) {
+    this.settlePrediction()
     this.winner = winner
     this.phase = 'end'
     this.rolesRevealed = this.options.autoReveal
     this.deadline = 0
+    const award = winner === 'blank' || winner === 'jester' ? 3 : 1
     for (const p of this.players) {
-      p.points = (winner === 'blank' ? p.id === this.out : side(p.role) === winner)
-        ? winner === 'blank' || winner === 'jester'
-          ? 3
-          : 1
-        : 0
+      const won = p.role && (winner === 'blank' ? p.id === this.out : side(p.role) === winner)
+      p.points = won ? award : 0
+      if (p.role === 'gambler' && p.power?.correct) p.points += 2
       p.score += p.points
     }
   }
@@ -333,16 +370,7 @@ export class Room {
         this.rolesRevealed = false
         this.deadline = 0
         this.chat = []
-        this.players.forEach((q) =>
-          Object.assign(q, {
-            alive: false,
-            role: null,
-            ready: false,
-            vote: null,
-            scan: null,
-            points: 0,
-          }),
-        )
+        this.players.forEach((q) => assignRole(q, null))
         break
       case 'transfer':
         check(this.player(d)?.socket)
@@ -358,6 +386,7 @@ export class Room {
         break
       case 'skipVote':
         check(phase === d && (phase === 'discuss' || phase === 'vote'))
+        this.settlePrediction()
         this.history.push({ round: this.round, skipped: true, totals: [] })
         this.runoff = null
         for (const q of this.alive) {
@@ -381,6 +410,22 @@ export class Room {
         this.guess = guess
         if (matchesGhostGuess(guess, this.words)) this.end('blank')
         else this.resolve()
+        break
+      }
+      case 'protect':
+      case 'sabotage':
+      case 'predict': {
+        const target = this.player(d)
+        check(
+          phase === 'discuss' &&
+            p.alive &&
+            powers[p.role] === action &&
+            !p.power &&
+            target?.alive &&
+            target !== p,
+        )
+        p.targetId = target.id
+        p.power = { name: target.name, round: this.round }
         break
       }
       case 'scan':
@@ -421,7 +466,7 @@ export class Room {
       playing = this.phase !== 'lobby'
     const hideSelection = this.options.hideCategories && (p.id !== this.host || this.active)
     const personal =
-      ['blank', 'jester', 'detective', 'mayor'].includes(p.role) || this.options.aware || rolesRevealed
+      extraRoles.includes(p.role) || p.role === 'saboteur' || this.options.aware || rolesRevealed
     return {
       code: this.code,
       host: this.host,
@@ -450,7 +495,14 @@ export class Room {
         turn: this.phase === 'clues' ? this.turn : null,
         runoff: this.phase === 'vote' ? this.runoff : null,
         secret: p.role
-          ? { role: personal ? p.role : null, word: this.word(p), scan: p.scan, vote: p.vote }
+          ? {
+              role: personal ? p.role : null,
+              word: this.word(p),
+              scan: p.scan,
+              vote: p.vote,
+              power: p.power,
+              ally: p.ally,
+            }
           : null,
         guesser: this.phase === 'guess' ? this.out : null,
         guess: this.guess,

@@ -7,17 +7,20 @@ import { pairsData } from '../deck-core.js'
 const text = (path) => read(path, 'utf8')
 const inline = (path, type) => 'data:' + type + ';base64,' + read(path).toString('base64')
 const logo = inline('public/mark.svg', 'image/svg+xml')
-const css = (text('public/style.css') + '\n' + text('public/themes.css')).replace(
-  /url\((['"]?)\/([a-z0-9.-]+)\1\)/gi,
-  (_, quote, file) => {
-    if (file.endsWith('.webp')) return 'url(' + inline('public/' + file, 'image/webp') + ')'
-    const path =
-      file === 'lilita.woff2'
-        ? '@fontsource/lilita-one/files/lilita-one-latin-400-normal.woff2'
-        : '@fontsource-variable/' + (file.startsWith('nunito') ? 'nunito' : 'baloo-2') + '/files/' + file
-    return 'url(' + inline('node_modules/' + path, 'font/woff2') + ')'
-  },
-)
+const css = (
+  text('public/style.css') +
+  '\n' +
+  text('public/themes.css') +
+  '\n' +
+  text('public/motion.css')
+).replace(/url\((['"]?)\/([a-z0-9.-]+)\1\)/gi, (_, quote, file) => {
+  if (file.endsWith('.webp')) return 'url(' + inline('public/' + file, 'image/webp') + ')'
+  const path =
+    file === 'lilita.woff2'
+      ? '@fontsource/lilita-one/files/lilita-one-latin-400-normal.woff2'
+      : '@fontsource-variable/' + (file.startsWith('nunito') ? 'nunito' : 'baloo-2') + '/files/' + file
+  return 'url(' + inline('node_modules/' + path, 'font/woff2') + ')'
+})
 // The online entry screen only loads this decoder when a player chooses to scan.
 await build({
   entryPoints: ['jsqr'],

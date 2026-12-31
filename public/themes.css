@@ -199,3 +199,87 @@ html[data-theme]:not([data-theme='midnight']) {
     outline-color: var(--sun);
   }
 }
+
+/* Reactions stay out of the way of the conversation and voting controls. */
+.quirks {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  background: var(--theme-soft);
+  border-radius: 18px;
+  padding: 4px;
+  gap: 2px;
+}
+.quirks button {
+  border-radius: 14px;
+  font-size: clamp(20px, 6vw, 25px);
+  min-height: 44px;
+}
+.quirks button:is(:hover, :focus-visible) {
+  background: white;
+  box-shadow: 0 2px 0 #0002;
+}
+.quirks button:active {
+  background: var(--sun);
+}
+.quirkTray {
+  position: fixed;
+  z-index: 11;
+  top: max(18px, env(safe-area-inset-top));
+  right: max(14px, env(safe-area-inset-right));
+  pointer-events: none;
+  display: grid;
+  justify-items: end;
+  gap: 9px;
+}
+body:not(:has(.phase-discuss)) .quirkTray {
+  display: none;
+}
+.quirkPop {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 9px 5px 6px;
+  color: var(--ink);
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 28px 28px 6px 28px;
+  box-shadow:
+    0 3px var(--ink),
+    0 8px 18px #0003;
+}
+.quirkPop b {
+  font: 800 16px/1.2 var(--display);
+  max-width: min(10ch, 28vw);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.quirkPop [role='img'] {
+  font-size: 29px;
+  line-height: 1.15;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .quirkPop {
+    transform-origin: bottom right;
+    animation: quirkBubble 1.85s ease-out both;
+  }
+  @keyframes quirkBubble {
+    0% {
+      opacity: 0;
+      transform: translateY(18px) scale(0.65);
+    }
+    14% {
+      opacity: 1;
+      transform: scale(1.06);
+    }
+    24%,
+    80% {
+      opacity: 1;
+      transform: none;
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(-16px) scale(0.96);
+    }
+  }
+}

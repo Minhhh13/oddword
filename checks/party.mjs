@@ -87,6 +87,17 @@ try {
   assert.equal(await guest.evaluate(() => S.cat), undefined)
   await click(host, 'advance')
   await spokenRound(1)
+  assert.equal(await host.locator('[data-a=quirk]').count(), 6)
+  await guest.emulateMedia({ reducedMotion: 'reduce' })
+  await host.locator('[data-a=quirk][data-v=eyes]').click()
+  await guest.waitForSelector('.quirkPop[data-kind=eyes]')
+  assert.equal(await guest.locator('.quirkPop b').innerText(), 'Hà My')
+  assert.equal(
+    await guest.locator('.quirkPop').evaluate((el) => el.getAnimations({ subtree: true }).length),
+    0,
+  )
+  assert.equal(await guest.evaluate(() => chat.length), 0)
+  await host.waitForSelector('.portrait[data-kind=eyes]')
   await click(host, 'skipVote')
   await click(host, 'confirm')
   await phase(host, 'recap')
