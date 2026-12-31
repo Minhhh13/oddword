@@ -426,7 +426,7 @@ test('Only the host may skip discussion, voting, or a runoff and no partial resu
     assert.equal(r.round, 2)
   }
 })
-test('Abstentions are private, final, and never count against a player, even for the Mayor', () => {
+test('Skip votes are private and final. The Mayor also counts twice for Skip', () => {
   const r = game(4, { mayor: true })
   const mayor = role(r, 'mayor')
   const spy = role(r, 'spy')
@@ -445,9 +445,74 @@ test('Abstentions are private, final, and never count against a player, even for
   assert.throws(() => r.act(a, 'abstain'), /invalid/)
   r.act(spy, 'abstain')
   r.act(b, 'abstain')
-  assert.equal(r.winner, 'civil')
-  assert.equal(r.history[0].abstained, 3)
+  assert.equal(r.phase, 'recap')
+  assert.equal(r.history[0].abstained, 4)
+  assert.equal(r.history[0].skipped, true)
+  assert.ok(spy.alive)
   assert.deepEqual(r.history[0].totals, [{ name: spy.name, count: 1 }])
+})
+test('Skip wins a plurality over split votes, including a tie between the top suspects', () => {
+  const r = game(7)
+  vote(r)
+  const [a, b, c, d, e, f, g] = r.alive
+  for (const p of [a, b, c]) r.act(p, 'abstain')
+  for (const p of [d, e]) r.act(p, 'vote', a.id)
+  for (const p of [f, g]) r.act(p, 'vote', b.id)
+  assert.equal(r.phase, 'recap')
+  assert.equal(r.history[0].skipped, true)
+  assert.equal(r.history[0].abstained, 3)
+  assert.deepEqual(
+    r.history[0].totals.map((v) => v.count),
+    [2, 2],
+  )
+  assert.equal(r.alive.length, 7)
+  assert.equal(r.out, undefined)
+  host(r)
+  assert.equal(r.round, 2)
+})
+test('A tie between Skip and a suspect runs off. A second tie saves everyone', () => {
+  const r = game(4)
+  vote(r)
+  const [a, b, c, d] = r.players
+  const tie = () => {
+    r.act(a, 'abstain')
+    r.act(b, 'vote', a.id)
+    r.act(c, 'vote', a.id)
+    r.act(d, 'abstain')
+  }
+  tie()
+  assert.equal(r.phase, 'vote')
+  assert.deepEqual(r.runoff, [a.id])
+  assert.throws(() => r.act(b, 'vote', c.id), /invalid/)
+  tie()
+  assert.equal(r.phase, 'recap')
+  assert.equal(r.history[0].skipped, false)
+  assert.equal(r.history[0].abstained, 2)
+  assert.equal(r.alive.length, 4)
+})
+test('A suspect with more votes than Skip is eliminated in a runoff', () => {
+  const r = game(4)
+  vote(r)
+  const [a, b, c, d] = r.players
+  tiedBallot(r)
+  r.act(a, 'abstain')
+  for (const p of [b, c, d]) r.act(p, 'vote', a.id)
+  assert.equal(a.alive, false)
+  assert.equal(r.history[0].abstained, 1)
+  assert.equal(r.history[0].skipped, false)
+})
+test('The host closing early counts only ballots cast, including Skip', () => {
+  const r = game(5)
+  vote(r)
+  const [a, b, c] = r.players
+  r.act(a, 'vote', b.id)
+  r.act(b, 'abstain')
+  r.act(c, 'abstain')
+  host(r)
+  assert.equal(r.phase, 'recap')
+  assert.equal(r.history[0].abstained, 2)
+  assert.equal(r.history[0].skipped, true)
+  assert.equal(r.alive.length, 5)
 })
 test('All abstain in a regular vote or runoff goes directly to recap without elimination', () => {
   for (const runoff of [false, true]) {

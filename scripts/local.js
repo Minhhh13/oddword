@@ -101,7 +101,7 @@ function localBoard() {
           : '') +
       button('nextCheck', t('Hide & pass', 'Ẩn và chuyền máy'), 'btn sun')
     )
-  return `<h3>${esc(me.name)} · ${t('Choose a suspect', 'Chọn người đáng nghi')}</h3>${choices('vote')}${abstainButton()}`
+  return `<h3>${esc(me.name)} · ${t('Cast your vote', 'Bỏ phiếu')}</h3>${abstainButton()}${choices('vote')}`
 }
 function renderShared() {
   const prev = S

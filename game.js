@@ -226,18 +226,22 @@ export class Room {
     const totals = new Map()
     let abstained = 0
     for (const p of this.alive) {
-      if (p.vote === 'abstain') abstained++
-      else if (p.vote) totals.set(p.vote, (totals.get(p.vote) || 0) + (p.role === 'mayor' ? 2 : 1))
+      const weight = p.role === 'mayor' ? 2 : 1
+      if (p.vote === 'abstain') abstained += weight
+      else if (p.vote) totals.set(p.vote, (totals.get(p.vote) || 0) + weight)
     }
     check(totals.size || abstained, 'novote')
-    const max = Math.max(0, ...totals.values())
-    const tied = [...totals.keys()].filter((id) => totals.get(id) === max)
-    if (tied.length > 1 && !this.runoff) return this.beginVote(tied)
-    const out = tied.length === 1 ? this.player(tied[0]) : null
+    // Skip competes with each suspect individually and is always available in runoffs.
+    const max = Math.max(abstained, ...totals.values())
+    const leaders = [...totals.keys()].filter((id) => totals.get(id) === max)
+    const tie = leaders.length > 1 || (leaders.length === 1 && abstained === max)
+    if (tie && !this.runoff) return this.beginVote(leaders)
+    const out = !tie && leaders.length === 1 ? this.player(leaders[0]) : null
     this.out = out?.id
     this.history.push({
       round: this.round,
       abstained,
+      skipped: leaders.length === 0,
       ...(out && { id: out.id, avatar: out.avatar }),
       name: out?.name,
       role: this.options.reveal ? out?.role : null,

@@ -96,17 +96,22 @@ try {
   await click(host, 'advance')
   for (const page of players) {
     await phase(page, 'vote')
-    await click(page, 'abstain')
+    assert.ok(await page.getByRole('button', { name: /vote to skip/i }).isVisible())
+    await click(page, page === host ? 'vote' : 'abstain')
     await click(page, 'confirm')
   }
   for (const page of players) {
     await phase(page, 'recap')
-    assert.equal(await page.evaluate(() => S.history.at(-1).abstained), 3)
+    const recap = await page.evaluate(() => S.history.at(-1))
+    assert.equal(recap.abstained, 2)
+    assert.equal(recap.skipped, true)
+    assert.equal(recap.totals[0].count, 1)
+    assert.match(await page.locator('.summary').innerText(), /skip[^0-9]*2/i)
     assert.ok(await page.evaluate(() => S.players.every((p) => p.alive && p.online)))
   }
   assert.deepEqual(errors, [])
   console.log(
-    'Party checks passed for profiles, themes, shared tabs, hidden categories, spoken clues, skipped votes and abstentions',
+    'Party checks passed for profiles, themes, shared tabs, hidden categories, spoken clues, host skips and counted skip ballots',
   )
 } finally {
   await Promise.allSettled(

@@ -47,16 +47,32 @@ try {
       await click('localShow')
       await click('ready')
     }
-    for (let i = 0; i < 4; i++) await click('voice')
-    for (let i = 0; i < 4; i++) {
-      await click('localShow')
-      if (await p.locator('[data-a=scan]').count()) {
-        await click('scan')
+    const reachBallot = async () => {
+      for (let i = 0; i < 4; i++) await click('voice')
+      for (let i = 0; i < 4; i++) {
+        await click('localShow')
+        if (await p.locator('[data-a=scan]').count()) {
+          await click('scan')
+          await click('confirm')
+        }
+        await click('nextCheck')
+      }
+      await click('localDiscuss')
+    }
+    await reachBallot()
+    if (automatic) {
+      for (let i = 0; i < 4; i++) {
+        await click('localShow')
+        assert.ok(await p.getByRole('button', { name: /vote to skip/i }).isVisible())
+        await click(i === 0 ? 'vote' : 'abstain')
         await click('confirm')
       }
-      await click('nextCheck')
+      assert.equal(await p.evaluate(() => S.phase), 'recap')
+      assert.equal(await p.evaluate(() => S.history.at(-1).skipped), true)
+      assert.ok(await p.evaluate(() => S.players.every((player) => player.alive)))
+      await click('advance')
+      await reachBallot()
     }
-    await click('localDiscuss')
     const spy = await p.evaluate(() => table.players.find((p) => p.role === 'spy').id)
     for (let i = 0; i < 4; i++) {
       await click('localShow')

@@ -298,8 +298,8 @@ function rules() {
    [
      t('Discuss and vote', 'Thảo luận và bỏ phiếu'),
      t(
-       'Vote privately for one suspect or abstain. The host can skip voting for everyone. A tie triggers a runoff. A second tie or all abstentions means no one is out.',
-       'Bỏ phiếu kín cho một người hoặc không bỏ phiếu. Chủ phòng có thể bỏ qua bầu chọn. Hòa thì bầu lại. Nếu lại hòa hoặc tất cả không bỏ phiếu, không ai bị loại.',
+       'Vote privately for a suspect or vote to skip. If Skip gets more votes than any one player, nobody is eliminated. A tie triggers a runoff. A second tie saves everyone.',
+       'Bỏ phiếu kín để loại một người hoặc chọn “Không loại ai”. Nếu lựa chọn này được nhiều phiếu hơn từng người chơi, không ai bị loại. Nếu hòa thì bầu lại. Hòa lần nữa thì không ai bị loại.',
      ),
    ],
    [
@@ -716,12 +716,12 @@ function board() {
 const spokenButton = () =>
   button('voice', icon('check-check', 24) + t('Spoken', 'Đã nói'), 'btn sun full spoken')
 const abstainButton = () =>
-  button('abstain', icon('hand', 19) + t('Abstain', 'Không bỏ phiếu'), 'btn full abstain')
+  button('abstain', icon('hand', 19) + t('Vote to skip', 'Bầu không loại ai'), 'btn full abstain')
 const skipVoteButton = () =>
   host
     ? button(
         'skipVote',
-        icon('skip-forward', 16) + t('Skip voting', 'Bỏ qua bầu chọn'),
+        icon('skip-forward', 16) + t('Skip for everyone', 'Bỏ qua cho cả phòng'),
         'textLink',
         S.phase,
       )
@@ -769,7 +769,7 @@ function phaseView() {
  ${button('chat', icon('message-circle') + t('Open chat', 'Mở chat'), 'btn')}${ready(t('Ready to vote', 'Sẵn sàng bỏ phiếu'))}${voteTools()}`
     case 'vote':
       return `<div class="between"><h2>${S.runoff ? t('Tied! Vote again', 'Hòa! Bầu lại') : t('Cast your vote', 'Bỏ phiếu')}</h2><span class="chip">${alive.filter((p) => p.voted).length}/${alive.length}</span></div>
- ${me.alive ? (me.voted ? `<p class="note row">${icon('check-check')} ${S.secret.vote === 'abstain' ? t('You abstained', 'Bạn đã không bỏ phiếu') : t('Your vote', 'Phiếu của bạn') + ' · ' + esc(player(S.secret.vote)?.name)}</p>` : `<p class="small">${t('Choose a suspect or abstain. Your choice is private.', 'Chọn người bị nghi hoặc không bỏ phiếu. Lựa chọn được giữ kín.')}</p>${choices('vote')}${abstainButton()}`) : ''}
+ ${me.alive ? (me.voted ? `<p class="note row">${icon('check-check')} ${S.secret.vote === 'abstain' ? t('You voted to skip', 'Bạn đã bầu không loại ai') : t('Your vote', 'Phiếu của bạn') + ' · ' + esc(player(S.secret.vote)?.name)}</p>` : `<p class="small">${t('If Skip gets the most votes, everyone stays in.', 'Nếu “Không loại ai” được nhiều phiếu nhất, mọi người đều ở lại.')}</p>${abstainButton()}${choices('vote')}`) : ''}
  ${voteTools()}`
     case 'guess':
       return `<div class="between"><h2>${t('One last guess', 'Cơ hội cuối')}</h2>${clockHtml}</div>
@@ -782,8 +782,9 @@ function phaseView() {
   }
 }
 function voteOutcome(h) {
+  if (h.skipped && h.abstained)
+    return t('Skip wins! No one is out.', 'Không ai bị loại theo kết quả bầu chọn.')
   if (h.skipped) return t('Vote skipped', 'Đã bỏ qua bầu chọn')
-  if (!h.totals.length && h.abstained) return t('Everyone abstained', 'Không ai bỏ phiếu')
   if (!h.name) return t('Tied again. No one is out!', 'Lại hòa. Không ai bị loại!')
   return esc(h.name) + t(' was voted out', ' đã bị loại') + (h.role ? ' · ' + roleName(h.role) : '')
 }
@@ -791,7 +792,7 @@ function resultLine() {
   const h = S.history.at(-1)
   if (!h) return ''
   return `<div class="stack summary"><h3>${voteOutcome(h)}</h3>
- ${h.totals.length ? `<div class="actions">${h.totals.map((v) => `<span class="chip">${esc(v.name)} · ${v.count}</span>`).join('')}${h.abstained ? `<small>${t('Abstained', 'Không bỏ phiếu')} · ${h.abstained}</small>` : ''}</div>` : `<p class="small">${t('Everyone stays in.', 'Không ai bị loại.')}</p>`}
+ ${h.totals.length || h.abstained ? `<div class="actions">${h.totals.map((v) => `<span class="chip">${esc(v.name)} · ${v.count}</span>`).join('')}${h.abstained ? `<span class="chip">${icon('hand', 15)}${t('Skip', 'Không loại ai')} · ${h.abstained}</span>` : ''}</div>` : `<p class="small">${t('Everyone stays in.', 'Không ai bị loại.')}</p>`}
  ${S.guess ? `<p class="small">${t('Ghost’s guess', 'Bóng ma đoán')} · ${esc(S.guess)}</p>` : ''}</div>`
 }
 function showAwards() {
@@ -1096,7 +1097,15 @@ async function act(a, v, b) {
       if (a === 'ready') revealed = false
       return doAction(a)
     case 'abstain':
-      return confirmAction(t('Abstain from this vote?', 'Không bỏ phiếu lần này?'), a)
+      return confirmAction(
+        t('Vote to skip?', 'Bầu không loại ai?'),
+        a,
+        '',
+        t(
+          'If Skip beats every player, nobody will be eliminated.',
+          'Nếu “Không loại ai” được nhiều phiếu hơn từng người chơi, không ai bị loại.',
+        ),
+      )
     case 'skipVote':
       return confirmAction(
         t('Skip voting for everyone?', 'Bỏ qua bầu chọn cho cả phòng?'),
