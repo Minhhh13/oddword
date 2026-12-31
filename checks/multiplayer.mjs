@@ -61,6 +61,12 @@ try {
   }
   const [host, guest] = players
   await snap(host, 'lobby')
+  await host.setViewportSize({ width: 390, height: 844 })
+  await snap(host, 'hostphone')
+  await host.locator('.revealOptions summary').click()
+  await snap(host, 'roleoptions')
+  await host.locator('.revealOptions summary').click()
+  await host.setViewportSize({ width: 1366, height: 840 })
   await snap(guest, 'mobile')
   await click(host, 'chat')
   await host.fill('#msg', '<a> hey!')
@@ -103,6 +109,17 @@ try {
   await host.waitForFunction(() => S.phase === 'end')
   assert.equal(await host.evaluate(() => S.winner), 'civil')
   await snap(host, 'end')
+  await guest.waitForSelector('.phase-end')
+  assert.equal(await guest.locator('[data-a=revealRoles]').count(), 0)
+  assert.equal(await host.locator('.award').count(), 0)
+  await click(host, 'revealRoles')
+  for (const p of players) {
+    await p.waitForSelector('.award.spy')
+    assert.equal(await p.locator('.award').count(), 4)
+    assert.equal(await p.locator('.gain').count(), 3)
+  }
+  await snap(guest, 'guestroles')
+  await snap(host, 'hostroles')
   await click(host, 'again')
   await guest.waitForSelector('.invite')
   await guest.reload()

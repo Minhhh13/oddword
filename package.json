@@ -7,7 +7,7 @@
     "test": "node --test",
     "start": "node server.js",
     "build": "node scripts/build.mjs",
-    "test:browser": "node checks/multiplayer.mjs && node checks/local.mjs",
+    "test:browser": "node checks/multiplayer.mjs && node checks/local.mjs && node checks/scanner.mjs",
     "test:responsive": "node checks/responsive.mjs"
   },
   "license": "UNLICENSED",
@@ -20,6 +20,7 @@
     "@fontsource-variable/nunito": "^5.3.1",
     "@fontsource/lilita-one": "^5.3.1",
     "express": "^5.3.0",
+    "jsqr": "^1.4.0",
     "lucide": "^1.96.0",
     "qrcode": "^1.5.4",
     "socket.io": "^4.8.4"

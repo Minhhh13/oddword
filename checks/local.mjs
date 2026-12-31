@@ -36,6 +36,12 @@ try {
       await p.press('#localName', 'Enter')
     }
     await p.locator('[data-v=detective]').click()
+    const automatic = source.includes('offline.invalid')
+    if (automatic) {
+      await p.locator('.revealOptions summary').click()
+      await p.locator('[data-v=autoReveal]').click()
+      assert.equal(await p.locator('[data-v=autoReveal]').getAttribute('aria-checked'), 'true')
+    }
     await click('start')
     for (let i = 0; i < 4; i++) {
       await click('localShow')
@@ -60,6 +66,10 @@ try {
       await click('confirm')
     }
     assert.equal(await p.evaluate(() => S.winner), 'civil')
+    assert.equal(await p.locator('.award').count(), automatic ? 4 : 0)
+    if (!automatic) await click('revealRoles')
+    assert.equal(await p.locator('.award.spy').count(), 1)
+    assert.equal(await p.locator('.award.detective').count(), 1)
     await click('again')
     await p.waitForSelector('#localName')
     assert.deepEqual(errors, [])

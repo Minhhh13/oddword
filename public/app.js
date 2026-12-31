@@ -161,7 +161,10 @@ function home() {
  ${invited ? join : create}
  <div class="divider">${t('OR', 'HOẶC')}</div>
  ${invited ? create : join}
- <a class="passLink" href="/pass.html">${icon('smartphone', 19)}${t('Play on one device', 'Chơi chung một thiết bị')}</a>
+ <div class="entryLinks">
+ ${button('scanRoom', icon('scan-qr-code', 21) + t('Scan QR', 'Quét QR'), 'passLink')}
+ <a class="passLink" href="/pass.html">${icon('smartphone', 18)}${t('One device', 'Chơi chung máy')}</a>
+ </div>
  </section></div>
  </div>
  <div class="sky" aria-hidden="true">${[1, 2, 3, 4, 5, 6].map(() => '<i></i>').join('')}</div>
@@ -195,12 +198,14 @@ function render() {
   tick()
 }
 function closeModal() {
+  stopScanner()
   modal = ''
   document.body.append($('#toast'))
   dialog.close()
   dialog.innerHTML = ''
 }
 function show(type, title, html) {
+  stopScanner()
   modal = type
   document.body.append($('#toast'))
   dialog.innerHTML = `<div class="modal panel"><div class="between modalTitle"><h2>${title}</h2>${button('close', icon('x'), 'close', '', tip(t('Close', 'Đóng')))}</div>${html}</div>`
@@ -377,6 +382,114 @@ function listCategories() {
         )
       })
       .join('') || `<p class="small">${t('No categories found.', 'Không tìm thấy chủ đề.')}</p>`
+}
+let scanController
+function stopScanner() {
+  scanController?.abort()
+  scanController = null
+}
+function openScanner() {
+  show(
+    'scanRoom',
+    t('Scan room QR', 'Quét mã QR phòng'),
+    `<div class="scanner stack">
+    <div class="finder">
+      ${icon('scan-qr-code', 60, 1.7)}
+      <video playsinline muted id="scanVideo" aria-label="${t('Camera preview', 'Hình ảnh camera')}"></video>
+    </div>
+    <p class="center" id="scanStatus" role="status"></p>
+    <input type="file" id="qrFile" hidden accept="image/*">
+    ${button('scanFile', icon('image') + t('Choose a photo', 'Chọn ảnh'), 'btn plum full')}
+    ${button('retryCamera', icon('camera', 18) + t('Try camera again', 'Mở lại camera'), 'textLink', '', 'hidden')}
+    ${button('manualCode', t('Enter room code instead', 'Nhập mã phòng'), 'textLink')}
+  </div>`,
+  )
+  $('#qrFile').onchange = (e) => {
+    const file = e.target.files[0]
+    if (file) readQR(file)
+    e.target.value = ''
+  }
+  readQR()
+}
+// Treat the QR as a room code only. Never navigate to a scanned link.
+function inviteCode(text) {
+  let value = text.trim()
+  if (value.length !== 5) {
+    try {
+      const url = new URL(value)
+      if (url.origin !== location.origin || url.pathname !== '/') return null
+      value = url.searchParams.get('room') || ''
+    } catch {
+      return null
+    }
+  }
+  return /^[A-HJ-NP-Z2-9]{5}$/i.test(value) ? value.toUpperCase() : null
+}
+async function readQR(file) {
+  stopScanner()
+  scanController = new AbortController()
+  const { signal } = scanController
+  const video = $('#scanVideo'),
+    status = $('#scanStatus'),
+    retry = $('[data-a=retryCamera]')
+  const fallback = (message) => {
+    $('.finder').hidden = true
+    status.textContent = message
+    retry.hidden = false
+  }
+  const onText = (text) => {
+    if (signal.aborted) return false
+    const room = inviteCode(text)
+    if (!room) {
+      const message = t(
+        'Use a QR code from an Oddword room invite.',
+        'Hãy quét mã QR từ lời mời vào phòng Oddword.',
+      )
+      if (file) fallback(message)
+      else status.textContent = message
+      return false
+    }
+    closeModal()
+    code = room
+    history.replaceState(null, '', '/?room=' + code)
+    home()
+    if (nickname.trim()) enter('join')
+    else {
+      $('#nick').focus()
+      toast(t('Enter your nickname to join ' + code + '.', 'Nhập biệt danh để vào phòng ' + code + '.'))
+    }
+    return true
+  }
+  $('.finder').hidden = !!file
+  retry.hidden = true
+  status.textContent = file
+    ? t('Reading photo…', 'Đang đọc ảnh…')
+    : t(
+        'Ask your friend to tap Invite, then scan the QR code.',
+        'Hướng camera vào mã QR trên màn hình Mời bạn.',
+      )
+  try {
+    const { scanRoomQR } = await import('/scanner.js')
+    await scanRoomQR(file || video, onText, signal)
+  } catch (error) {
+    if (signal.aborted) return
+    if (file)
+      fallback(t('No QR code found. Try a clearer photo.', 'Không tìm thấy mã QR. Hãy chọn ảnh rõ hơn.'))
+    else if (error.name === 'NotAllowedError')
+      fallback(
+        t(
+          'Allow camera access or choose a photo of the QR code.',
+          'Cho phép dùng camera hoặc chọn ảnh có mã QR.',
+        ),
+      )
+    else
+      fallback(
+        t(
+          'Camera unavailable. Choose a photo of the QR code.',
+          'Không mở được camera. Hãy chọn ảnh có mã QR.',
+        ),
+      )
+  }
 }
 function invite() {
   const url = location.origin + '/?room=' + S.code
@@ -677,7 +790,7 @@ function clueHistory() {
   return `<section class="panel stack history"><h3>${t('Clue history', 'Lịch sử gợi ý')}</h3>${rounds
     .map((r, i) => {
       const past = S.history.find((h) => h.round === r)
-      return `<details data-keep="round-${r}" ${!i && S.phase !== 'end' ? 'open' : ''}><summary>${t('Round ', 'Vòng ') + r}</summary>
+      return `<details data-keep="${S.phase === 'end' ? 'final' : 'round'}-${r}" ${!i && S.phase !== 'end' ? 'open' : ''}><summary>${t('Round ', 'Vòng ') + r}</summary>
  ${S.clues
    .filter((c) => c.round === r)
    .map(
@@ -880,6 +993,23 @@ async function act(a, v, b) {
       $('#nick').value = nickname
       return
     }
+    case 'scanRoom':
+      return openScanner()
+    case 'scanFile':
+      // A system photo picker can put Safari in the background.
+      stopScanner()
+      $('.finder').hidden = true
+      $('[data-a=retryCamera]').hidden = false
+      $('#scanStatus').textContent = t(
+        'Choose a photo of the room QR code.',
+        'Chọn ảnh có mã QR của phòng.',
+      )
+      return $('#qrFile').click()
+    case 'retryCamera':
+      return readQR()
+    case 'manualCode':
+      closeModal()
+      return $('#code').focus()
     case 'join':
     case 'create':
       return enter(a)
@@ -1054,6 +1184,7 @@ document.addEventListener('keydown', (e) => {
   }
 })
 document.addEventListener('visibilitychange', () => {
+  if (document.hidden && modal === 'scanRoom' && $('#scanVideo').srcObject) closeModal()
   if (document.hidden && revealed) {
     revealed = false
     render()

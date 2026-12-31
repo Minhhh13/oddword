@@ -4,13 +4,13 @@ An English and Vietnamese social deduction game for 3–20 people. The deck incl
 
 ## Play
 
-1. Enter a nickname, pick an avatar and create a room. Share the five-character code, invite link or QR code with friends. Anyone who has the code can join.
-2. Choose categories, spies, optional roles and a turn timer. New rooms use all categories, one spy, no clue timer and no special roles. Team labels and eliminated roles stay hidden until the game ends. Hosts can still turn on automatic spy counts. Spies and Ghost together must be fewer than half the players.
+1. Enter a nickname, pick an avatar and create a room. Share the five-character code, invite link or QR code with friends. Friends can tap **Scan QR** on the home screen and point their camera at **Invite** or choose a screenshot. Images are read on the device. Anyone with the code can join.
+2. Choose categories, spies, optional roles and a turn timer. New rooms use all categories, one spy, no clue timer and no special roles. The **Role reveals** settings keep teams hidden on deal and roles hidden on elimination by default. Hosts can still turn on automatic spy counts. Spies and Ghost together must be fewer than half the players.
 3. Reveal your word privately. Usually you won't know whether you're a spy. Type a clue or say it in person or on your own voice call. There is no microphone recording.
 4. Discuss in chat, then vote. Ties trigger a runoff. A second tie means no elimination. Keep the same words until a team wins. The host can skip a stalled turn, close a vote early, remove players or hand over hosting.
-5. Return to the lobby for another deal. Late joiners can watch and play the next game.
+5. At game end everyone sees the winning side and both words. The host can tap **Reveal roles** to show who played each role and the points earned, or return to the lobby directly. For automatic reveals, enable **Role reveals → Auto-reveal roles at game end** before starting. Late joiners can watch and play the next game.
 
-**Cách chơi** · Nhập biệt danh, tạo phòng rồi gửi mã phòng, liên kết hoặc mã QR cho bạn bè. Dùng nút hình quả địa cầu để đổi ngôn ngữ. Mỗi người xem từ của mình, lần lượt đưa gợi ý rồi cùng thảo luận và bỏ phiếu kín. Không được nói từ bí mật hoặc bản dịch. Nếu hòa hai lần, không ai bị loại. Chủ phòng có thể bật các vai đặc biệt trước khi bắt đầu.
+**Cách chơi** · Nhập biệt danh, tạo phòng rồi gửi mã phòng, liên kết hoặc mã QR cho bạn bè. Bạn bè có thể nhấn **Quét QR** rồi dùng camera hoặc chọn ảnh chụp màn hình. Dùng nút hình quả địa cầu để đổi ngôn ngữ. Mỗi người xem từ của mình, lần lượt đưa gợi ý rồi cùng thảo luận và bỏ phiếu kín. Không được nói từ bí mật hoặc bản dịch. Nếu hòa hai lần, không ai bị loại. Chủ phòng có thể bật các vai đặc biệt trước khi bắt đầu, rồi nhấn **Hiện vai trò** khi hết ván hoặc chọn tự động hiện vai trong cài đặt.
 
 | Role | Rule |
 | --- | --- |

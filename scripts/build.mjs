@@ -15,6 +15,20 @@ const css = text('public/style.css').replace(/url\((['"]?)\/([a-z0-9.-]+)\1\)/gi
       : '@fontsource-variable/' + (file.startsWith('nunito') ? 'nunito' : 'baloo-2') + '/files/' + file
   return 'url(' + inline('node_modules/' + path, 'font/woff2') + ')'
 })
+// The online entry screen only loads this decoder when a player chooses to scan.
+await build({
+  entryPoints: ['jsqr'],
+  bundle: true,
+  format: 'esm',
+  minify: true,
+  outfile: 'public/qr-decoder.js',
+  banner: {
+    js:
+      '/*! jsQR by Cosmo Wolfe, Jefff Nelson and contributors\n' +
+      text('node_modules/jsqr/LICENSE') +
+      '\n*/',
+  },
+})
 // Embed a separate deck for local play. Live room assignments stay on the server.
 const engine = await build({
   stdin: {

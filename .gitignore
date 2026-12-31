@@ -3,3 +3,4 @@ node_modules/
 *.log
 test-results/
 /public/pass.html
+/public/qr-decoder.js
