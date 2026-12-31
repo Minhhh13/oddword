@@ -1,0 +1,201 @@
+/* Keep the original Midnight palette as the default. */
+:root {
+  --theme-accent: #6333c2;
+  --theme-soft: #eee6ff;
+}
+
+html[data-theme='lagoon'] {
+  --ink: #092438;
+  --paper: #effcff;
+  --muted: #466073;
+  --line: #bdd7dc;
+  --night: #043550;
+  --skyline: #087b98;
+  --glow: #55f6cf55;
+  --sun: #60ebde;
+  --plum: #007184;
+  --theme-accent: #005d75;
+  --theme-soft: #d2f3f7;
+}
+
+html[data-theme='sunset'] {
+  --ink: #371221;
+  --paper: #fff5ee;
+  --muted: #7a515c;
+  --line: #e6c9c3;
+  --night: #471732;
+  --skyline: #af2451;
+  --glow: #ff922577;
+  --sun: #ffaf67;
+  --plum: #b33255;
+  --theme-accent: #96203f;
+  --theme-soft: #ffe0e7;
+}
+
+html[data-theme='forest'] {
+  --ink: #0b281c;
+  --paper: #f8fce9;
+  --muted: #52624c;
+  --line: #c8d7ba;
+  --night: #07362f;
+  --skyline: #138353;
+  --glow: #fbf76e44;
+  --sun: #bee66d;
+  --plum: #146844;
+  --theme-accent: #125939;
+  --theme-soft: #dbf2df;
+}
+
+html[data-theme]:not([data-theme='midnight']) {
+  --bright: color-mix(in srgb, var(--sun), white 35%);
+  --edge: color-mix(in srgb, var(--sun), var(--plum) 32%);
+  --tone: color-mix(in srgb, var(--plum), white 54%);
+  --tint: color-mix(in srgb, var(--paper), var(--sun) 41%);
+  background-color: var(--night);
+
+  /* Tint the city layer only, keeping photos and character art true to color. */
+  & body::before {
+    --dusk: linear-gradient(180deg, var(--night), transparent 45%, var(--glow) 74%, #0003);
+    background-color: var(--skyline);
+    background-blend-mode: normal, luminosity;
+  }
+  & :is(.facts, .finder, .codeSmall, .waitMessage, .sidebar > .navbtn, #toast) {
+    background: var(--night);
+    border-color: var(--tone);
+    box-shadow: 0 3px var(--ink);
+  }
+  & .facts i {
+    background: var(--tone);
+  }
+  & :is(.hero p strong, .facts svg, .secret small, .secret button) {
+    color: var(--bright);
+  }
+  & .hero h1 span span:nth-child(n + 4) {
+    color: var(--sun);
+    text-shadow:
+      0 0.035em var(--edge),
+      0 0.07em #120a28;
+  }
+  & .folder::before {
+    background: var(--plum);
+    box-shadow:
+      inset 0 5px var(--tone),
+      0 6px var(--ink);
+  }
+  & .folder::after {
+    background: repeating-linear-gradient(115deg, #ffffff36 0 4px, transparent 4px 8px), var(--sun);
+  }
+  &
+    :is(
+      .rays,
+      .control button,
+      .track [aria-current],
+      .passLink,
+      .textLink,
+      .onlineLink,
+      .hint,
+      .highlight,
+      .capacity,
+      .chip,
+      .settings .choice,
+      .roster h3 > svg,
+      .settings h2 > svg,
+      .guest h3 > svg,
+      .revealOptions summary svg
+    ),
+  & details:not(.revealOptions) summary {
+    color: var(--theme-accent);
+  }
+  & :is(.control, input, select, .choice, .roleOption, .btn:not(.sun, .plum)) {
+    background-color: white;
+  }
+  & .control input {
+    background: transparent;
+  }
+  & :is(.choice, .roleOption, .settings select, .track) {
+    border-color: var(--line);
+  }
+  & .voteGrid .choice {
+    box-shadow: 0 2px var(--line);
+  }
+  &
+    :is(
+      .choice.on,
+      .roleOption.on,
+      .cat.on,
+      .cat:hover,
+      .dots:hover,
+      .capacity,
+      .person.highlight,
+      .chip,
+      .clueRow .hint,
+      .speaker
+    ),
+  & #messages .role p:not(.small) {
+    background: var(--theme-soft);
+  }
+  & :is(.choice.on, .roleOption.on, .cat.on, .roleOption:hover, .voteGrid .choice:hover) {
+    border-color: var(--plum);
+  }
+  & :is(.toggle[aria-checked='true'] .switch, .track [aria-current] span, .timeBar:not(.urgent) i) {
+    background: var(--plum);
+  }
+  & :is(.note, .summary, .speaker.mine, .points, .eyebrow) {
+    background: var(--tint);
+  }
+  & .phase-end .summary {
+    background: none;
+  }
+  & :is(.btn.sun:enabled, .invite, .victory) {
+    background: linear-gradient(var(--bright), var(--sun));
+    box-shadow:
+      inset 0 3px #fffa,
+      inset 0 -4px var(--edge),
+      0 4px var(--ink);
+  }
+  & .invite > div {
+    border-color: var(--edge);
+  }
+  & .btn.plum {
+    background: linear-gradient(var(--plum), var(--theme-accent));
+    box-shadow:
+      inset 0 3px #ffffff40,
+      inset 0 -4px #0003,
+      0 4px var(--ink);
+  }
+  & .btn:active:enabled {
+    box-shadow: 0 1px var(--ink);
+  }
+  & .secret {
+    color: var(--paper);
+    background: var(--night);
+  }
+  & .secret.deal {
+    background: radial-gradient(ellipse at center, var(--plum), var(--night) 85%);
+  }
+  & .deck::before,
+  & .deck::after,
+  & .deck > span {
+    background: var(--plum);
+    box-shadow:
+      inset 0 0 0 3px var(--sun),
+      0 2px var(--ink);
+  }
+  & .deck > span {
+    background: repeating-linear-gradient(45deg, #ffffff18 0 3px, transparent 3px 7px), var(--plum);
+  }
+  & :focus-visible {
+    outline-color: var(--sun);
+  }
+  & .panel :focus-visible,
+  & .control:focus-within {
+    outline-color: var(--plum);
+  }
+  & input:focus:not(.control input),
+  & .control:focus-within {
+    border-color: var(--plum);
+  }
+  & .secret button:focus-visible {
+    outline-color: var(--sun);
+  }
+}

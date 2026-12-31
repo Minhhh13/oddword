@@ -1,0 +1,120 @@
+import assert from 'node:assert/strict'
+import { chromium } from 'playwright'
+
+const base = process.env.BASE || 'http://localhost:3000'
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM, args: ['--no-sandbox'] })
+const players = []
+const errors = []
+const click = (page, action) =>
+  page
+    .locator('[data-a="' + action + '"]')
+    .first()
+    .click()
+const phase = (page, expected) => page.waitForFunction((name) => S?.phase === name, expected)
+
+async function open(url, context) {
+  context ??= await browser.newContext({ viewport: { width: 390, height: 844 } })
+  const page = await context.newPage()
+  page.setDefaultTimeout(10000)
+  page.on('pageerror', (error) => errors.push(error))
+  await page.goto(url)
+  await page.waitForFunction(() => socket.connected)
+  return page
+}
+
+async function spokenRound(round) {
+  const host = players[0]
+  for (let i = 0; i < players.length; i++) {
+    await host.waitForFunction(
+      ({ round, i }) =>
+        S.phase === 'clues' &&
+        S.round === round &&
+        S.clues.filter((c) => c.round === round).length === i,
+      { round, i },
+    )
+    const speaker = await host.evaluate(() => S.players.findIndex((p) => p.id === S.turn))
+    await click(players[speaker], 'voice')
+  }
+  await phase(host, 'discuss')
+  assert.ok(await host.evaluate(() => S.clues.every((c) => c.kind === 'voice')))
+}
+
+try {
+  for (const name of ['Lan', 'Minh', 'Duy']) {
+    const page = await open(players[0]?.url() || base)
+    await page.fill('#nick', name)
+    await click(page, players.length ? 'join' : 'create')
+    await phase(page, 'lobby')
+    players.push(page)
+  }
+  const [host, guest] = players
+  await click(guest, 'themes')
+  await guest.locator('[data-a=theme][data-v=lagoon]').click()
+  await guest.waitForSelector('html[data-theme=lagoon]')
+  assert.equal(await host.locator('html').getAttribute('data-theme'), 'midnight')
+
+  const photo = await host.locator('#roster .avatar').first().screenshot()
+  await click(host, 'profile')
+  await host.fill('#profileName', 'Hà My')
+  await host.setInputFiles('#photoFile', { name: 'avatar.png', mimeType: 'image/png', buffer: photo })
+  await host.waitForSelector('#previewFace img.photo')
+  await click(host, 'saveProfile')
+  await guest.waitForFunction(() => document.querySelector('#roster img.photo')?.naturalWidth > 0)
+  await guest.locator('#roster').getByText('Hà My', { exact: false }).first().waitFor()
+
+  const twin = await open(guest.url(), guest.context())
+  await phase(twin, 'lobby')
+  assert.equal(await twin.evaluate(() => S.me), await guest.evaluate(() => S.me))
+  assert.equal(await twin.locator('html').getAttribute('data-theme'), 'lagoon')
+  await twin.waitForSelector('#roster img.photo')
+
+  await click(host, 'cats')
+  await click(host, 'cat')
+  await click(host, 'apply')
+  await guest.waitForFunction(() => S.options.cats.length === 1)
+  const hide = host.locator('[data-v=hideCategories]')
+  if (!(await hide.isVisible())) await hide.locator('xpath=ancestor::details/summary').click()
+  await hide.click()
+  await host.waitForFunction(() => S.options.hideCategories && S.options.cats.length === 1)
+  for (const page of [guest, twin]) {
+    await page.waitForFunction(() => socket.connected && S?.options.hideCategories)
+    assert.deepEqual(await page.evaluate(() => S.options.cats), [])
+    assert.equal(await page.evaluate(() => S.players.length), 3)
+  }
+  await twin.close()
+  await click(host, 'start')
+  await phase(guest, 'reveal')
+  assert.equal(await guest.evaluate(() => S.cat), undefined)
+  await click(host, 'advance')
+  await spokenRound(1)
+  await click(host, 'skipVote')
+  await click(host, 'confirm')
+  await phase(host, 'recap')
+  assert.equal(await host.evaluate(() => S.history.at(-1).skipped), true)
+  await click(host, 'advance')
+  await spokenRound(2)
+  await click(host, 'advance')
+  for (const page of players) {
+    await phase(page, 'vote')
+    await click(page, 'abstain')
+    await click(page, 'confirm')
+  }
+  for (const page of players) {
+    await phase(page, 'recap')
+    assert.equal(await page.evaluate(() => S.history.at(-1).abstained), 3)
+    assert.ok(await page.evaluate(() => S.players.every((p) => p.alive && p.online)))
+  }
+  assert.deepEqual(errors, [])
+  console.log(
+    'Party checks passed for profiles, themes, shared tabs, hidden categories, spoken clues, skipped votes and abstentions',
+  )
+} finally {
+  await Promise.allSettled(
+    players.map((page) =>
+      page.evaluate(
+        () => S && socket.connected && socket.timeout(2500).emitWithAck('do', 'leave', null),
+      ),
+    ),
+  )
+  await browser.close()
+}

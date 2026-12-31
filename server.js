@@ -9,7 +9,7 @@ import { sprite } from './assets.js'
 const app = express(),
   server = createServer(app)
 const io = new Server(server, {
-  maxHttpBufferSize: 12000,
+  maxHttpBufferSize: 32768,
   allowRequest: (req, cb) => {
     try {
       cb(null, !req.headers.origin || new URL(req.headers.origin).host === req.headers.host)
@@ -72,16 +72,43 @@ if (existsSync('public/pass.html')) {
   })
 }
 app.use(express.static('public'))
+// Send a photo once per connection rather than copying it into every ballot, clue and chat.
+function sendList(socket, entries) {
+  return entries.map((entry) => {
+    if (typeof entry.avatar !== 'string') return entry
+    const { id, avatar } = entry
+    const cache = socket.data.photos
+    if (cache.get(id) !== avatar) {
+      socket.emit('photo', { id, avatar })
+      cache.set(id, avatar)
+    }
+    return { ...entry, avatar: '@' + id }
+  })
+}
 function send(room) {
   room.changed = Date.now()
-  for (const p of room.online) p.socket.emit('state', room.view(p))
+  for (const p of room.online) {
+    const state = room.view(p)
+    for (const socket of p.socket) {
+      socket.emit('state', {
+        ...state,
+        players: sendList(socket, state.players),
+        clues: state.clues && sendList(socket, state.clues),
+        history: state.history && sendList(socket, state.history),
+      })
+    }
+  }
 }
 function drop(room, p, reason) {
-  if (p.socket) {
-    p.socket.emit('exit', reason)
-    p.socket.data = {}
-    p.socket = null
+  if (reason === 'removed') {
+    for (const q of room.online)
+      for (const socket of q.socket) socket.emit('kicked', { id: p.id, name: p.name, avatar: p.avatar })
   }
+  for (const socket of p.socket || []) {
+    socket.emit('exit', reason)
+    socket.data = {}
+  }
+  p.socket = null
   room.remove(p)
   if (!room.players.length) rooms.delete(room.code)
   else send(room)
@@ -110,21 +137,19 @@ io.on('connection', (socket) => {
         if (action === 'resume') {
           p = room.players.find((q) => q.token === d.token)
           check(p, 'expired')
-          if (p.socket) {
-            p.socket.data = {}
-            p.socket.emit('exit', 'replaced')
-          }
         } else p = room.join(d.name, d.avatar)
-        p.socket = socket
-        socket.data = { room, p }
+        // All tabs for this seat share a single vote, score and role.
+        p.socket ??= new Set()
+        p.socket.add(socket)
+        socket.data = { room, p, photos: new Map() }
         if (!room.host) room.host = p.id
         rooms.set(room.code, room)
         ack({ code: room.code, token: p.token })
-        socket.emit('chat', room.chat)
+        socket.emit('chat', sendList(socket, room.chat))
         send(room)
         return
       }
-      check(p.socket === socket && rooms.get(room.code) === room)
+      check(p.socket?.has(socket) && rooms.get(room.code) === room)
       if (action === 'leave') drop(room, p, 'left')
       else if (action === 'kick') {
         check(room.host === p.id && d !== p.id && room.player(d), 'host')
@@ -132,7 +157,8 @@ io.on('connection', (socket) => {
       } else {
         room.act(p, action, d)
         if (['chat', 'start', 'reset'].includes(action)) {
-          for (const q of room.online) q.socket.emit('chat', room.chat)
+          for (const q of room.online)
+            for (const peer of q.socket) peer.emit('chat', sendList(peer, room.chat))
         }
         if (action !== 'chat') send(room)
       }
@@ -143,7 +169,7 @@ io.on('connection', (socket) => {
   })
   socket.on('disconnect', () => {
     const { room, p } = socket.data
-    if (!p || p.socket !== socket) return
+    if (!p?.socket?.delete(socket) || p.socket.size) return
     p.socket = null
     p.offline = Date.now()
     send(room)
@@ -164,7 +190,7 @@ setInterval(() => {
     }
     if (!r.active && r.online.length)
       for (const p of [...r.players])
-        if (!p.socket && now - p.offline > 5 * 60_000) {
+        if (!p.socket && now - p.offline > 30 * 60_000) {
           r.remove(p)
           update = true
         }

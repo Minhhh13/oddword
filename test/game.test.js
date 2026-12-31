@@ -99,6 +99,61 @@ test('Names use NFC, trim control characters, prevent case-insensitive collision
   assert.equal(new Set(r.players.map((p) => p.token)).size, 20)
   assert.equal(clean(' a\n\t b ', 10), 'a b')
 })
+test('Players can edit their own profile in a lobby without losing their seat or score', () => {
+  const r = lobby(3)
+  const [owner, guest] = r.players
+  const { id, token } = guest
+  guest.score = 3
+  r.act(guest, 'profile', { name: '   Đạt\t', avatar: 15 })
+  assert.equal(guest.name, 'Đạt')
+  assert.equal(guest.avatar, 15)
+  r.act(guest, 'profile', { name: 'đạt' })
+  assert.equal(guest.avatar, 15)
+  assert.throws(() => r.act(guest, 'profile', { name: ' ' }), /name/)
+  assert.throws(() => r.act(guest, 'profile', { name: owner.name.toUpperCase(), avatar: 3 }), /taken/)
+  assert.equal(guest.token, token)
+  assert.equal(guest.score, 3)
+  const visible = r.view(owner).players.find((p) => p.id === id)
+  assert.equal(visible.name, 'đạt')
+  assert.equal(visible.avatar, 15)
+  assert.equal(visible.score, 3)
+  host(r, 'start')
+  assert.throws(() => r.act(guest, 'profile', { name: 'Oops' }), /invalid/)
+  vote(r)
+  eject(r, role(r, 'spy'))
+  assert.throws(() => r.act(owner, 'profile', { name: 'Oops' }), /invalid/)
+})
+test('Small JPEG avatars survive joins, profile changes, chat, clues, and vote results', () => {
+  // A 1×1 white JPEG.
+  const photo =
+    'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//wAALCAABAAEBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAAB//EABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8ATn//2Q=='
+  const r = lobby(3)
+  const p = r.join('Lan', photo)
+  p.socket = {}
+  assert.equal(p.avatar, photo)
+  for (const avatar of [
+    'https://example.org/image.jpg',
+    'data:image/svg+xml;base64,YQ==',
+    'data:image/jpeg;base64,NOTJPEG=',
+    photo + '"',
+    photo.slice(0, -4),
+    photo.replace('/9j/', '/9j/' + 'A'.repeat(24000)),
+  ]) {
+    r.act(p, 'profile', { name: 'Lan', avatar })
+    assert.equal(p.avatar, 0)
+  }
+  r.act(p, 'profile', { name: 'Lan', avatar: photo })
+  r.act(p, 'chat', 'Hello')
+  assert.equal(r.chat[0].avatar, photo)
+  host(r, 'start')
+  vote(r)
+  eject(r, p)
+  const v = r.view(r.players[0])
+  assert.equal(v.clues.find((q) => q.id === p.id).avatar, photo)
+  assert.equal(v.history[0].id, p.id)
+  assert.equal(v.history[0].avatar, photo)
+  assert.equal(v.history[0].role, null)
+})
 test('Only the current host can configure or control a game', () => {
   const r = lobby(4)
   const [first, next, offline] = r.players
@@ -110,8 +165,11 @@ test('Only the current host can configure or control a game', () => {
   host(r, 'transfer', next.id)
   assert.throws(() => r.act(first, 'start'), /host/)
   host(r, 'start')
-  assert.equal(r.players.length, 3)
-  assert.ok(!r.player(offline.id))
+  assert.equal(r.alive.length, 3)
+  offline.socket = true
+  assert.equal(r.player(offline.id), offline)
+  assert.equal(r.view(offline).secret, null)
+  assert.equal(r.view(offline).players.find((p) => p.id === offline.id).watch, true)
   assert.throws(() => host(r, 'start'), /invalid/)
   assert.throws(() => host(r, 'settings', r.options), /invalid/)
   assert.throws(() => host(r, 'advance', 'vote'), /invalid/)
@@ -135,6 +193,29 @@ test('Lobby validates settings, deduplicates categories and respects restricted 
   host(r, 'start')
   assert.equal(r.words.cat, 3)
 })
+test('Hidden categories protect the selection in guest views and the deal in all active views', () => {
+  const r = lobby(4, { cats: [2], hideCategories: true })
+  const [owner, guest] = r.players
+  assert.deepEqual(r.view(owner).options.cats, [2])
+  assert.deepEqual(r.view(guest).options.cats, [])
+  host(r, 'start')
+  const watcher = join(r, 'Watcher')
+  assert.equal(r.words.cat, 2)
+  for (const p of [owner, guest, watcher]) {
+    assert.deepEqual(r.view(p).options.cats, [])
+    assert.ok(!('cat' in r.view(p)))
+  }
+  vote(r)
+  eject(r, role(r, 'spy'))
+  assert.equal(r.view(watcher).cat, 2)
+  host(r, 'reset')
+  assert.deepEqual(r.view(owner).options.cats, [2])
+  assert.deepEqual(r.view(guest).options.cats, [])
+  host(r, 'settings', { ...r.options, hideCategories: false })
+  assert.deepEqual(r.view(guest).options.cats, [2])
+  host(r, 'start')
+  assert.equal(r.view(guest).cat, 2)
+})
 test('Only online players count for minimum size and starting majority', () => {
   const r = lobby(3)
   r.players[2].socket = null
@@ -157,6 +238,7 @@ test('New rooms deal one spy, no timer, all categories and no optional reveals o
     const r = game(n)
     assert.deepEqual(r.options, {
       cats: [],
+      hideCategories: false,
       spies: 1,
       timer: 0,
       blank: false,
@@ -319,6 +401,70 @@ test('Voting is private, once per living player, and cannot target self or a mis
   assert.equal(r.history[0].name, b.name)
   assert.deepEqual(r.history[0].totals, [{ name: b.name, count: 1 }])
 })
+test('Only the host may skip discussion, voting, or a runoff and no partial results leak', () => {
+  for (const when of ['discuss', 'vote', 'runoff']) {
+    const r = game(4)
+    assert.throws(() => host(r, 'skipVote'), /invalid/)
+    discuss(r)
+    if (when !== 'discuss') {
+      ready(r)
+      if (when === 'runoff') tiedBallot(r)
+      r.act(r.players[0], 'vote', r.players[1].id)
+      r.act(r.players[1], 'abstain')
+      assert.throws(() => host(r, 'skipVote', 'discuss'), /invalid/)
+    }
+    assert.throws(() => r.act(r.players[1], 'skipVote', r.phase), /host/)
+    host(r, 'skipVote')
+    assert.equal(r.phase, 'recap')
+    assert.equal(r.alive.length, 4)
+    assert.equal(r.runoff, null)
+    assert.deepEqual(r.history, [{ round: 1, skipped: true, totals: [] }])
+    assert.ok(r.players.every((p) => !p.vote && !p.ready))
+    assert.throws(() => host(r, 'skipVote'), /invalid/)
+    host(r)
+    assert.equal(r.phase, 'clues')
+    assert.equal(r.round, 2)
+  }
+})
+test('Abstentions are private, final, and never count against a player, even for the Mayor', () => {
+  const r = game(4, { mayor: true })
+  const mayor = role(r, 'mayor')
+  const spy = role(r, 'spy')
+  const [a, b] = r.players.filter((p) => p.role === 'civil')
+  assert.throws(() => r.act(mayor, 'abstain'), /invalid/)
+  vote(r)
+  assert.throws(() => r.act(join(r, 'Watching'), 'abstain'), /invalid/)
+  r.act(mayor, 'abstain')
+  assert.equal(r.view(mayor).secret.vote, 'abstain')
+  const visible = r.view(spy).players.find((p) => p.id === mayor.id)
+  assert.equal(visible.voted, true)
+  assert.ok(!('vote' in visible))
+  assert.throws(() => r.act(mayor, 'abstain'), /invalid/)
+  assert.throws(() => r.act(mayor, 'vote', a.id), /invalid/)
+  r.act(a, 'vote', spy.id)
+  assert.throws(() => r.act(a, 'abstain'), /invalid/)
+  r.act(spy, 'abstain')
+  r.act(b, 'abstain')
+  assert.equal(r.winner, 'civil')
+  assert.equal(r.history[0].abstained, 3)
+  assert.deepEqual(r.history[0].totals, [{ name: spy.name, count: 1 }])
+})
+test('All abstain in a regular vote or runoff goes directly to recap without elimination', () => {
+  for (const runoff of [false, true]) {
+    const r = game(4)
+    vote(r)
+    if (runoff) tiedBallot(r)
+    for (const p of r.alive) r.act(p, 'abstain')
+    assert.equal(r.phase, 'recap')
+    assert.equal(r.alive.length, 4)
+    assert.equal(r.history[0].abstained, 4)
+    assert.deepEqual(r.history[0].totals, [])
+    assert.ok(!r.history[0].id && !r.history[0].name)
+    host(r)
+    assert.equal(r.round, 2)
+    assert.ok(r.alive.every((p) => !p.vote))
+  }
+})
 test('First tie restricts the runoff. A second tie eliminates nobody', () => {
   const r = game(4)
   vote(r)
@@ -394,8 +540,8 @@ test('A voted-out jester wins alone for three points', () => {
   assert.equal(r.winner, 'jester')
   for (const p of r.players) assert.equal(p.score, p === jester ? 3 : 0)
 })
-test('Only an eliminated blank may guess. English or unaccented Vietnamese wins alone', () => {
-  for (const answer of ['RED BEAN!', 'dau do']) {
+test('An eliminated Ghost wins alone with either language, including a close spelling', () => {
+  for (const answer of ['RED BEAN!', 'dau do', 'red bena']) {
     const r = game(5, { blank: true })
     r.words = { cat: 0, common: ['Red bean', 'Đậu đỏ'], odd: ['Green bean', 'Đậu xanh'] }
     vote(r)

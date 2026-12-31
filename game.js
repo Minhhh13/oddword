@@ -1,5 +1,6 @@
 import { randomInt, randomUUID } from 'node:crypto'
 import { categories, deal, normalize } from './deck.js'
+import { matchesGhostGuess } from './ghost.js'
 export { categories }
 export function check(ok, msg = 'invalid') {
   if (!ok) throw new Error(msg)
@@ -12,6 +13,15 @@ export function clean(s, n) {
         .trim()
         .slice(0, n)
     : ''
+}
+function cleanAvatar(avatar) {
+  if (Number.isInteger(avatar) && avatar >= 0 && avatar < 16) return avatar
+  const prefix = 'data:image/jpeg;base64,'
+  if (typeof avatar !== 'string' || avatar.length > 24000 || !avatar.startsWith(prefix)) return 0
+  const data = avatar.slice(prefix.length)
+  // Only JPEGs emitted by the photo picker. No remote URLs, markup, or other image formats.
+  if (data.length % 4 || !/^\/9j\/[A-Za-z0-9+/]+={0,2}$/.test(data)) return 0
+  return atob(data).endsWith('\xff\xd9') ? avatar : 0
 }
 function shuffle(list) {
   const copy = list.slice()
@@ -40,6 +50,7 @@ export class Room {
     this.used = new Set()
     this.options = {
       cats: [],
+      hideCategories: false,
       spies: 1,
       timer: 0,
       blank: false,
@@ -66,14 +77,19 @@ export class Room {
   player(id) {
     return this.players.find((p) => p.id === id)
   }
-  join(name, avatar) {
-    check(this.players.length < 20, 'full')
+  profile(name, avatar, current) {
     name = clean(name, 18)
     check(name, 'name')
-    check(!this.players.some((p) => p.name.toLowerCase() === name.toLowerCase()), 'taken')
+    check(
+      !this.players.some((p) => p !== current && p.name.toLowerCase() === name.toLowerCase()),
+      'taken',
+    )
+    return { name, avatar: cleanAvatar(avatar) }
+  }
+  join(name, avatar) {
+    check(this.players.length < 20, 'full')
     const p = {
-      name,
-      avatar: Number.isInteger(avatar) && avatar >= 0 && avatar < 16 ? avatar : 0,
+      ...this.profile(name, avatar),
       id: randomUUID(),
       token: randomUUID(),
       score: 0,
@@ -111,7 +127,16 @@ export class Room {
         cats.every((id) => Number.isInteger(id) && categories[id]),
     )
     const o = { spies, timer, cats: [...new Set(cats)] }
-    for (const key of ['aware', 'reveal', 'autoReveal', 'blank', 'detective', 'mayor', 'jester'])
+    for (const key of [
+      'hideCategories',
+      'aware',
+      'reveal',
+      'autoReveal',
+      'blank',
+      'detective',
+      'mayor',
+      'jester',
+    ])
       o[key] = !!opts[key]
     this.options = o
   }
@@ -122,7 +147,7 @@ export class Room {
       { spy, civil } = counts(o, n)
     check(n >= 3, 'few')
     check(civil >= 0 && 2 * (spy + Number(o.blank)) < n, 'balance')
-    this.players = this.online
+    // Keep disconnected seats and their scores. Only connected players receive this deal.
     this.game++
     this.words = deal(this)
     const roles = shuffle([
@@ -130,7 +155,7 @@ export class Room {
       ...Array(civil).fill('civil'),
       ...['blank', 'detective', 'jester', 'mayor'].filter((r) => o[r]),
     ])
-    this.players.forEach((p, i) =>
+    this.online.forEach((p, i) =>
       Object.assign(p, { alive: true, role: roles[i], scan: null, vote: null, ready: false, points: 0 }),
     )
     this.phase = 'reveal'
@@ -199,16 +224,21 @@ export class Room {
   }
   tally() {
     const totals = new Map()
-    for (const p of this.alive)
-      if (p.vote) totals.set(p.vote, (totals.get(p.vote) || 0) + (p.role === 'mayor' ? 2 : 1))
-    check(totals.size, 'novote')
-    const max = Math.max(...totals.values())
+    let abstained = 0
+    for (const p of this.alive) {
+      if (p.vote === 'abstain') abstained++
+      else if (p.vote) totals.set(p.vote, (totals.get(p.vote) || 0) + (p.role === 'mayor' ? 2 : 1))
+    }
+    check(totals.size || abstained, 'novote')
+    const max = Math.max(0, ...totals.values())
     const tied = [...totals.keys()].filter((id) => totals.get(id) === max)
     if (tied.length > 1 && !this.runoff) return this.beginVote(tied)
     const out = tied.length === 1 ? this.player(tied[0]) : null
     this.out = out?.id
     this.history.push({
       round: this.round,
+      abstained,
+      ...(out && { id: out.id, avatar: out.avatar }),
       name: out?.name,
       role: this.options.reveal ? out?.role : null,
       totals: [...totals].map(([id, count]) => ({ name: this.player(id).name, count })),
@@ -260,11 +290,19 @@ export class Room {
   act(p, action, d) {
     const host = p.id === this.host,
       phase = this.phase
-    if (['settings', 'start', 'advance', 'reset', 'transfer', 'clear', 'revealRoles'].includes(action))
+    if (
+      ['settings', 'start', 'advance', 'reset', 'transfer', 'clear', 'revealRoles', 'skipVote'].includes(
+        action,
+      )
+    )
       check(host, 'host')
     switch (action) {
       case 'settings':
         return this.settings(d)
+      case 'profile':
+        check(phase === 'lobby' && this.players.includes(p))
+        Object.assign(p, this.profile(d?.name, d?.avatar ?? p.avatar, p))
+        break
       case 'start':
         return this.start()
       case 'revealRoles':
@@ -303,16 +341,22 @@ export class Room {
       case 'clue':
         this.clue(p, d?.text, d?.kind)
         break
+      case 'skipVote':
+        check(phase === d && (phase === 'discuss' || phase === 'vote'))
+        this.history.push({ round: this.round, skipped: true, totals: [] })
+        this.runoff = null
+        for (const q of this.alive) {
+          q.ready = false
+          q.vote = null
+        }
+        this.phase = 'recap'
+        break
+      case 'abstain':
       case 'vote':
-        check(
-          phase === 'vote' &&
-            p.alive &&
-            !p.vote &&
-            p.id !== d &&
-            this.player(d)?.alive &&
-            (!this.runoff || this.runoff.includes(d)),
-        )
-        p.vote = d
+        check(phase === 'vote' && p.alive && !p.vote)
+        if (action === 'vote')
+          check(p.id !== d && this.player(d)?.alive && (!this.runoff || this.runoff.includes(d)))
+        p.vote = action === 'abstain' ? 'abstain' : d
         if (this.alive.every((q) => q.vote)) this.tally()
         break
       case 'guess': {
@@ -320,7 +364,7 @@ export class Room {
         const guess = clean(d, 80)
         check(guess, 'empty')
         this.guess = guess
-        if (this.words.common.some((w) => normalize(w) === normalize(guess))) this.end('blank')
+        if (matchesGhostGuess(guess, this.words)) this.end('blank')
         else this.resolve()
         break
       }
@@ -360,6 +404,7 @@ export class Room {
     const end = this.phase === 'end',
       rolesRevealed = end && this.rolesRevealed,
       playing = this.phase !== 'lobby'
+    const hideSelection = this.options.hideCategories && (p.id !== this.host || this.active)
     const personal =
       ['blank', 'jester', 'detective', 'mayor'].includes(p.role) || this.options.aware || rolesRevealed
     return {
@@ -368,7 +413,7 @@ export class Room {
       me: p.id,
       phase: this.phase,
       game: this.game,
-      options: this.options,
+      options: hideSelection ? { ...this.options, cats: [] } : this.options,
       players: this.players.map((q) => ({
         id: q.id,
         name: q.name,
@@ -384,7 +429,7 @@ export class Room {
       })),
       ...(playing && {
         round: this.round,
-        cat: this.words.cat,
+        ...((!this.options.hideCategories || end) && { cat: this.words.cat }),
         history: this.history,
         clues: this.clues,
         turn: this.phase === 'clues' ? this.turn : null,

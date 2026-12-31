@@ -5,9 +5,9 @@ An English and Vietnamese social deduction game for 3–20 people. The deck incl
 ## Play
 
 1. Enter a nickname, pick an avatar and create a room. Share the five-character code, invite link or QR code with friends. Friends can tap **Scan QR** on the home screen and point their camera at **Invite** or choose a screenshot. Images are read on the device. Anyone with the code can join.
-2. Choose categories, spies, optional roles and a turn timer. New rooms use all categories, one spy, no clue timer and no special roles. The **Role reveals** settings keep teams hidden on deal and roles hidden on elimination by default. Hosts can still turn on automatic spy counts. Spies and Ghost together must be fewer than half the players.
-3. Reveal your word privately. Usually you won't know whether you're a spy. Type a clue or say it in person or on your own voice call. There is no microphone recording.
-4. Discuss in chat, then vote. Ties trigger a runoff. A second tie means no elimination. Keep the same words until a team wins. The host can skip a stalled turn, close a vote early, remove players or hand over hosting.
+2. Choose categories, spies, optional roles and a turn timer. The eye beside categories hides your selection from guests and hides the category during play. Use **Edit** next to your name in Players for a new nickname or photo. The palette icon changes your personal theme. New rooms use all categories, one spy, no clue timer and no special roles. The **Role reveals** settings keep teams hidden on deal and roles hidden on elimination by default. Hosts can still turn on automatic spy counts. Spies and Ghost together must be fewer than half the players.
+3. Reveal your word privately. Usually you won't know whether you're a spy. Type a clue or say it in person or on your own voice call. Tap **Spoken** after saying your clue aloud. There is no microphone recording.
+4. Discuss in chat, then vote or privately abstain. If everyone abstains or the host skips voting, no one is eliminated. Ties trigger a runoff. A second tie means no elimination. Keep the same words until a team wins. The host can skip a stalled turn, close a vote early, remove players or hand over hosting.
 5. At game end everyone sees the winning side and both words. The host can tap **Reveal roles** to show who played each role and the points earned, or return to the lobby directly. For automatic reveals, enable **Role reveals → Auto-reveal roles at game end** before starting. Late joiners can watch and play the next game.
 
 **Cách chơi** · Nhập biệt danh, tạo phòng rồi gửi mã phòng, liên kết hoặc mã QR cho bạn bè. Bạn bè có thể nhấn **Quét QR** rồi dùng camera hoặc chọn ảnh chụp màn hình. Dùng nút hình quả địa cầu để đổi ngôn ngữ. Mỗi người xem từ của mình, lần lượt đưa gợi ý rồi cùng thảo luận và bỏ phiếu kín. Không được nói từ bí mật hoặc bản dịch. Nếu hòa hai lần, không ai bị loại. Chủ phòng có thể bật các vai đặc biệt trước khi bắt đầu, rồi nhấn **Hiện vai trò** khi hết ván hoặc chọn tự động hiện vai trong cài đặt.
@@ -16,7 +16,7 @@ An English and Vietnamese social deduction game for 3–20 people. The deck incl
 | --- | --- |
 | Civilian · Dân thường | Vote out all spies and the Ghost before they reach half of the survivors. |
 | Spy · Gián điệp | Receive the related word. Survive until the spy team reaches half. |
-| Ghost · Bóng ma | No word. Plays with spies. When voted out, gets 45 seconds to guess the civilian word in either language and steal the win. Accents are optional. |
+| Ghost · Bóng ma | No word. Plays with spies. When voted out, gets 45 seconds to guess the civilian word in either language and steal the win. Accents are optional. Close spellings, common synonyms and distinctive shortened phrases can win. The spy’s word does not count. |
 | Jester · Hề | Gets the civilian word and wins alone if voted out. |
 | Detective · Thám tử | Civilian with a private, once-per-game word match check during discussion. |
 | Mayor · Thị trưởng | Civilian with a double vote. |
@@ -52,7 +52,7 @@ Push this directory to a GitHub repository accessible to Render. In the intended
 
 After deployment, verify that /healthz returns ok and a second browser can join a new room by link. Share the public onrender.com URL.
 
-The server keeps rooms, messages and scores in memory. Deployments, restarts and free-tier spin-downs clear them. The first request after inactivity may take about a minute. Reopening the same tab after a short interruption normally restores the seat using a session token. The host transfers after 15 seconds offline when another player is online. Inactive empty rooms expire after 30 minutes. Run only one instance.
+The server keeps rooms, messages and scores in memory. Deployments, restarts and free-tier spin-downs clear them. The first request after inactivity may take about a minute. This browser saves your nickname, avatar, theme and a seat token for each room. Tabs share a single seat. Reopening the site restores your seat while it exists. Leaving or being kicked ends the session in all tabs for that room. If you miss the deal while disconnected, you can watch until the next game. Offline lobby seats expire after 30 minutes. The host transfers after 15 seconds offline when another player is online. Inactive empty rooms expire after 30 minutes. Run only one instance.
 
 ## Word packs
 

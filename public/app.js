@@ -8,11 +8,17 @@ let preferences = {}
 try {
   preferences = window.localStorage
 } catch {}
+applyTheme(preferences.theme)
 let lang = preferences.lang === 'vi' ? 1 : 0,
   sound = preferences.sound !== 'off',
   words = preferences.words || 'both'
 let nickname = preferences.nickname || '',
-  avatar = preferences.avatar === undefined ? Math.floor(Math.random() * 16) : Number(preferences.avatar)
+  avatar =
+    preferences.avatar === undefined
+      ? Math.floor(Math.random() * 16)
+      : preferences.avatar.startsWith('data:image/jpeg;base64,')
+        ? preferences.avatar
+        : Number(preferences.avatar)
 let code = (new URLSearchParams(location.search).get('room') || '')
   .toUpperCase()
   .replace(/[^A-Z0-9]/g, '')
@@ -34,18 +40,31 @@ let S = null,
   audio
 let session = null
 function rememberSeat(value) {
+  const previous = session
   session = value
   try {
     if (value) sessionStorage.oddword = JSON.stringify(value)
     else sessionStorage.removeItem('oddword')
   } catch {}
-}
-if (!shared) {
   try {
-    session = JSON.parse(sessionStorage.oddword || 'null')
+    if (value) {
+      preferences['seat.' + value.code] = value.token
+      preferences.lastRoom = value.code
+    } else if (previous && preferences['seat.' + previous.code] === previous.token) {
+      preferences.removeItem('seat.' + previous.code)
+      if (preferences.lastRoom === previous.code) preferences.removeItem('lastRoom')
+    }
   } catch {}
 }
-if (code && session?.code !== code) session = null
+if (!shared) {
+  let saved
+  try {
+    saved = JSON.parse(sessionStorage.oddword || 'null')
+  } catch {}
+  const roomCode = code || saved?.code || preferences.lastRoom
+  const token = preferences['seat.' + roomCode] || (saved?.code === roomCode && saved?.token)
+  if (roomCode && token) session = { code: roomCode, token }
+}
 const t = (en, vi) => (lang ? vi : en)
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';')
 const icon = (name, size = 21, width = 2.4) =>
@@ -73,6 +92,9 @@ const portraits = [
   ['King', 'Vua'],
 ]
 function face(n, size = 42) {
+  if (typeof n === 'string' && n.startsWith('data:image/jpeg;base64,'))
+    return `<img class="avatar photo" src="${esc(n)}" alt="" width="${size}" height="${size}">`
+  if (!Number.isInteger(n)) n = 0
   const x = ((n % 4) * 100) / 3,
     y = (Math.floor(n / 4) * 100) / 3
   return `<span aria-hidden="true" class="avatar" style="width:${size}px;height:${size}px;background-position:${x}% ${y}%"></span>`
@@ -127,6 +149,7 @@ function header() {
     `<button class="brand" data-a="brand"><img src="${shared?.logo || 'mark.svg'}" alt="">Oddword</button>
  <nav>${button('rules', icon('circle-question-mark') + `<span>${t('How to play', 'Cách chơi')}</span>`, 'navbtn help', '', tip(t('How to play', 'Cách chơi')))}
  ${button('language', icon('globe', 19) + ' ' + t('EN', 'VI') + `<span class="chev">${icon('chevron-down', 16)}</span>`, 'navbtn', '', tip(t('Language', 'Ngôn ngữ')))}
+ ${button('themes', icon('palette', 20), 'navbtn square', '', tip(t('Color theme', 'Màu giao diện')))}
  ${button('sound', icon(sound ? 'volume-2' : 'volume-x'), 'navbtn square', '', tip(t(sound ? 'Mute' : 'Unmute', sound ? 'Tắt tiếng' : 'Bật tiếng')))}
  </nav>`
 }
@@ -231,7 +254,7 @@ const roleDesc = {
     'Nhận một từ tương tự. Trà trộn cùng Bóng ma đến khi phe bạn chiếm ít nhất một nửa.',
   ],
   blank: [
-    'No word. Bluff with the spies. If voted out, guess the civilian word in either language to win alone.',
+    'No word. Bluff with the spies. If voted out, guess the civilian word in either language to win alone. Close spellings and some synonyms count.',
     'Không có từ. Cùng phe gián điệp. Nếu bị loại, đoán đúng từ của dân bằng một trong hai ngôn ngữ để thắng một mình.',
   ],
   jester: [
@@ -275,8 +298,8 @@ function rules() {
    [
      t('Discuss and vote', 'Thảo luận và bỏ phiếu'),
      t(
-       'Use chat or talk together. Vote privately for one suspect. A tie triggers a runoff. Another tie means nobody leaves. Keep playing with the same words.',
-       'Dùng chat hoặc nói chuyện. Bỏ phiếu kín cho một người. Nếu hòa, bầu lại giữa những người hòa. Hòa tiếp thì không ai bị loại. Vòng sau giữ nguyên từ.',
+       'Vote privately for one suspect or abstain. The host can skip voting for everyone. A tie triggers a runoff. A second tie or all abstentions means no one is out.',
+       'Bỏ phiếu kín cho một người hoặc không bỏ phiếu. Chủ phòng có thể bỏ qua bầu chọn. Hòa thì bầu lại. Nếu lại hòa hoặc tất cả không bỏ phiếu, không ai bị loại.',
      ),
    ],
    [
@@ -531,7 +554,7 @@ function roster() {
            : S.turn === p.id
              ? t('Giving a clue', 'Đang gợi ý')
              : S.phase === 'vote' && p.voted
-               ? t('Voted', 'Đã bầu')
+               ? t('Submitted', 'Đã gửi')
                : p.ready && isPlaying()
                  ? t('Ready', 'Sẵn sàng')
                  : ''
@@ -542,6 +565,7 @@ function roster() {
  <div class="grow"><div class="name">${esc(p.name)} ${!shared && p.id === S.me ? `<small>${t('(you)', '(bạn)')}</small>` : ''}${!shared && p.id === S.host ? icon('crown', 17) : ''}</div>${role}${status ? ` <small>${status}</small>` : ''}</div>
  ${p.points ? `<b class="gain">+${p.points}</b>` : ''}
  ${showScores ? `<span class="points">${icon('star', 15)} ${p.score}</span>` : ''}
+ ${!shared && S.phase === 'lobby' && p.id === S.me ? button('profile', icon('pencil', 16) + t('Edit', 'Sửa'), 'textLink profileBtn', p.id, tip(t('Edit profile', 'Sửa hồ sơ'))) : ''}
  ${!shared && host && p.id !== S.me ? button('manage', icon('ellipsis-vertical', 19), 'dots', p.id, tip(t('Manage', 'Quản lý') + ' ' + p.name)) : ''}</div>`
    })
    .join('')}</div>
@@ -596,11 +620,16 @@ function settings() {
         ? o.cats.length + t(' selected', ' đã chọn')
         : t('All categories', 'Tất cả chủ đề') + ' (' + categories.length + ')'
   const special = ['blank', 'jester', 'detective', 'mayor']
-  const categoryButton = button(
-    host ? 'cats' : 'browse',
-    icon('layers') + `<span>${esc(cats)}</span>` + icon(host ? 'list-filter' : 'search'),
-    'choice on',
-  )
+  const categoryButton =
+    o.hideCategories && !host
+      ? `<div class="row concealed">${icon('eye-off', 18)}${t('Categories hidden', 'Đã ẩn chủ đề')}</div>`
+      : button(
+          host ? 'cats' : 'browse',
+          icon('layers') +
+            `<span>${o.hideCategories ? t('Categories hidden', 'Đã ẩn chủ đề') : esc(cats)}</span>` +
+            icon(host ? 'list-filter' : 'search'),
+          'choice on',
+        )
   if (!host)
     return `<section class="panel stack settings guest">
  <h3 class="row">${icon('settings-2')}${t('Game settings', 'Cài đặt ván chơi')}</h3>
@@ -615,7 +644,7 @@ function settings() {
  </section>`
   return `<section class="panel settings stack">
  <h2 class="row">${icon('settings-2', 25)}${t('Game settings', 'Cài đặt ván chơi')}</h2>
- ${categoryButton}
+ <div class="row deckChoice">${categoryButton}${button('toggle', icon(o.hideCategories ? 'eye-off' : 'eye', 20), 'visibilityBtn', 'hideCategories', `aria-pressed="${o.hideCategories}" ` + tip(o.hideCategories ? t('Show categories', 'Hiện chủ đề') : t('Hide categories', 'Ẩn chủ đề')))}</div>
  <div class="row">${select('spies', [0, 1, 2, 3, 4, 5, 6])}${select('timer', [0, 20, 40, 60, 90, 120])}</div>
  <div class="between roleHeading"><b>${t('Special roles', 'Vai đặc biệt')}</b>${button('roles', icon('circle-question-mark', 16) + t('Role guide', 'Xem vai trò'), 'textLink')}</div>
  <div class="roleGrid">${special.map((r) => button('toggle', face(rolePortrait[r], 33) + `<span class="grow">${roleName(r)}</span><span class="checkbox">${o[r] ? icon('check', 14, 3) : ''}</span>`, 'roleOption ' + (o[r] ? 'on' : ''), r, `aria-pressed="${o[r]}" ${!host ? 'disabled' : ''}`)).join('')}</div>
@@ -679,10 +708,27 @@ const waiting = () => `<p class="small center">${t('Waiting for the host…', '�
 function board() {
   if (S.phase === 'end') return results()
   const cat = categories[S.cat]?.name[lang] || ''
-  return `${phaseTrack()}<div class="between roundInfo"><span class="eyebrow">${S.round ? t('Round ', 'Vòng ') + S.round : t('Game ', 'Ván ') + S.game}</span><span class="small row">${icon('layers', 16)} ${esc(cat)}</span></div>
+  return `${phaseTrack()}<div class="between roundInfo"><span class="eyebrow">${S.round ? t('Round ', 'Vòng ') + S.round : t('Game ', 'Ván ') + S.game}</span>${cat ? `<span class="small row">${icon('layers', 16)} ${esc(cat)}</span>` : ''}</div>
  ${!S.secret ? `<p class="note">${t('Watching this game. You’ll play next game.', 'Bạn đang xem và sẽ chơi ở ván sau.')}</p>` : secret()}
  ${!me.alive && S.secret && S.guesser !== S.me ? `<p class="small">${t('You’re out. Stay for the results!', 'Bạn đã bị loại. Hãy ở lại xem kết quả!')}</p>` : ''}
  ${phaseView()}`
+}
+const spokenButton = () =>
+  button('voice', icon('check-check', 24) + t('Spoken', 'Đã nói'), 'btn sun full spoken')
+const abstainButton = () =>
+  button('abstain', icon('hand', 19) + t('Abstain', 'Không bỏ phiếu'), 'btn full abstain')
+const skipVoteButton = () =>
+  host
+    ? button(
+        'skipVote',
+        icon('skip-forward', 16) + t('Skip voting', 'Bỏ qua bầu chọn'),
+        'textLink',
+        S.phase,
+      )
+    : ''
+function voteTools() {
+  if (!host) return ''
+  return `<div class="voteTools">${S.phase === 'discuss' ? advance(t('Call vote now', 'Bỏ phiếu ngay'), 'textLink') : S.players.some((q) => q.alive && q.voted) ? advance(t('Close voting early', 'Chốt phiếu sớm'), 'textLink') : ''}${skipVoteButton()}</div>`
 }
 function phaseView() {
   const alive = S.players.filter((p) => p.alive),
@@ -711,22 +757,23 @@ function phaseView() {
       return `<div role="status" class="row speaker ${mine ? 'mine' : ''}">${face(turn.avatar, 52)}<h3 class="grow">${mine ? t('Your turn!', 'Đến lượt bạn!') : esc(turn.name) + t(' is up', ' đang gợi ý')}</h3>${clockHtml}</div>${S.deadline ? '<div class="timeBar"><i></i></div>' : ''}
  ${
    mine
-     ? `<p class="small">${t('Type a hint, or speak in person or on your own call.', 'Nhập gợi ý, hoặc nói trực tiếp hay qua cuộc gọi riêng.')}</p><div class="row"><input id="clue" class="grow" maxlength="90" autocomplete="off" placeholder="${t('Your clue', 'Gợi ý của bạn')}">${button('sendClue', icon('send', 19) + t('Send', 'Gửi'), 'btn sun')}</div>
- <div class="between">${button('voice', icon('check', 18) + t('I said it aloud', 'Đã nói trực tiếp'), 'textLink')}${button('skip', t('Pass', 'Bỏ lượt'), 'textLink')}</div>`
+     ? `<div class="stack clueActions">${spokenButton()}
+ <div class="row"><input id="clue" class="grow" maxlength="90" autocomplete="off" placeholder="${t('Or type a clue', 'Hoặc nhập gợi ý')}" aria-label="${t('Your clue', 'Gợi ý của bạn')}">${button('sendClue', icon('send', 19) + t('Send', 'Gửi'), 'btn plum')}</div>
+ ${button('skip', t('Pass', 'Bỏ lượt'), 'textLink')}</div>`
      : `<p class="small">${t('Listen closely. Which clue doesn’t fit?', 'Lắng nghe nhé. Gợi ý nào khác biệt?')}</p>${advance(t('Skip turn', 'Bỏ lượt'), 'textLink')}`
  }`
     }
     case 'discuss':
       return `<h2>${t('Who seems suspicious?', 'Ai đáng nghi?')}</h2><p>${t('Compare clues below. Talk together or use the room chat.', 'So sánh gợi ý bên dưới. Thảo luận trực tiếp hoặc trong chat.')}</p>
  ${S.secret?.scan ? `<p class="note">${esc(S.secret.scan.name)} ${S.secret.scan.match ? t('has your word.', 'có cùng từ.') : t('doesn’t have your word.', 'không có cùng từ.')}</p>` : S.secret?.role === 'detective' && me.alive ? `<details data-keep="scan"><summary>${t('Investigate one player', 'Điều tra một người')}</summary>${choices('scan')}</details>` : ''}
- ${button('chat', icon('message-circle') + t('Open chat', 'Mở chat'), 'btn')}${ready(t('Ready to vote', 'Sẵn sàng bỏ phiếu'))}${advance(t('Call vote now', 'Bỏ phiếu ngay'), 'textLink')}`
+ ${button('chat', icon('message-circle') + t('Open chat', 'Mở chat'), 'btn')}${ready(t('Ready to vote', 'Sẵn sàng bỏ phiếu'))}${voteTools()}`
     case 'vote':
       return `<div class="between"><h2>${S.runoff ? t('Tied! Vote again', 'Hòa! Bầu lại') : t('Cast your vote', 'Bỏ phiếu')}</h2><span class="chip">${alive.filter((p) => p.voted).length}/${alive.length}</span></div>
- ${me.alive ? (me.voted ? `<p class="note">${t('Your vote', 'Phiếu của bạn')} · ${esc(player(S.secret.vote)?.name)}</p>` : `<p class="small">${t('Choose one suspect. Votes are private and final.', 'Chọn một người đáng nghi. Phiếu kín và không thể đổi.')}</p>${choices('vote')}`) : ''}
- ${advance(t('Close voting early', 'Chốt phiếu sớm'), 'textLink')}`
+ ${me.alive ? (me.voted ? `<p class="note row">${icon('check-check')} ${S.secret.vote === 'abstain' ? t('You abstained', 'Bạn đã không bỏ phiếu') : t('Your vote', 'Phiếu của bạn') + ' · ' + esc(player(S.secret.vote)?.name)}</p>` : `<p class="small">${t('Choose a suspect or abstain. Your choice is private.', 'Chọn người bị nghi hoặc không bỏ phiếu. Lựa chọn được giữ kín.')}</p>${choices('vote')}${abstainButton()}`) : ''}
+ ${voteTools()}`
     case 'guess':
       return `<div class="between"><h2>${t('One last guess', 'Cơ hội cuối')}</h2>${clockHtml}</div>
- ${S.guesser === S.me ? `<p>${t('Guess the civilian word in English or Vietnamese to steal the win.', 'Đoán từ của dân bằng tiếng Anh hoặc Việt để thắng.')}</p><input id="guess" autocomplete="off" placeholder="${t('Civilian word', 'Từ của dân')}">${button('guess', t('Submit guess', 'Xác nhận'), 'btn sun')}` : `<p>${esc(player(S.guesser)?.name)} ${t('is the Ghost. Can they guess the civilian word?', 'là Bóng ma. Liệu họ đoán được từ của dân?')}</p>`}`
+ ${S.guesser === S.me ? `<p>${t('Guess the civilian word in either language. Close spellings and common synonyms can win.', 'Đoán từ của dân bằng tiếng Anh hoặc Việt. Viết gần đúng hoặc dùng từ đồng nghĩa thông dụng cũng có thể thắng.')}</p><input id="guess" autocomplete="off" placeholder="${t('Civilian word', 'Từ của dân')}">${button('guess', t('Submit guess', 'Xác nhận'), 'btn sun')}` : `<p>${esc(player(S.guesser)?.name)} ${t('is the Ghost. Can they guess the civilian word?', 'là Bóng ma. Liệu họ đoán được từ của dân?')}</p>`}`
     case 'recap':
       return (
         resultLine() +
@@ -734,11 +781,17 @@ function phaseView() {
       )
   }
 }
+function voteOutcome(h) {
+  if (h.skipped) return t('Vote skipped', 'Đã bỏ qua bầu chọn')
+  if (!h.totals.length && h.abstained) return t('Everyone abstained', 'Không ai bỏ phiếu')
+  if (!h.name) return t('Tied again. No one is out!', 'Lại hòa. Không ai bị loại!')
+  return esc(h.name) + t(' was voted out', ' đã bị loại') + (h.role ? ' · ' + roleName(h.role) : '')
+}
 function resultLine() {
   const h = S.history.at(-1)
   if (!h) return ''
-  return `<div class="stack summary"><h3>${h.name ? esc(h.name) + t(' was voted out', ' đã bị loại') + (h.role ? ' · ' + roleName(h.role) : '') : t('Tied again. No one is out!', 'Lại hòa. Không ai bị loại!')}</h3>
- <div class="actions">${h.totals.map((v) => `<span class="chip">${esc(v.name)} · ${v.count}</span>`).join('')}</div>
+  return `<div class="stack summary"><h3>${voteOutcome(h)}</h3>
+ ${h.totals.length ? `<div class="actions">${h.totals.map((v) => `<span class="chip">${esc(v.name)} · ${v.count}</span>`).join('')}${h.abstained ? `<small>${t('Abstained', 'Không bỏ phiếu')} · ${h.abstained}</small>` : ''}</div>` : `<p class="small">${t('Everyone stays in.', 'Không ai bị loại.')}</p>`}
  ${S.guess ? `<p class="small">${t('Ghost’s guess', 'Bóng ma đoán')} · ${esc(S.guess)}</p>` : ''}</div>`
 }
 function showAwards() {
@@ -784,7 +837,7 @@ function clueHistory() {
        `<div class="row person clueRow">${face(c.avatar, 36)}<b class="grow">${esc(c.name)}</b><span class="hint">${c.kind === 'voice' ? t('Spoken', 'Đã nói') : c.kind === 'skip' ? t('Passed', 'Bỏ lượt') : esc(c.text)}</span></div>`,
    )
    .join('')}
- ${past ? `<p class="small">${past.name ? esc(past.name) + t(' voted out', ' bị loại') + (past.role ? ' · ' + roleName(past.role) : '') : t('Tie', 'Hòa')}</p>` : ''}</details>`
+ ${past ? `<p class="small">${voteOutcome(past)}</p>` : ''}</details>`
     })
     .join('')}</section>`
 }
@@ -852,16 +905,12 @@ function doAction(action, d = null, done) {
       return
     }
     if (res.error) {
-      if (action === 'resume') exitHome()
+      if (action === 'resume' && ['expired', 'missing'].includes(res.error)) exitHome()
       error(res.error)
       return
     }
     if (res.token) {
       rememberSeat(res)
-      try {
-        preferences.nickname = nickname
-        preferences.avatar = avatar
-      } catch {}
       history.replaceState(null, '', '/?room=' + res.code)
     }
     done?.()
@@ -870,6 +919,7 @@ function doAction(action, d = null, done) {
 function exitHome() {
   closeModal()
   rememberSeat(null)
+  photoCache.clear()
   S = null
   chat = []
   unread = 0
@@ -938,19 +988,24 @@ async function act(a, v, b) {
       return rules()
     case 'close':
       return closeModal()
-    case 'avatars':
-      return show(
-        'avatars',
-        t('Choose your avatar', 'Chọn ảnh đại diện'),
-        `<div class="avatars">${portraits.map((item, i) => button('avatar', face(i, Math.min(70, innerWidth * 0.16)), i === avatar ? 'on' : '', i, tip(t(...item)) + ' aria-pressed="' + (i === avatar) + '"')).join('')}</div>`,
-      )
-    case 'avatar':
-      avatar = Number(v)
+    case 'themes':
+      return themePicker()
+    case 'theme':
+      applyTheme(v)
       try {
-        preferences.avatar = avatar
+        preferences.theme = v
       } catch {}
-      closeModal()
-      return render()
+      return closeModal()
+    case 'avatars':
+      return profileEditor()
+    case 'profile':
+      return profileEditor(shared ? table.player(v) : me)
+    case 'photo':
+      return $('#photoFile').click()
+    case 'avatar':
+      return selectPortrait(Number(v))
+    case 'saveProfile':
+      return saveProfile()
     case 'random': {
       const pick = (ar) => ar[Math.floor(Math.random() * ar.length)]
       const animal = pick(
@@ -1028,12 +1083,30 @@ async function act(a, v, b) {
         `<div class="stack">${Object.keys(roleNames).map(roleInfo).join('')}</div>`,
       )
     case 'toggle':
+      if (v === 'hideCategories')
+        toast(
+          S.options.hideCategories
+            ? t('Categories visible', 'Đã hiện chủ đề')
+            : t('Categories hidden until game end', 'Ẩn chủ đề đến cuối ván'),
+        )
       return setOption(v, !S.options[v])
     case 'start':
     case 'revealRoles':
     case 'ready':
       if (a === 'ready') revealed = false
       return doAction(a)
+    case 'abstain':
+      return confirmAction(t('Abstain from this vote?', 'Không bỏ phiếu lần này?'), a)
+    case 'skipVote':
+      return confirmAction(
+        t('Skip voting for everyone?', 'Bỏ qua bầu chọn cho cả phòng?'),
+        a,
+        v,
+        t(
+          'No one will be eliminated. Any votes already cast will be discarded.',
+          'Không ai bị loại. Các phiếu đã gửi sẽ bị hủy.',
+        ),
+      )
     case 'advance':
       if (['vote', 'clues'].includes(v))
         return confirmAction(
@@ -1067,6 +1140,7 @@ async function act(a, v, b) {
       return confirmAction(t('Reset all scores?', 'Xóa điểm của mọi người?'), a)
     case 'confirm':
       closeModal()
+      if (['abstain', 'vote'].includes(b.dataset.action)) animateEvent('ballot')
       return doAction(b.dataset.action, v)
     case 'copy':
       try {
@@ -1158,6 +1232,7 @@ document.addEventListener('keydown', (e) => {
     clue: 'sendClue',
     msg: 'sendChat',
     guess: 'guess',
+    profileName: 'saveProfile',
   }[e.target.id]
   if (command) {
     e.preventDefault()
@@ -1165,6 +1240,7 @@ document.addEventListener('keydown', (e) => {
   }
 })
 document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && socket && !socket.connected) socket.connect()
   if (document.hidden && modal === 'scanRoom' && $('#scanVideo').srcObject) closeModal()
   if (document.hidden && revealed) {
     revealed = false
@@ -1174,7 +1250,10 @@ document.addEventListener('visibilitychange', () => {
 if (!shared) {
   socket.on('connect', () => {
     $('#offline').hidden = true
-    if (session) doAction('resume', session)
+    if (session) {
+      pending = true
+      doAction('resume', session)
+    }
   })
   function offline() {
     pending = false
@@ -1187,7 +1266,10 @@ if (!shared) {
     exitHome()
     if (reason !== 'left') error(reason)
   })
+  socket.on('kicked', (person) => animateEvent('kick', person))
+  socket.on('photo', ({ id, avatar }) => photoCache.set(id, avatar))
   socket.on('chat', (list) => {
+    unpackPhotos(list)
     if (modal !== 'chat' && S && list.length && list.at(-1).id !== S.me) unread++
     if (!list.length) unread = 0
     chat = list
@@ -1199,9 +1281,11 @@ if (!shared) {
   })
   socket.on('state', (state) => {
     const prev = S
+    for (const list of [state.players, state.clues, state.history]) unpackPhotos(list)
     S = state
     host = S.host === S.me
     me = player(S.me)
+    if (!prev || me.name !== nickname || me.avatar !== avatar) saveIdentity(me.name, me.avatar)
     clock = S.now - Date.now()
     const phaseChanged =
       prev?.phase !== S.phase ||
@@ -1218,6 +1302,7 @@ if (!shared) {
       window.scrollTo(0, 0)
     } else if (
       (modal === 'manage' && !player(target)) ||
+      (modal === 'browse' && S.options.hideCategories) ||
       (modal === 'confirm' && prev?.turn !== S.turn) ||
       (prev?.host !== S.host &&
         (modal === 'manage' ||
@@ -1229,6 +1314,7 @@ if (!shared) {
     if (myTurn && modal === 'chat') closeModal()
     if (myTurn || (phaseChanged && S.phase !== 'lobby')) beep(true)
     render()
+    animateRound(prev)
     if (S.rolesRevealed && prev?.phase === 'end' && !prev.rolesRevealed && !dialog.open) showAwards()
     if (myTurn && !dialog.open) {
       const form = $('#clue')

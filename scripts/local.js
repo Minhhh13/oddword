@@ -23,6 +23,7 @@ function sharedClick(a, v) {
       addLocal()
       return true
     case 'removeLocal':
+      animateEvent('kick', table.player(v))
       table.remove(table.player(v))
       renderShared()
       return true
@@ -44,7 +45,7 @@ function sharedClick(a, v) {
 function localAction(action, value) {
   try {
     const p = table.player(localPlayer)
-    const actor = ['ready', 'scan', 'clue', 'vote', 'guess'].includes(action)
+    const actor = ['ready', 'scan', 'clue', 'vote', 'abstain', 'guess'].includes(action)
       ? p
       : table.player(table.host)
     if (action === 'settings') table.settings(value)
@@ -62,7 +63,7 @@ function localLobby() {
  <section class="panel stack"><h2>${t('Pass & play', 'Chơi chung máy')}</h2>
  <p>${t('Gather 3–20 friends around one screen. Pass the device to view words and vote in private. Give clues out loud.', 'Chơi cùng 3–20 người trên một thiết bị. Chuyền máy để xem từ và bỏ phiếu kín. Nói gợi ý trực tiếp.')}</p>
  <div class="row"><input id="localName" maxlength="18" autocomplete="off" class="grow" placeholder="${t('Player name', 'Tên người chơi')}">${button('addLocal', icon('plus') + t('Add', 'Thêm'), 'btn sun')}</div>
- <div>${table.players.map((p) => `<div class="person row">${face(p.avatar, 34)}<b class="grow">${esc(p.name)}</b><span class="points">${p.score} ${icon('star', 15)}</span>${button('removeLocal', icon('x', 18), 'close', p.id, tip(t('Remove', 'Xóa')))}</div>`).join('')}</div>
+ <div>${table.players.map((p) => `<div class="person row">${face(p.avatar, 34)}<b class="grow">${esc(p.name)}</b><span class="points">${p.score} ${icon('star', 15)}</span>${button('profile', icon('pencil', 16), 'close', p.id, tip(t('Edit profile', 'Sửa hồ sơ')))}${button('removeLocal', icon('x', 18), 'close', p.id, tip(t('Remove', 'Xóa')))}</div>`).join('')}</div>
  ${table.players.some((p) => p.score) ? button('clear', t('Reset scores', 'Xóa điểm'), 'textLink') : ''}
  ${location.protocol === 'https:' || location.protocol === 'http:' ? `<a class="onlineLink" href="/">${t('Back to online play', 'Chơi trực tuyến')}</a>` : ''}
  </section>${settings()}</div>`
@@ -73,15 +74,15 @@ function localBoard() {
   if (phase === 'recap') return resultLine() + advance(t('Next round', 'Vòng tiếp theo'), 'btn sun')
   if (phase === 'clues')
     return `<div class="center stack">${face(me.avatar, 70)}<h2>${esc(me.name)}</h2><p>${t('Give a clue out loud.', 'Hãy nói gợi ý của bạn.')}</p><b id="clock"></b></div>
- ${button('voice', icon('check') + t('Clue given', 'Đã gợi ý'), 'btn sun')}${button('skip', t('Pass', 'Bỏ lượt'), 'textLink')}`
+ ${spokenButton()}${button('skip', t('Pass', 'Bỏ lượt'), 'textLink')}`
   if (phase === 'discuss' && !localPlayer)
     return `<h2>${t('Discuss together', 'Cùng thảo luận')}</h2><p>${t('Who has a different word? Talk it over, then pass the device for a secret vote.', 'Ai có từ khác? Hãy thảo luận rồi chuyền máy để bỏ phiếu kín.')}</p>
- ${button('localDiscuss', t('Begin voting', 'Bắt đầu bỏ phiếu'), 'btn sun')}`
+ ${button('localDiscuss', t('Begin voting', 'Bắt đầu bỏ phiếu'), 'btn sun')}${skipVoteButton()}`
   if (!revealed)
     return `<div class="center stack"><b>${phase === 'vote' ? (S.runoff ? t('Runoff', 'Bầu lại') : t('Secret ballot', 'Bỏ phiếu kín')) : phase === 'guess' ? t('Ghost’s guess', 'Bóng ma đoán') : phase === 'discuss' ? t('Private check', 'Kiểm tra riêng') : t('Secret word', 'Từ bí mật')}</b>
  ${face(me.avatar, 74)}<h2>${t('Pass to ', 'Chuyền cho ')}${esc(me.name)}</h2>
  <p>${t('Make sure only you can see the screen.', 'Đảm bảo chỉ mình bạn nhìn thấy màn hình.')}</p></div>
- ${button('localShow', t('I’m ', 'Tôi là ') + esc(me.name), 'btn sun full')}`
+ ${button('localShow', t('I’m ', 'Tôi là ') + esc(me.name), 'btn sun full')}${phase === 'vote' ? skipVoteButton() : ''}`
   if (phase === 'reveal')
     return secret() + button('ready', t('Hide & pass', 'Ẩn và chuyền máy'), 'btn sun')
   if (phase === 'guess') return phaseView()
@@ -100,9 +101,10 @@ function localBoard() {
           : '') +
       button('nextCheck', t('Hide & pass', 'Ẩn và chuyền máy'), 'btn sun')
     )
-  return `<h3>${esc(me.name)} · ${t('Choose a suspect', 'Chọn người đáng nghi')}</h3>${choices('vote')}`
+  return `<h3>${esc(me.name)} · ${t('Choose a suspect', 'Chọn người đáng nghi')}</h3>${choices('vote')}${abstainButton()}`
 }
 function renderShared() {
+  const prev = S
   const phase = table.phase
   if (localPhase !== phase) {
     closeModal()
@@ -131,6 +133,7 @@ function renderShared() {
  <section class="panel stack board phase-${phase}">${localBoard()}</section>${S.rolesRevealed ? roster() : ''}${clueHistory()}</div>`
   }</div>`
   tick()
+  animateRound(prev)
 }
 setInterval(() => {
   if (table.timeout()) {
