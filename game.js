@@ -39,14 +39,14 @@ export class Room {
     this.used = new Set()
     this.options = {
       cats: [],
-      spies: 0,
-      timer: 60,
+      spies: 1,
+      timer: 0,
       blank: false,
       detective: false,
       jester: false,
       mayor: false,
       aware: false,
-      reveal: true,
+      reveal: false,
     }
     this.chat = []
     this.deadline = 0

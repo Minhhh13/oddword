@@ -5,7 +5,7 @@ An English and Vietnamese social deduction game for 3–20 people. The deck incl
 ## Play
 
 1. Enter a nickname, pick an avatar and create a room. Share the five-character code, invite link or QR code with friends. Anyone who has the code can join.
-2. Choose categories, spies, optional roles and a turn timer. The default is one spy per four players, with at least one spy. Spies and Ghost together must be fewer than half the players.
+2. Choose categories, spies, optional roles and a turn timer. New rooms use all categories, one spy, no clue timer and no special roles. Team labels and eliminated roles stay hidden until the game ends. Hosts can still turn on automatic spy counts. Spies and Ghost together must be fewer than half the players.
 3. Reveal your word privately. Usually you won't know whether you're a spy. Type a clue or say it in person or on your own voice call. There is no microphone recording.
 4. Discuss in chat, then vote. Ties trigger a runoff. A second tie means no elimination. Keep the same words until a team wins. The host can skip a stalled turn, close a vote early, remove players or hand over hosting.
 5. Return to the lobby for another deal. Late joiners can watch and play the next game.

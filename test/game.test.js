@@ -152,9 +152,29 @@ test('Only online players count for minimum size and starting majority', () => {
     assert.equal(room.used.size, 0)
   }
 })
+test('New rooms deal one spy, no timer, all categories and no optional reveals or roles', () => {
+  for (const n of [3, 5, 8, 20]) {
+    const r = game(n)
+    assert.deepEqual(r.options, {
+      cats: [],
+      spies: 1,
+      timer: 0,
+      blank: false,
+      detective: false,
+      jester: false,
+      mayor: false,
+      aware: false,
+      reveal: false,
+    })
+    assert.equal(r.alive.filter((p) => p.role === 'spy').length, 1)
+    ready(r)
+    assert.equal(r.phase, 'clues')
+    assert.equal(r.deadline, 0)
+  }
+})
 test('Automatic spy counts scale from 3 to 20. Optional roles replace civilians', () => {
   for (let n = 3; n <= 20; n++) {
-    const r = game(n)
+    const r = game(n, { spies: 0 })
     const spies = Math.max(1, Math.floor(n / 4))
     assert.deepEqual(counts(r.options, n), { spy: spies, civil: n - spies })
     assert.equal(r.alive.filter((p) => p.role === 'spy').length, spies)

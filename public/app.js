@@ -432,13 +432,14 @@ const settingLabels = {
 function settings() {
   const o = S.options,
     n = S.players.filter((p) => p.online).length,
-    spy = o.spies || Math.max(1, Math.floor(n / 4))
+    autoSpies = Math.max(1, Math.floor(n / 4)),
+    spy = o.spies || autoSpies
   const invalid =
     spy + ['blank', 'jester', 'detective', 'mayor'].filter((r) => o[r]).length > n ||
     (spy + Number(o.blank)) * 2 >= n
   const block = n < 3 || invalid
   const select = (key, values) =>
-    `<label class="grow">${t(...settingLabels[key])}<span class="selectWrap">${icon('chevron-down', 18)}<select class="full" data-set="${key}" ${!host ? 'disabled' : ''}>${values.map((v) => `<option value="${v}" ${v === o[key] ? 'selected' : ''}>${v ? v + (key === 'timer' ? t(' sec', ' giây') : '') : key === 'timer' ? t('Off', 'Tắt') : t('Auto', 'Tự động') + ' (' + spy + ')'}</option>`).join('')}</select></span></label>`
+    `<label class="grow">${t(...settingLabels[key])}<span class="selectWrap">${icon('chevron-down', 18)}<select class="full" data-set="${key}" ${!host ? 'disabled' : ''}>${values.map((v) => `<option value="${v}" ${v === o[key] ? 'selected' : ''}>${v ? v + (key === 'timer' ? t(' sec', ' giây') : '') : key === 'timer' ? t('Off', 'Tắt') : t('Auto', 'Tự động') + ' (' + autoSpies + ')'}</option>`).join('')}</select></span></label>`
   const toggle = (key) =>
     button(
       'toggle',

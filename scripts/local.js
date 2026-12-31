@@ -1,5 +1,4 @@
 const table = window.passPlay.room
-table.options.timer = 0
 let localPlayer = null,
   localPhase = '',
   checked = new Set()
