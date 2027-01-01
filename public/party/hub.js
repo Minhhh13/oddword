@@ -39,7 +39,7 @@ function partyHeader() {
       ${languageButton}
       ${
         S
-          ? `${button('chat', icon('message-circle', 19) + '<b id="unread" ' + (unread ? '' : 'hidden') + '>' + unread + '</b>', 'hubIcon', '', tip(t('Chat', 'Nhắn tin')))}
+          ? `${chatControls(true)}
         ${!browsingHub ? button('profile', face(me.avatar, 30), 'hubIcon', me.id, tip(t('Edit profile', 'Sửa hồ sơ'))) : ''}
         ${button('leave', icon('log-out', 18), 'hubIcon', '', tip(t('Leave room', 'Rời phòng')))}`
           : ''

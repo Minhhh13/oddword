@@ -2,3 +2,4 @@ languages globe chevron-down chevron-right chevron-left volume-2 volume-x circle
 rocket orbit radio-tower flask-conical satellite rotate-cw shield-plus shield-x compass send-horizontal waypoints scan-face
 bot user-round-plus
 info
+zap reply message-circle-text

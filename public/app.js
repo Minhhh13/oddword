@@ -158,12 +158,12 @@ function beep(high = false) {
     o.stop(now + 0.17)
   } catch {}
 }
-function toast(text) {
+function toast(text, duration = 3200) {
   const e = $('#toast')
   ;(dialog.open ? dialog : document.body).append(e)
   e.textContent = text
   clearTimeout(timer)
-  timer = setTimeout(() => (e.textContent = ''), 3200)
+  timer = setTimeout(() => (e.textContent = ''), duration)
 }
 function error(id) {
   const custom = gameUI()?.error?.(id)
@@ -344,6 +344,7 @@ function render() {
 }
 function closeModal() {
   stopScanner()
+  if (modal === 'chat') leaveChatView()
   modal = ''
   document.body.append($('#toast'))
   dialog.close()
@@ -995,7 +996,7 @@ function room() {
  <div class="roomBar between">
  ${button('leave', icon('log-out', 18) + `<span>${t('Leave', 'Rời phòng')}</span>`, 'leave navbtn', '', tip(t('Leave', 'Rời phòng')))}
  ${S.phase === 'lobby' ? `<h2${S.partyName ? ' class="namedParty" dir="auto"' : ''}>${esc(S.partyName || t('Lobby', 'Phòng chờ'))}</h2>` : roundTools()}
- ${button('chat', icon('message-circle', 18) + `<span>${t('Chat', 'Chat')}</span><b id="unread" ${unread ? '' : 'hidden'}>${unread}</b>`, 'navbtn', '', tip(t('Chat', 'Chat')))}
+ ${chatControls()}
  </div>
  ${
    S.phase === 'lobby'
@@ -1351,36 +1352,6 @@ function tick() {
 }
 setInterval(tick, 250)
 
-function showChat() {
-  unread = 0
-  if ($('#unread')) $('#unread').hidden = true
-  const muted = S.muted || (isPlaying() && !me.alive)
-  show(
-    'chat',
-    t('Room chat', 'Chat trong phòng'),
-    `<div class="stack"><div id="messages" role="log"></div>
- ${
-   muted
-     ? `<p class="small center">${S.muted && me.alive ? t('Chat opens at daybreak.', 'Trời sáng sẽ mở chat.') : t('You can chat again after the game.', 'Bạn có thể chat khi ván kết thúc.')}</p>`
-     : `<div class="actions reactions">${['😂', '👀', '🤔', '🤫', '💀', '👏'].map((e) => button('react', e, '', e)).join('')}</div>
- <div class="row"><input id="msg" class="grow" maxlength="240" value="${esc(chatDraft)}" autocomplete="off" placeholder="${t('Message', 'Tin nhắn')}">${button('sendChat', icon('send'), 'btn sun', '', tip(t('Send', 'Gửi')))}</div>`
- }</div>`,
-  )
-  messages()
-}
-function messages() {
-  const box = $('#messages')
-  if (!box) return
-  box.innerHTML =
-    chat
-      .map(
-        (m) =>
-          `<div class="row role">${face(m.avatar, 32)}<div class="grow"><div class="between"><b>${esc(m.name)}</b><small>${new Date(m.at).toLocaleTimeString(lang ? 'vi' : 'en', { hour: '2-digit', minute: '2-digit' })}</small></div><p>${esc(m.text)}</p></div></div>`,
-      )
-      .join('') ||
-    `<p class="small center">${t('Say hello to your friends!', 'Chào mọi người nào!')}</p>`
-  box.scrollTop = box.scrollHeight
-}
 function invalidConfirmation(previous) {
   const pick = dialog.querySelector('[data-action]')
   if (!pick) return true
@@ -1456,16 +1427,18 @@ function confirmAction(label, action, value = '', details = '') {
  ${button('close', t('Cancel', 'Hủy'), 'btn grow')}${button('confirm', t(...(verbs[action] || ['Confirm', 'Xác nhận'])), 'btn sun grow', value, `data-action="${action}" ${person ? 'data-person' : ''}`)}</div></div>`,
   )
 }
-function doAction(action, d = null, done, settled) {
+function doAction(action, d = null, done, settled, failed) {
   if (shared) return localAction(action, d)
   if (!socket.connected) {
     settled?.()
+    failed?.()
     error('offline')
     return
   }
   const free = ['join', 'resume', 'create', 'leave', 'chat', 'toss', 'quirk'].includes(action)
   socket.timeout(10000).emit('do', action, d, gameMode(), free ? null : S?.prompt, (err, res) => {
     settled?.()
+    if (err || res?.error) failed?.()
     if (['join', 'create', 'resume'].includes(action)) {
       pending = false
       $('.entry [aria-busy]')?.removeAttribute('aria-busy')
@@ -1502,6 +1475,7 @@ function exitHome() {
   if (!shared) browsingHub = false
   chat = []
   unread = 0
+  if (!shared) clearChatAlerts()
   code = ''
   partyDraft = ''
   namingParty = false
@@ -1583,13 +1557,6 @@ function changeOptions(patch) {
 function setOption(key, value) {
   changeOptions({ [key]: value })
 }
-function sendChat() {
-  if (!chatDraft.trim()) return
-  doAction('chat', chatDraft)
-  chatDraft = ''
-  $('#msg').value = ''
-  $('#msg').focus()
-}
 async function act(a, v, b) {
   if (shared && sharedClick(a, v)) return
   if (!shared && partyAct(a, v)) return
@@ -1616,6 +1583,7 @@ async function act(a, v, b) {
       if (sound) beep()
       return header()
     case 'lang':
+      if (!shared) clearChatAlerts()
       lang = Number(v)
       try {
         preferences.lang = lang ? 'vi' : 'en'
@@ -1873,7 +1841,16 @@ async function act(a, v, b) {
       return confirmAction(titles[a] + ' ' + esc(player(v)?.name) + '?', a, v)
     }
     case 'chat':
+    case 'chatPreview':
       return showChat()
+    case 'dismissChat':
+      return clearChatAlerts()
+    case 'quickChat':
+      return showChat(true)
+    case 'chatMode':
+      return setQuickMode(!dialog.classList.contains('quickMode'))
+    case 'phrase':
+      return sendPhrase(v)
     case 'sendChat':
       return sendChat()
     case 'spot':
@@ -1887,7 +1864,8 @@ async function act(a, v, b) {
     case 'quirk':
       return sendQuirk(v)
     case 'react':
-      return doAction('chat', v)
+      if (canChat()) doAction('chat', v)
+      return
     case 'reveal':
       revealed = !revealed
       render()
@@ -1948,6 +1926,19 @@ document.addEventListener('keydown', (e) => {
     return addLocal()
   }
   if (e.key !== 'Enter' || e.isComposing || e.repeat) return
+  if (
+    !shared &&
+    e.target === document.body &&
+    !dialog.open &&
+    canChat() &&
+    !e.altKey &&
+    !e.ctrlKey &&
+    !e.metaKey &&
+    !e.shiftKey
+  ) {
+    e.preventDefault()
+    return showChat()
+  }
   const command = {
     partyName: 'create',
     partyRename: 'saveParty',
@@ -1970,6 +1961,7 @@ window.addEventListener('pageswap', (event) => {
 })
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden && socket && !socket.connected) socket.connect()
+  if (!shared && document.hidden) clearChatAlerts()
   if (document.hidden && modal === 'scanRoom' && $('#scanVideo').srcObject) closeModal()
   if (document.hidden && modal === 'confirm') closeModal()
   if (document.hidden && revealed) {
@@ -2016,17 +2008,7 @@ if (!shared) {
   socket.on('quirk', showQuirk)
   socket.on('toss', showToss)
   socket.on('photo', ({ id, avatar }) => photoCache.set(id, avatar))
-  socket.on('chat', (list) => {
-    unpackPhotos(list)
-    if (modal !== 'chat' && S && list.length && list.at(-1).id !== S.me) unread++
-    if (!list.length) unread = 0
-    chat = list
-    messages()
-    if ($('#unread')) {
-      $('#unread').hidden = !unread
-      $('#unread').textContent = unread
-    }
-  })
+  socket.on('chat', receiveChat)
   socket.on('state', (state) => {
     const prev = S
     for (const list of [state.players, state.clues, state.history]) unpackPhotos(list)
@@ -2070,6 +2052,7 @@ if (!shared) {
       revealed = false
     }
     if (phaseChanged) {
+      if (S.muted || switched || S.phase === 'reveal') clearChatAlerts()
       closeModal()
       revealed = false
       if (S.phase === 'reveal' || !isPlaying()) chatDraft = ''

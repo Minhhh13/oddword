@@ -1,6 +1,7 @@
 import { randomInt, randomUUID } from 'node:crypto'
 import { categories, deal, normalize } from './deck.js'
 import { matchesGhostGuess } from './ghost.js'
+import './public/phrases.js'
 export { categories }
 export function check(ok, msg = 'invalid') {
   if (!ok) throw new Error(msg)
@@ -456,9 +457,21 @@ export class Room {
         break
       case 'chat': {
         check(!this.active || p.alive, 'spectate')
-        const text = clean(d, 240)
+        const phrase = d?.phrase
+        if (typeof d !== 'string')
+          check(typeof phrase === 'string' && Object.hasOwn(globalThis.quickPhrases, phrase))
+        // Older clients can still show the English fallback. Never echo
+        // custom labels or translations supplied by a sender.
+        const text = phrase ? globalThis.quickPhrases[phrase][0] : clean(d, 240)
         check(text, 'empty')
-        this.chat.push({ name: p.name, id: p.id, avatar: p.avatar, text, at: Date.now() })
+        this.chat.push({
+          name: p.name,
+          id: p.id,
+          avatar: p.avatar,
+          text,
+          ...(phrase && { phrase }),
+          at: Date.now(),
+        })
         this.chat = this.chat.slice(-60)
         break
       }

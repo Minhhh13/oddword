@@ -334,7 +334,7 @@ io.on('connection', (socket) => {
         if (action === 'profile') delete p.roomAlias
         if (['chat', 'start', 'reset'].includes(action)) {
           for (const q of room.online)
-            for (const peer of q.socket) peer.emit('chat', sendList(peer, room.chat))
+            for (const peer of q.socket) peer.emit('chat', sendList(peer, room.chat), action === 'chat')
         }
         // A private action should not interrupt other players or disclose its timing.
         if (action === 'night' || action === 'packPick') send(room, room.nightRecipients(p))
