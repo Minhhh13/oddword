@@ -1119,7 +1119,10 @@ test('Bard hears an outing but gets no destination. Mist Wolf and predictions ar
   }
 })
 
-test('Pack marks are private, replaceable, limited to prey and distinct from a locked action', () => {
+test('Pack marks are private, replaceable, limited to prey and distinct from a locked action', (t) => {
+  // Both snapshots include the current time. Hold it still while comparing every field.
+  const now = Date.now()
+  t.mock.method(Date, 'now', () => now)
   const r = game(village, 8)
   const [a, b] = r.alive.filter((q) => q.role === 'wolf')
   const [x, y] = r.alive.filter((q) => q.role === 'villager')
