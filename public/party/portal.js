@@ -83,7 +83,27 @@ const poster = (index, extra = '') => {
   return `<span class="poster ${extra}" style="--pos:${(i % 2) * 100}% ${(Math.floor(i / 2) * 100) / 3}%"></span>`
 }
 const translate = [...document.querySelectorAll('[data-vi]')].map((el) => [el, el.textContent])
+// Only offer this tab’s last seat. The token never goes in the link or availability request.
+async function showSeat() {
+  const link = $('#resume')
+  link.hidden = true
+  try {
+    const data = sessionStorage.getItem('oddword')
+    if (!data) return
+    const { code, mode = 'oddword', token } = JSON.parse(data)
+    if (!token || !/^[A-HJ-NP-Z2-9]{5}$/.test(code) || !Object.hasOwn(window.partyGames, mode)) return
+    if (saved('seat.' + code, token) !== token) return
+    const check = await fetch('/invite.svg?code=' + code, { method: 'HEAD', cache: 'no-store' })
+    if (!check.ok || data !== sessionStorage.getItem('oddword')) return
+    const name = window.partyGames[mode].name
+    link.querySelector('span').textContent = t('Return to ', 'Trở lại ') + name
+    link.querySelector('b').textContent = code
+    link.href = '/?room=' + code
+    link.hidden = false
+  } catch {}
+}
 function render() {
+  showSeat()
   document.documentElement.lang = vi ? 'vi' : 'en'
   document.title = 'Party Games • ' + t('Play with friends', 'Chơi cùng bạn bè')
   for (const [el, english] of translate) el.textContent = t(english, el.dataset.vi)

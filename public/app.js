@@ -197,10 +197,15 @@ function error(id) {
   toast(t(...(msg[id] || msg.invalid)))
 }
 function header() {
-  const portal = !shared && !S
-  const back = portal ? tip(t('Back to Party Games', 'Quay lại Party Games')) : ''
+  const back = t('Back to Party Games', 'Quay lại Party Games')
+  const hub =
+    !shared || (location.protocol !== 'file:' && !isPlaying())
+      ? `<a href="/" class="hubLink" ${tip(back)}>${icon('chevron-left', 17, 2.6)}
+        ${shared ? '' : '<img src="/party/icon.png" alt="" width="23" height="23">'}
+        <span class="hubLong">${back}</span><span class="hubShort">Party Games</span></a>`
+      : ''
   $('header').innerHTML =
-    `<button class="brand" data-a="brand" ${back}>${portal ? icon('chevron-left', 15, 2.6) : ''}${gameMode() === 'oddword' ? `<img src="${shared?.logo || 'mark.svg'}" alt="">Oddword` : icon(gameInfo().icon, 24) + `<span>${gameInfo().name}</span>`}</button>
+    `<div class="gameHeading">${hub}<button class="brand" data-a="brand">${gameMode() === 'oddword' ? `<img src="${shared?.logo || 'mark.svg'}" alt="">Oddword` : icon(gameInfo().icon, 24) + `<span>${gameInfo().name}</span>`}</button></div>
  <nav aria-label="${t('Preferences and help', 'Tùy chọn và trợ giúp')}">${button('rules', icon('circle-question-mark', 17, 2.1) + `<span>${t('How to play', 'Cách chơi')}</span>`, 'navbtn help', '', tip(t('How to play', 'Cách chơi')))}
  ${button('language', icon('globe', 16, 2.1) + ' ' + t('EN', 'VI') + `<span class="chev">${icon('chevron-down', 11, 2.6)}</span>`, 'navbtn', '', tip(t('Language', 'Ngôn ngữ')))}
  ${button('themes', icon('palette', 17, 2.1), 'navbtn square', '', tip(t('Color theme', 'Màu giao diện')))}

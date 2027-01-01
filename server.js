@@ -69,6 +69,7 @@ app.get('/categories', (_, res) => res.json(categories))
 app.get('/invite.svg', async (req, res) => {
   const { code } = req.query
   if (!rooms.has(code) || !req.headers.host || req.headers.host.length > 180) return res.sendStatus(404)
+  if (req.method === 'HEAD') return res.set('Cache-Control', 'no-store').type('svg').end()
   const scheme = req.hostname === 'localhost' || req.hostname === '127.0.0.1' ? 'http' : 'https'
   res
     .set('Cache-Control', 'no-store')

@@ -1,6 +1,6 @@
 # Party Games
 
-Go to [Party Games](https://partygames.us.com) and tap **Create a room**. Pick a game, a nickname and an avatar. Invite friends by QR code, link or five-character code. Each phone can select English or Vietnamese independently. Switch to a different game from the portal. Profiles are shared, while saved settings and recent rooms are specific to each game.
+Go to [Party Games](https://partygames.us.com) and tap **Create a room**. Pick a game, a nickname and an avatar. Invite friends by QR code, link or five-character code. Each phone can select English or Vietnamese independently. Use **Back to Party Games** in the top left to switch games. In the same tab, **Return to** reopens the last active room. Use **Leave** to give up your seat. Profiles are shared, while saved settings and recent rooms are specific to each game.
 
 | Game | Players | How to win |
 | --- | --- | --- |

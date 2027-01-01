@@ -180,6 +180,13 @@ try {
   await guest.click('[data-a=join]')
   await guest.waitForFunction(() => S?.phase === 'lobby')
   await host.waitForFunction(() => S.players.length === 2)
+  await host.click('header a.hubLink')
+  await host.waitForURL(base + '/')
+  await host.locator('#resume').waitFor()
+  assert.equal(await host.getAttribute('#resume', 'href'), '/?room=' + code)
+  await host.click('#resume')
+  await host.locator('.invite').waitFor()
+  assert.deepEqual(await host.evaluate(() => [S.me, S.players.length]), [seat, 2])
   assert.deepEqual(errors, [])
   console.log(
     'Portal passed at 320, 390 and 1350px including previews, rules, profiles, languages, header room creation and joining',
