@@ -90,12 +90,18 @@ async function showSeat() {
     const data = sessionStorage.getItem('oddword')
     if (!data) return (link.hidden = true)
     const { code, mode = 'oddword', token } = JSON.parse(data)
-    if (!token || !/^[A-HJ-NP-Z2-9]{5}$/.test(code) || !Object.hasOwn(window.partyGames, mode)) return
+    if (
+      !token ||
+      !/^[A-HJ-NP-Z2-9]{5}$/.test(code) ||
+      (mode !== 'hub' && !Object.hasOwn(window.partyGames, mode))
+    )
+      return
     if (saved('seat.' + code, token) !== token) return (link.hidden = true)
     const check = await fetch('/invite.svg?code=' + code, { method: 'HEAD', cache: 'no-store' })
     if (data !== sessionStorage.getItem('oddword')) return
     if (!check.ok) return (link.hidden = true)
-    const name = (window.partyGames[check.headers.get('X-Party-Game')] || window.partyGames[mode]).name
+    const current = check.headers.get('X-Party-Game') || mode
+    const name = window.partyGames[current]?.name || 'Party Games'
     link.querySelector('span').textContent = t('Return to ', 'Trở lại ') + name
     link.querySelector('b').textContent = code
     link.href = '/?room=' + code
@@ -119,15 +125,10 @@ function render() {
   ])
     $('#' + id).setAttribute('aria-label', t(en, vn))
   $('#profile').replaceChildren(avatar(saved('avatar', '10')))
-  $('#playable').innerHTML = Object.entries(window.partyGames)
-    .filter(([mode]) => mode !== 'oddword')
-    .map(
-      ([mode, g]) => `<a href="/${mode}" class="tile gameLink">
-      <span class="gameArt"><img src="/party/${mode}.webp" alt="" loading="lazy" width="1024" height="512"><span>${icon('arrow-up-right')}</span></span>
-      <b>${g.name}</b><small>${g.min}–20 ${t('players', 'người')} · ${g.time} ${t('min', 'phút')}</small>
-    </a>`,
-    )
-    .join('')
+  $('#lineup').innerHTML = window.partyShelf(vi)
+  $('#rules').onclick = showRules
+  $('#share').onclick = share
+  $('#soon').onclick = showPreviews
   rail.innerHTML = upcoming
     .map(
       ([name, en, vn], i) =>
@@ -285,11 +286,14 @@ function settle(closing) {
   }
   frame = requestAnimationFrame(tick)
 }
-function show(markup) {
+function show(markup, previews = false) {
   languages(false)
-  opener = document.activeElement
+  if (!dialog.open) opener = document.activeElement
+  $('.upcoming').hidden = !previews
+  content.hidden = previews
+  dialog.setAttribute('aria-labelledby', previews ? 'coming' : 'sheetTitle')
   content.innerHTML = markup
-  dialog.showModal()
+  if (!dialog.open) dialog.showModal()
   panel.scrollTop = 0
   offset = panel.offsetHeight
   velocity = 0
@@ -333,6 +337,10 @@ handle.onpointercancel = handle.onpointerup = (e) => {
   settle(close)
 }
 
+function showPreviews() {
+  show('', true)
+  arrows()
+}
 rail.onclick = (e) => {
   const btn = e.target.closest('button')
   if (!btn) return
@@ -341,9 +349,9 @@ rail.onclick = (e) => {
   show(`${poster(i, 'preview')}<div class="eyebrow">${t('Coming soon', 'Sắp ra mắt')} · ${t(en, vn)}</div>
   <h2 id="sheetTitle">${name}</h2><p>${t(text, translated)}</p>
   <button class="pill glass" id="back">${t('Back to games', 'Quay lại')}</button>`)
-  $('#back').onclick = dismiss
+  $('#back').onclick = showPreviews
 }
-$('#rules').onclick = () => {
+function showRules() {
   const steps = [
     [
       t('Get your word', 'Nhận từ bí mật'),
@@ -424,29 +432,12 @@ function identitySheet(creating) {
   const submit = creating ? t('Create room', 'Tạo phòng') : t('Save profile', 'Lưu hồ sơ')
   show(`<h2 id="sheetTitle">${title}</h2>
     <form>
-    ${
-      creating
-        ? `<label for="gameChoice">${t('First game', 'Trò chơi đầu tiên')}</label>
-      <div class="gamePick"><img alt="" id="choiceArt"><select id="gameChoice">
-        ${Object.entries(window.partyGames)
-          .map(([id, game]) => `<option value="${id}">${game.name} · ${game.min}–20</option>`)
-          .join('')}
-      </select>${icon('chevron-down')}</div>
-       <p class="partyHint">${t('Switch games anytime in the lobby. Everyone stays in the same room.', 'Đổi trò chơi ở phòng chờ. Cả nhóm vẫn ở cùng một phòng.')}</p>`
-        : ''
-    }
+    ${creating ? `<p class="partyHint">${t('Invite your friends, then pick a game together.', 'Mời bạn bè rồi cùng chọn trò chơi.')}</p>` : ''}
     <label for="nickname">${t('Nickname', 'Biệt danh')}</label>
     <input id="nickname" maxlength="18" autocomplete="nickname" aria-describedby="error" placeholder="${t('Enter your name', 'Nhập tên của bạn')}">
     <div class="portraits"></div>
     <p class="error" id="error" role="alert"></p>
     <button type="submit" class="pill lime">${submit}${creating ? icon('arrow-right') : ''}</button></form>`)
-  if (creating) {
-    const select = $('#gameChoice')
-    select.onchange = () => {
-      $('#choiceArt').src = '/party/' + (select.value === 'oddword' ? 'hero' : select.value) + '.webp'
-    }
-    select.onchange()
-  }
   const field = $('#nickname')
   field.value = saved('nickname')
   field.oninput = () => {
@@ -482,22 +473,25 @@ function identitySheet(creating) {
       return
     }
     if (creating) {
-      const mode = $('#gameChoice').value
       // Keep the request in this tab. Save the new profile only after the room opens.
       try {
         sessionStorage.setItem(
           'oddword.create',
           JSON.stringify({
-            mode,
+            mode: 'hub',
             name: field.value.trim(),
             avatar: choice.startsWith('data:') ? choice : Number(choice),
           }),
         )
       } catch {
-        return location.assign('/' + mode)
+        $('#error').textContent = t(
+          'Allow storage in this tab to create a room.',
+          'Hãy cho phép lưu dữ liệu trong thẻ này để tạo phòng.',
+        )
+        return
       }
       dialog.close()
-      location.assign('/' + mode + '?create=1')
+      location.assign('/?create=1')
       return
     }
     if (!save('nickname', field.value.trim()) || !save('avatar', choice)) {
@@ -519,7 +513,7 @@ function notify(message) {
   timeout = setTimeout(() => $('#notice').classList.remove('visible'), 2300)
   $('#notice').classList.add('visible')
 }
-$('#share').onclick = async () => {
+async function share() {
   const url = location.origin + '/'
   if (navigator.share) {
     try {

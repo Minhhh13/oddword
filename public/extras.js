@@ -227,7 +227,22 @@ function animateRound(prev) {
   }
   if (S.phase === 'vote' && !entered && !shared) {
     const count = (state) => state.players.filter((p) => p.alive && p.voted).length
+    if (me.voted && !prev.players.find((p) => p.id === S.me)?.voted) animateEvent('ballot')
     if (count(S) > count(prev)) $('.phase-vote > .between .chip')?.classList.add('voteCounted')
+  }
+  const progress = $('.caseProgress')
+  if (progress && !entered && prev) {
+    const count = Number(progress.getAttribute('aria-valuenow'))
+    const earlier = prev.players.filter(
+      (p) =>
+        p.alive &&
+        (S.phase === 'clues'
+          ? prev.clues.some((c) => c.id === p.id && c.round === S.round)
+          : S.phase === 'vote'
+            ? p.voted
+            : p.ready),
+    ).length
+    if (count > earlier) progress.querySelectorAll('i')[count - 1]?.classList.add('fresh')
   }
   if (entered && S.phase === 'end' && S.winner !== 'draw') celebrateWin()
   if (S.rolesRevealed && !prev?.rolesRevealed) $('#roster')?.classList.add('showAwards')

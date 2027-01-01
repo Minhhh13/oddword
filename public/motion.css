@@ -440,3 +440,176 @@
     }
   }
 }
+
+/* Keep the player's portrait and the actual choice close together even at 320px. */
+html[data-mode] dialog .modal:has(.confirmBody) {
+  & .modalTitle {
+    margin-bottom: 12px;
+  }
+  & .modalTitle h2 {
+    overflow-wrap: anywhere;
+    line-height: 1.19;
+    text-wrap: pretty;
+  }
+  & .confirmBody {
+    gap: 16px;
+  }
+  & .confirmBody p {
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+  & .confirmBody .row {
+    gap: 10px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.22fr);
+  }
+  & .confirmBody .btn {
+    min-height: 48px;
+    height: auto;
+    min-width: 0;
+    padding: 10px 5px;
+    font-size: clamp(14px, 4.5vw, 17px);
+    line-height: 1.18;
+    text-wrap: balance;
+    white-space: normal;
+  }
+  & .choicePreview {
+    --ring: var(--theme-accent);
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    color: var(--ring);
+    padding: 10px 4px;
+    &::before,
+    &::after {
+      content: '';
+      height: 2px;
+      flex: 1;
+      background: linear-gradient(to right, transparent, currentColor);
+      opacity: 0.28;
+    }
+    &::after {
+      rotate: 180deg;
+    }
+  }
+  & .focusRing {
+    position: relative;
+    width: 76px;
+    height: 76px;
+    display: grid;
+    place-items: center;
+    background: color-mix(in srgb, currentColor 11%, transparent);
+    border-radius: 50%;
+    &::before {
+      content: '';
+      position: absolute;
+      inset: -7px;
+      border: 2px dashed currentColor;
+      border-radius: inherit;
+    }
+    & .avatar {
+      max-width: none;
+      max-height: none;
+    }
+  }
+  & .pickStamp {
+    position: absolute;
+    bottom: -3px;
+    right: -7px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border: 2px solid #170d28;
+    background: var(--sun);
+    color: #160d23;
+  }
+}
+html[data-mode='midnight-manor'] .choicePreview {
+  --theme-accent: var(--m-wine);
+}
+html[data-mode='double-trouble'] .choicePreview {
+  --theme-accent: var(--dt-black);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .focusRing > :first-child {
+    animation: lockPortrait 290ms cubic-bezier(0.18, 0.96, 0.3, 1.24) backwards;
+  }
+  .focusRing::before {
+    animation: lockFocus 330ms cubic-bezier(0.13, 0.84, 0.36, 1) backwards;
+  }
+  .focusRing .pickStamp {
+    animation: lockPortrait 210ms 115ms cubic-bezier(0.22, 1.4, 0.51, 1) backwards;
+  }
+  @keyframes lockPortrait {
+    from {
+      opacity: 0;
+      transform: translateY(6px) scale(0.74) rotate(-10deg);
+    }
+  }
+  @keyframes lockFocus {
+    from {
+      opacity: 0;
+      transform: scale(1.35) rotate(35deg);
+    }
+  }
+}
+
+.voteBars {
+  & .voteBar {
+    display: grid;
+    align-items: center;
+    grid-template-columns: minmax(0, 1fr) minmax(36px, 1fr) 1.6em;
+    gap: 10px;
+    min-height: 29px;
+    font-size: 15px;
+  }
+  & span {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    line-height: 1.24;
+    overflow-wrap: anywhere;
+  }
+  & i {
+    height: 8px;
+    border-radius: 8px;
+    background: color-mix(in srgb, currentColor 10%, transparent);
+    overflow: hidden;
+    &::after {
+      content: '';
+      display: block;
+      height: 100%;
+      background: var(--theme-accent);
+      width: var(--votes);
+      border-radius: inherit;
+      transform-origin: left;
+    }
+  }
+  & b {
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+  & summary {
+    padding-block: 8px;
+    font-size: 14px;
+  }
+}
+html[data-mode='double-trouble'] .voteBars i::after {
+  background: var(--dt-pink);
+  border-radius: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .enterPhase .voteBar i::after {
+    animation: showTotal 385ms var(--delay) cubic-bezier(0.16, 0.76, 0.22, 1) backwards;
+  }
+  .enterPhase .voteBar b {
+    animation: lockPortrait 155ms calc(160ms + var(--delay)) ease-out backwards;
+  }
+  @keyframes showTotal {
+    from {
+      transform: scaleX(0);
+    }
+  }
+}

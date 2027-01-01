@@ -1620,7 +1620,7 @@ html[data-mode='midnight-manor'] {
       animation: manorTick 60s steps(60, end) infinite;
     }
     & .enterPhase .manor-wax,
-    & .nv-locked.nv-sealed svg {
+    & .nv-locked.nv-sealed > svg:not(.nv-nocturne) {
       animation: manorStamp 0.45s cubic-bezier(0.3, 0.8, 0.5, 1.2);
     }
     & .nv-private.justOpened .nv-revealed {
@@ -1698,5 +1698,142 @@ html[data-mode='midnight-manor'] {
   84%,
   100% {
     filter: drop-shadow(0 -9px 10px #ffe1a79c);
+  }
+}
+
+/* At night the private card leaves the mantel in shadow. The candles burn out after a pick. */
+html[data-mode='midnight-manor'] {
+  --nv-accent: var(--m-gold);
+  & .manor-chapter {
+    position: relative;
+  }
+  & .manor-chapter .nv-time {
+    height: 2px;
+  }
+  & .nv-nightScene {
+    background:
+      radial-gradient(ellipse at 50% 0%, #ce7a382b, transparent 60%),
+      linear-gradient(#1c0811d9, #0e040bea),
+      var(--m-art) 14% 40% / cover;
+    box-shadow:
+      inset 0 0 0 4px #170910,
+      inset 0 0 0 5px #cfa95f5c;
+    padding: 20px;
+  }
+  & .nv-nightScene.nv-locked {
+    background:
+      linear-gradient(#120919de, #100716f2),
+      var(--m-art) 16% 40% / cover;
+  }
+  & .manor-mantel {
+    color: var(--m-gold);
+  }
+  & .manor-spark {
+    filter: drop-shadow(0 0 9px #ffbb58);
+    transform-origin: 42px 30px;
+  }
+  & .manor-smoke {
+    opacity: 0;
+  }
+  & .nv-locked .manor-spark {
+    opacity: 0;
+  }
+  & .nv-locked .manor-smoke {
+    opacity: 0.55;
+  }
+  & #shell .board.phase-night .nv-private.secret.opened {
+    padding: 13px 16px;
+  }
+  & #shell .phase-night .nv-private .nv-identity h3 {
+    font-size: 23px;
+  }
+  & #shell .phase-night .nv-private .nv-identity small {
+    font-size: 11px;
+  }
+  & #shell .phase-night .nv-identity .nv-hide {
+    border: 1px solid var(--line);
+  }
+  & .nv-dawn {
+    background: linear-gradient(105deg, #f2b75922, #f59c3f08);
+    border-left: 2px solid var(--m-gold);
+  }
+  & .nv-dawn strong {
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    font-size: 12px;
+  }
+  & .nv-review {
+    border-color: #d8bd875e;
+  }
+  & .nv-pick h3 svg {
+    color: var(--m-gold);
+  }
+  @media (max-width: 380px) {
+    & #shell .phase-night .nv-private .nv-identity h3 {
+      font-size: 20px;
+    }
+    & #shell .phase-night .nv-private .nv-identity small {
+      letter-spacing: 0.04em;
+    }
+    & #shell .phase-night .nv-private .nv-identity .nv-seal {
+      width: 36px;
+    }
+    & .nv-nightScene {
+      padding: 15px;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    & .nv-nightScene:not(.nv-locked) .manor-spark {
+      animation: manorWick 0.92s infinite alternate;
+    }
+    & .nv-locked .manor-smoke {
+      animation: manorSmoke 3.5s ease-out infinite;
+    }
+    & .nv-sealed .manor-spark {
+      animation: manorExtinguish 0.74s ease-in;
+    }
+  }
+}
+@keyframes manorWick {
+  0%,
+  58% {
+    transform: skewX(-6deg) scaleY(0.9);
+  }
+  32%,
+  100% {
+    transform: skewX(6deg) scaleY(1.18);
+  }
+}
+@keyframes manorExtinguish {
+  0%,
+  50% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.2) skewX(18deg);
+  }
+}
+@keyframes manorSmoke {
+  0% {
+    transform: translateY(2px);
+    opacity: 0;
+  }
+  35% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translate(4px, -11px);
+    opacity: 0;
+  }
+}
+
+html[data-mode='midnight-manor'] {
+  & .board:has(.nv-targets .choice:nth-child(7)) .manor-chapter {
+    background: var(--m-velvet);
+    padding: 8px;
+  }
+  & .nv-guide .roleGuideItem {
+    background: #fffcf169;
   }
 }

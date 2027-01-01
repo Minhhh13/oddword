@@ -366,3 +366,347 @@ test('Leaving removes stale private targets, ballots and host rights; last enemy
   r.remove(bad)
   assert.equal(r.winner, 'good')
 })
+
+const expanded = {
+  alpha: true,
+  cub: true,
+  witch: true,
+  elder: true,
+  fool: true,
+  tracker: true,
+  twins: true,
+  ranger: true,
+  medium: true,
+  drunk: true,
+  mayor: true,
+  blacksmith: true,
+}
+const night = (r, p, target) => r.act(p, 'night', target.id)
+function nextNight(r) {
+  if (r.phase === 'discuss') host(r, 'skipVote')
+  assert.equal(r.phase, 'recap')
+  host(r)
+  assert.equal(r.phase, 'night')
+}
+
+test('Wolf role options restore old presets, enforce capacity and stay out of the Manor', () => {
+  const original = lobby(manor, 4).options
+  const r = lobby(village, 20, { ...expanded, extra: true })
+  for (const key of Object.keys(expanded)) {
+    assert.throws(() => host(r, 'settings', { ...r.options, [key]: 1 }), /invalid/)
+    assert.equal(original[key], undefined)
+  }
+  const old = lobby(village, 5, { ...expanded })
+  old.applyDefaults(original)
+  for (const key of Object.keys(expanded)) assert.equal(old.options[key], false)
+  const other = game(manor, 7, expanded)
+  assert.deepEqual(other.options, original)
+  assert.ok(other.alive.every((p) => !expanded[p.role]))
+  const impossible = [
+    lobby(village, 5, { alpha: true, cub: true, enemies: 1 }),
+    lobby(village, 4, { alpha: true, cub: true }),
+    lobby(village, 4, { twins: true }),
+    lobby(village, 17, { ...expanded, extra: true }),
+  ]
+  for (const x of impossible) {
+    assert.throws(() => host(x, 'start'), /balance/)
+    assert.equal(x.phase, 'lobby')
+    assert.equal(x.game, 0)
+    assert.ok(x.players.every((p) => !p.role && !p.alive))
+  }
+  host(r, 'start')
+  const counts = (name) => r.alive.filter((p) => p.role === name).length
+  for (const key of Object.keys(expanded)) assert.equal(counts(key), key === 'twins' ? 2 : 1)
+  assert.equal(counts('wolf'), 3)
+  assert.equal(counts('villager'), 1)
+  assert.equal(counts('hunter'), 1)
+  const small = game(village, 5, { alpha: true, cub: true })
+  assert.equal(small.alive.filter((p) => small.secret(p).team === 'evil').length, 2)
+})
+
+test('Named wolves replace ordinary wolves, share the hunt privately and score as a pack', () => {
+  const r = game(village, 8, { alpha: true, cub: true })
+  const alpha = role(r, 'alpha'),
+    cub = role(r, 'cub'),
+    town = role(r, 'villager')
+  const viewer = join(r, 'Viewer')
+  const publicView = () => ({ ...r.view(viewer), now: 0 })
+  const before = structuredClone(publicView())
+  assert.deepEqual(r.view(alpha).secret.allies, [{ id: cub.id, name: cub.name, target: null }])
+  assert.throws(() => night(r, alpha, cub), /invalid/)
+  assert.throws(() => night(r, cub, alpha), /invalid/)
+  night(r, cub, town)
+  assert.deepEqual(new Set(r.nightRecipients(cub)), new Set([alpha, cub]))
+  assert.equal(r.view(alpha).secret.allies[0].target, town.id)
+  assert.deepEqual(publicView(), before)
+  sleep(r)
+  assert.equal(town.alive, false)
+  assert.equal(cub.reports[0].success, true)
+  assert.equal(alpha.reports[0].name, town.name)
+  while (r.active) {
+    voteOut(
+      r,
+      r.alive.find((p) => r.secret(p).team === 'good'),
+    )
+    if (r.active) {
+      nextNight(r)
+      sleep(r)
+    }
+  }
+  assert.equal(r.winner, 'evil')
+  assert.equal(alpha.score, 1)
+  assert.equal(cub.score, 1)
+  assert.ok(r.view(viewer).players.every((p) => !p.score && !p.role))
+  host(r, 'revealRoles')
+  assert.ok(
+    r
+      .view(viewer)
+      .players.filter((p) => p.score)
+      .every((p) => ['alpha', 'cub'].includes(p.role)),
+  )
+})
+
+test('Alpha decides a tied attack but cannot override a majority or break a tie while passing', () => {
+  const r = game(village, 12, { alpha: true })
+  const a = role(r, 'alpha'),
+    [b, c] = r.alive.filter((p) => p.role === 'wolf')
+  const [first, second, third] = r.alive.filter((p) => p.role === 'villager')
+  night(r, a, first)
+  night(r, b, second)
+  sleep(r)
+  assert.equal(first.alive, false)
+  nextNight(r)
+  night(r, a, third)
+  night(r, b, second)
+  night(r, c, second)
+  sleep(r)
+  assert.equal(second.alive, false)
+  assert.equal(third.alive, true)
+  nextNight(r)
+  const seer = role(r, 'seer')
+  night(r, b, seer)
+  night(r, c, third)
+  sleep(r)
+  assert.equal([seer, third].filter((p) => !p.alive).length, 1)
+})
+
+test('Cub death empowers only the next hunt; the Protector remains effective afterward', () => {
+  const r = game(village, 10, { cub: true })
+  const cub = role(r, 'cub'),
+    wolf = role(r, 'wolf'),
+    shield = role(r, 'protector')
+  const [q, p] = r.alive.filter((p) => p.role === 'villager')
+  sleep(r)
+  voteOut(r, cub)
+  assert.equal(r.history.at(-1).role, null)
+  nextNight(r)
+  for (const player of r.players) assert.equal(r.view(player).secret.empowered, player === wolf)
+  night(r, wolf, q)
+  night(r, shield, q)
+  sleep(r)
+  assert.equal(q.alive, false)
+  assert.equal(shield.reports[0].success, false)
+  nextNight(r)
+  assert.equal(r.view(wolf).secret.empowered, false)
+  night(r, wolf, p)
+  night(r, shield, p)
+  sleep(r)
+  assert.equal(p.alive, true)
+  assert.equal(shield.reports[1].success, true)
+})
+
+test('Wards stack behind the Protector and ahead of the Elder’s single natural defence', () => {
+  const r = game(village, 10, { elder: true, blacksmith: true })
+  const wolf = role(r, 'wolf'),
+    smith = role(r, 'blacksmith'),
+    elder = role(r, 'elder'),
+    guard = role(r, 'protector')
+  night(r, smith, elder)
+  night(r, guard, elder)
+  night(r, wolf, elder)
+  sleep(r)
+  assert.equal(r.secret(smith).spent, true)
+  assert.equal(r.secret(elder).spent, false)
+  assert.equal(smith.reports[0].kind, 'blacksmith')
+  assert.ok(!('ward' in r.secret(elder)))
+  assert.ok(r.view(guard).players.every((q) => !('ward' in q) && !('spent' in q)))
+  voteOut(r, role(r, 'villager'))
+  nextNight(r)
+  night(r, wolf, elder)
+  night(r, smith, elder)
+  sleep(r)
+  assert.equal(r.secret(elder).spent, false)
+  assert.equal(smith.reports[1].kind, 'villager')
+  assert.equal(smith.reports[1].success, false)
+  nextNight(r)
+  night(r, wolf, elder)
+  sleep(r)
+  assert.ok(elder.alive && r.secret(elder).spent)
+  nextNight(r)
+  night(r, wolf, elder)
+  sleep(r)
+  assert.equal(elder.alive, false)
+  host(r, 'reset')
+  assert.ok(r.players.every((q) => !q.spent && !q.ward && !q.reports.length && !q.role))
+})
+
+test('The Witch acts through protection and death, but cannot use a second potion', () => {
+  const r = game(village, 10, { witch: true, elder: true })
+  const witch = role(r, 'witch'),
+    guard = role(r, 'protector'),
+    elder = role(r, 'elder')
+  assert.throws(() => night(r, witch, witch), /invalid/)
+  sleep(r)
+  assert.equal(r.secret(witch).spent, false)
+  nextNight(r)
+  night(r, witch, elder)
+  night(r, guard, elder)
+  sleep(r)
+  assert.equal(elder.alive, false)
+  assert.equal(witch.reports[0].kind, 'witch')
+  assert.equal(r.secret(witch).spent, true)
+  nextNight(r)
+  night(r, witch, guard)
+  sleep(r)
+  assert.equal(guard.alive, true)
+  assert.equal(witch.reports[1].kind, 'villager')
+  const duel = game(village, 4, { witch: true })
+  const attacker = role(duel, 'wolf'),
+    caster = role(duel, 'witch')
+  night(duel, caster, attacker)
+  night(duel, attacker, caster)
+  sleep(duel)
+  assert.equal(duel.winner, 'good')
+  assert.equal(caster.points, 1)
+  assert.equal(duel.history[0].role, null)
+  assert.equal(duel.history[0].second.role, null)
+})
+
+test('Simultaneous poison, attack and Hunter shot count each death once before parity', () => {
+  for (const same of [true, false]) {
+    const r = game(village, 8, { extra: true, witch: true, reveal: true })
+    const witch = role(r, 'witch'),
+      hunter = role(r, 'hunter'),
+      [a, b] = r.alive.filter((p) => p.role === 'wolf')
+    night(r, witch, same ? hunter : b)
+    night(r, a, hunter)
+    night(r, hunter, a)
+    sleep(r)
+    const event = r.history[0]
+    assert.equal(event.shot.id, a.id)
+    assert.equal(event.shot.role, 'wolf')
+    assert.equal(r.alive.length, same ? 6 : 5)
+    if (same) assert.equal(event.second, undefined)
+    else {
+      assert.deepEqual(new Set([event.id, event.second.id]), new Set([hunter.id, b.id]))
+      assert.equal(r.winner, 'good')
+    }
+  }
+})
+
+test('Tracker and Ranger see real visits, final pack decisions and no passive predictions', () => {
+  const r = game(village, 12, {
+    alpha: true,
+    ranger: true,
+    tracker: true,
+    blacksmith: true,
+    extra: true,
+  })
+  const [a, b] = r.alive.filter((p) => p.role === 'wolf'),
+    alpha = role(r, 'alpha')
+  const ranger = role(r, 'ranger'),
+    tracker = role(r, 'tracker'),
+    hunter = role(r, 'hunter')
+  const smith = role(r, 'blacksmith'),
+    q = role(r, 'villager')
+  for (const p of [ranger, alpha, smith, hunter, q]) night(r, p, tracker)
+  night(r, a, q)
+  night(r, tracker, a)
+  sleep(r)
+  assert.deepEqual(tracker.reports[0].visitors, [tracker.name])
+  assert.deepEqual(
+    new Set(ranger.reports[0].visitors),
+    new Set([alpha.name, a.name, smith.name, hunter.name]),
+  )
+  assert.equal(b.reports[0].name, tracker.name)
+  nextNight(r)
+  night(r, tracker, smith)
+  night(r, ranger, q)
+  night(r, smith, q)
+  sleep(r)
+  assert.deepEqual(tracker.reports[1].visitors, [])
+  assert.deepEqual(ranger.reports[1].visitors, [])
+})
+
+test('Only the Seer is misled by the Drunk; Medium can read dead roles but never watch-only seats', () => {
+  const r = game(village, 9, { drunk: true, medium: true, alpha: true })
+  const medium = role(r, 'medium'),
+    drunk = role(r, 'drunk'),
+    seer = role(r, 'seer'),
+    alpha = role(r, 'alpha')
+  const observer = join(r, 'Guest')
+  assert.deepEqual(r.secret(medium).targets, [])
+  assert.throws(() => night(r, medium, drunk))
+  night(r, seer, drunk)
+  night(r, alpha, drunk)
+  sleep(r)
+  assert.equal(seer.reports[0].role, 'wolf')
+  assert.equal(r.secret(drunk).team, 'good')
+  assert.equal(r.history[0].role, null)
+  nextNight(r)
+  assert.deepEqual(r.secret(medium).targets, [drunk.id])
+  assert.throws(() => night(r, medium, observer), /invalid/)
+  night(r, medium, drunk)
+  night(r, seer, alpha)
+  assert.deepEqual(r.secret(medium).reports, [])
+  sleep(r)
+  assert.equal(medium.reports[0].role, 'drunk')
+  assert.equal(seer.reports[1].role, 'alpha')
+  nextNight(r)
+  night(r, medium, drunk)
+  r.remove(drunk)
+  assert.equal(r.secret(medium).target, null)
+  assert.deepEqual(r.secret(medium).targets, [])
+})
+
+test('Twin knowledge is private, independent of pack intel and cleared on leave', () => {
+  const r = game(village, 7, { twins: true })
+  const [a, b] = r.alive.filter((p) => p.role === 'twins')
+  assert.deepEqual(r.secret(a).twin, { id: b.id, name: b.name })
+  assert.equal(r.secret(b).twin.id, a.id)
+  assert.ok(r.alive.filter((p) => p.role !== 'twins').every((p) => !r.secret(p).twin))
+  assert.deepEqual(r.nightRecipients(a), [a])
+  assert.deepEqual(r.secret(b).allies, [])
+  r.remove(b)
+  assert.equal(r.secret(a).twin, null)
+  assert.equal(a.alive, true)
+})
+
+test('Fool survives one public verdict while Mayor doubles both votes and abstentions', () => {
+  const r = game(village, 8, { mayor: true, fool: true })
+  const mayor = role(r, 'mayor'),
+    fool = role(r, 'fool')
+  sleep(r)
+  ready(r)
+  r.act(mayor, 'abstain')
+  r.act(fool, 'vote', mayor.id)
+  host(r)
+  assert.equal(r.history.at(-1).abstained, 2)
+  assert.equal(r.history.at(-1).skipped, true)
+  assert.equal(r.secret(fool).spent, false)
+  nextNight(r)
+  sleep(r)
+  ready(r)
+  r.act(mayor, 'vote', fool.id)
+  r.act(fool, 'abstain')
+  host(r)
+  assert.deepEqual(r.history.at(-1).saved, { name: fool.name, id: fool.id })
+  assert.equal(r.history.at(-1).totals[0].count, 2)
+  assert.ok(fool.alive && r.secret(fool).spent)
+  nextNight(r)
+  sleep(r)
+  voteOut(r, fool)
+  assert.equal(fool.alive, false)
+  assert.equal(r.history.at(-1).id, fool.id)
+  assert.equal(r.stalemate, 0)
+})

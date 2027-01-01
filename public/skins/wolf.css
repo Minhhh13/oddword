@@ -949,3 +949,322 @@ html[data-mode='werewolf']:root {
     background-position: 100% 100%;
   }
 }
+
+/* The waking sky replaces the sleeping moon once the village can speak again. */
+html[data-mode='werewolf']:root {
+  --nv-accent: var(--gold);
+  & .phase-night .nv-scenery {
+    background: linear-gradient(110deg, #082127 28%, #20414a);
+    min-height: 68px;
+    & .nv-sky {
+      display: none;
+    }
+    & .nv-skyText {
+      width: 100%;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 7px;
+    }
+    & .nv-skyText h2 {
+      font-size: 22px;
+    }
+  }
+  & .nv-nightScene {
+    background:
+      radial-gradient(ellipse at 50% 17%, #36717f8a, transparent 57%),
+      linear-gradient(#071a22, #071820 45%, #040f17);
+    border-radius: 5px;
+  }
+  & .nv-nightScene.nv-locked {
+    background: radial-gradient(ellipse at 50% 19%, #142f46d9, transparent 63%), #040e17;
+  }
+  & .wolf-moon {
+    color: #39271e;
+    width: 100%;
+    max-width: 445px;
+    margin: -3px 0 0;
+    mask-image: linear-gradient(#000 85%, transparent 100%);
+  }
+  & .wolf-full {
+    filter: drop-shadow(0 0 10px #ffdc7e72);
+  }
+  & .nv-locked .wolf-full {
+    fill: #ecc583;
+  }
+  & .nv-trail [aria-current] {
+    color: var(--mint);
+  }
+  & :is(.nv-review, .nv-pass) {
+    border-radius: 4px;
+  }
+  & .board.phase-night .nv-private.secret.opened {
+    padding: 10px 14px;
+  }
+  & .board.phase-night .nv-private .nv-identity .nv-seal {
+    width: 52px;
+  }
+  & .board.phase-night .nv-private .nv-identity {
+    & h3 {
+      font-size: 22px;
+    }
+    & small {
+      font-size: 12px;
+    }
+  }
+  & .nv-dawn {
+    border-radius: 4px;
+    border: 1px solid var(--line);
+    background: linear-gradient(120deg, #7e641c22, transparent), var(--night);
+  }
+  & .nv-dawn strong {
+    color: #ffdb9a;
+  }
+  & .nv-pick h3 svg {
+    color: var(--mint);
+  }
+  & #shell .board .nv-targets .choice {
+    color: var(--paper);
+    border-radius: 5px;
+    border: 1px solid var(--line);
+    box-shadow: none;
+  }
+  & #shell .board .nv-targets .choice:hover {
+    border-color: var(--mint);
+  }
+  @media (max-width: 365px) {
+    & .board.phase-night .nv-private .nv-identity .nv-seal {
+      width: 42px;
+    }
+    & .board.phase-night .nv-private .nv-identity h3 {
+      font-size: 18px;
+    }
+    & .board.phase-night .nv-private .nv-identity small {
+      font-size: 11px;
+    }
+    & .board.phase-night .nv-private.secret.opened {
+      padding: 7px 10px;
+    }
+    & .board.phase-night .nv-private.secret p {
+      font-size: 14px;
+      line-height: 1.35;
+    }
+    & .phase-night .nv-scenery {
+      min-height: 55px;
+      & .nv-skyText h2 {
+        font-size: 19px;
+      }
+    }
+    & #shell .board .nv-targets .choice {
+      font-size: 14px;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    & .nv-locked .wolf-full {
+      animation: wolfMoonHaze 4.8s infinite alternate ease-in-out;
+    }
+  }
+}
+@keyframes wolfMoonHaze {
+  from {
+    filter: drop-shadow(0 0 7px #ffd3883b);
+  }
+  to {
+    filter: drop-shadow(0 0 17px #ffdc7e9c);
+  }
+}
+
+/* Expanded village roles. The illustrated medallions are inline SVG, not portrait sprites. */
+html[data-mode='werewolf']:root {
+  & .nv-seal.nv-crest {
+    background: none;
+    & svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+  }
+  & .nv-guide .roleGuideItem .nv-seal {
+    width: 58px;
+  }
+  & .nv-guide .roleTitle .teamTag {
+    color: #b4f0c3;
+    background: #0e2c21;
+    border: 1px solid #61987766;
+    border-radius: 5px;
+  }
+  & .nv-guide .roleTitle .teamTag.spy {
+    color: #ffba95;
+    background: #371920;
+    border-color: #df775d57;
+  }
+  & .nv-guide .roleGuideItem[data-team='pack'] {
+    background: linear-gradient(114deg, #c63f2020, transparent), var(--wood);
+  }
+  & .wolf-filters {
+    display: flex;
+    gap: 6px;
+    padding-block: 3px;
+  }
+  & .wolf-filters button {
+    flex: auto;
+    min-height: 42px;
+    font-size: 14px;
+    line-height: 1.2;
+    font-weight: 650;
+    color: var(--muted);
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    padding: 5px 10px;
+  }
+  & .wolf-filters button[aria-pressed='true'] {
+    background: var(--gold);
+    color: #101a1c;
+    border-color: var(--gold);
+  }
+  & .modal .guide .role {
+    padding: 14px;
+  }
+  & .wolf-more {
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: #00121644;
+  }
+  & .wolf-more summary {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 49px;
+    padding: 10px 13px;
+    color: var(--mint);
+  }
+  & .wolf-more summary::-webkit-details-marker {
+    display: none;
+  }
+  & .wolf-more[open] summary svg:last-child {
+    transform: rotate(180deg);
+  }
+  & .wolf-more summary span {
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+  }
+  & .wolf-more .wolf-groups {
+    display: grid;
+    gap: 12px;
+    padding: 14px 12px 8px;
+    border-top: 1px solid var(--line);
+  }
+  & .wolf-groups b {
+    font-family: var(--display);
+    color: var(--gold);
+  }
+  & .wolf-groups p {
+    margin: 4px 0 0;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.4;
+  }
+  & .wolf-groups .roleGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  & .wolf-groups .roleOption {
+    padding: 8px 2px;
+    font-size: 14px;
+    line-height: 1.3;
+  }
+  & .wolf-groups .roleOption .nv-seal {
+    width: 52px;
+  }
+  & .wolf-lineup,
+  & .wolf-selected {
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--muted);
+    margin: 0;
+    font-weight: 600;
+  }
+  & .wolf-selected {
+    color: var(--paper);
+    font-size: 13px;
+  }
+  & .wolf-more[open] + .wolf-selected {
+    display: none;
+  }
+  & .wolf-lineup.needs {
+    color: var(--gold);
+  }
+  & .nv-private .nv-facts {
+    font-weight: 700;
+    text-align: left;
+    font-size: 14px;
+    color: var(--mint);
+    padding: 8px 10px;
+    background: var(--wood);
+    border-radius: 4px;
+  }
+  & .phase-night .nv-private .nv-identity h3 {
+    font-size: 19px;
+  }
+  @media (min-width: 405px) {
+    & .wolf-groups .roleOption {
+      flex-direction: row;
+      justify-content: flex-start;
+      padding: 10px 9px 10px 5px;
+      gap: 6px;
+      text-align: left;
+      font-size: 13px;
+    }
+    & .wolf-groups .roleOption .nv-seal {
+      width: 42px;
+    }
+  }
+  @media (max-width: 360px) {
+    & .wolf-filters button {
+      font-size: 13px;
+      padding-inline: 6px;
+    }
+    & .wolf-more summary {
+      font-size: 14px;
+    }
+    & .wolf-groups .roleOption {
+      font-size: 13px;
+    }
+    & .nv-guide .roleGuideItem .nv-seal {
+      width: 50px;
+    }
+    & .nv-options .roleOption {
+      font-size: 12px;
+      overflow-wrap: normal;
+    }
+  }
+}
+
+html[data-mode='werewolf']:root {
+  & .wolf-lineup:not(.needs) {
+    display: grid;
+    grid-template-columns: 0.8fr 1.3fr 1fr;
+    text-align: center;
+    align-items: start;
+    gap: 4px;
+    border-block: 1px solid var(--line);
+    padding: 10px 0;
+  }
+  & .wolf-lineup span {
+    display: grid;
+    gap: 2px;
+    font-size: 13px;
+    line-height: 1.25;
+  }
+  & .wolf-lineup b {
+    color: var(--gold);
+    font-size: 18px;
+    line-height: 1.1;
+  }
+  & .wolf-lineup span + span {
+    border-left: 1px solid var(--line);
+  }
+}

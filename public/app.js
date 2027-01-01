@@ -6,7 +6,10 @@ const shared = window.passPlay
 // the authoritative room mode, even when the code was entered on a different game.
 let currentMode = shared ? 'oddword' : document.documentElement.dataset.mode || 'oddword'
 const gameMode = () => currentMode
-const gameInfo = () => window.partyGames?.[gameMode()] || { name: 'Oddword', min: 3, words: true }
+const gameInfo = () =>
+  gameMode() === 'hub'
+    ? { name: 'Party Games' }
+    : window.partyGames?.[gameMode()] || { name: 'Oddword', min: 3, words: true }
 function gameUI() {
   if (shared) return null
   switch (gameMode()) {
@@ -21,7 +24,7 @@ function gameUI() {
       return null
   }
 }
-const gamePath = () => '/' + gameMode()
+const gamePath = () => (gameMode() === 'hub' ? '/' : '/' + gameMode())
 const recentKey = () => (gameMode() === 'oddword' ? 'lastRoom' : 'lastRoom.' + gameMode())
 const partyOrigin = 'https://partygames.us.com'
 const oldOrigin = 'https://oddword-party.onrender.com'
@@ -75,7 +78,7 @@ function rememberSeat(value) {
   try {
     if (value) {
       // A switched party has only one current game, even after a tab reload.
-      for (const key of Object.keys(window.partyGames || {})) {
+      for (const key of ['hub', ...Object.keys(window.partyGames || {})]) {
         const recent = key === 'oddword' ? 'lastRoom' : 'lastRoom.' + key
         if (key !== gameMode() && preferences[recent] === value.code) preferences.removeItem(recent)
       }
@@ -177,16 +180,25 @@ function error(id) {
     empty: ['Type something first.', 'Hãy nhập nội dung.'],
     removed: ['The host removed you.', 'Chủ phòng đã mời bạn ra.'],
     replaced: ['Room opened in another tab.', 'Phòng đã mở ở tab khác.'],
+    stale: ['The turn has changed. Check the new prompt.', 'Đã chuyển lượt. Hãy xem yêu cầu mới.'],
     invalid: ['This action is no longer available.', 'Thao tác không còn khả dụng.'],
     offline: ['Connection lost. Trying again…', 'Mất kết nối. Đang thử lại…'],
   }
   toast(t(...(msg[id] || msg.invalid)))
 }
+let headerKey
 function header() {
+  if (!shared && (gameMode() === 'hub' || browsingHub)) {
+    headerKey = null
+    return partyHeader()
+  }
+  const key = [gameMode(), lang, sound, !!S, host, S?.phase].join(':')
+  if (key === headerKey) return
+  headerKey = key
   const back = t('Back to Party Games', 'Quay lại Party Games')
   const hub =
     !shared || (location.protocol !== 'file:' && !isPlaying())
-      ? `<a href="/" class="hubLink" ${tip(back)}>${icon('chevron-left', 17, 2.6)}
+      ? `<a href="/" class="hubLink" ${!shared && S ? 'data-party="true"' : ''} ${tip(back)}>${icon('chevron-left', 17, 2.6)}
         ${shared ? '' : '<img src="/party/icon.png" alt="" width="23" height="23">'}
         <span class="hubLong">${back}</span><span class="hubShort">Party Games</span></a>`
       : ''
@@ -199,6 +211,7 @@ function header() {
  </nav>`
 }
 function home() {
+  if (gameMode() === 'hub') return partyEntry()
   const name = t('Your nickname', 'Biệt danh'),
     rc = t('Room code', 'Mã phòng')
   const invited = !!code && new URLSearchParams(location.search).has('room')
@@ -244,12 +257,19 @@ function home() {
 function render() {
   if (shared) return renderShared()
   document.documentElement.lang = lang ? 'vi' : 'en'
-  if (document.documentElement.dataset.mode !== gameMode()) {
-    document.documentElement.dataset.mode = gameMode()
+  const screen = browsingHub ? 'hub' : gameMode()
+  if (document.documentElement.dataset.mode !== screen) {
+    document.documentElement.dataset.mode = screen
     applyTheme(document.documentElement.dataset.theme)
     const favicon = $('link[rel=icon]')
-    favicon.type = gameMode() === 'oddword' ? 'image/svg+xml' : 'image/png'
-    favicon.href = gameMode() === 'oddword' ? '/mark.svg' : '/worlds/' + gameMode() + '.png'
+    if (screen === 'hub') $('meta[name=theme-color]').content = '#101014'
+    favicon.type = screen === 'oddword' ? 'image/svg+xml' : 'image/png'
+    favicon.href =
+      screen === 'hub'
+        ? '/party/icon.png'
+        : screen === 'oddword'
+          ? '/mark.svg'
+          : '/worlds/' + screen + '.png'
   }
   document.documentElement.dataset.phase = S?.phase || 'home'
   document.title =
@@ -258,6 +278,7 @@ function render() {
     (S ? S.code : gameMode() === 'oddword' ? t('Find the spy', 'Tìm gián điệp') : 'Party Games')
   header()
   if (!S) return home()
+  if (screen === 'hub') return partyLobby()
   const openPanels = [...main.querySelectorAll('details[open]')]
     .map((el) => el.dataset.keep)
     .filter(Boolean)
@@ -265,7 +286,16 @@ function render() {
   const e = document.activeElement,
     focus = main.contains(e) && e.id ? { id: e.id, pos: e.selectionStart } : null
   const fields = [...main.querySelectorAll('input')].map((i) => [i.id, i.value])
+  const carry = captureTable()
+  const activeButton = e?.matches('main button[data-a]:focus-visible')
+    ? [e.dataset.a, e.dataset.v]
+    : null
   room()
+  restoreTable(carry)
+  if (activeButton)
+    [...main.querySelectorAll('button:enabled')]
+      .find((b) => b.dataset.a === activeButton[0] && b.dataset.v === activeButton[1])
+      ?.focus({ preventScroll: true })
   if ($('.people')) $('.people').scrollTop = sideScroll
   for (const key of openPanels) {
     const panel = main.querySelector('details[data-keep="' + key + '"]')
@@ -291,7 +321,7 @@ function show(type, title, html) {
   modal = type
   document.body.append($('#toast'))
   dialog.innerHTML = `<div class="modal panel"><div class="between modalTitle"><h2>${title}</h2>${button('close', icon('x'), 'close', '', tip(t('Close', 'Đóng')))}</div>${html}</div>`
-  dialog.setAttribute('aria-label', title)
+  dialog.setAttribute('aria-label', dialog.querySelector('.modalTitle h2').textContent)
   if (!dialog.open) dialog.showModal()
   $('.modal').scrollTop = 0
 }
@@ -879,7 +909,7 @@ function room() {
  ${switchControl()}
  ${host ? '' : `<p class="waitMessage center">${icon('clock-3', 18)}${t('Waiting for the host to start…', 'Đang chờ chủ phòng bắt đầu…')}</p>`}
  ${roster()}</div>${settings()}</div>`
-     : `<div class="columns game"><div class="stack"><section class="panel stack board phase-${S.phase}">${board()}</section>${S.phase === 'end' ? switchControl() : ''}${clueHistory()}</div><div class="stack sidebar">${roster()}${host && isPlaying() ? button('reset', icon('rotate-ccw', 17) + t('End game', 'Kết thúc ván'), 'navbtn') : ''}</div></div>`
+     : `<div class="columns game"><div class="stack"><section class="panel stack board phase-${S.phase}">${board()}</section>${S.phase === 'end' && host ? button('partyHub', icon('gamepad-2') + t('Choose the next game', 'Chọn trò chơi tiếp theo'), 'btn partyNext full') : ''}${clueHistory()}</div><div class="stack sidebar">${roster()}${host && isPlaying() ? button('reset', icon('rotate-ccw', 17) + t('End game', 'Kết thúc ván'), 'navbtn') : ''}</div></div>`
  }
  </div>`
 }
@@ -921,6 +951,46 @@ function secret() {
  ${content}${button('reveal', (!revealed ? hiddenGraphic : '') + `<span class="row">${icon(revealed ? 'eye-off' : 'eye')}${revealLabel}</span>`, 'full', '', `aria-expanded="${revealed}"`)}
  </div>`
 }
+function clueLabel(c) {
+  return c.kind === 'voice'
+    ? t('Spoken', 'Đã nói')
+    : c.kind === 'skip'
+      ? t('Passed', 'Bỏ lượt')
+      : esc(c.text)
+}
+function suspectChoice(p, action) {
+  const clue = S.clues.find((c) => c.round === S.round && c.id === p.id)
+  return button(
+    action,
+    face(p.avatar, 40) +
+      `<span class="grow">${esc(p.name)}
+  ${clue ? `<small class="pickClue">${clueLabel(clue)}</small>` : ''}</span>`,
+    'choice',
+    p.id,
+  )
+}
+function oddProgress() {
+  const living = S.players.filter((p) => p.alive)
+  const complete = living.filter((p) =>
+    S.phase === 'clues'
+      ? S.clues.some((c) => c.round === S.round && c.id === p.id)
+      : S.phase === 'vote'
+        ? p.voted
+        : p.ready,
+  )
+  const count = complete.length
+  const labels = {
+    reveal: ['ready', 'sẵn sàng'],
+    discuss: ['ready', 'sẵn sàng'],
+    clues: ['clues', 'gợi ý'],
+    vote: ['voted', 'đã bỏ phiếu'],
+  }
+  if (!labels[S.phase] || !living.length) return ''
+  const label = count + '/' + living.length + ' ' + t(...labels[S.phase])
+  return `<div class="caseProgress" role="progressbar" aria-label="${label}" aria-valuemin="0" aria-valuemax="${living.length}" aria-valuenow="${count}">
+  <div>${living.map((p, i) => '<i' + (i < count ? ' class="notched"' : '') + '></i>').join('')}</div>
+  <small>${label}</small></div>`
+}
 function phaseTrack() {
   const steps = [
     ['reveal', 'eye', t('Deal', 'Chia từ')],
@@ -942,7 +1012,7 @@ function board() {
  ${!S.secret ? `<p class="note">${t('Watching this game. You’ll play next game.', 'Bạn đang xem và sẽ chơi ở ván sau.')}</p>` : secret()}
 `
   const compact = !revealed && S.secret && ['clues', 'discuss'].includes(S.phase)
-  return `${phaseTrack()}${compact ? `<div class="compactHand">${hand}</div>` : hand} ${!me.alive && S.secret && S.guesser !== S.me ? `<p class="small">${t('You’re out. Stay for the results!', 'Bạn đã bị loại. Hãy ở lại xem kết quả!')}</p>` : ''}
+  return `${phaseTrack()}${oddProgress()}${compact ? `<div class="compactHand">${hand}</div>` : hand} ${!me.alive && S.secret && S.guesser !== S.me ? `<p class="small">${t('You’re out. Stay for the results!', 'Bạn đã bị loại. Hãy ở lại xem kết quả!')}</p>` : ''}
  ${phaseView()}`
 }
 const spokenButton = () =>
@@ -1028,9 +1098,7 @@ function phaseView() {
   const choices = (action) =>
     `<div class="voteGrid">${alive
       .filter((p) => p.id !== S.me && (action !== 'vote' || !S.runoff || S.runoff.includes(p.id)))
-      .map((p) =>
-        button(action, face(p.avatar, 40) + `<span class="grow">${esc(p.name)}</span>`, 'choice', p.id),
-      )
+      .map((p) => suspectChoice(p, action))
       .join('')}</div>`
   switch (S.phase) {
     case 'reveal':
@@ -1041,6 +1109,7 @@ function phaseView() {
       const mine = turn.id === S.me
       return `${turnTitle(turn, mine, clockHtml)}
  ${meetingTable()}
+ ${gameMode() === 'oddword' ? latestClue() : ''}
  ${
    mine
      ? `<div class="stack clueActions">${spokenButton()}
@@ -1055,8 +1124,8 @@ function phaseView() {
  ${discussionQuirks()}${discussionPower(choices)}
  <div class="discussActions">${button('chat', icon('message-circle') + t('Chat', 'Chat'), 'btn')}${ready(t('Ready to vote', 'Sẵn sàng bỏ phiếu'))}</div>${voteTools()}`
     case 'vote':
-      return `<div class="between"><h2>${S.runoff ? t('Tied! Vote again', 'Hòa! Bầu lại') : t('Cast your vote', 'Bỏ phiếu')}</h2><span class="chip">${alive.filter((p) => p.voted).length}/${alive.length}</span></div>
- ${me.alive ? (me.voted ? `<p class="note row">${icon('check-check')} ${S.secret.vote === 'abstain' ? t('You voted to skip', 'Bạn đã bầu không loại ai') : t('Your vote', 'Phiếu của bạn') + ' · ' + esc(player(S.secret.vote)?.name)}</p>` : `<p class="small">${t('If Skip gets the most votes, everyone stays in.', 'Nếu “Không loại ai” được nhiều phiếu nhất, mọi người đều ở lại.')}</p>${abstainButton()}${choices('vote')}`) : ''}
+      return `<div class="between"><h2>${S.runoff ? t('Tied! Vote again', 'Hòa! Bầu lại') : t('Cast your vote', 'Bỏ phiếu')}</h2>${icon('vote', 25)}</div>
+ ${me.alive ? (me.voted ? `<p class="note row">${icon('check-check')} ${t('Vote locked in', 'Đã chốt phiếu')}${revealed ? ' · ' + (S.secret.vote === 'abstain' ? t('Skip', 'Không loại ai') : esc(player(S.secret.vote)?.name)) : ''}</p>` : `<p class="small">${t('If Skip gets the most votes, everyone stays in.', 'Nếu “Không loại ai” được nhiều phiếu nhất, mọi người đều ở lại.')}</p>${abstainButton()}${choices('vote')}`) : ''}
  ${voteTools()}${me.voted || !me.alive ? waitGame() : ''}`
     case 'guess':
       return `<div class="between"><h2>${t('One last guess', 'Cơ hội cuối')}</h2>${clockHtml}</div>
@@ -1068,6 +1137,11 @@ function phaseView() {
       )
   }
 }
+function latestClue() {
+  const c = S.clues.at(-1)
+  if (!c || c.round !== S.round) return ''
+  return `<div class="clueSlip" role="status">${face(c.avatar, 28)}<b>${esc(c.name)}</b><span>${clueLabel(c)}</span></div>`
+}
 function voteOutcome(h) {
   if (h.savedName) return esc(h.savedName) + t(' was shielded!', ' đã được bảo vệ!')
   if (h.sabotaged && !h.totals.length && !h.abstained)
@@ -1078,6 +1152,20 @@ function voteOutcome(h) {
   if (!h.name) return t('Tied again. No one is out!', 'Lại hòa. Không ai bị loại!')
   return esc(h.name) + t(' was voted out', ' đã bị loại') + (h.role ? ' · ' + roleName(h.role) : '')
 }
+function voteBars(h) {
+  const totals = [...h.totals]
+  if (h.abstained) totals.push({ name: t('Skip', 'Không loại ai'), count: h.abstained, skip: true })
+  if (!totals.length) return `<p class="small">${t('Everyone stays in.', 'Không ai bị loại.')}</p>`
+  totals.sort((a, b) => b.count - a.count)
+  const bar = (
+    { name, count, skip },
+    i,
+  ) => `<div class="voteBar" style="--votes:${(100 * count) / totals[0].count}%;--delay:${Math.min(i, 6) * 45}ms">
+    <span>${skip ? icon('hand', 15) : ''}${esc(name)}</span><i aria-hidden="true"></i><b>${count}</b></div>`
+  // Keep the result and the next action within reach in a 20-player room.
+  return `<div class="voteBars">${totals.slice(0, 4).map(bar).join('')}
+    ${totals.length > 4 ? `<details data-keep="votes-${h.round}"><summary>${t('All votes', 'Tất cả phiếu bầu')}</summary>${totals.slice(4).map(bar).join('')}</details>` : ''}</div>`
+}
 function resultLine() {
   const h = S.history.at(-1)
   if (!h) return ''
@@ -1085,7 +1173,7 @@ function resultLine() {
   return `<div class="stack summary"><h3>${voteOutcome(h)}</h3>
  ${h.sabotaged ? `<p class="small">${t('The Saboteur canceled one ballot.', 'Kẻ phá rối đã hủy một lá phiếu.')}</p>` : ''}
  ${prediction ? `<b class="row prediction">${icon('shield-check')}${S.phase === 'end' ? t('You predicted correctly!', 'Bạn đã đoán đúng!') : t('Correct! Your shield will save you the next time you’re voted out.', 'Đoán đúng! Lá chắn sẽ cứu bạn trong lần bị bầu loại tiếp theo.')}</b>` : ''}
- ${h.totals.length || h.abstained ? `<div class="actions">${h.totals.map((v) => `<span class="chip">${esc(v.name)} · ${v.count}</span>`).join('')}${h.abstained ? `<span class="chip">${icon('hand', 15)}${t('Skip', 'Không loại ai')} · ${h.abstained}</span>` : ''}</div>` : `<p class="small">${t('Everyone stays in.', 'Không ai bị loại.')}</p>`}
+ ${voteBars(h)}
  ${S.guess ? `<p class="small">${t('Ghost’s guess', 'Bóng ma đoán')} · ${esc(S.guess)}</p>` : ''}</div>`
 }
 function showAwards() {
@@ -1132,7 +1220,7 @@ function clueHistory() {
    .filter((c) => c.round === r)
    .map(
      (c) =>
-       `<div class="row person clueRow">${face(c.avatar, 36)}<b class="grow">${esc(c.name)}</b><span class="hint">${c.kind === 'voice' ? t('Spoken', 'Đã nói') : c.kind === 'skip' ? t('Passed', 'Bỏ lượt') : esc(c.text)}</span></div>`,
+       `<div class="row person clueRow">${face(c.avatar, 36)}<b class="grow">${esc(c.name)}</b><span class="hint">${clueLabel(c)}</span></div>`,
    )
    .join('')}
  ${past ? `<p class="small">${voteOutcome(past)}</p>` : ''}</details>`
@@ -1143,6 +1231,7 @@ function tick() {
   const c = $('#clock')
   if (!c || !S) return
   const seconds = Math.max(0, (S.deadline - Date.now() - clock) / 1000)
+  if (c.closest('.nv-clock')) window.NightUI?.tick?.(seconds)
   c.textContent = Math.ceil(seconds) + 's'
   const bar = $('.timeBar')
   if (bar) {
@@ -1182,12 +1271,66 @@ function messages() {
     `<p class="small center">${t('Say hello to your friends!', 'Chào mọi người nào!')}</p>`
   box.scrollTop = box.scrollHeight
 }
+function invalidConfirmation(previous) {
+  const pick = dialog.querySelector('[data-action]')
+  if (!pick) return true
+  const { action, v } = pick.dataset
+  if (pick.hasAttribute('data-person')) {
+    const current = player(v)
+    const old = previous?.players.find((p) => p.id === v)
+    if (!current || old?.name !== current.name || old?.avatar !== current.avatar) return true
+  }
+  if (action === 'night')
+    return !me.alive || !!S.secret?.target || (v !== 'skip' && !S.secret?.targets?.includes(v))
+  if (['abstain', 'vote', 'ballot'].includes(action)) return !me.alive || me.voted
+  if (action === 'mission') return !!S.secret?.card
+  if (action === 'transfer') return !player(v)?.online
+  if (['predict', 'protect', 'sabotage', 'scan'].includes(action))
+    return !!(S.secret?.scan || S.secret?.power)
+  return false
+}
 function confirmAction(label, action, value = '', details = '') {
+  const person = value && S && player(value)
+  const glyph = {
+    vote: 'vote',
+    abstain: 'hand',
+    scan: 'scan-search',
+    predict: 'dices',
+    protect: 'shield-check',
+    sabotage: 'circle-minus',
+    night: value === 'skip' ? 'moon' : 'crosshair',
+    kick: 'user-round-x',
+    transfer: 'crown',
+    mission: { fly: 'rocket', sabotage: 'flame', rescue: 'shield-plus' }[value],
+    ballot: value === 'yes' ? 'check' : 'x',
+  }[action]
+  const verbs = {
+    vote: ['Vote', 'Bỏ phiếu'],
+    abstain: ['Skip', 'Bỏ qua'],
+    night: ['Lock in', 'Chốt'],
+    mission: ['Play card', 'Ra thẻ'],
+    ballot: ['Vote', 'Bỏ phiếu'],
+    kick: ['Remove', 'Mời ra'],
+    transfer: ['Transfer', 'Chuyển'],
+    leave: ['Leave', 'Rời phòng'],
+    reset: ['End game', 'Kết thúc'],
+    skipVote: ['Skip vote', 'Bỏ qua'],
+    protect: ['Shield', 'Bảo vệ'],
+    scan: ['Check', 'Điều tra'],
+    predict: ['Predict', 'Dự đoán'],
+    sabotage: ['Cancel vote', 'Hủy phiếu'],
+  }
+  // Use only the player's public portrait. Private choices never go into the shared roster.
+  const portrait = glyph
+    ? `<div class="choicePreview" aria-hidden="true">
+    <span class="focusRing">${person ? face(person.avatar, 76) : icon(glyph, 36)}${person ? '<span class="pickStamp">' + icon(glyph, 19) + '</span>' : ''}</span>
+  </div>`
+    : ''
   show(
     'confirm',
     label,
-    `<div class="stack">${details ? `<p>${esc(details)}</p>` : ''}<div class="row">
- ${button('close', t('Cancel', 'Hủy'), 'btn grow')}${button('confirm', t('Confirm', 'Xác nhận'), 'btn sun grow', value, `data-action="${action}"`)}</div></div>`,
+    `<div class="stack confirmBody">${portrait}${details ? `<p>${esc(details)}</p>` : ''}<div class="row">
+ ${button('close', t('Cancel', 'Hủy'), 'btn grow')}${button('confirm', t(...(verbs[action] || ['Confirm', 'Xác nhận'])), 'btn sun grow', value, `data-action="${action}" ${person ? 'data-person' : ''}`)}</div></div>`,
   )
 }
 function doAction(action, d = null, done) {
@@ -1196,7 +1339,8 @@ function doAction(action, d = null, done) {
     error('offline')
     return
   }
-  socket.timeout(10000).emit('do', action, d, gameMode(), (err, res) => {
+  const free = ['join', 'resume', 'create', 'leave', 'chat', 'toss', 'quirk'].includes(action)
+  socket.timeout(10000).emit('do', action, d, gameMode(), free ? null : S?.prompt, (err, res) => {
     if (['join', 'create', 'resume'].includes(action)) {
       pending = false
       $('.entry [aria-busy]')?.removeAttribute('aria-busy')
@@ -1229,12 +1373,14 @@ function exitHome() {
   rememberSeat(null)
   photoCache.clear()
   S = null
+  if (!shared) browsingHub = false
   chat = []
   unread = 0
   code = ''
   chatDraft = ''
   revealed = false
   history.replaceState(null, '', gamePath())
+  if (gameMode() === 'hub') return location.replace('/')
   render()
 }
 function enter(action) {
@@ -1289,6 +1435,7 @@ function sendChat() {
 }
 async function act(a, v, b) {
   if (shared && sharedClick(a, v)) return
+  if (!shared && partyAct(a, v)) return
   if (gameUI()?.act?.(a, v, b)) return
   switch (a) {
     case 'switcher':
@@ -1439,7 +1586,10 @@ async function act(a, v, b) {
     case 'start':
     case 'revealRoles':
     case 'ready':
-      if (a === 'ready') revealed = false
+      if (a === 'ready' && revealed && !shared) {
+        revealed = false
+        render()
+      }
       return doAction(a)
     case 'abstain':
       return confirmAction(
@@ -1494,7 +1644,14 @@ async function act(a, v, b) {
       return confirmAction(t('Reset all scores?', 'Xóa điểm của mọi người?'), a)
     case 'confirm':
       closeModal()
-      if (['abstain', 'vote'].includes(b.dataset.action)) animateEvent('ballot')
+      if (
+        !shared &&
+        ['vote', 'abstain', 'protect', 'scan', 'sabotage', 'predict'].includes(b.dataset.action) &&
+        revealed
+      ) {
+        revealed = false
+        render()
+      }
       return doAction(b.dataset.action, v)
     case 'copy':
       try {
@@ -1587,6 +1744,12 @@ document.addEventListener('click', (e) => {
     closeModal()
     return
   }
+  const link = e.target.closest('a[data-party]')
+  if (link && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+    e.preventDefault()
+    beep()
+    return partyAct('partyHub')
+  }
   const b = e.target.closest('button[data-a]')
   if (!b || b.disabled) return
   if (b.dataset.a !== 'sound') beep()
@@ -1624,10 +1787,14 @@ document.addEventListener('keydown', (e) => {
     act(command)
   }
 })
+// Avoid capturing a hidden word or private report in a page transition.
+window.addEventListener('pageswap', (event) => {
+  if (isPlaying() || modal) event.viewTransition?.skipTransition()
+})
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden && socket && !socket.connected) socket.connect()
   if (document.hidden && modal === 'scanRoom' && $('#scanVideo').srcObject) closeModal()
-  if (document.hidden && modal === 'confirm' && $('[data-action="mission"]')) closeModal()
+  if (document.hidden && modal === 'confirm') closeModal()
   if (document.hidden && revealed) {
     revealed = false
     render()
@@ -1684,6 +1851,8 @@ if (!shared) {
     S = state
     currentMode = state.mode || 'oddword'
     const switched = prev && (prev.mode || 'oddword') !== currentMode
+    if (switched || prev?.phase !== S.phase || prev?.host !== S.host || prev?.turn !== S.turn)
+      browsingHub = false
     if (switched) {
       rememberSeat({ code: state.code, token: session.token, mode: currentMode })
       selected = []
@@ -1706,19 +1875,19 @@ if (!shared) {
       prev?.round !== S.round ||
       prev?.game !== S.game ||
       !!prev?.runoff !== !!S.runoff
-    if (phaseChanged || prev?.turn !== S.turn) aimedAt = ''
+    if (phaseChanged || prev?.turn !== S.turn) {
+      aimedAt = ''
+      revealed = false
+    }
     if (phaseChanged) {
       closeModal()
-      if (S.phase === 'reveal' || !isPlaying()) {
-        revealed = false
-        chatDraft = ''
-      }
-      if (S.phase === 'end' || S.phase === 'clues' || gameMode() !== 'oddword') revealed = false
+      revealed = false
+      if (S.phase === 'reveal' || !isPlaying()) chatDraft = ''
       window.scrollTo(0, 0)
     } else if (
       (modal === 'manage' && !player(target)) ||
       (modal === 'browse' && S.options.hideCategories) ||
-      (modal === 'confirm' && prev?.turn !== S.turn) ||
+      (modal === 'confirm' && (prev?.prompt !== S.prompt || invalidConfirmation(prev))) ||
       (prev?.host !== S.host &&
         (modal === 'switcher' ||
           modal === 'manage' ||
@@ -1728,10 +1897,10 @@ if (!shared) {
       closeModal()
     const myTurn = S.turn === S.me && prev?.turn !== S.turn
     if (myTurn && modal === 'chat') closeModal()
-    if (myTurn || (phaseChanged && S.phase !== 'lobby')) beep(true)
+    if (myTurn || switched || (phaseChanged && S.phase !== 'lobby')) beep(true)
     render()
     if (switched) {
-      toast(t('Now playing ', 'Đã chuyển sang ') + gameInfo().name)
+      if (currentMode !== 'hub') toast(t('Now playing ', 'Đã chuyển sang ') + gameInfo().name)
       if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
         main.animate(
           [
@@ -1742,8 +1911,9 @@ if (!shared) {
         )
     }
     animateRound(prev)
-    gameUI()?.after?.(prev)
-    if (S.rolesRevealed && prev?.phase === 'end' && !prev.rolesRevealed && !dialog.open) showAwards()
+    if (!browsingHub) gameUI()?.after?.(prev)
+    if (!browsingHub && S.rolesRevealed && prev?.phase === 'end' && !prev.rolesRevealed && !dialog.open)
+      showAwards()
     if (myTurn && !dialog.open) {
       const form = $('#clue')
       if (

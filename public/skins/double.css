@@ -1739,7 +1739,7 @@ html[data-mode='double-trouble'] {
     & .centerSeat .seatFace::before {
       animation: dtSweep 24s linear infinite;
     }
-    & .dtPicker .choice {
+    & .dtPicker .choice .avatar {
       animation: dtStamp 0.21s ease-out both;
     }
   }
@@ -1876,6 +1876,635 @@ html[data-mode='double-trouble'] {
     & .entryLinks .passLink {
       font-size: 12px;
       margin-top: 3px;
+    }
+  }
+}
+
+/* Signal desk and live activity */
+html[data-mode='double-trouble'] {
+  & .dtHeadline {
+    position: relative;
+  }
+  & .dtTrack {
+    position: absolute;
+    display: flex;
+    bottom: 0;
+    inset-inline: 0;
+    height: 4px;
+    gap: 3px;
+    overflow: hidden;
+  }
+  & .dtTrack i {
+    flex: 1;
+    background: #fff4;
+    transform: skew(-21deg);
+    transform-origin: 0 0;
+  }
+  & .dtTrack i.done {
+    background: var(--dt-gold);
+  }
+  & .dtWaiting {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 9px;
+    padding: 10px 12px;
+    min-height: 58px;
+    border: 2px solid;
+    font-size: 14px;
+    background: #fffdf5;
+  }
+  & .dtWaiting > .grow > b,
+  & .dtPicked b {
+    font-weight: 700;
+  }
+  & .dtWaiting small {
+    display: block;
+    color: var(--theme-accent);
+    font-size: 13px;
+    font-weight: 700;
+  }
+  & .dtPending {
+    display: flex;
+    align-items: center;
+  }
+  & .dtPending .avatar {
+    outline: 2px solid var(--dt-paper);
+  }
+  & .dtPending .avatar + .avatar {
+    margin-left: -10px;
+  }
+  & .dtPending b {
+    font-size: 12px;
+    font-weight: 800;
+    margin-inline-start: 6px;
+  }
+  & .dtBlink {
+    display: inline-flex;
+    column-gap: 3px;
+    margin-left: 4px;
+  }
+  & .dtBlink i {
+    background: var(--plum);
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+  }
+  & .discussActions .dtWaiting {
+    padding: 7px 9px;
+    min-height: 50px;
+  }
+  & .discussActions .dtWaiting .grow {
+    font-size: 13px;
+  }
+  & .spotGame {
+    position: relative;
+    padding: 13px;
+    background:
+      linear-gradient(122deg, #fff8e6 68%, transparent 68%), var(--dt-halftone), var(--dt-gold);
+  }
+  & .spotGame .spotHead > b {
+    font: italic 900 clamp(21px, 6cqw, 28px)/1.1 var(--dt-type);
+    text-transform: uppercase;
+    letter-spacing: 0;
+  }
+  & .spotGame .spotHead span {
+    border: 2px solid var(--ink);
+    font: 700 13px/1.2 var(--dt-copy);
+  }
+  & .spotHead .spotScore {
+    background: var(--dt-black);
+    color: var(--dt-cream);
+  }
+  & .spotGame .spotPrompt {
+    font: 600 13px/1.38 var(--dt-copy);
+    margin: 6px 0 12px;
+    max-width: 68%;
+  }
+  & .spotGame .spotFaces button {
+    border-radius: 1px;
+    touch-action: manipulation;
+  }
+  & .spotFaces .avatar {
+    box-shadow: 2px 2px var(--ink);
+  }
+  & .dtPicked,
+  & .dtSeal {
+    display: flex;
+    gap: 7px;
+    align-items: center;
+    font: 700 13px/1.4 var(--dt-copy);
+    color: var(--theme-accent);
+  }
+  & .dtPicked {
+    background: var(--theme-soft);
+    padding: 7px 10px;
+    color: var(--ink);
+  }
+  & .dtPicker .textLink {
+    padding: 0;
+    border-top: 1px dashed var(--ink);
+    border-bottom: 0;
+  }
+  & .dtCandidate {
+    display: block;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  & .dtCandidate b {
+    font-size: inherit;
+    line-height: 1.32;
+  }
+  & .dtCandidate small {
+    display: block;
+    font: 600 12px/1.35 var(--dt-copy);
+    margin-top: 4px;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+  }
+  & .dtCandidate small svg {
+    display: inline;
+    vertical-align: -2px;
+    margin-right: 4px;
+    color: var(--theme-accent);
+  }
+  & .choice:is(.on, :focus-visible) .dtCandidate small {
+    color: var(--ink);
+  }
+  & .dtPicker .choice:is(:active, :focus-visible),
+  & .dtBallots .choice:is(:active, :focus-visible) {
+    box-shadow: 0 0 var(--ink);
+    background: var(--dt-gold);
+  }
+  & .dtEcho {
+    clear: both;
+    text-align: left;
+    line-height: 1.4;
+  }
+  & .dtEcho b {
+    display: block;
+    font: italic 800 21px/1.14 var(--dt-type);
+    text-transform: uppercase;
+  }
+  & .dtEcho div > span {
+    display: block;
+    margin-top: 3px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--dt-cream);
+  }
+  & .dtEcho.matched {
+    color: var(--dt-gold);
+    box-shadow: inset 3px 0 var(--dt-gold);
+  }
+  & .dtEcho:not(.matched) {
+    box-shadow: inset 3px 0 var(--dt-pink);
+    color: var(--dt-cream);
+  }
+  & .dtReceipt .dtEcho {
+    margin: 0 0 10px;
+  }
+  & .dtSignal.sent {
+    background:
+      linear-gradient(115deg, var(--theme-soft) 80%, transparent 80.4%), var(--dt-halftone),
+      var(--dt-gold);
+  }
+  & .dtSignal.sent .dtRadio {
+    background: var(--ink);
+    color: var(--dt-gold);
+  }
+  & .dtSignal.sent .grow {
+    min-width: 0;
+  }
+  & .dtReportButton {
+    color: var(--dt-cream);
+    display: flex;
+    width: 100%;
+    position: relative;
+    align-items: center;
+    padding: 11px 12px;
+    gap: 8px;
+    min-height: 56px;
+    text-align: left;
+    border: 2px solid var(--dt-black);
+    background: var(--dt-black);
+  }
+  & .dtReportButton > svg {
+    color: var(--dt-gold);
+  }
+  & .dtReportButton > b {
+    font: italic 800 23px/1.05 var(--dt-type);
+    text-transform: uppercase;
+  }
+  & .dtReportButton > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    max-width: 45%;
+    line-height: 1.25;
+    margin-left: auto;
+    color: var(--dt-gold);
+    font-size: 13px;
+    text-align: right;
+  }
+  & .dtReceipt {
+    gap: 10px;
+  }
+  & .dtPickRow {
+    display: flex;
+    align-items: center;
+    text-align: right;
+    min-height: 48px;
+    gap: 8px;
+    font: 700 15px/1.35 var(--dt-copy);
+    border-top: 1.5px dashed var(--ink);
+    padding-block: 5px;
+  }
+  & .dtPickRow > b {
+    font: italic 800 23px/1.18 var(--dt-type);
+    text-transform: uppercase;
+    text-align: left;
+    margin-right: auto;
+    flex-shrink: 0;
+  }
+  & .dtReceipt .btn {
+    margin-top: 4px;
+  }
+  & .dtReport {
+    position: relative;
+    overflow: hidden;
+  }
+  & .dtReport::after {
+    content: '';
+    align-self: stretch;
+    width: 12%;
+    min-width: 20px;
+    margin-left: auto;
+    background: var(--dt-bars);
+    color: var(--plum);
+  }
+
+  /* Public recap is released separately from the word pair and final vote. */
+  & .dtPair {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: auto 1fr 1fr;
+    border: 2px solid var(--dt-black);
+    background: #fffdf5;
+    padding: 10px 12px;
+    align-items: center;
+  }
+  & .dtPair h3,
+  & .dtPair > div {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  & .dtPair h3 {
+    font: italic 900 23px/1.12 var(--dt-type);
+  }
+  & .dtPair h3 svg {
+    color: var(--plum);
+  }
+  & .dtPair > div {
+    font-size: 14px;
+    min-width: 0;
+    line-height: 1.38;
+  }
+  & .dtPair .avatar {
+    flex: none;
+  }
+  & .dtPair > div b {
+    min-width: 0;
+  }
+  & .dtBonus {
+    padding: 9px 10px;
+    background: var(--theme-soft);
+    font-size: 14px;
+    line-height: 1.4;
+  }
+  & .dtLog summary {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 46px;
+    font: 700 15px/1.25 var(--dt-copy);
+    list-style: none;
+  }
+  & .dtLog summary::-webkit-details-marker {
+    display: none;
+  }
+  & .dtLog summary svg:last-child {
+    margin-left: auto;
+  }
+  & .dtLog[open] summary svg:last-child {
+    transform: rotate(180deg);
+  }
+  & .dtDeck {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 7px;
+    padding-bottom: 10px;
+  }
+  & .dtDeck > b {
+    margin-right: auto;
+    font-size: 14px;
+  }
+  & .dtTab {
+    min-width: 44px;
+    min-height: 44px;
+    border: 2px solid var(--ink);
+    background: #fffdf5;
+    font: 800 18px/1 var(--dt-type);
+    touch-action: manipulation;
+  }
+  & .dtTab[aria-pressed='true'] {
+    background: var(--dt-gold);
+    box-shadow: 2px 2px var(--ink);
+  }
+  & .dtPlayback {
+    color: var(--dt-cream);
+    background: var(--dt-black);
+    padding: 13px 14px 12px;
+    margin-bottom: 14px;
+  }
+  & .dtPlayback h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--dt-gold);
+    font-size: 24px;
+  }
+  & .dtPlayback p {
+    border-top: 1px dashed #fff7;
+    margin-top: 8px;
+    padding-top: 9px;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  & .dtRoute {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(42px, 20%) minmax(0, 1fr);
+    gap: 13px;
+    align-items: center;
+    min-height: 56px;
+    margin-top: 6px;
+    font-size: 14px;
+  }
+  & .dtRoute > span:last-child {
+    text-align: right;
+  }
+  & .dtRoute small {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 4px;
+    color: var(--dt-cream);
+    font-size: 12px;
+  }
+  & .dtRoute.matched small,
+  & .dtRoute.matched .dtWire {
+    color: var(--dt-gold);
+  }
+  & .dtWire {
+    display: block;
+    position: relative;
+    height: 2px;
+    background: repeating-linear-gradient(to right, currentColor 0 5px, transparent 5px 9px);
+  }
+  & .dtWire svg {
+    position: absolute;
+    right: -2px;
+    top: -7px;
+    background: var(--ink);
+  }
+  & .dtWire i {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    translate: 0 -50%;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  & .dtRoute.silent .dtWire {
+    opacity: 0.44;
+  }
+  & .dtRoute.silent .dtWire i {
+    display: none;
+  }
+}
+
+@media (max-width: 520px) {
+  html[data-mode='double-trouble'] {
+    & .dtPair {
+      grid-template-columns: 1fr 1fr;
+      gap: 7px 12px;
+    }
+    & .dtPair h3 {
+      grid-column: 1/-1;
+      font-size: 20px;
+    }
+    & .dtPair > div {
+      font-size: 13px;
+    }
+    & .dtPair .avatar {
+      width: 30px !important;
+      height: 30px !important;
+    }
+    & .dtLog .dtTab {
+      min-width: 36px;
+    }
+    & .discussActions .dtPending {
+      display: none;
+    }
+    & .discussActions .dtBlink {
+      display: none;
+    }
+    & .dtWaiting {
+      font-size: 13px;
+    }
+    & .dtReportButton > b {
+      font-size: 21px;
+    }
+  }
+}
+@media (max-width: 375px) {
+  html[data-mode='double-trouble'] {
+    & .dtCandidate small {
+      font-size: 11px;
+    }
+    & .dtPicker {
+      gap: 10px;
+    }
+    & .dtSeal {
+      font-size: 12px;
+    }
+    & .dtReportButton {
+      padding: 8px;
+      gap: 6px;
+    }
+    & .dtReportButton > b {
+      font-size: 19px;
+    }
+    & .dtReportButton > span {
+      font-size: 12px;
+    }
+    & .dtLog .dtTab {
+      min-width: 32px;
+    }
+    & .dtDeck {
+      gap: 5px;
+    }
+    & .dtPlayback {
+      padding: 11px;
+    }
+    & .dtRoute {
+      font-size: 13px;
+      gap: 9px;
+    }
+    & .dtEcho {
+      padding: 7px 8px;
+    }
+    & .dtEcho div > span {
+      font-size: 12px;
+    }
+    & .dtPending .avatar {
+      max-width: 25px;
+      max-height: 25px;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-mode='double-trouble'] {
+    & .dtHeadline .dtTick {
+      animation: dtLight 0.35s ease-out;
+    }
+    & .dtBlink i {
+      animation: dtIdle 1.3s ease-in-out infinite;
+    }
+    & .dtBlink i:nth-child(2) {
+      animation-delay: 0.12s;
+    }
+    & .dtBlink i:nth-child(3) {
+      animation-delay: 0.24s;
+    }
+    & .enterPhase .dtHeadline .dtLabel,
+    & .enterPhase .dtReport h3 {
+      animation: dtEnter 0.3s ease-out backwards;
+    }
+    & .enterPhase .dtHeadline > span,
+    & .enterPhase .dtReport::after {
+      animation: dtStamp 0.33s 0.08s ease-out backwards;
+    }
+    & .enterPhase .dtSecret.deal:not(.opened) button .row {
+      animation: dtInk 0.34s 0.1s cubic-bezier(0.22, 0.7, 0.14, 1.27) backwards;
+    }
+    & .dtSecret.justOpened .secretRole,
+    & .dtEcho > svg {
+      animation: dtInk 0.29s 0.07s ease-out backwards;
+    }
+    & .enterPhase .dtBallots .dtCandidate,
+    & .dtPicker .dtCandidate {
+      animation: dtEnter 0.24s 0.07s ease-out backwards;
+    }
+    & .dtPicker .choice:nth-child(even) .dtCandidate {
+      animation-delay: 0.12s;
+    }
+    & .dtPicker .choice.on::after,
+    & .dtFiled svg {
+      animation: dtInk 0.32s cubic-bezier(0.22, 0.76, 0.34, 1.48) backwards;
+    }
+    & .dtReceipt .dtPickRow {
+      animation: dtEnter 0.25s ease-out backwards;
+    }
+    & .dtReceipt .dtPickRow:nth-child(3) {
+      animation-delay: 0.07s;
+    }
+    & .dtReceipt .dtHint {
+      animation: dtEnter 0.3s 0.12s ease-out backwards;
+    }
+    & .dtUnsealed > div {
+      animation: dtEnter 0.28s ease-out backwards;
+    }
+    & .dtUnsealed > div:last-child {
+      animation-delay: 0.12s;
+    }
+    & .dtUnsealed .avatar {
+      animation: dtInk 0.36s ease-out backwards;
+    }
+    & .dtLog[open] .dtWire i {
+      animation: dtTravel 0.57s 0.15s ease-out backwards;
+    }
+    & .dtLog[open] .dtRoute > span:last-child {
+      animation: dtReplayInk 0.22s 0.32s ease-out backwards;
+    }
+    & .dtLog[open] .dtRoute + .dtRoute {
+      animation-delay: 0.2s;
+    }
+    & .dtLog[open] .dtRoute + .dtRoute .dtWire i {
+      animation-delay: 0.34s;
+    }
+    & .dtLog[open] .dtRoute + .dtRoute > span:last-child {
+      animation-delay: 0.46s;
+    }
+    & .dtLog[open] .dtPlayback p {
+      animation: dtReplayInk 0.25s 0.56s ease-out backwards;
+    }
+    & .dtLog[open] .dtRoute.silent > span:last-child {
+      animation-delay: 0.25s;
+    }
+  }
+  @keyframes dtReplayInk {
+    from {
+      opacity: 0.75;
+      scale: 0.95;
+    }
+  }
+  @keyframes dtEnter {
+    from {
+      transform: translateX(-7px);
+      opacity: 0.2;
+    }
+  }
+  @keyframes dtInk {
+    from {
+      scale: 1.14;
+      rotate: -6deg;
+      opacity: 0.15;
+    }
+  }
+  @keyframes dtTravel {
+    from {
+      left: 0;
+      scale: 0.6;
+    }
+    62% {
+      left: 76%;
+      scale: 1;
+    }
+    to {
+      left: 0;
+      scale: 1;
+    }
+  }
+  @keyframes dtLight {
+    from {
+      scale: 0 1;
+      background: var(--dt-cream);
+    }
+  }
+  @keyframes dtIdle {
+    0%,
+    55%,
+    100% {
+      translate: 0 0;
+    }
+    22% {
+      translate: 0 -4px;
     }
   }
 }

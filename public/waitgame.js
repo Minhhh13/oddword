@@ -17,7 +17,13 @@ function waitGame() {
     shuffleFaces()
   }
   const { streak, best, index, faces } = spotting
-  const title = t('Spot the spy', 'Tìm gián điệp')
+  const title = t(
+    ...({
+      'midnight-manor': ['Spot the intruder', 'Tìm kẻ đột nhập'],
+      werewolf: ['Spot the wolf', 'Tìm sói'],
+      'double-trouble': ['Break the code', 'Giải mật mã'],
+    }[gameMode()] || ['Spot the spy', 'Tìm gián điệp']),
+  )
   const run = t('Streak', 'Chuỗi đúng')
   const record = t('Best', 'Kỷ lục')
   const options = faces

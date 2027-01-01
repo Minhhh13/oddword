@@ -83,9 +83,6 @@ html[data-mode='starfall-crew']:root {
       calc(var(--radius) * -0.43) calc(var(--radius) * 0.36) var(--sun);
   }
 
-  & .room .board {
-    gap: 14px;
-  }
   & .board h3 {
     overflow-wrap: anywhere;
     text-align: center;
@@ -121,10 +118,7 @@ html[data-mode='starfall-crew']:root {
     rotate: -135deg;
     margin-top: 3px;
   }
-  & .sfChart {
-    padding-bottom: 6px;
-    overflow: hidden;
-  }
+
   & .sfChart b {
     display: inline-flex;
     align-items: center;
@@ -223,7 +217,7 @@ html[data-mode='starfall-crew']:root {
     transform: none;
     background-color: #88eaff11;
   }
-  & .phase-reveal .sfPrivate:not(.opened) .full {
+  & .phase-reveal .sfPrivate.unreadCard .full {
     flex-direction: column;
     gap: 18px;
     min-height: 154px;
@@ -233,7 +227,7 @@ html[data-mode='starfall-crew']:root {
     --radius: 76px;
   }
   & .sfBadge {
-    padding: 16px 13px;
+    padding: 14px;
     gap: 8px;
     overflow-wrap: anywhere;
     border-bottom: 1px dashed var(--sf-trim);
@@ -295,46 +289,10 @@ html[data-mode='starfall-crew']:root {
     color: var(--sf-screen);
     background: var(--plum);
   }
-  & .sfChosen {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    align-items: flex-start;
-    gap: 14px;
-    padding-top: 5px;
-  }
-  & .sfChosen > div {
-    display: grid;
-    justify-items: center;
-    gap: 9px;
-    width: clamp(74px, 20vw, 110px);
-    text-align: center;
-    overflow-wrap: anywhere;
-    font-size: 14px;
-  }
-  & .sfChosen .avatar {
-    border-color: var(--plum);
-    box-shadow:
-      0 0 0 3px var(--sf-screen),
-      0 0 0 4px var(--sf-trim);
-  }
   & .sfTwo {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
-  }
-  & .sfFlight {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 5px;
-  }
-  & .sfFlight .sfShuttle {
-    transform: rotate(-11deg);
-    width: 92px;
-  }
-  & .board .btn[data-v='sabotage']:enabled {
-    --key: #ff8c78;
   }
   & .board .btn[data-v='no'] {
     color: #ffbca5;
@@ -355,9 +313,6 @@ html[data-mode='starfall-crew']:root {
   & .sfDebrief.lost {
     background: var(--sf-grid), #361a2a;
     color: #ffb192;
-  }
-  & .sfDebrief > svg {
-    margin: 0 auto 9px;
   }
   & .sfDebrief .small {
     color: var(--ink);
@@ -457,9 +412,7 @@ html[data-mode='starfall-crew']:root {
       font-size: 14px;
       gap: 5px;
     }
-    & .sfChart {
-      padding: 11px 11px 4px;
-    }
+
     & .sfChart b {
       font-size: 14px;
     }
@@ -515,23 +468,577 @@ html[data-mode='starfall-crew']:root {
     & .enterPhase .sfChosen > div:nth-child(2n) {
       animation-delay: 0.08s;
     }
-    & .enterPhase .sfDebrief.won > svg {
-      animation: sfLaunch 0.75s cubic-bezier(0.17, 0.84, 0.35, 1.12) both;
-    }
-    & .enterPhase .sfDebrief.lost > svg {
-      animation: sfBurn 0.47s ease-in-out 2 alternate;
-    }
-    & .sfPerson[aria-pressed='true'] svg {
-      animation: sfArrive 0.18s ease-out;
-    }
     & .sfJets {
       animation: sfThrust 0.4s ease-in-out infinite alternate;
     }
-    & .sfFlight .sfShuttle {
+  }
+  & .room .board {
+    gap: 12px;
+    container-type: inline-size;
+    overflow-wrap: anywhere;
+  }
+  & .board .note,
+  & .sfCommander,
+  & .sfSeatPlan h3,
+  & .sfMiss,
+  & .sfCount,
+  & .sfStats,
+  & .sfStats span,
+  & .sfMap b,
+  & .sfDebrief h3 {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  & .sfChart {
+    position: relative;
+    overflow: hidden;
+    padding: 11px 14px 3px;
+  }
+  & .sfChart .timeBar {
+    position: absolute;
+    bottom: 0;
+    inset-inline: 0;
+    background: var(--line);
+    height: 4px;
+    margin: 0;
+  }
+  & .sfChart .timeBar:not(.urgent) i {
+    background: var(--plum);
+  }
+  & .sfChart:has(.urgent) #clock {
+    color: #ff998b;
+  }
+  & .sfChart:has(.sfScene) {
+    padding-bottom: 0;
+  }
+  & .sfScene {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    margin: 10px -14px 0;
+    height: clamp(80px, 24cqw, 114px);
+    border-top: 1px solid var(--line);
+    background:
+      radial-gradient(ellipse at bottom left, #3272ba90, transparent 55%),
+      radial-gradient(ellipse at bottom right, #632e6980, transparent 70%), #061222;
+  }
+  & .sfDust {
+    position: absolute;
+    inset: 0 -190px 0 0;
+    opacity: 0.9;
+    background:
+      radial-gradient(circle at 25% 32%, white 1px, transparent 1.5px) 0 0/95px 84px,
+      radial-gradient(circle at 72% 83%, var(--plum) 1px, transparent 1.5px) 0 0/190px 58px,
+      radial-gradient(circle at 60% 68%, #fff8 0.9px, transparent 1.3px) 0 0/38px 47px;
+  }
+  & .sfScene > b {
+    position: absolute;
+    bottom: 8px;
+    right: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    font-size: 13px;
+    color: white;
+    text-shadow:
+      0 2px 8px #020c24,
+      0 2px 3px #020c24;
+  }
+  & .sfPlanet {
+    --lit: #ffe38b;
+    --cloud: #ea9345;
+    --shade: #cc4821;
+    width: clamp(88px, 27cqw, 134px);
+    position: absolute;
+    right: 5%;
+    bottom: -30%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background:
+      radial-gradient(ellipse at 25% 38%, var(--shade) 4%, transparent 5%),
+      radial-gradient(ellipse at 60% 17%, var(--lit) 7%, transparent 8%),
+      radial-gradient(ellipse at 47% 55%, var(--shade) 7%, transparent 8%),
+      repeating-linear-gradient(-9deg, var(--cloud) 0 12%, var(--lit) 14% 18%, var(--shade) 20% 22%);
+    box-shadow:
+      0 0 28px color-mix(in srgb, var(--lit) 32%, transparent),
+      0 0 3px var(--lit);
+    transform: rotate(-18deg);
+  }
+  & .sfPlanet::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at 28% 19%, transparent 32%, #06122a88 59%, #06122a);
+    box-shadow: inset 2px 3px 6px #fffa;
+  }
+  & .planet2 {
+    --lit: #cfffff;
+    --cloud: #89d9ff;
+    --shade: #4895a1;
+    transform: rotate(36deg);
+  }
+  & .planet3 {
+    --lit: #fde4bc;
+    --cloud: #ce9b7d;
+    --shade: #854651;
+    transform: rotate(8deg);
+  }
+  & .planet4 {
+    --lit: #ccc9ff;
+    --cloud: #a990c6;
+    --shade: #63528c;
+    transform: rotate(-40deg);
+  }
+  & .planet5 {
+    --lit: #fff2d4;
+    width: clamp(115px, 39cqw, 190px);
+    bottom: -60%;
+    right: -3%;
+    background:
+      radial-gradient(ellipse 15% 9% at 42% 41%, #d9683a 52%, #ffe5b2 63%, transparent 76%),
+      repeating-linear-gradient(#d8925c 0 4%, #fcd39b 4% 12%, #bf5141 13% 18%, #f8dfab 19% 23%);
+    transform: rotate(-14deg);
+  }
+  & .sfCraft {
+    position: absolute;
+    left: 21%;
+    top: 19%;
+    width: clamp(76px, 28cqw, 118px);
+  }
+  & .sfCraft .sfShuttle {
+    width: 100%;
+    transform: rotate(-8deg);
+    filter: none;
+  }
+  & .sfScene.landed .sfCraft {
+    left: 47%;
+    top: 9%;
+  }
+  & .sfScene.damaged .sfShuttle {
+    transform: rotate(24deg);
+  }
+  & .sfScene.damaged {
+    box-shadow: inset 0 -22px 75px #d5363b55;
+  }
+  & .sfScene.damaged .sfJets,
+  & .sfScene.paused .sfJets {
+    display: none;
+  }
+  & .sfScene.paused .sfCraft {
+    opacity: 0.56;
+  }
+  & .sfFlash {
+    display: none;
+    position: absolute;
+    left: 31%;
+    top: 34%;
+    width: 26px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #ffce80;
+    box-shadow: 0 0 18px 6px #ff6252;
+  }
+
+  & .sfPrivate.onDuty:not(.opened) {
+    color: var(--sf-screen);
+    background: var(--sun);
+    border: 1px solid var(--sun);
+    box-shadow:
+      inset 0 -3px #0002,
+      inset 0 2px #fff4;
+  }
+  & .sfPrivate.onDuty:not(.opened) .full {
+    color: inherit;
+    font-size: 17px;
+    min-height: 52px;
+  }
+  & .sfPrivate.onDuty .sfBadge {
+    padding-block: 10px;
+  }
+  & .sfIntel .sfChosen {
+    padding: 6px 0 0;
+  }
+  & .sfCount {
+    color: var(--muted);
+    font-size: 14px;
+    padding-block: 3px;
+  }
+  & .sfCount span {
+    display: flex;
+    gap: 3px;
+    flex: 1;
+  }
+  & .sfCount i {
+    height: 7px;
+    flex: 1;
+    border-radius: 2px;
+    background: var(--line);
+    transform: skew(-15deg);
+  }
+  & .sfCount .filled {
+    background: var(--plum);
+    box-shadow: 0 0 9px color-mix(in srgb, var(--plum) 26%, transparent);
+  }
+  & .sfSeatPlan,
+  & .sfDraft {
+    display: grid;
+    gap: 12px;
+  }
+  & .sfSeatPlan h3 svg {
+    color: var(--sun);
+  }
+  & .sfSlots {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(2px, 1.3cqw, 7px);
+    position: relative;
+    z-index: 1;
+    padding-bottom: 2px;
+  }
+  & .sfSlots span[data-seat],
+  & .sfSlots > span {
+    width: clamp(26px, 11cqw, 38px);
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    border: 1px dashed var(--sf-trim);
+    border-radius: 50%;
+    color: var(--muted);
+    background: var(--sf-screen);
+    font: 700 14px var(--display);
+  }
+  & .sfSlots span[data-seat] {
+    border: 1px solid var(--plum);
+    box-shadow: 0 0 11px color-mix(in srgb, var(--plum) 20%, transparent);
+  }
+  & .sfSlots .avatar {
+    width: 100% !important;
+    height: 100% !important;
+  }
+  & .sfPerson small {
+    display: block;
+    font-size: 12px;
+    color: var(--plum);
+    line-height: 1.15;
+  }
+  & .sfPerson.offline small {
+    color: #ffac94;
+  }
+  & .sfCommander {
+    text-align: left;
+    justify-content: start;
+    gap: 12px;
+    background: var(--sf-screen);
+    border-left: 3px solid var(--sun);
+    padding: 11px;
+    border-radius: 4px;
+  }
+  & .sfCommander b {
+    color: var(--sun);
+  }
+  & .sfMiss {
+    font-size: 14px;
+    margin: 0;
+    color: var(--muted);
+  }
+  & .sfMiss.danger {
+    color: #ffb095;
+  }
+  & .sfChosen {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 7px;
+  }
+  & .sfChosen > div {
+    display: inline-flex;
+    max-width: 100%;
+    gap: 7px;
+    align-items: center;
+    text-align: left;
+    background: var(--sf-screen);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 5px 10px 5px 6px;
+    color: var(--ink);
+    font-size: 14px;
+  }
+  & .sfChosen > .mine {
+    border-color: var(--plum);
+    background: var(--sf-key);
+  }
+  & .sfChosen .avatar {
+    flex: none;
+  }
+  & .sfMoves {
+    display: flex;
+    gap: 10px;
+    align-items: stretch;
+  }
+  & .sfAction {
+    flex: 1;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+    color: var(--ink);
+    border: 1px solid var(--actionHue);
+    border-radius: 9px;
+    padding: 13px 9px;
+    --actionHue: var(--sun);
+    background: linear-gradient(
+      130deg,
+      color-mix(in srgb, var(--actionHue) 15%, var(--sf-screen)),
+      var(--sf-screen)
+    );
+    box-shadow: inset 0 -4px color-mix(in srgb, var(--actionHue) 38%, transparent);
+  }
+  & .sfAction[data-v='sabotage'] {
+    --actionHue: #ff9486;
+  }
+  & .sfAction[data-v='rescue'] {
+    --actionHue: #73f4db;
+  }
+  & .sfAction b,
+  & .sfAction > svg {
+    color: var(--actionHue);
+  }
+  & .sfAction b {
+    font: 700 20px var(--display);
+  }
+  & .sfAction small {
+    font-size: 13px;
+    line-height: 1.3;
+    font-weight: 500;
+    text-wrap: balance;
+  }
+  & .sfAction:hover {
+    border-color: white;
+    background: var(--sf-key);
+  }
+  & .sfStats {
+    margin: 8px auto 0;
+    flex-wrap: wrap;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  & .sfStats span {
+    gap: 5px;
+    color: var(--paper);
+  }
+  & .sfDebrief.retry {
+    background: var(--sf-grid), var(--sf-screen);
+    color: var(--sun);
+  }
+  & .sfDebrief svg {
+    flex: none;
+  }
+  & .sfTally {
+    background: var(--sf-screen);
+    border-radius: 7px;
+    border: 1px solid var(--line);
+    font-size: 14px;
+    padding-inline: 12px;
+  }
+  & .sfVoteRow {
+    color: var(--paper);
+    font-size: 14px;
+    text-align: left;
+    padding-bottom: 8px;
+  }
+  & .sfVoteRow b {
+    display: inline-flex;
+    align-items: center;
+    vertical-align: middle;
+    gap: 3px;
+    margin-right: 3px;
+    color: #72f8cd;
+  }
+  & .sfVoteRow + .sfVoteRow b {
+    color: #ffac94;
+  }
+  & .history h3,
+  & .history summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  & .history summary {
+    font-size: 15px;
+    justify-content: space-between;
+    line-height: 1.22;
+  }
+  & .history summary span {
+    color: var(--ink);
+    font-size: 14px;
+    text-align: right;
+    margin-left: auto;
+  }
+  & .history summary::after {
+    content: '';
+    width: 7px;
+    height: 7px;
+    flex: none;
+    rotate: 45deg;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+  }
+  & .history details[open] summary::after {
+    rotate: -135deg;
+  }
+  & .history .sfChosen {
+    margin: 10px auto;
+    justify-content: start;
+  }
+  & .history .sfStats {
+    justify-content: start;
+    margin: 0 0 9px;
+  }
+  & .sfMap {
+    padding: 11px 14px;
+    color: var(--plum);
+    background: var(--sf-grid), var(--sf-screen);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+  }
+  & .sfMap b:nth-child(2) {
+    color: var(--sun);
+    font-variant-numeric: tabular-nums;
+  }
+  & .sfMap p {
+    text-align: left;
+    font-size: 13px;
+    margin: 2px 0 3px;
+  }
+  & .sfStars {
+    height: 96px;
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+  }
+  & .sfStars > svg {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  & .sfStars [data-a='mapStar'] {
+    min-width: 0;
+    height: 46px;
+    align-self: end;
+    position: relative;
+    color: var(--ink);
+    font: 700 16px/1 var(--display);
+  }
+  & .sfStars [data-a='mapStar']:nth-of-type(even) {
+    align-self: start;
+  }
+  & .sfStars [data-a='mapStar']:disabled {
+    opacity: 1;
+  }
+  & .sfStars [data-a='mapStar'] span {
+    display: grid;
+    place-items: center;
+    height: 31px;
+    width: 31px;
+    border-radius: 50%;
+    background: var(--sf-key);
+    border: 1px solid var(--plum);
+    box-shadow: 0 0 12px color-mix(in srgb, var(--plum) 29%, transparent);
+  }
+  & .sfStars [data-a='mapStar']:disabled span {
+    color: var(--sf-screen);
+    background: var(--plum);
+  }
+  & .sfStars .missedStar span {
+    border-color: #ff9e82;
+  }
+  & .sfStars .sfNewRoute {
+    position: absolute;
+    inset: 23px 10%;
+    gap: 8px;
+    color: var(--sf-screen);
+    background: var(--sun);
+    border-radius: 8px;
+  }
+  @media (max-width: 360px) {
+    & .sfChart b {
+      font-size: 13px;
+    }
+    & .sfMoves {
+      gap: 7px;
+    }
+    & .sfAction b {
+      font-size: 17px;
+    }
+    & .sfAction small {
+      font-size: 12px;
+    }
+    & .sfAction {
+      padding: 10px 6px;
+    }
+    & .sfChosen > div {
+      font-size: 13px;
+    }
+    & .board .sfTally {
+      font-size: 13px;
+    }
+    & .sfStats {
+      font-size: 13px;
+    }
+    & .sfMap {
+      padding: 10px;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    & .sfScene.cruise .sfDust {
+      animation: sfDust 3.5s linear infinite;
+    }
+    & .sfScene.cruise .sfShuttle {
       animation: sfHover 2.5s ease-in-out infinite alternate;
     }
-    & .enterPhase .sfFlight {
-      animation: sfLaunch 0.55s ease-out both;
+    & .enterPhase .sfScene.cruise .sfCraft {
+      animation: sfDepart 0.65s cubic-bezier(0.22, 0.86, 0.26, 1.08) both;
+    }
+    & .enterPhase .sfScene.landed .sfCraft {
+      animation: sfDock 0.95s cubic-bezier(0.23, 0.66, 0.26, 0.98) both;
+    }
+    & .enterPhase .sfScene.damaged .sfCraft {
+      animation: sfSpin 0.85s ease-out both;
+    }
+    & .enterPhase .sfScene.damaged .sfFlash {
+      display: block;
+      animation: sfFlash 0.7s ease-out both;
+    }
+    & .enterPhase .sfScene.paused .sfCraft {
+      animation: sfDrift 0.8s ease-out;
+    }
+    & .enterPhase .sfDebrief h3 svg {
+      animation: sfArrive 0.48s ease-out both;
+    }
+    & .hitStar span {
+      animation: sfLock 0.3s ease-out;
+    }
+    & .sfPerson {
+      transition:
+        background 0.15s,
+        border-color 0.15s;
+    }
+    & .sfBadge,
+    & .sfAction {
+      transition:
+        background 0.15s,
+        color 0.15s;
+    }
+    & .secret.justOpened .sfBadge h3 svg,
+    & .secret.justOpened ~ .sfMoves .sfAction svg {
+      animation: sfLock 0.32s ease-out;
+    }
+
+    & .sfCount .newFill {
+      animation: sfLock 0.34s ease-out;
     }
   }
 }
@@ -575,17 +1082,50 @@ html[data-mode='starfall-crew']:root {
     transform: translateY(10px) scale(0.9);
   }
 }
-@keyframes sfLaunch {
-  from {
-    opacity: 0;
-    transform: translate(-48px, 26px) rotate(-10deg);
+
+@keyframes sfDust {
+  to {
+    transform: translateX(-190px);
   }
 }
-@keyframes sfBurn {
+@keyframes sfDepart {
   from {
-    transform: rotate(-10deg) scale(0.88);
+    transform: translate(-155%, 54%) rotate(-18deg);
   }
-  to {
-    transform: rotate(8deg) scale(1.12);
+}
+@keyframes sfDock {
+  from {
+    transform: translate(-120%, 40%) rotate(-10deg);
+  }
+}
+@keyframes sfDrift {
+  from {
+    transform: translate(35%, -10%);
+    opacity: 1;
+  }
+}
+@keyframes sfSpin {
+  from {
+    transform: translateY(-14px) rotate(-30deg);
+  }
+  45% {
+    transform: translateY(10px) rotate(12deg);
+  }
+}
+@keyframes sfFlash {
+  0% {
+    transform: scale(0.15);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(3);
+  }
+}
+@keyframes sfLock {
+  40% {
+    transform: scale(1.24);
+  }
+  80% {
+    transform: scale(0.93);
   }
 }

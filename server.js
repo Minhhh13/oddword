@@ -50,8 +50,23 @@ app.use((_req, res, next) => {
   next()
 })
 domainRoutes(app, fetch, (code) => rooms.get(code)?.mode || (rooms.has(code) ? 'oddword' : null))
+// The hub has seats, host rights and chat, but no deal or game settings.
+class PartyHub extends Room {
+  mode = 'hub'
+  options = {}
+  act(p, action, data) {
+    check(['profile', 'chat', 'transfer', 'clear'].includes(action))
+    super.act(p, action, data)
+  }
+  view(p) {
+    return { ...super.view(p), mode: this.mode }
+  }
+  applyDefaults() {}
+}
 function makeRoom(code, mode = 'oddword') {
   switch (mode) {
+    case 'hub':
+      return new PartyHub(code)
     case 'oddword':
       return new Room(code)
     case 'midnight-manor':
@@ -152,6 +167,19 @@ function sendList(socket, entries) {
     return { ...entry, avatar: '@' + id }
   })
 }
+// Shared by every seat. Include public turn boundaries only, so a private
+// action can't change the prompt identifier on someone else's device.
+function promptId(room) {
+  if (!room.active) return [room.game, room.phase].join('/')
+  return [
+    room.game,
+    room.phase,
+    room.round,
+    room.phase === 'clues' ? room.turn : '',
+    room.runoff?.join(',') || '',
+    room.history.length,
+  ].join('/')
+}
 function send(room, recipients = room.online) {
   room.changed = Date.now()
   for (const p of recipients) {
@@ -159,6 +187,7 @@ function send(room, recipients = room.online) {
     for (const socket of p.socket) {
       socket.emit('state', {
         ...state,
+        prompt: promptId(room),
         players: sendList(socket, state.players),
         clues: state.clues && sendList(socket, state.clues),
         history: state.history && sendList(socket, state.history),
@@ -189,10 +218,15 @@ function drop(room, p, reason) {
 io.on('connection', (socket) => {
   let last = Date.now(),
     tokens = 16
-  socket.on('do', (action, d, sourceMode, ack) => {
+  socket.on('do', (action, d, sourceMode, prompt, ack) => {
+    if (typeof prompt === 'function') {
+      ack = prompt
+      prompt = null
+    }
     if (typeof sourceMode === 'function') {
       ack = sourceMode
       sourceMode = null
+      prompt = null
     }
     if (typeof ack !== 'function') return
     try {
@@ -235,6 +269,10 @@ io.on('connection', (socket) => {
       check(p.socket?.has(socket) && rooms.get(room.code) === room)
       // A second host tab may still be displaying controls for the previous title.
       if (sourceMode && action !== 'leave') check((room.mode || 'oddword') === sourceMode)
+      // Resolve an elapsed timer even between sweeps. A late tap should
+      // never skip the next speaker or count as a vote in a new ballot.
+      if (room.timeout()) send(room)
+      if (prompt != null) check(prompt === promptId(room), 'stale')
       if (action === 'switchGame') switchGame(room, p, d)
       else if (action === 'leave') drop(room, p, 'left')
       else if (action === 'quirk' || action === 'toss') {

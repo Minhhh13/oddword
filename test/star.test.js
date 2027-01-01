@@ -152,3 +152,14 @@ test('Missing cards abort a flight, rejoining unblocks a full crew, explicit exi
   assert.equal(r.cancelled, drop.name)
   assert.ok(r.players.every((p) => !p.score && !p.role))
 })
+
+test('A replacement team prefers connected pilots and still fills every slot', () => {
+  for (const online of [1, 3, 5]) {
+    const r = flight(9)
+    step(r)
+    r.alive.slice(online).forEach((p) => (p.socket = null))
+    r.advance()
+    assert.equal(r.team.length, 3)
+    assert.equal(r.team.filter((id) => r.player(id).socket).length, Math.min(online, 3))
+  }
+})

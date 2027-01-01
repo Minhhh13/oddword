@@ -2,6 +2,11 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <style>
+      @view-transition {
+        navigation: auto;
+      }
+    </style>
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <meta name="theme-color" content="#101014" />
     <title>Party Games • Play with friends</title>
@@ -24,7 +29,11 @@
     <link rel="apple-touch-icon" href="/party/logo.png" />
     <link rel="preload" href="/party/jakarta-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/party/portal.css" />
+    <link rel="stylesheet" href="/party/shelf.css" />
+    <link rel="stylesheet" href="/navigation.css" />
+    <script defer src="/navigation.js"></script>
     <script defer src="/games.js"></script>
+    <script defer src="/party/shelf.js"></script>
     <link rel="stylesheet" href="/portraits.css" />
     <script defer src="/portraits.js"></script>
     <script defer src="/party/portal.js"></script>
@@ -68,64 +77,9 @@
         <span></span><b></b>
         <svg><use href="/icons.svg#chevron-right" /></svg>
       </a>
-      <section class="feature" aria-labelledby="game-title">
-        <img class="art" src="/party/hero.webp" alt="" fetchpriority="high" width="1942" height="809" />
-        <div class="hero-body">
-          <h1 id="game-title">Oddword</h1>
-          <p data-vi="Bạn có cùng từ với mọi người không?">Did you get the same word as your friends?</p>
-          <div class="facts">
-            <span
-              ><svg><use href="/icons.svg#users-round" /></svg
-              ><span data-vi="3–20 người">3–20 players</span></span
-            >
-            <i></i>
-            <span
-              ><svg><use href="/icons.svg#clock-3" /></svg
-              ><span data-vi="5–15 phút">5–15 min</span></span
-            >
-          </div>
-          <div class="actions">
-            <a class="pill lime" href="/oddword" id="play"
-              ><svg viewBox="0 0 24 24" fill="currentColor" stroke="none">
-                <path
-                  d="M5 4.7c0-2 1.9-3.1 3.6-2.1l12.1 7.3c1.7 1 1.7 3.2 0 4.2L8.6 21.4C6.9 22.4 5 21.3 5 19.3Z"
-                /></svg
-              ><span data-vi="Chơi ngay">Play now</span></a
-            >
-            <button class="pill glass" id="rules">
-              <svg><use href="/icons.svg#circle-question-mark" /></svg
-              ><span data-vi="Cách chơi">How to play</span>
-            </button>
-          </div>
-        </div>
-      </section>
-      <section class="library" aria-labelledby="games-title">
-        <h2 id="games-title" data-vi="Trò chơi khác">More games</h2>
-        <div id="playable"></div>
-      </section>
-      <section class="upcoming" aria-labelledby="coming">
-        <div class="row-title">
-          <h2 id="coming" data-vi="Sắp ra mắt">Coming soon</h2>
-          <div class="arrows">
-            <button class="round" id="prev" aria-label="Previous games" aria-controls="rail" disabled>
-              <svg><use href="/icons.svg#chevron-left" /></svg>
-            </button>
-            <button class="round" id="next" aria-label="Next games" aria-controls="rail">
-              <svg><use href="/icons.svg#chevron-right" /></svg>
-            </button>
-          </div>
-        </div>
-        <div id="rail"></div>
-      </section>
+      <div id="lineup"></div>
       <noscript>Enable JavaScript to join a game. Bật JavaScript để tham gia trò chơi.</noscript>
     </main>
-    <footer class="wrap">
-      <span>© 2027 Party Games</span>
-      <button id="share">
-        <svg><use href="/icons.svg#link" /></svg
-        ><span data-vi="Chia sẻ với bạn bè">Share with friends</span>
-      </button>
-    </footer>
     <dialog aria-labelledby="sheetTitle">
       <div class="sheet">
         <div class="handle" aria-hidden="true"></div>
@@ -133,6 +87,20 @@
           <svg><use href="/icons.svg#x" /></svg>
         </button>
         <div id="content"></div>
+        <section hidden class="upcoming" aria-labelledby="coming">
+          <div class="row-title">
+            <h2 id="coming" data-vi="Sắp ra mắt">Coming soon</h2>
+            <div class="arrows">
+              <button class="round" id="prev" aria-label="Previous games" aria-controls="rail" disabled>
+                <svg><use href="/icons.svg#chevron-left" /></svg>
+              </button>
+              <button class="round" id="next" aria-label="Next games" aria-controls="rail">
+                <svg><use href="/icons.svg#chevron-right" /></svg>
+              </button>
+            </div>
+          </div>
+          <div id="rail"></div>
+        </section>
       </div>
     </dialog>
     <div id="notice" role="status"></div>

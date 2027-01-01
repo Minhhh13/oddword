@@ -54,6 +54,7 @@ function localAction(action, value) {
     else table.act(actor, action, value)
     if (action !== 'settings' && !isPower) revealed = false
     renderShared()
+    if (['abstain', 'vote'].includes(action) && S.phase === 'vote' && !S.runoff) animateEvent('ballot')
     if (action === 'revealRoles') showAwards()
     else if (action !== 'settings') window.scrollTo(0, 0)
   } catch (e) {
@@ -129,6 +130,7 @@ function renderShared() {
   document.documentElement.dataset.mode = 'oddword'
   document.documentElement.lang = lang ? 'vi' : 'en'
   header()
+  const carry = captureTable()
   main.innerHTML = `<div class="room">${
     phase === 'lobby'
       ? localLobby()
@@ -136,6 +138,7 @@ function renderShared() {
  <div class="roomBar between"><b>${t('Game ', 'Ván ') + S.game} ${S.round ? ' · ' + t('Round ', 'Vòng ') + S.round : ''}</b>${table.active ? button('reset', t('End game', 'Kết thúc ván'), 'navbtn') : ''}</div>
  <section class="panel stack board phase-${phase}">${localBoard()}</section>${S.rolesRevealed ? roster() : ''}${clueHistory()}</div>`
   }</div>`
+  restoreTable(carry)
   tick()
   animateRound(prev)
 }

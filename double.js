@@ -26,12 +26,22 @@ export class DoubleRoom extends Room {
     for (const p of this.players) {
       p.signal = null
       p.echo = null
+      p.signalLocked = false
     }
   }
 
   roundStart() {
-    for (const p of this.players) p.signal = null
+    for (const p of this.players) {
+      p.signal = null
+      p.signalLocked = false
+    }
     super.roundStart()
+  }
+
+  beginVote(runoff = null) {
+    // A departing candidate can restart a ballot. Keep the first lock intact.
+    if (runoff) for (const p of this.alive) p.signalLocked = true
+    super.beginVote(runoff)
   }
 
   act(p, action, data) {
@@ -39,6 +49,7 @@ export class DoubleRoom extends Room {
       check(
         p.alive &&
           this.players.includes(p) &&
+          !p.signalLocked &&
           (this.phase === 'discuss' || (this.phase === 'vote' && !this.runoff && !p.vote)),
       )
       check(data === 'pass' || (data !== p.id && this.player(data)?.alive))
@@ -46,6 +57,7 @@ export class DoubleRoom extends Room {
       return
     }
     super.act(p, action, data)
+    if (action === 'vote' || action === 'abstain') p.signalLocked = true
     if (action === 'skipVote') this.resolve()
   }
 
@@ -104,6 +116,7 @@ export class DoubleRoom extends Room {
     state.mode = this.mode
     if (state.secret) {
       state.secret.signal = p.signal
+      state.secret.signalLocked = p.signalLocked
       state.secret.echo = p.echo
     }
     if (state.phase === 'end') {

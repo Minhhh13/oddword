@@ -412,7 +412,7 @@ html[data-mode] .nv-private.secret .deck > span {
 /* Moving the art only keeps the hit areas still during rapid state changes. */
 @media (prefers-reduced-motion: no-preference) {
   .roleChanged .nv-seal,
-  .nv-sealed svg {
+  .nv-sealed > svg:not(.nv-nocturne) {
     animation: nv-stamp 300ms ease-out;
   }
   .nv-mist {
@@ -513,5 +513,386 @@ html[data-mode] .nv-private.secret .deck > span {
       opacity: 0.4;
       transform: translateY(5px);
     }
+  }
+}
+
+/* The night belongs to the player on this screen. Nothing here tracks the rest of the table. */
+html:is([data-mode='midnight-manor'], [data-mode='werewolf']) {
+  & .board.phase-night {
+    gap: 12px;
+  }
+  & .nv-time {
+    position: absolute;
+    bottom: 0;
+    inset-inline: 0;
+    height: 3px;
+    background: #ffffff1f;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  & .nv-time i {
+    display: block;
+    height: 100%;
+    background: var(--nv-accent);
+    transform-origin: left;
+  }
+  & .nv-time.urgent i {
+    background: #ff9276;
+  }
+  & :is(.manor-chapter, .nv-scenery):has(.nv-time.urgent) .nv-clock {
+    color: #ffb5a0;
+  }
+  & .nv-trail {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    padding: 0;
+    margin: 0;
+    font-size: 14px;
+    font-weight: 650;
+    list-style: none;
+    color: var(--muted);
+  }
+  & .nv-trail li {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  & .nv-trail li:not(:last-child) {
+    flex: 1;
+  }
+  & .nv-trail li:not(:last-child)::after {
+    height: 1px;
+    content: '';
+    margin-left: 3px;
+    background: currentColor;
+    opacity: 0.3;
+    flex: 1;
+  }
+  & .nv-trail .done svg,
+  & .nv-trail [aria-current] {
+    color: var(--nv-accent);
+  }
+  & .nv-nightScene {
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    text-align: center;
+    gap: 13px;
+    padding: 15px;
+    isolation: isolate;
+    overflow: hidden;
+    position: relative;
+    color: var(--paper);
+    border: 1px solid var(--line);
+  }
+  & .nv-nightScene > div {
+    display: grid;
+    gap: 6px;
+    justify-items: center;
+  }
+  & .board .nv-nightScene h3 {
+    color: var(--nv-accent);
+    font-size: clamp(21px, 5.6vw, 28px);
+    text-wrap: balance;
+  }
+  & .nv-nightScene p {
+    max-width: 42ch;
+    text-wrap: balance;
+    font-size: 15px;
+    line-height: 1.35;
+    color: #f7eddb;
+    font-weight: 550;
+  }
+  & .nv-nocturne {
+    width: min(100%, 425px);
+    height: auto;
+    max-height: min(135px, 20svh);
+    display: block;
+  }
+  & .nv-iris {
+    transform-origin: 160px 47px;
+  }
+  & .nv-lid,
+  & .nv-locked .nv-iris {
+    opacity: 0;
+  }
+  & .nv-locked .nv-lid {
+    opacity: 1;
+  }
+  & .nv-review,
+  & .nv-pass {
+    color: var(--nv-accent);
+    min-height: 44px;
+    font-size: 15px;
+    padding: 7px 12px;
+    border: 1px solid var(--line);
+    background: #160c0f40;
+  }
+  & .nv-review:hover,
+  & .nv-pass:hover {
+    border-color: var(--nv-accent);
+  }
+  & .nv-solo summary {
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    justify-content: center;
+    border-top: 1px solid var(--line);
+    min-height: 44px;
+    cursor: pointer;
+    font-size: 14px;
+  }
+  & .nv-solo summary::-webkit-details-marker {
+    display: none;
+  }
+  & .nv-solo[open] summary svg:last-child {
+    transform: rotate(180deg);
+  }
+  & #shell .nv-private.secret .nv-hide {
+    flex-direction: row;
+    gap: 5px;
+    min-height: 44px;
+    font-size: 15px;
+    padding: 6px 10px;
+  }
+  & .nv-private .nv-allies small {
+    font-size: 14px;
+    font-weight: 500;
+    color: inherit;
+  }
+  & .phase-night .nv-private .nv-identity {
+    justify-content: flex-start;
+    gap: 9px;
+  }
+  & .phase-night .nv-identity .nv-hide {
+    margin-inline-start: auto;
+    flex-shrink: 0;
+  }
+  & .phase-night .nv-identity h3,
+  & .phase-night .nv-identity small {
+    overflow-wrap: normal;
+  }
+  & .phase-night .nv-private .nv-revealed {
+    gap: 8px;
+  }
+  & .phase-night .nv-private .nv-revealed p {
+    text-align: left;
+    margin-inline: 0;
+    max-width: none;
+  }
+  & .nv-pick {
+    display: grid;
+    gap: 9px;
+  }
+  & .nv-pick h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  & .nv-pick small {
+    color: var(--muted);
+    font-size: 14px;
+  }
+  & .nv-pick .choice {
+    position: relative;
+    text-align: start;
+  }
+  & .board .choice .nv-support {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+    gap: 3px;
+    inset-inline-end: 2px;
+    top: -7px;
+    min-width: 30px;
+    padding: 1px 4px;
+    background: var(--nv-accent);
+    color: #21151b;
+    font-size: 12px;
+    line-height: 1.25;
+    border-radius: 4px;
+    font-weight: 750;
+  }
+  & #shell .nv-pick .choice:is(.nv-backed, :focus-visible, :active) {
+    border-color: var(--nv-accent);
+    box-shadow: 0 0 0 1px var(--nv-accent);
+  }
+  & .nv-dawn {
+    display: grid;
+    gap: 6px;
+    position: relative;
+    padding: 11px 15px 13px;
+    overflow: hidden;
+  }
+  & .nv-dawn strong {
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--nv-accent);
+  }
+  & .nv-dawn .row {
+    font-size: 16px;
+  }
+  @media (max-width: 400px) {
+    & .nv-nightScene {
+      gap: 10px;
+      padding: 13px;
+    }
+    & .nv-trail {
+      font-size: 13px;
+    }
+    & .nv-nightScene p {
+      font-size: 14px;
+    }
+    & .nv-dawn {
+      padding: 9px 11px;
+    }
+  }
+  @media (max-width: 355px) {
+    & .nv-trail {
+      gap: 4px;
+    }
+    & .nv-trail li {
+      gap: 3px;
+    }
+    & #shell .phase-night .nv-identity button.nv-hide {
+      font-size: 14px;
+      padding: 4px;
+    }
+    & .phase-night .nv-private .nv-identity {
+      gap: 5px;
+    }
+    & .nv-pass {
+      padding-inline: 8px;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    & .nv-time i {
+      transition: transform 0.26s linear;
+    }
+    & .enterPhase .nv-nightScene:not(.nv-locked) .nv-iris {
+      animation: nv-open-eyes 0.65s cubic-bezier(0.23, 0.8, 0.21, 1);
+    }
+    & .nv-locked.nv-sealed .nv-iris {
+      animation: nv-open-eyes 0.82s reverse cubic-bezier(0.23, 0.8, 0.21, 1);
+    }
+    & .nv-locked.nv-sealed .nv-lid {
+      animation: nv-close-eyes 0.82s ease-out;
+    }
+    & .nv-dawn::after {
+      position: absolute;
+      content: '';
+      pointer-events: none;
+      inset: 0;
+      background: linear-gradient(100deg, transparent 20%, #ffdb8f26 49%, transparent 75%);
+      transform: translateX(110%);
+    }
+    & .enterPhase .nv-dawn::after {
+      animation: nv-dawn-glow 1.2s ease-out;
+    }
+    & .phase-night:has(.justOpened) .nv-targets .choice {
+      animation: nv-arrival 0.28s ease-out;
+    }
+  }
+}
+@keyframes nv-open-eyes {
+  0% {
+    transform: scaleY(0.01);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  80%,
+  100% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+@keyframes nv-close-eyes {
+  0%,
+  66% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes nv-dawn-glow {
+  from {
+    transform: translateX(-110%);
+  }
+}
+
+/* Role guides share a readable hierarchy, even when a translated title wraps. */
+html:is([data-mode='midnight-manor'], [data-mode='werewolf']) {
+  & dialog .nv-guide {
+    gap: 13px;
+  }
+  & dialog .nv-guide .roleGuideItem:not([hidden]) {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    align-content: start;
+    gap: 10px 14px;
+    padding: 16px;
+    margin: 0;
+    border: 1px solid var(--line);
+  }
+  & .nv-guide .roleGuideItem p.small {
+    grid-column: 1/-1;
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.5;
+    margin: 0;
+  }
+  & .nv-guide .roleTitle {
+    gap: 7px;
+    flex-direction: column;
+    align-items: flex-start;
+    line-height: 1.2;
+  }
+  & .nv-guide .roleTitle b {
+    font: 700 19px/1.2 var(--display);
+  }
+  & .nv-guide .roleTitle .teamTag {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 9px;
+  }
+  & .board:has(.nv-targets .choice:nth-child(7)) :is(.manor-chapter, .nv-scenery) {
+    position: sticky;
+    top: env(safe-area-inset-top, 0px);
+    z-index: 3;
+  }
+  @media (max-width: 360px) {
+    & dialog .nv-guide .roleGuideItem:not([hidden]) {
+      padding: 13px;
+      gap: 11px;
+    }
+    & .nv-guide .roleGuideItem p.small {
+      font-size: 14px;
+    }
+    & .nv-guide .roleTitle b {
+      font-size: 17px;
+    }
+  }
+}
+
+html:is([data-mode='midnight-manor'], [data-mode='werewolf']) {
+  & .phase-night .nv-allies {
+    font-size: 14px;
+    line-height: 1.35;
+    gap: 6px;
+  }
+  & .phase-night .nv-allies .row.nv-allyChoice {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 5px;
   }
 }

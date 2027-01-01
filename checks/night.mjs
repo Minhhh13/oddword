@@ -65,7 +65,8 @@ async function run(mode, width, language) {
     }
     await click('rules')
     await click('roles')
-    assert.equal(await page.locator('.roleGuideItem').count(), 5)
+    const guideSize = await page.locator('.roleGuideItem').count()
+    assert.ok(mode === 'werewolf' ? guideSize >= 17 : guideSize === 5)
     await snapshot('guide')
     await click('close')
     await page.fill('#nick', language === 'vi' ? 'Ánh' : 'Otter')

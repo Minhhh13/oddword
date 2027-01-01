@@ -130,7 +130,10 @@ export class StarRoom extends Room {
         return this.move('discuss')
       case 'discuss':
         return this.propose(
+          // Keep a random order within each group. A disconnected captain
+          // should not strand the replacement team when others can fly.
           shuffle(this.alive)
+            .sort((a, b) => Number(!!b.socket) - Number(!!a.socket))
             .slice(0, this.route[this.round - 1])
             .map((p) => p.id),
         )

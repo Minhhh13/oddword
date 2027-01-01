@@ -1,20 +1,22 @@
 # Party Games
 
-On [Party Games](https://partygames.us.com), tap **Create a room**. Pick the first game, a nickname and an avatar. Invite friends by QR code, link or five-character code. Each phone can select English or Vietnamese independently. Tap **Edit** in the lobby to pick one of 48 portraits from Classic, Games and Party, or upload a photo.
+On [Party Games](https://partygames.us.com), tap **Create a room**. Enter a nickname, pick an avatar and invite friends by QR code, link or five-character code. Each phone can select English or Vietnamese independently. Tap the portraits in the room bar to see the group. Use **Edit** to pick one of 48 portraits or upload a photo.
 
-**One party, five games.** In the lobby or on the results screen, the host can tap **Switch game** (Đổi trò chơi) and choose the next title. Everyone moves together. Your code, invitations, profiles, scores and current chat carry over. Each game remembers its room settings. Roles, votes and secret information stay in the previous match. To switch during a match, the host must first end that game. The normal new-round chat reset still applies.
+**One party, five games.** The host picks a game on the home screen. Everyone goes to that game's lobby. Choose settings and start when enough people have joined. The host can tap **Switch game** in the lobby or **Choose the next game** after a match. The code, seats, profiles, scores and current chat carry over. Each game remembers its room settings. Secret information and votes stay in the previous match. Starting a new round clears chat.
 
-**Back to Party Games** opens the hub. **Return to** takes you back to the current game in the same tab. Choose **Leave** to give up your seat.
+**Back to Party Games** brings the whole party home when the host uses it from a lobby or results screen. During a game, or for a guest, it opens a personal view of the hub. Tap **Back to** followed by the game's name to resume. The host can end a match before switching. **Leave** gives up your seat.
 
 | Game | Players | How to win |
 | --- | --- | --- |
 | [Oddword](https://partygames.us.com/oddword) | 3–20 | Find the spy by comparing clues about similar words. |
 | [Midnight Manor](https://partygames.us.com/midnight-manor) | 4–20 | Investigate guests, save a target or follow visitors as the optional Witness. Eliminate all murderers before they reach parity. |
-| [Werewolf](https://partygames.us.com/werewolf) | 4–20 | The Seer learns exact roles, the Protector shields villagers, and an optional Hunter marks someone to take down if eliminated. Catch the pack before it matches the village in numbers. |
+| [Werewolf](https://partygames.us.com/werewolf) | 4–20 | Use private night reports and public votes to catch the pack before it matches the village in numbers. |
 | [Double Trouble](https://partygames.us.com/double-trouble) | 5–20 | Two spies must signal each other in the same round and both survive the vote. Civilians win by catching one spy or outlasting the round limit. |
 | [Starfall Crew](https://partygames.us.com/starfall-crew) | 5–20 | A rotating captain proposes a team. A majority approves each flight. The crew needs three safe arrivals. Raiders need three failures. |
 
 **Midnight Manor and Werewolf** use private simultaneous night actions. Even ordinary players can predict the victim. Chat reopens at dawn. If nobody is eliminated for three complete rounds the game ends in a draw. Votes can tie, go to a runoff or be skipped.
+
+**Werewolf** has 17 role types. Open **Role guide** to filter by team. The host can enable optional roles before the deal. The Alpha Wolf and Wolf Cub each take a pack seat. The Twins take two village seats. The Drunk appears to the Seer as a wolf but belongs to the village. The Medium can confirm their true role after elimination. See the [gameplay audit](GAMEPLAY-AUDIT.md) for the other roles and test coverage.
 
 **Starfall Crew** gives each Scout a pair of names with one Raider among them. Only Raiders can sabotage. An Engineer can spend one rescue per game to cancel one sabotage. The flight log reveals approval votes and mission totals, never individual flight cards. Three rejected or aborted launches cost a mission. Temporary disconnects preserve seats. Removing a participant or explicitly leaving mid-flight ends that match without points.
 

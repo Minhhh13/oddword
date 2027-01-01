@@ -133,18 +133,47 @@ window.StarUI = (() => {
     <div class="switches">${toggle('engineer', roleName('engineer'))}${toggle('scout', roleName('scout'))}${toggle('autoReveal', t('Show roles at game end', 'Hiện vai khi hết ván'))}</div>
     ${host ? button('start', n < 5 ? icon('users-round') + t('Need ' + (5 - n) + ' more', 'Cần thêm ' + (5 - n) + ' người') : icon('play') + t('Start game', 'Bắt đầu'), 'btn sun full', '', n < 5 ? 'disabled' : '') + `<div class="defaultControls" aria-live="polite">${defaultControls()}</div>` : ''}</section>`
   }
+  // A live card is never reconstructed from a previous deal.
   function roleCard() {
     const s = S.secret
     if (!s)
-      return `<p class="note">${t('Watching this flight. Join the next game.', 'Bạn đang xem. Hãy tham gia ván sau.')}</p>`
-    const info = s.intel?.length
-      ? `<b class="sfIntel">${s.role === 'raider' ? t('Allies', 'Đồng đội') : t('Radar', 'Radar')} · ${names(s.intel)}</b>`
+      return `<p class="note center">${t('Watching this flight. Join the next game.', 'Bạn đang xem. Hãy tham gia ván sau.')}</p>`
+    const hasTurn = S.phase === 'mission' && S.team.includes(S.me) && !s.card
+    const intel = s.intel?.length
+      ? `<div class="sfIntel">${s.role === 'raider' ? t('Other Raiders', 'Đồng đội phá hoại') : t('One is a Raider', 'Có một kẻ phá hoại')}${hasTurn ? ' · ' + names(s.intel) : chosen(s.intel)}</div>`
       : ''
-    const scan =
-      !revealed && S.phase === 'reveal' ? '<span class="sfRadar" aria-hidden="true"><i></i></span>' : ''
-    return `<div class="secret stack sfPrivate ${revealed ? 'opened' : ''}">
-    ${revealed ? `<div class="stack center sfBadge ${s.role}"><h3>${icon(roles[s.role][0], 25)}${roleName(s.role)}</h3><p>${desc(s.role)}</p>${info}${s.spent ? `<b>${t('Rescue spent', 'Đã dùng Cứu hộ')}</b>` : ''}</div>` : ''}
-    ${button('reveal', scan + '<span class="row">' + icon(revealed ? 'eye-off' : 'eye', 18) + (revealed ? t('Hide card', 'Ẩn thẻ') : t('See my role', 'Xem vai của tôi')) + '</span>', 'full', '', `aria-expanded="${revealed}"`)}
+    const first = !revealed && S.phase === 'reveal' && !me.ready
+    const action = revealed
+      ? t('Hide card', 'Ẩn thẻ')
+      : hasTurn
+        ? t('Open my mission cards', 'Mở thẻ nhiệm vụ')
+        : t('See my role', 'Xem vai của tôi')
+    const detail = hasTurn ? intel : `<p>${desc(s.role)}</p>${intel}`
+    return `<div class="secret stack sfPrivate ${revealed ? 'opened' : ''} ${hasTurn ? 'onDuty' : ''} ${first ? 'unreadCard' : ''}">
+    ${revealed ? `<div class="stack center sfBadge ${s.role}"><h3>${icon(roles[s.role][0], 25)}${roleName(s.role)}</h3>${detail}${s.spent ? `<b>${t('Rescue spent', 'Đã dùng Cứu hộ')}</b>` : ''}</div>` : ''}
+    ${button('reveal', (first ? '<span class="sfRadar" aria-hidden="true"><i></i></span>' : '') + '<span class="row">' + icon(revealed ? 'eye-off' : 'eye', 18) + action + '</span>', 'full', '', `aria-expanded="${revealed}"`)}
+    </div>`
+  }
+
+  // The five legs visit Jupiter's moons and return to Jupiter.
+  const worlds = ['Io', 'Europa', 'Ganymede', 'Callisto', 'Jupiter']
+  const destination = (round) => (round === 5 ? t('Jupiter', 'Sao Mộc') : worlds[round - 1])
+  function voyage() {
+    const last = S.history.at(-1)
+    const state =
+      S.phase === 'mission'
+        ? 'cruise'
+        : last.success
+          ? 'landed'
+          : last.aborted || !last.approved
+            ? 'paused'
+            : 'damaged'
+    return `<div class="sfScene ${state}" aria-hidden="true">
+      <div class="sfDust"></div>
+      <div class="sfPlanet planet${S.round}"></div>
+      <div class="sfCraft">${shuttle}</div>
+      <div class="sfFlash"></div>
+      <b>${destination(S.round)}</b>
     </div>`
   }
   function chart() {
@@ -154,24 +183,27 @@ window.StarUI = (() => {
         const active = i + 1 === S.round && !outcome
         const kind = outcome ? (outcome.success ? 'won' : 'lost') : active ? 'now' : ''
         const state = outcome ? label(outcome) : n + t(' seats', ' chỗ')
-        return `<span class="${kind}" ${tip(t('Mission ', 'Nhiệm vụ ') + (i + 1) + ' · ' + state)}>${outcome ? icon(outcome.success ? 'check' : 'x', 17) : n}</span>`
+        return `<span class="${kind}" ${tip(destination(i + 1) + ' · ' + state)}>${outcome ? icon(outcome.success ? 'check' : 'x', 17) : n}</span>`
       })
       .join('')
-    return `<div class="sfChart">
-      <div class="between"><b>${t('Mission ', 'Nhiệm vụ ')}${S.round}/5</b>
-      ${S.deadline ? '<b id="clock" role="timer"></b>' : ''}
-      <b ${tip(t('Flights won', 'Bay thành công') + ' · ' + S.successes + ', ' + t('Failed', 'Thất bại') + ' · ' + S.failures)}>${icon('rocket', 17)}${S.successes} · ${S.failures}${icon('flame', 17)}</b></div>
-      <div class="sfRoute">
+    const travelling = ['mission', 'recap', 'end'].includes(S.phase)
+    const path = `<div class="sfRoute">
         <svg viewBox="0 0 400 52" preserveAspectRatio="none" aria-hidden="true">
           <path d="M0 34C45 34 50 17 100 17S155 34 200 34 255 17 300 17 350 34 400 34" fill="none" stroke="currentColor" stroke-dasharray="4 5" stroke-width="1.6"/>
         </svg>
         ${dots}
-      </div>
+      </div>`
+    return `<div class="sfChart">
+      <div class="between"><b>${t('Mission ', 'Nhiệm vụ ')}${S.round}/5</b>
+      ${S.deadline ? '<b id="clock" role="timer"></b>' : ''}
+      <b ${tip(t('Flights won', 'Bay thành công') + ' · ' + S.successes + ', ' + t('Failed', 'Thất bại') + ' · ' + S.failures)}>${icon('rocket', 17)}${S.successes} · ${S.failures}${icon('flame', 17)}</b></div>
+      ${travelling ? voyage() : path}
+      ${S.deadline ? '<div class="timeBar"><i></i></div>' : ''}
     </div>`
   }
   const next = (label) => (host ? advance(label, 'btn sun full') : waiting())
-  const chosen = () =>
-    `<div class="sfChosen">${S.team.map((id) => `<div>${face(player(id)?.avatar ?? 0, 42)}<b>${who(id)}</b></div>`).join('')}</div>`
+  const chosen = (ids = S.team) =>
+    `<div class="sfChosen">${ids.map((id) => `<div class="${id === S.me ? 'mine' : ''}">${face(player(id)?.avatar ?? 0, 30)}<b>${who(id)}</b></div>`).join('')}</div>`
   const status = (msg) => `<p class="note center" role="status">${msg}</p>`
   const heading = (text) => `<h3 class="center">${text}</h3>`
   const group = () => S.players.filter((q) => q.alive)
@@ -190,117 +222,291 @@ window.StarUI = (() => {
   const report = (h) =>
     h.hits == null
       ? ''
-      : `<p class="small center">${t('Sabotage', 'Phá hoại')} × ${h.hits} · ${t('Rescue', 'Cứu hộ')} × ${Number(h.rescued)}</p>`
+      : `<div class="sfStats"><span>${icon('flame', 16)}${t('Sabotage', 'Phá hoại')} × ${h.hits}</span>${S.options.engineer ? `<span>${icon('shield-plus', 16)}${t('Rescue', 'Cứu hộ')} × ${Number(h.rescued)}</span>` : ''}</div>`
+  function votes(h) {
+    return [true, false]
+      .map(
+        (yes) =>
+          `<p class="sfVoteRow"><b>${icon(yes ? 'check' : 'x', 15)}${yes ? t('Yes', 'Đồng ý') : t('No', 'Từ chối')}</b> ${names(h.votes.filter((v) => v.yes === yes).map((v) => v.id)) || '—'}</p>`,
+      )
+      .join('')
+  }
+  function tally(h) {
+    const yes = h.votes.filter((v) => v.yes).length
+    return `<details class="sfTally" data-keep="votes-${S.history.length}"><summary>${icon('vote', 17)}${t('Votes', 'Phiếu bầu')} · ${yes} ${t('yes', 'đồng ý')} · ${h.votes.length - yes} ${t('no', 'từ chối')}</summary>${votes(h)}</details>`
+  }
   function history() {
     if (!S.history.length) return ''
-    return `<section class="panel stack history"><h3>${t('Flight log', 'Nhật ký bay')}</h3>${S.history
+    return `<section class="panel stack history"><h3>${icon('book-open', 19)} ${t('Flight log', 'Nhật ký bay')}</h3>${S.history
       .map(
-        (h, i) => `<details data-keep="trip-${i}"><summary>${h.round} · ${label(h)}</summary>
-     <p>${icon('crown', 15)} ${who(h.captain)} · ${names(h.team)}</p>
-     ${[true, false].map((yes) => `<p class="small"><b>${yes ? t('Yes', 'Đồng ý') : t('No', 'Từ chối')}</b> · ${names(h.votes.filter((v) => v.yes === yes).map((v) => v.id)) || '—'}</p>`).join('')}
-     ${report(h)}</details>`,
+        (
+          h,
+          i,
+        ) => `<details data-keep="trip-${i}"><summary>${h.round} · ${destination(h.round)} <span>${label(h)}</span></summary>
+     <p>${icon('crown', 15)} ${who(h.captain)}</p>${chosen(h.team)}
+     ${votes(h)}${report(h)}</details>`,
       )
       .reverse()
       .join('')}</section>`
   }
-  function actions() {
+
+  // A private star chart stays playable during incoming votes and network updates.
+  // No turn, seat or hidden-role information enters the puzzle.
+  let puzzle
+  function newMap(score = 0) {
+    const stars = [1, 2, 3, 4, 5]
+    for (let i = stars.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1))
+      ;[stars[i], stars[j]] = [stars[j], stars[i]]
+    }
+    puzzle = { stars, step: 0, score }
+  }
+  function starMap() {
+    if (!puzzle) newMap()
+    const { stars, step, score } = puzzle
+    const points = Array.from({ length: step }, (_, i) => {
+      const pos = stars.indexOf(i + 1)
+      return `${10 + pos * 20},${pos % 2 ? 24 : 76}`
+    }).join(' ')
+    return `<section class="sfMap">
+       <div class="between"><b>${icon('orbit', 18)}${t('Star chart', 'Bản đồ sao')}</b><b>${icon('star', 16)}${score}</b></div>
+       <p class="small" role="status">${step === 5 ? t('Route complete!', 'Đã nối các sao!') : t('Solo · Tap stars in order, 1 to 5.', 'Chơi riêng · Chạm lần lượt từ 1 đến 5.')}</p>
+       <div class="sfStars">
+        <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="${points}" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
+        ${stars.map((n) => button('mapStar', `<span>${n <= step ? icon('check', 15) : n}</span>`, '', n, `aria-label="${t('Star ', 'Sao ') + n}" ${n <= step ? 'disabled' : ''}`)).join('')}
+        ${step === 5 ? button('newMap', icon('rotate-cw', 17) + t('New route', 'Đường bay mới'), 'sfNewRoute') : ''}
+       </div>
+    </section>`
+  }
+  function traceStar(b) {
+    const map = b.closest('.sfMap')
+    if (!map?.isConnected || !puzzle) return
+    const keyboard = b.matches(':focus-visible')
+    if (b.dataset.a === 'newMap') newMap(puzzle.score)
+    else if (+b.dataset.v === puzzle.step + 1) {
+      if (++puzzle.step === 5) puzzle.score++
+    } else {
+      map.querySelector('p').textContent = t('Find star ', 'Tìm sao số ') + (puzzle.step + 1)
+      b.classList.add('missedStar')
+      return
+    }
+    const holder = map.parentElement
+    map.outerHTML = starMap()
+    const current = holder.querySelector('.sfMap')
+    if (puzzle.step) current.querySelector('[data-v="' + puzzle.step + '"]').classList.add('hitStar')
+    if (keyboard) current.querySelector('button:enabled')?.focus({ preventScroll: true })
+  }
+  function progress(count, total, text) {
+    return `<div class="sfCount" role="status"><b>${count}/${total} ${text}</b>
+      <span aria-hidden="true">${Array.from({ length: total }, (_, i) => `<i class="${i < count ? 'filled' : ''}"></i>`).join('')}</span>
+    </div>`
+  }
+  function missed() {
+    if (!S.rejections) return ''
+    const final = S.rejections === 2
+    return `<p class="sfMiss ${final ? 'danger' : ''}">${icon('circle-exclamation-point', 16)}${final ? t('One more missed launch costs this mission.', 'Lỡ thêm một lượt sẽ mất nhiệm vụ này.') : t('1 missed launch. Two attempts left.', 'Đã lỡ một lượt. Còn hai lượt thử.')}</p>`
+  }
+  function muster() {
+    const crew = group()
+    const waitingFor = crew.filter((p) => !p.ready)
+    return (
+      (!me.alive || me.ready
+        ? ''
+        : button('ready', icon('check') + t('I’m ready', 'Sẵn sàng'), 'btn sun full')) +
+      progress(crew.length - waitingFor.length, crew.length, t('ready', 'sẵn sàng')) +
+      (host && waitingFor.length ? advance(t('Begin crew selection', 'Bắt đầu chọn đội')) : '') +
+      (me.ready || !me.alive ? starMap() : '')
+    )
+  }
+  function manifest(n) {
+    const seatIds = [...picks]
+    const slots = Array.from({ length: n }, (_, i) => {
+      const q = player(seatIds[i])
+      return q
+        ? `<span data-seat="${q.id}" ${tip(q.name)}>${face(q.avatar, 32)}</span>`
+        : `<span>${i + 1}</span>`
+    })
+    return `<div class="sfSlots" aria-hidden="true">${slots.join('')}</div>`
+  }
+  function picker(n) {
+    const id = [S.code, S.game, S.round, S.history.length].join('-')
+    if (id !== draft) {
+      draft = id
+      picks.clear()
+    }
+    const seats = group()
+      .map((q) => {
+        const on = picks.has(q.id)
+        const you = q.id === S.me
+        return button(
+          'pickCrew',
+          face(q.avatar, 32) +
+            `<span>${who(q.id)}${!q.online ? `<small>${t('Offline', 'Mất kết nối')}</small>` : you ? `<small>${t('You', 'Bạn')}</small>` : ''}</span>
+        <i aria-hidden="true">${on ? icon('check', 14, 3) : ''}</i>`,
+          'sfPerson' + (!q.online ? ' offline' : ''),
+          q.id,
+          `aria-pressed="${on}"`,
+        )
+      })
+      .join('')
+    const offline = [...picks].some((id) => !player(id)?.online)
+    return `<section class="sfDraft">
+      <div class="sfSeatPlan">
+      <h3>${icon('crown', 20)} ${t('Pick ' + n + ' people', 'Chọn ' + n + ' người')}</h3>
+      ${manifest(n)}</div>
+      <div class="sfPicker">${seats}</div>
+      ${offline ? `<p class="sfMiss danger">${icon('circle-exclamation-point', 16)}${t('Someone is offline. They’ll need to reconnect to play.', 'Có người mất kết nối. Họ cần kết nối lại để chơi.')}</p>` : ''}
+      ${button('propose', icon('send', 19) + t('Propose crew', 'Đề cử đội') + ' · ' + picks.size + '/' + n, 'btn sun full', '', picks.size === n ? '' : 'disabled')}
+    </section>`
+  }
+  function pick(id, b) {
+    const adding = !picks.has(id)
+    if (!adding) picks.delete(id)
+    else if (picks.size < S.route[S.round - 1]) picks.add(id)
+    else return toast(t('Deselect someone first.', 'Bỏ chọn một người trước.'))
+    const keyboard = b.matches(':focus-visible')
+    const start = b.querySelector('.avatar').getBoundingClientRect()
+    // Only replace the draft, leaving the rest of the board and its animations intact.
+    const draftPanel = b.closest('.sfDraft')
+    draftPanel.outerHTML = picker(S.route[S.round - 1])
+    const next = document.querySelector(`.sfDraft [data-v="${id}"]`)
+    if (keyboard) next?.focus({ preventScroll: true })
+    const dest = document.querySelector(`.sfSlots [data-seat="${id}"]`)
+    if (!dest || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const end = dest.getBoundingClientRect()
+    if (end.top < 0) return
+    dest.animate(
+      [
+        { transform: `translate(${start.left - end.left}px,${start.top - end.top}px) scale(.72)` },
+        { transform: 'translate(0,0) scale(1.18)', offset: 0.8 },
+        { transform: 'none' },
+      ],
+      { duration: 320, easing: 'cubic-bezier(.24,.79,.34,1)' },
+    )
+  }
+  function discussion(n) {
+    const mine = S.captain === S.me
+    const captain = player(S.captain)
+    const table = meetingTable() + discussionQuirks()
+    return (
+      missed() +
+      (mine
+        ? picker(n)
+        : `<div class="sfCommander">${face(captain.avatar, 40)}<div><b>${t('Captain', 'Đội trưởng')} · ${who(S.captain)}</b><p class="small">${captain.online ? t('Choosing ' + n + ' people for ', 'Đang chọn ' + n + ' người đến ') + destination(S.round) : t('Offline', 'Mất kết nối')}</p></div></div>`) +
+      (host && !captain.online ? advance(t('Pick a random crew', 'Chọn đội ngẫu nhiên')) : '') +
+      (mine
+        ? `<details data-keep="sftable"><summary>${t('Crew lounge', 'Phòng chờ')}</summary>${table}</details>`
+        : table)
+    )
+  }
+  function ballot() {
+    const crew = group()
+    const voted = crew.filter((p) => p.voted)
+    const need = Math.floor(crew.length / 2) + 1
+    return (
+      heading(t('Send this crew?', 'Duyệt đội này?')) +
+      `<p class="small center">${t('Captain', 'Đội trưởng')} · ${who(S.captain)}</p>` +
+      chosen() +
+      missed() +
+      (me.alive && !S.secret.vote
+        ? `<div class="sfTwo">${button('ballot', icon('x') + t('Reject', 'Từ chối'), 'btn', 'no')}${button('ballot', icon('check') + t('Approve', 'Đồng ý'), 'btn sun', 'yes')}</div>
+           <p class="small center">${t('Needs ' + need + ' yes votes to launch.', 'Cần ' + need + ' phiếu đồng ý để bay.')}</p>`
+        : me.alive
+          ? status(icon('lock', 16) + t('Vote locked', 'Đã chốt phiếu'))
+          : '') +
+      progress(voted.length, crew.length, t('voted', 'đã bầu')) +
+      (crew.some((p) => !p.online && !p.voted) ? advance(t('Close vote', 'Chốt phiếu')) : '') +
+      (!me.alive || S.secret.vote ? starMap() : '')
+    )
+  }
+  const cardInfo = () => ({
+    fly: ['rocket', t('Fly', 'Bay'), t('Help the flight succeed.', 'Giúp chuyến bay thành công.')],
+    sabotage: [
+      'flame',
+      t('Sabotage', 'Phá hoại'),
+      t(
+        'One unblocked sabotage fails the mission.',
+        'Một lượt phá không bị chặn sẽ khiến nhiệm vụ thất bại.',
+      ),
+    ],
+    rescue: [
+      'shield-plus',
+      t('Rescue', 'Cứu hộ'),
+      t(
+        'Use your only rescue to block one sabotage.',
+        'Dùng lượt cứu hộ duy nhất để chặn một lượt phá hoại.',
+      ),
+    ],
+  })
+  function mission(n) {
     const s = S.secret
-    const n = S.route[S.round - 1]
-    const misses = `<p class="small center">${t('Missed launches', 'Lượt lỡ chuyến')} · ${S.rejections}/3</p>`
-    if (S.phase === 'reveal')
-      return (
-        heading(t('Check your secret card', 'Xem thẻ bí mật')) +
-        (me.alive && !me.ready
-          ? button('ready', icon('check') + t('I’m ready', 'Sẵn sàng'), 'btn sun full')
-          : '') +
-        status(
-          group().filter((q) => q.ready).length + '/' + group().length + t(' ready', ' đã sẵn sàng'),
-        ) +
-        advance(t('Begin crew selection', 'Bắt đầu chọn đội'))
-      )
-    if (S.phase === 'discuss') {
-      const mine = S.captain === S.me
-      const id = [S.code, S.game, S.round, S.history.length].join('-')
-      if (id !== draft) {
-        draft = id
-        picks.clear()
-      }
-      const team = mine
-        ? `<div class="sfPicker">${group()
-            .map((q) =>
-              button(
-                'pickCrew',
-                face(q.avatar, 32) +
-                  `<span>${who(q.id)}</span>` +
-                  `<i aria-hidden="true">${picks.has(q.id) ? icon('check', 14, 3) : ''}</i>`,
-                'sfPerson',
-                q.id,
-                `aria-pressed="${picks.has(q.id)}"`,
-              ),
-            )
-            .join('')}</div>
-        ${button('propose', icon('send', 19) + t('Propose crew', 'Đề cử đội') + ' · ' + picks.size + '/' + n, 'btn sun full', '', picks.size === n ? '' : 'disabled')}`
-        : ''
-      return (
-        heading(
-          mine
-            ? t('Pick ' + n + ' people', 'Chọn ' + n + ' người')
-            : who(S.captain) + t(' is choosing ' + n + ' people', ' đang chọn ' + n + ' người'),
-        ) +
-        misses +
-        team +
-        (host && !player(S.captain)?.online
-          ? advance(t('Pick a random crew', 'Chọn đội ngẫu nhiên'))
-          : '') +
-        (mine
-          ? `<details data-keep="sftable"><summary>${t('Crew lounge', 'Phòng chờ')}</summary>${meetingTable()}${discussionQuirks()}</details>`
-          : meetingTable() + discussionQuirks())
-      )
-    }
-    if (S.phase === 'ballot')
-      return (
-        heading(t('Send this crew?', 'Duyệt đội này?')) +
-        chosen() +
-        `<p class="small center">${t('Captain', 'Đội trưởng')} · ${who(S.captain)} · ${group().filter((q) => q.voted).length}/${group().length} ${t('voted', 'đã bầu')}</p>` +
-        (me.alive && !s.vote
-          ? `<div class="sfTwo">${button('ballot', icon('x') + t('Reject', 'Từ chối'), 'btn', 'no')}${button('ballot', icon('check') + t('Approve', 'Đồng ý'), 'btn sun', 'yes')}</div>`
-          : me.alive
-            ? status(t('Vote locked', 'Đã chốt phiếu'))
-            : '') +
-        misses +
-        (group().some((q) => !q.online && !q.voted) ? advance(t('Close vote', 'Chốt phiếu')) : '')
-      )
-    if (S.phase === 'mission') {
-      const onTeam = S.team.includes(S.me)
-      const cards =
-        button('mission', icon('rocket') + t('Fly', 'Bay'), 'btn sun full', 'fly') +
-        (s?.role === 'raider'
-          ? button('mission', icon('flame') + t('Sabotage', 'Phá hoại'), 'btn plum full', 'sabotage')
-          : '') +
-        (s?.role === 'engineer' && !s.spent
-          ? button('mission', icon('shield-plus') + t('Rescue', 'Cứu hộ'), 'btn plum full', 'rescue')
-          : '')
-      return (
-        `<div class="sfFlight">${shuttle}${heading(t('Mission underway', 'Đang làm nhiệm vụ'))}</div>` +
-        chosen() +
-        (onTeam && !s.card
-          ? revealed
-            ? cards
-            : status(t('Open your role card to make a secret move.', 'Xem thẻ vai để bí mật hành động.'))
-          : status(
-              onTeam ? t('Card locked.', 'Đã chốt thẻ.') : t('Waiting for the crew…', 'Đang chờ đội…'),
-            )) +
-        `<p class="small center">${S.submitted}/${n} ${t('cards in', 'thẻ đã nộp')}</p>` +
-        (S.abortable ? advance(t('Abort flight', 'Hủy chuyến bay')) : '')
-      )
-    }
+    const onTeam = S.team.includes(S.me)
+    const move = onTeam && !s.card
+    const options = ['fly']
+    if (s?.role === 'raider') options.push('sabotage')
+    if (s?.role === 'engineer' && !s.spent) options.push('rescue')
+    const info = cardInfo()
+    const cards = options
+      .map((key) => {
+        const [symbol, label, detail] = info[key]
+        return button(
+          'mission',
+          `${icon(symbol, 24)}<b>${label}</b><small>${detail}</small>`,
+          'sfAction',
+          key,
+        )
+      })
+      .join('')
+    return (
+      heading(
+        move ? t('You’re on board', 'Bạn đã lên tàu') : t('Mission underway', 'Đang làm nhiệm vụ'),
+      ) +
+      (move && revealed ? `<div class="sfMoves">${cards}</div>` : '') +
+      (!move
+        ? status(
+            onTeam
+              ? icon('lock', 16) + t('Card locked', 'Đã chốt thẻ')
+              : t('Waiting for the crew…', 'Đang chờ đội…'),
+          )
+        : '') +
+      progress(S.submitted, n, t('cards in', 'thẻ đã nộp')) +
+      chosen() +
+      (S.abortable ? advance(t('Abort flight', 'Hủy chuyến bay')) : '') +
+      tally(S.history.at(-1)) +
+      (!move ? starMap() : '')
+    )
+  }
+  function debrief(last) {
+    const [tone, symbol] = last.success
+      ? ['won', last.rescued && last.hits ? 'shield-check' : 'rocket']
+      : 'success' in last
+        ? ['lost', 'flame']
+        : ['retry', 'rotate-cw']
+    const reason = last.grounded
+      ? t(
+          'Three missed launches. Raiders take this mission.',
+          'Lỡ ba lượt bay. Phe phá hoại thắng nhiệm vụ này.',
+        )
+      : last.aborted
+        ? t('The crew didn’t submit every card.', 'Đội chưa nộp đủ thẻ.')
+        : !last.approved
+          ? t('No majority. A new captain will choose.', 'Chưa đủ phiếu. Đội trưởng mới sẽ chọn.')
+          : last.rescued && last.hits
+            ? t('Rescue blocked one sabotage.', 'Cứu hộ đã chặn một lượt phá hoại.')
+            : last.rescued
+              ? t('Rescue spent on a clean flight.', 'Đã dùng cứu hộ, không ai phá hoại.')
+              : ''
+    return `<div class="sfDebrief ${tone}"><h3>${icon(symbol, 23)}${label(last)}</h3>
+      ${reason ? `<p class="small">${reason}</p>` : ''}${report(last)}</div>`
+  }
+  function result() {
     const last = S.history.at(-1)
-    const outcome = `<div class="sfDebrief ${last.success ? 'won' : 'lost'}">${icon(last.success ? 'rocket' : last.approved ? 'flame' : 'rotate-cw', 36)}<h3>${label(last)}</h3>${report(last)}<p class="small">${t('Approval', 'Tán thành')} · ${last.votes.filter((v) => v.yes).length}/${last.votes.length}</p></div>`
     if (S.phase === 'recap')
       return (
-        outcome +
+        debrief(last) +
         chosen() +
-        ('success' in last ? '' : misses) +
+        tally(last) +
+        ('success' in last ? '' : missed()) +
         next(
           'success' in last
             ? t('Next mission', 'Nhiệm vụ tiếp theo')
@@ -314,7 +520,8 @@ window.StarUI = (() => {
             ? t('Crew wins!', 'Phi hành đoàn thắng!')
             : t('Raiders win!', 'Phe phá hoại thắng!')),
       ) +
-      outcome +
+      debrief(last) +
+      tally(last) +
       (host
         ? (!S.rolesRevealed
             ? button('revealRoles', icon('eye') + t('Reveal roles', 'Hiện vai trò'), 'btn sun full')
@@ -323,22 +530,41 @@ window.StarUI = (() => {
     )
   }
   function board() {
-    return chart() + (S.phase !== 'end' ? roleCard() : '') + actions()
+    const n = S.route[S.round - 1]
+    const body =
+      S.phase === 'reveal'
+        ? muster()
+        : S.phase === 'discuss'
+          ? discussion(n)
+          : S.phase === 'ballot'
+            ? ballot()
+            : S.phase === 'mission'
+              ? mission(n)
+              : result()
+    return chart() + (S.phase === 'end' ? '' : roleCard()) + body
+  }
+  function after(prev) {
+    if (!prev || S.phase !== prev.phase || S.phase === 'lobby') return
+    const count = (state) => {
+      if (state.phase === 'mission') return state.submitted
+      return state.players.filter((q) => (state.phase === 'reveal' ? q.ready : q.voted)).length
+    }
+    if (count(S) > count(prev))
+      document
+        .querySelector('.sfCount .filled:last-of-type, .sfCount .filled:has(+ i:not(.filled))')
+        ?.classList.add('newFill')
   }
   function act(a, v, b) {
     switch (a) {
       case 'roles':
         show('roles', t('Role guide', 'Các vai trò'), `<div class="stack">${guide()}</div>`)
         return true
+      case 'mapStar':
+      case 'newMap':
+        traceStar(b)
+        return true
       case 'pickCrew':
-        if (picks.has(v)) picks.delete(v)
-        else if (picks.size < S.route[S.round - 1]) picks.add(v)
-        else {
-          toast(t('Remove a player first.', 'Bỏ chọn một người trước.'))
-          return true
-        }
-        render()
-        document.querySelector(`[data-a="pickCrew"][data-v="${v}"]`)?.focus({ preventScroll: true })
+        pick(v, b)
         return true
       case 'propose':
         doAction('propose', [...picks])
@@ -346,7 +572,7 @@ window.StarUI = (() => {
       case 'ballot':
       case 'mission':
         confirmAction(
-          b.textContent.trim() + '?',
+          (a === 'mission' ? cardInfo()[v][1] : b.textContent.trim()) + '?',
           a,
           v,
           a === 'ballot'
@@ -354,7 +580,12 @@ window.StarUI = (() => {
                 'Votes are public when the ballot closes.',
                 'Phiếu được công khai khi kết thúc bầu chọn.',
               )
-            : t('Your card is secret and final.', 'Thẻ của bạn được giữ bí mật và không thể thay đổi.'),
+            : cardInfo()[v][2] +
+                ' ' +
+                t(
+                  'Your card is secret and final.',
+                  'Thẻ của bạn được giữ bí mật và không thể thay đổi.',
+                ),
         )
         return true
       case 'confirm':
@@ -410,5 +641,5 @@ window.StarUI = (() => {
         return false
     }
   }
-  return { cover, lobbyCover, roleName, settings, rules, board, history, act }
+  return { cover, lobbyCover, roleName, settings, rules, board, history, act, after }
 })()

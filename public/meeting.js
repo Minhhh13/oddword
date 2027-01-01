@@ -83,15 +83,23 @@ function meetingTable() {
     const label = mine ? t('You', 'Bạn') : esc(p.name)
     const action = canToss && !mine
     const desc = action ? t('Toss to ', 'Ném cho ') + p.name : mine ? t('You', 'Bạn') : p.name
+    const clue =
+      S.phase === 'clues' &&
+      gameMode() === 'oddword' &&
+      S.clues.find((c) => c.id === p.id && c.round === S.round)
+    const tick = clue
+      ? `<i class="seatTick ${clue.kind === 'skip' ? 'passed' : ''}" aria-hidden="true">${icon(clue.kind === 'skip' ? 'minus' : 'check', 11, 3)}</i>`
+      : ''
     const classes = [
       'seat',
+      clue && S.clues.at(-1) === clue ? 'lastSpeaker' : '',
       center ? 'centerSeat' : '',
       mine ? 'mySeat' : '',
       aimedAt === p.id ? 'aimed' : '',
     ].join(' ')
     return button(
       'aim',
-      `<span class="seatFace">${face(p.avatar, center ? 65 : 48)}${center ? '<span class="micBadge">' + icon('mic', 14) + '</span>' : ''}</span><span class="seatName">${label}</span>`,
+      `<span class="seatFace">${face(p.avatar, center ? 65 : 48)}${tick}${center ? '<span class="micBadge">' + icon('mic', 14) + '</span>' : ''}</span><span class="seatName">${label}</span>`,
       classes,
       p.id,
       `style="--x:${x}%;--y:${y}" ${tip(desc)} ${action ? 'aria-pressed="' + (aimedAt === p.id) + '"' : 'disabled'}`,
@@ -218,4 +226,64 @@ function showToss({ id, target, kind }) {
         370,
       )
   }
+}
+
+// Measure faces relative to the felt so a keyboard opening or a scroll never
+// changes the flight path. The seat buttons themselves stay put and tappable.
+function tablePositions(table) {
+  const origin = table.getBoundingClientRect()
+  return new Map(
+    [...table.querySelectorAll('.seat')].map((el) => {
+      const face = el.querySelector('.seatFace')
+      const box = face.getBoundingClientRect()
+      return [
+        el.dataset.v,
+        {
+          x: box.left - origin.left + box.width / 2,
+          y: box.top - origin.top + box.height / 2,
+          w: box.width,
+          face,
+        },
+      ]
+    }),
+  )
+}
+function captureTable() {
+  const table = $('.meetingTable')
+  const last = table?.querySelector('.centerSeat')?.dataset.v
+  if (
+    !last ||
+    last === S.turn ||
+    !S.turn ||
+    document.hidden ||
+    matchMedia('(prefers-reduced-motion: reduce)').matches
+  )
+    return
+  return tablePositions(table)
+}
+function restoreTable(before) {
+  const table = $('.meetingTable')
+  if (!before || !table) return
+  const after = tablePositions(table)
+  for (const [id, end] of after) {
+    const start = before.get(id)
+    if (!start || !end.w) continue
+    const x = start.x - end.x,
+      y = start.y - end.y
+    if (Math.hypot(x, y) < 2) continue
+    // A small bow keeps the old and new speaker from crossing head-on.
+    const bend = id === S.turn ? 1 : -1
+    end.face.animate(
+      [
+        { transform: `translate(${x}px,${y}px) scale(${start.w / end.w})` },
+        {
+          transform: `translate(${x * 0.48 + bend * 12}px,${y * 0.48 - 7}px) scale(1.025)`,
+          offset: 0.48,
+        },
+        { transform: 'none' },
+      ],
+      { duration: 365, easing: 'cubic-bezier(.24,.72,.29,1)' },
+    )
+  }
+  $('.clueSlip')?.classList.add('slidIn')
 }

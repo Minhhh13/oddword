@@ -16,7 +16,8 @@ async function open(width, height, reducedMotion = 'no-preference') {
   page.setDefaultTimeout(15000)
   page.on('pageerror', (e) => errors.push(e.message))
   await page.goto(base + '/')
-  await page.locator('#rail button').first().waitFor()
+  await page.locator('#playable a').first().waitFor()
+  assert.equal(await page.locator('#playable a').count(), 4)
   assert.equal(await page.locator('#rail button').count(), 7)
   assert.equal(await page.locator('#play').getAttribute('href'), '/oddword')
   assert.ok(await page.locator('.art').evaluate((img) => img.complete && img.naturalWidth > 0))
@@ -46,6 +47,15 @@ async function layout(page) {
       if (r.width && (r.left < -1 || r.right > innerWidth + 1)) out.push(el.id || el.textContent)
     }
     if (!sheet) {
+      if (document.documentElement.scrollHeight > innerHeight + 1)
+        out.push('Portal must fit in one screen')
+      for (const content of document.querySelectorAll(
+        '.pgShelf .gameArt, .pgShelf .gameLink b, .pgShelf .actions, .pgShelf h1',
+      )) {
+        const box = content.getBoundingClientRect()
+        if (box.height < 10 || box.top < -1 || box.bottom > innerHeight + 1)
+          out.push('Clipped game content: ' + content.className)
+      }
       const create = document.querySelector('header #create').getBoundingClientRect()
       const join = document.querySelector('#join').getBoundingClientRect()
       if (create.width !== join.width || create.height !== join.height)
@@ -95,6 +105,7 @@ async function close(page) {
 
 try {
   const desktop = await open(1350, 900)
+  await desktop.click('#soon')
   const rail = desktop.locator('#rail')
   // Complete the smooth scroll before changing direction.
   for (const action of ['#next', '#prev']) {
@@ -116,8 +127,9 @@ try {
   }
   for (const preview of await desktop.locator('#rail button').all()) {
     await sheet(desktop, preview)
-    await close(desktop)
+    await desktop.click('#back')
   }
+  await close(desktop)
   await language(desktop, 'vi')
   await language(desktop, 'en')
   await desktop.click('#play')
@@ -138,11 +150,14 @@ try {
   await host.click('dialog form button[type=submit]')
   await host.locator('dialog[open]').waitFor({ state: 'hidden' })
   await sheet(host, host.locator('header #create'))
+  assert.equal(await host.locator('#gameChoice').count(), 0)
   assert.equal(await host.inputValue('#nickname'), 'Hà Minh')
   assert.equal(await host.getAttribute('[data-avatar="5"]', 'aria-pressed'), 'true')
   await host.click('[data-avatar="3"]')
   await host.click('dialog form button[type=submit]')
-  await host.locator('html[lang=vi] .invite').waitFor()
+  await host.locator('html[lang=vi] #partyHub .pgShelf').waitFor()
+  assert.equal(await host.locator('#partyHub [data-a=pickGame]:enabled').count(), 5)
+  assert.equal(await host.locator('#partyHub #rules,#partyHub #share,#partyHub #soon').count(), 0)
   await host.waitForFunction(
     () => S?.phase === 'lobby' && new URL(location.href).searchParams.get('room') === S.code,
   )
@@ -154,12 +169,13 @@ try {
   assert.match(code, /^[A-HJ-NP-Z2-9]{5}$/)
   const seat = await host.evaluate(() => S.me)
   await host.reload()
-  await host.locator('.invite').waitFor()
+  await host.locator('#partyHub .pgShelf').waitFor()
   assert.deepEqual(await host.evaluate(() => [S.code, S.host, S.me]), [code, seat, seat])
 
   // Join only the temporary room created by this run, in an independent browser profile.
   const guest = await open(320, 568, 'reduce')
   await language(guest, 'vi')
+  await guest.click('#soon')
   await sheet(guest, guest.locator('#rail button').first())
   await close(guest)
   await language(guest, 'en')
@@ -180,12 +196,16 @@ try {
   await guest.click('[data-a=join]')
   await guest.waitForFunction(() => S?.phase === 'lobby')
   await host.waitForFunction(() => S.players.length === 2)
-  await host.click('header a.hubLink')
+  await guest.locator('#partyHub .pgShelf').waitFor()
+  assert.equal(await guest.locator('#partyHub [data-a=pickGame]:disabled').count(), 5)
+  await host.goto(base + '/')
   await host.waitForURL(base + '/')
   await host.locator('#resume').waitFor()
   assert.equal(await host.getAttribute('#resume', 'href'), '/?room=' + code)
+  assert.match(await host.innerText('#resume'), /Party Games/)
+  await layout(host)
   await host.click('#resume')
-  await host.locator('.invite').waitFor()
+  await host.locator('#partyHub .pgShelf').waitFor()
   assert.deepEqual(await host.evaluate(() => [S.me, S.players.length]), [seat, 2])
   assert.deepEqual(errors, [])
   console.log(

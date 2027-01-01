@@ -124,3 +124,207 @@ html[data-mode='oddword'] {
     box-shadow: 0 0 0 10px #ffcf3600;
   }
 }
+
+html[data-mode='oddword'] {
+  & .caseProgress {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin: -10px 0 -4px;
+    & > div {
+      display: flex;
+      flex: 1;
+      gap: 3px;
+    }
+    & i {
+      flex: 1;
+      min-width: 2px;
+      height: 6px;
+      border-radius: 3px;
+      background: #2810341c;
+    }
+    & i.notched {
+      background: var(--theme-accent);
+    }
+    & small {
+      font-weight: 900;
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+      color: var(--theme-accent);
+    }
+  }
+  & .track:has(+ .caseProgress) {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+  & .clueSlip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    background: var(--theme-soft);
+    border-left: 4px solid var(--theme-accent);
+    border-radius: 4px 13px 13px 4px;
+    font-size: 14px;
+    & b {
+      max-width: 38%;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    & span:last-child {
+      color: var(--theme-accent);
+      margin-left: auto;
+      text-align: right;
+      overflow-wrap: anywhere;
+    }
+  }
+  & .choice .pickClue {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    margin-top: 3px;
+    font: 750 13px/1.2 nunito;
+  }
+  & .voteGrid .choice {
+    overflow-wrap: anywhere;
+    min-height: 56px;
+  }
+  & .voteGrid .choice .grow {
+    line-height: 1.16;
+  }
+  & .voteGrid .choice:focus-visible {
+    outline-offset: 3px;
+  }
+  & .phase-reveal .secret.deal.opened {
+    position: relative;
+    background:
+      radial-gradient(circle at 1.25px 1.25px, #ffffff10 1px, transparent 1.5px) 0 0/6px 6px,
+      radial-gradient(
+        ellipse at 50% -10%,
+        color-mix(in srgb, var(--theme-accent) 73%, #24103b),
+        #211041 85%
+      );
+    overflow: hidden;
+  }
+  & .phase-reveal .secret.deal.opened::after {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+    inset: 7px;
+    border: 1.5px dashed #ffffff45;
+    border-radius: 12px;
+  }
+  & .phase-clues .centerSeat .micBadge {
+    color: var(--ink);
+  }
+  & .seatTick {
+    position: absolute;
+    top: -2px;
+    right: -5px;
+    border-radius: 50%;
+    background: #78f2bd;
+    color: var(--ink);
+    border: 1.75px solid var(--ink);
+    width: 17px;
+    height: 17px;
+    display: grid;
+    place-items: center;
+  }
+  & .seat .seatTick.passed {
+    background: var(--paper);
+  }
+  & .phase-clues .clueActions .spoken {
+    min-height: 60px;
+    font-size: 23px;
+  }
+  & .clueActions > .row {
+    gap: 8px;
+  }
+  & .clueActions #clue {
+    width: 0;
+    min-height: 48px;
+    padding-inline: 11px;
+  }
+  & .clueActions button[data-a='sendClue'] {
+    padding-inline: 14px;
+  }
+  & .clueActions .textLink {
+    min-height: 38px;
+  }
+  & .phase-vote .note.row {
+    justify-content: center;
+  }
+  & .secret:not(.deal, .opened) {
+    min-height: 40px;
+  }
+  & .phase-guess input {
+    min-width: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    & .clueSlip.slidIn {
+      animation: slipIn 280ms cubic-bezier(0.19, 0.92, 0.44, 1.15) both;
+    }
+    & .caseProgress i.fresh {
+      animation: checkProgress 255ms ease-out both;
+    }
+    & .secret.justOpened.deal::after {
+      animation: frameClue 285ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+    & .newSpeaker ~ .tableStage .micBadge svg {
+      animation: handMic 380ms 95ms ease-out backwards;
+    }
+    & .newSpeaker ~ .tableStage .lastSpeaker .seatTick {
+      animation: lockPortrait 230ms 210ms cubic-bezier(0.18, 0.96, 0.3, 1.24) backwards;
+    }
+    & .clueActions .spoken:active svg {
+      rotate: -9deg;
+      scale: 1.22;
+    }
+    & .clueActions .spoken svg {
+      transition:
+        rotate 160ms,
+        scale 160ms;
+    }
+    & .enterPhase.phase-vote .voteGrid .choice {
+      animation: slipIn 235ms cubic-bezier(0.21, 0.83, 0.21, 1) backwards;
+    }
+    & .enterPhase.phase-vote .voteGrid .choice:nth-child(even) {
+      animation-delay: 40ms;
+    }
+  }
+}
+@keyframes slipIn {
+  from {
+    opacity: 0.4;
+    translate: 0 7px;
+    rotate: -0.8deg;
+  }
+}
+@keyframes checkProgress {
+  from {
+    scale: 0.5 1;
+  }
+  50% {
+    scale: 1 1.4;
+  }
+}
+@keyframes frameClue {
+  from {
+    scale: 0.85;
+    rotate: -2deg;
+    opacity: 0;
+  }
+}
+@keyframes handMic {
+  from {
+    rotate: -65deg;
+    scale: 0.65;
+  }
+  70% {
+    rotate: 9deg;
+    scale: 1.16;
+  }
+}

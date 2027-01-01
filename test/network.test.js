@@ -554,3 +554,63 @@ test('one party can visit all games, preserving every tab, profile, score, invit
   await host.wait((s) => s.mode === 'starfall-crew')
   assert.equal(host.state.host, guest.id)
 })
+
+test('Late host skip or vote cannot advance a different prompt', async (t) => {
+  const players = await group(t, 4)
+  const [host, a, b, c] = players
+  const tap = (action, d, prompt) =>
+    host.socket.timeout(4000).emitWithAck('do', action, d, 'oddword', prompt)
+  await host.act('start')
+  await phase(players, 'reveal')
+  await host.act('advance', 'reveal')
+  await phase(players, 'clues')
+  const first = host.state.prompt
+  assert.ok(first)
+  assert.deepEqual(await tap('advance', 'clues', first), {})
+  await host.wait((s) => s.clues.length === 1)
+  assert.deepEqual(await tap('advance', 'clues', first), { error: 'stale' })
+  assert.equal(host.state.clues.length, 1)
+  for (let i = 0; i < 3; i++) await host.act('advance', 'clues')
+  await host.act('advance', 'discuss')
+  await phase(players, 'vote')
+  const votePrompt = host.state.prompt
+  await a.act('vote', b.id)
+  await b.act('vote', a.id)
+  await c.act('vote', a.id)
+  await host.wait((s) => s.players.filter((p) => p.voted).length === 3)
+  assert.deepEqual(await tap('vote', b.id, votePrompt), {})
+  await host.wait((s) => s.runoff)
+  assert.deepEqual(await tap('vote', b.id, votePrompt), { error: 'stale' })
+  assert.equal(host.state.secret.vote, null)
+})
+
+test('The shared home lobby has no hidden deal, rejects game actions and follows its leader', async (t) => {
+  const host = await (await client(t)).enter('create', { mode: 'hub', name: 'Bình' })
+  const { code } = host.session
+  const friend = await (await client(t)).enter('join', { code, name: 'Mai' })
+  const hub = await (await fetch(url + '/?room=' + code)).text()
+  assert.match(hub, /<html lang="en" data-mode="hub">/)
+  for (const member of [host, friend]) {
+    assert.equal(member.state.mode, 'hub')
+    assert.equal(member.state.secret, undefined)
+    assert.deepEqual(member.state.options, {})
+  }
+  assert.equal((await host.request('start')).error, 'invalid')
+  const first = { from: 'hub', mode: 'oddword' }
+  assert.equal((await friend.request('switchGame', first)).error, 'host')
+  await friend.act('profile', { name: 'Hà', avatar: 46 })
+  await host.act('transfer', friend.id)
+  await friend.wait((s) => s.host === friend.id)
+  await friend.act('switchGame', first)
+  await host.wait((s) => !s.mode)
+  assert.equal(host.state.host, friend.id)
+  await friend.act('settings', { ...host.state.options, cats: [4], timer: 40 })
+  await friend.act('switchGame', { from: 'oddword', mode: 'hub' })
+  await host.wait((s) => s.mode === 'hub')
+  assert.equal(host.state.players.find((p) => p.id === friend.id).avatar, 46)
+  assert.deepEqual(host.state.options, {})
+  await friend.act('switchGame', first)
+  await host.wait((s) => !s.mode)
+  assert.deepEqual(host.state.options.cats, [4])
+  assert.equal(host.state.options.timer, 40)
+})

@@ -16,6 +16,20 @@ export function domainRoutes(app, request = fetch, roomMode = () => null) {
     const code = req.query.room
     const mode =
       (typeof code === 'string' && roomMode(code.toUpperCase())) || req.path.slice(1).toLowerCase()
+    if (mode === 'hub' || (!code && req.path === '/' && req.query.create === '1')) {
+      return res.set('Cache-Control', 'no-store').send(
+        gamePage
+          .replace('<html lang="en">', '<html lang="en" data-mode="hub">')
+          .replaceAll('#16092f', '#101014')
+          .replaceAll('Oddword • Find the spy', 'Party Games')
+          .replaceAll('Oddword', 'Party Games')
+          .replaceAll('/mark.svg', '/party/icon.png')
+          .replaceAll('image/svg+xml', 'image/png')
+          .replaceAll('/oddword.jpg', '/party/hero.webp')
+          .replaceAll(primary + '/oddword', primary + '/')
+          .replace('/lilita.woff2', '/party/jakarta-latin.woff2'),
+      )
+    }
     if (!Object.hasOwn(games, mode) || mode === 'oddword')
       return res.sendFile('index.html', { root: 'public' })
     const { name, hook, color, displayFont } = games[mode]
@@ -97,7 +111,7 @@ export function domainRoutes(app, request = fetch, roomMode = () => null) {
   // Existing room links and QR codes open the game without a trip through the portal.
   app.get(['/', '/index.html'], (req, res) => {
     const invited = typeof req.query.room === 'string' && req.query.room.length > 0
-    if (invited) return serveGame(req, res)
+    if (invited || req.query.create === '1') return serveGame(req, res)
     res.sendFile('portal.html', { root: 'public' })
   })
   app.get(paths, (req, res) => {
