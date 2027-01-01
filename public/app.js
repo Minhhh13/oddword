@@ -2,6 +2,9 @@ const $ = (s) => document.querySelector(s),
   main = $('main'),
   dialog = $('dialog')
 const shared = window.passPlay
+const partyOrigin = 'https://partygames.us.com'
+const oldOrigin = 'https://oddword-party.onrender.com'
+const inviteOrigins = [partyOrigin, 'https://www.partygames.us.com', oldOrigin]
 const socket = shared ? null : io({ autoConnect: false })
 const languages = ['English', 'Tiếng Việt']
 let preferences = {}
@@ -481,7 +484,8 @@ function inviteCode(text) {
   if (value.length !== 5) {
     try {
       const url = new URL(value)
-      if (url.origin !== location.origin || url.pathname !== '/') return null
+      if (url.pathname !== '/' || url.username || url.password) return null
+      if (url.origin !== location.origin && !inviteOrigins.includes(url.origin)) return null
       value = url.searchParams.get('room') || ''
     } catch {
       return null
@@ -1176,6 +1180,8 @@ async function act(a, v, b) {
       return closeModal()
     case 'avatars':
       return profileEditor()
+    case 'importProfile':
+      return importProfile()
     case 'profile':
       return profileEditor(shared ? table.player(v) : me)
     case 'photo':

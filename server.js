@@ -6,6 +6,7 @@ import { randomInt } from 'node:crypto'
 import QRCode from 'qrcode'
 import { Room, categories, check } from './game.js'
 import { sprite } from './assets.js'
+import { domainRoutes } from './domain.js'
 const app = express(),
   server = createServer(app)
 const io = new Server(server, {
@@ -45,7 +46,7 @@ app.use((_req, res, next) => {
   })
   next()
 })
-app.get('/healthz', (_, res) => res.send('ok'))
+domainRoutes(app)
 app.get('/categories', (_, res) => res.json(categories))
 app.get('/invite.svg', async (req, res) => {
   const { code } = req.query

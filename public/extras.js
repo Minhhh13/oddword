@@ -56,6 +56,7 @@ function profileEditor(person) {
     ${button('photo', icon('image', 20) + t('Choose a photo', 'Chọn ảnh'), 'btn full')}
     <p class="small center">${t('Everyone in the room can see your picture.', 'Mọi người trong phòng sẽ thấy ảnh của bạn.')}</p>
     <div class="avatars">${portraits.map((item, i) => button('avatar', face(i, Math.min(62, innerWidth * 0.145)), i === profileDraft.avatar ? 'on' : '', i, tip(t(...item)) + ' aria-pressed="' + (i === profileDraft.avatar) + '"')).join('')}</div>
+    ${!editing && !shared && location.origin === partyOrigin ? button('importProfile', t('Import old Oddword profile', 'Nhập hồ sơ Oddword cũ'), 'textLink') : ''}
     ${editing ? button('saveProfile', icon('check') + t('Save changes', 'Lưu thay đổi'), 'btn sun full') : ''}</div>`,
   )
   $('#photoFile').onchange = (e) => {
@@ -285,3 +286,43 @@ function showQuirk({ id, kind }) {
     if (!tray.childElementCount) tray.remove()
   }, 1850)
 }
+
+// Both windows check their peer's origin. Never import room credentials or arbitrary storage.
+let importWindow
+function importProfile() {
+  if (location.origin !== partyOrigin || S || shared) return
+  importWindow = window.open(oldOrigin + '/move.html', '_blank', 'popup,width=410,height=550')
+  if (!importWindow)
+    toast(t('Allow pop-ups to import your profile.', 'Cho phép cửa sổ bật lên để nhập hồ sơ.'))
+}
+window.addEventListener('message', (event) => {
+  if (
+    !importWindow ||
+    event.source !== importWindow ||
+    event.origin !== oldOrigin ||
+    event.data?.type !== 'oddword-profile' ||
+    S ||
+    modal !== 'avatars'
+  )
+    return
+  importWindow.close()
+  importWindow = null
+  try {
+    const values = event.data.values
+    for (const key of [
+      'nickname',
+      'avatar',
+      'lang',
+      'words',
+      'sound',
+      'theme',
+      'spotBest',
+      defaultsKey,
+    ]) {
+      if (typeof values[key] === 'string') preferences.setItem(key, values[key])
+    }
+    location.reload()
+  } catch {
+    toast(t('Allow browser storage to import your profile.', 'Bật bộ nhớ trình duyệt để nhập hồ sơ.'))
+  }
+})

@@ -56,7 +56,11 @@ Push this directory to a GitHub repository accessible to Render. In the intended
 | Start | `npm start` |
 | Health check | `/healthz` |
 
-After deployment, verify that /healthz returns ok and a second browser can join a new room by link. Share the public onrender.com URL.
+The public address is https://partygames.us.com. In Porkbun DNS, point the root ALIAS (blank host) and the www CNAME to `oddword-party.onrender.com`. The TouchLine Render Blueprint manages the existing Singapore service. Render handles the www redirect and TLS. Keep the Render subdomain enabled for legacy invitations and profile imports.
+
+Verify that `/healthz` returns `ok` over HTTPS and that the primary and legacy hosts return the same `X-Oddword-Instance` header. Open an invitation in a second browser, join, reload and try pass-and-play. Legacy entry pages forward to the primary site only when it serves the same running game. The server checks this at most once a minute on legacy traffic.
+
+To bring an existing profile across, open the new site in the browser that previously ran Oddword. On the home screen, tap the avatar, choose **Import old Oddword profile** and confirm in the original site's window. This copies the nickname, avatar, theme, languages, sound, high score and saved game settings on that device. Room credentials stay scoped to their original website.
 
 The server keeps rooms, messages and scores in memory. Deployments, restarts and free-tier spin-downs clear them. The first request after inactivity may take about a minute. This browser saves your nickname, avatar, theme and a seat token for each room. Tabs share a single seat. Reopening the site restores your seat while it exists. Leaving or being kicked ends the session in all tabs for that room. If you miss the deal while disconnected, you can watch until the next game. Offline lobby seats expire after 30 minutes. The host transfers after 15 seconds offline when another player is online. Inactive empty rooms expire after 30 minutes. Run only one instance.
 
