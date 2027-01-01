@@ -7,3 +7,5 @@ services:
     buildCommand: npm ci --include=dev && npm run build
     startCommand: npm start
     healthCheckPath: /healthz
+    domains:
+      - partygames.us.com
