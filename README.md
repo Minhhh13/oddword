@@ -10,6 +10,8 @@ Tap the **ⓘ** next to any game for its goal, turns and win conditions. Guests 
 
 **During play** the main controls stay with the table. On a phone, tap the players icon beside the room code to see players, clues, votes and results. Tap the × to return. On a larger screen these appear alongside the game. Tap **My word** to peek at your private card. Longer lists and reports can scroll within their panels.
 
+**Silent pack voting** starts when two or more wolves are alive. Tap a name to show the other wolves your pick, tap another to change it, or pass. Tap **Lock vote** to commit. Reopen the ballot to watch your partners. The last pick counts if time runs out or the host calls dawn. The target with the most votes faces the attack. The Alpha breaks a tie if their pick is among the leaders, otherwise the game chooses among those tied. If everyone passes, the pack stays home. New Werewolf rooms allow 60 seconds at night. Chat closes for everyone until dawn.
+
 **Back to Party Games** brings the whole party home when the host uses it from a lobby or results screen. During a game, or for a guest, it opens a personal view of the hub. Tap **Back to** followed by the game's name to resume. The host can end a match before switching. **Leave** gives up your seat.
 
 | Game | Players | How to win |

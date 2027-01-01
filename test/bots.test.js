@@ -101,3 +101,29 @@ test('adding and removing bots preserves human seats and unique profiles, even a
   changeBots(room, h, 0)
   assert.deepEqual(room.players, [h])
 })
+
+test('A wolf bot shows a private vote before locking and can follow its partner', () => {
+  const room = create('werewolf', 8, {})
+  room.start()
+  const human = room.player(room.host)
+  const wolves = room.players.filter((q) => q.role === 'wolf')
+  if (!wolves.includes(human)) {
+    const other = wolves[0]
+    ;[other.role, human.role] = [human.role, other.role]
+  }
+  const mate = room.players.find((q) => q !== human && q.role === 'wolf')
+  room.advance()
+  const notify = (r, recipients) => assert.deepEqual(recipients, [human])
+  runBots(room, 0, prompt(room), assert.fail)
+  runBots(room, 1800, prompt(room), assert.fail)
+  runBots(room, 3900, prompt(room), notify)
+  const preview = room.secret(human).pack.members.find((m) => m.id === mate.id)
+  assert.equal(preview.locked, false)
+  assert.ok(room.targets(human).includes(preview.pick))
+  const alternate = room.targets(human).find((id) => id !== preview.pick)
+  room.act(human, 'packPick', alternate)
+  runBots(room, 7900, prompt(room), notify)
+  assert.equal(mate.target, alternate)
+  assert.equal(room.phase, 'night')
+  assert.equal(room.secret(human).pack.winner, alternate)
+})

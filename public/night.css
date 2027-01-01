@@ -1885,3 +1885,335 @@ html[data-mode='werewolf'] #shell .board .spotGame {
     }
   }
 }
+
+/* A shared, private ballot replaces the ordinary solo hunt only while open. */
+html[data-mode='werewolf'] #shell .room .columns.game .panel.board.phase-night:has(.nv-pack) {
+  position: relative;
+  & > :is(.nv-trail, .nv-solo) {
+    display: none;
+  }
+  & .nv-pack {
+    --packGap: clamp(6px, 1.5cqh, 14px);
+    position: relative;
+    min-height: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: var(--packGap);
+  }
+  & .nv-packHead.secret {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 8px;
+    background: none;
+    box-shadow: none;
+    border: none;
+    padding: 0;
+    text-align: start;
+    overflow: visible;
+    position: static;
+    &::before {
+      display: none;
+    }
+    & h3 {
+      font-size: clamp(17px, 4.4cqh, 24px);
+      color: var(--paper);
+      line-height: 1.2;
+    }
+    & small {
+      color: var(--mint);
+      font: 700 13px/1.1 var(--body);
+    }
+    & .nv-seal {
+      width: 42px;
+    }
+    & .nv-hide,
+    & summary {
+      display: grid;
+      place-items: center;
+      min-width: 42px;
+      min-height: 42px;
+      padding: 0;
+      cursor: pointer;
+      color: var(--mint);
+      background: var(--wood);
+      border: 1px solid var(--line);
+      border-radius: 7px;
+    }
+    & .nv-hide {
+      min-width: 44px;
+      min-height: 44px;
+      color: var(--gold);
+    }
+  }
+  & .nv-packRules {
+    & summary::-webkit-details-marker {
+      display: none;
+    }
+    &:not([open]) summary svg:last-child,
+    &[open] summary svg:first-child {
+      display: none;
+    }
+    & > div {
+      position: absolute;
+      inset: 52px 0 0;
+      z-index: 5;
+      background: var(--fir);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      overflow: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+      padding: 7px;
+      border-top: 1px solid var(--line);
+      color: var(--paper);
+      & strong {
+        color: var(--mint);
+      }
+      & p {
+        text-align: start;
+        color: var(--paper);
+        line-height: 1.4;
+        font: 600 15px/1.4 var(--body);
+      }
+    }
+  }
+  & .nv-pack:has(.nv-packRules[open]) > :not(.nv-packHead) {
+    visibility: hidden;
+  }
+  & .nv-packList {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+    flex: none;
+    max-height: 25cqh;
+    overflow: auto;
+    scrollbar-width: thin;
+  }
+  & .nv-packMember {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px;
+    background: var(--wood);
+    border-radius: 7px;
+    & > div {
+      min-width: 0;
+      display: grid;
+      gap: 3px;
+    }
+    & :is(strong, span) {
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      overflow: hidden;
+      line-height: 1.25;
+    }
+    & strong {
+      font-size: 14px;
+    }
+    & span {
+      font-size: 13px;
+      color: var(--muted);
+    }
+    & svg {
+      display: inline;
+      vertical-align: -1px;
+      margin-right: 4px;
+    }
+    & strong svg {
+      color: var(--gold);
+    }
+    &[data-locked='true'] span {
+      color: var(--mint);
+    }
+  }
+  & .nv-packLead {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 15px;
+    font-weight: 750;
+    color: var(--gold);
+    & span {
+      overflow-wrap: anywhere;
+      line-height: 1.25;
+    }
+  }
+  & .nv-packBallot {
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--packGap);
+    flex: 1;
+  }
+  & .nv-packBallot .nv-targets {
+    min-height: 0;
+    flex: 1;
+    align-content: safe center;
+    & .choice {
+      position: relative;
+      gap: 6px;
+      min-height: clamp(44px, 9cqh, 67px);
+      padding-inline: 8px;
+    }
+    & .nv-packCount {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      color: var(--gold);
+      font-size: 13px;
+    }
+  }
+  & .nv-packHint {
+    font-size: 13px;
+    text-align: center;
+    line-height: 1.25;
+    color: var(--muted);
+    text-wrap: balance;
+  }
+  & .nv-packActions {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 8px;
+  }
+  & .nv-packActions button {
+    min-height: clamp(44px, 8cqh, 58px);
+    padding-inline: 10px;
+    font-size: 16px;
+  }
+  & .nv-packLock:disabled {
+    opacity: 0.55;
+  }
+  & .nv-packBallot [data-a='packPick'][aria-pressed='true'] {
+    color: var(--paper);
+    background: color-mix(in srgb, var(--mint) 17%, var(--fir));
+    border-color: var(--mint);
+    box-shadow: inset 0 0 0 1px var(--mint);
+    & .nv-packCount {
+      color: var(--mint);
+    }
+  }
+  & .nv-packLocked {
+    margin: auto 0;
+    text-align: center;
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    & b,
+    & svg {
+      color: var(--mint);
+    }
+    & p {
+      line-height: 1.35;
+      font-size: 14px;
+      color: var(--muted);
+    }
+  }
+  & .nv-pack .nv-facts {
+    font-size: 13px;
+    color: var(--gold);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    & .nv-packBallot [data-a='packPick'] {
+      transition: transform 0.15s;
+    }
+    & .nv-packBallot [data-a='packPick']:active {
+      transform: scale(0.96);
+    }
+    & .nv-packHead.justOpened .nv-seal {
+      animation: nvPackMoon 0.3s ease-out both;
+    }
+  }
+  @container nv-round (max-width:310px) {
+    & .nv-packHead.secret {
+      gap: 5px;
+    }
+    & .nv-packHead.secret .nv-seal {
+      width: 34px;
+    }
+    & .nv-packMember {
+      padding: 5px;
+      gap: 4px;
+    }
+    & .nv-packMember .avatar {
+      width: 24px !important;
+      height: 24px !important;
+    }
+    & .nv-packBallot .nv-targets .choice {
+      padding-inline: 5px;
+      gap: 4px;
+    }
+    & .nv-pack:has(.nv-packMember:nth-child(3), .nv-facts) .nv-packHint {
+      display: none;
+    }
+  }
+  @media (orientation: landscape) and (max-height: 520px) and (min-width: 520px) {
+    grid-template-rows: auto auto minmax(0, 1fr) auto auto auto;
+    & > .nv-pack {
+      display: contents;
+    }
+    & > .textLink {
+      grid-row: 6;
+    }
+    & .nv-packHint {
+      font-size: 12px;
+    }
+    & .nv-packHead.secret {
+      grid-column: 1;
+      grid-row: 2;
+      gap: 5px;
+    }
+    & .nv-packHead.secret h3 {
+      font-size: 16px;
+    }
+    & .nv-packHead.secret .nv-seal {
+      width: 30px;
+    }
+    & .nv-packList {
+      grid-column: 1;
+      grid-row: 3;
+      max-height: none;
+      align-self: safe center;
+    }
+    & .nv-packMember {
+      padding: 4px;
+      gap: 4px;
+    }
+    & .nv-packMember .avatar {
+      width: 22px !important;
+      height: 22px !important;
+    }
+    & .nv-packMember :is(strong, span) {
+      font-size: 12px;
+    }
+    & .nv-packLead {
+      grid-column: 1;
+      grid-row: 4;
+      font-size: 14px;
+    }
+    & .nv-facts {
+      grid-column: 1;
+      grid-row: 5;
+    }
+    & :is(.nv-packBallot, .nv-packLocked) {
+      grid-column: 2;
+      grid-row: 1/-1;
+      min-width: 0;
+    }
+    & .nv-packRules > div {
+      inset: 0;
+      grid-column: 2;
+      grid-row: 1/-1;
+    }
+    & .nv-pack:has(.nv-packRules[open]) :is(.nv-packList, .nv-packLead) {
+      visibility: visible;
+    }
+  }
+}
+@keyframes nvPackMoon {
+  from {
+    transform: rotate(-14deg) scale(0.85);
+  }
+}

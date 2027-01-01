@@ -150,8 +150,8 @@ window.partyGuide = (id, vi) => {
       [
         t('Choose in secret at night', 'Bí mật chọn vào ban đêm'),
         t(
-          'Wolves choose prey together. The Seer can learn a role and the Protector can guard someone. Follow your own card, then wait for dawn.',
-          'Bầy sói cùng chọn con mồi. Tiên tri có thể xem vai, Bảo vệ có thể cứu người. Làm theo chỉ dẫn trên thẻ của bạn rồi chờ trời sáng.',
+          'Wolves tap a target and see the pack’s votes in private. You can change your pick until you lock it. The Seer checks a role and the Protector guards someone.',
+          'Sói chạm để chọn con mồi và xem phiếu riêng của bầy. Có thể đổi trước khi chốt. Tiên tri xem vai, Bảo vệ che chở một người.',
         ),
       ],
       [

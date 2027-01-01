@@ -64,6 +64,7 @@ function assign(p, role) {
     ready: false,
     vote: null,
     target: null,
+    packPick: null,
     previous: null,
     selfUsed: false,
     spent: false,
@@ -91,7 +92,7 @@ export class NightRoom extends Room {
     this.mode = mode
     this.options = {
       enemies: 0,
-      nightTimer: 45,
+      nightTimer: mode === 'werewolf' ? 60 : 45,
       dayTimer: 0,
       investigator: true,
       guard: true,
@@ -153,6 +154,7 @@ export class NightRoom extends Room {
     this.roundSize = this.alive.length
     for (const p of this.players) {
       p.target = null
+      p.packPick = null
       p.alibi = false
     }
     this.transition('night', this.options.nightTimer)
@@ -180,11 +182,37 @@ export class NightRoom extends Room {
     return evil(p) ? this.online.filter((q) => q.alive && evil(q)) : [p]
   }
 
+  // A draft is visible to the living pack only. Reuse exactly the same
+  // counting and tie-break rules for the live preview and the real attack.
+  attackVotes(blocked, preview = false) {
+    const pick = (q) => q.target || (preview ? q.packPick : null)
+    const choices = this.alive.filter((q) => q !== blocked && evil(q) && pick(q) && pick(q) !== 'skip')
+    const { leaders } = countTargets(choices.map(pick))
+    const chief = choices.find((q) => q.role === 'alpha' || q.role === 'mastermind')
+    const winner =
+      leaders.length === 1 ? leaders[0] : chief && leaders.includes(pick(chief)) ? pick(chief) : null
+    return { leaders, winner }
+  }
+
+  packBallot(p) {
+    if (this.mode !== 'werewolf' || this.phase !== 'night' || !p.alive || !evil(p)) return null
+    const wolves = this.alive.filter(evil)
+    if (wolves.length < 2) return null
+    return {
+      members: wolves.map((q) => ({
+        id: q.id,
+        name: q.name,
+        pick: q.target || q.packPick,
+        locked: !!q.target,
+      })),
+      alpha: wolves.find((q) => q.role === 'alpha')?.id ?? null,
+      ...this.attackVotes(null, true),
+    }
+  }
+
   attack(blocked) {
-    const choices = this.alive.filter((p) => p !== blocked && evil(p) && p.target && p.target !== 'skip')
-    const { leaders } = countTargets(choices.map((p) => p.target))
-    const leader = choices.find((p) => p.role === 'alpha' || p.role === 'mastermind')
-    if (leader && leaders.includes(leader.target)) return this.player(leader.target)
+    const { leaders, winner } = this.attackVotes(blocked)
+    if (winner) return this.player(winner)
     return leaders.length ? this.player(leaders[randomInt(leaders.length)]) : null
   }
 
@@ -272,6 +300,11 @@ export class NightRoom extends Room {
 
   dawn() {
     const actors = this.alive
+    // If the clock expires (or the host calls dawn), honor the last marked vote.
+    for (const p of actors) {
+      if (!p.target && p.packPick && evil(p)) p.target = p.packPick
+      p.packPick = null
+    }
     const visits = new Map()
     // A lock traps one person, never the rest of the attackers. A cancelled
     // ability does not spend its charge or create a visit for the Witness.
@@ -407,7 +440,11 @@ export class NightRoom extends Room {
     if (p.id === this.host) this.transfer()
     // The Medium or Coroner may have selected someone who leaves after elimination.
     if (this.phase === 'night') {
-      for (const q of this.alive) if (q.target === p.id) q.target = null
+      for (const q of this.alive) {
+        if (q.target === p.id) q.target = null
+        if (q.packPick === p.id) q.packPick = null
+      }
+      if (evil(p) && this.alive.filter(evil).length < 2) for (const q of this.alive) q.packPick = null
     }
     if (!this.active || !p.alive) return
     this.stalemate = 0
@@ -452,10 +489,17 @@ export class NightRoom extends Room {
   act(p, action, d) {
     check(this.players.includes(p))
     switch (action) {
+      case 'packPick':
+        check(this.packBallot(p) && !p.target)
+        check(d === 'skip' || this.targets(p).includes(d))
+        p.packPick = d
+        break
       case 'night':
         check(this.phase === 'night' && p.alive && !p.target)
         check(d === 'skip' || this.targets(p).includes(d))
+        if (!p.bot && p.packPick) check(p.packPick === d, 'stale')
         p.target = d
+        p.packPick = null
         if (this.alive.every((q) => q.target)) this.dawn()
         break
       case 'advance':
@@ -492,6 +536,7 @@ export class NightRoom extends Room {
 
   secret(p) {
     if (!p.role) return null
+    const pack = this.packBallot(p)
     const choice = (q) => (this.phase === 'night' ? q.target : null)
     const twin = p.role === 'twins' && this.players.find((q) => q !== p && q.role === 'twins')
     const allies = p.alive && evil(p) ? this.alive.filter((q) => q !== p && evil(q)) : []
@@ -508,6 +553,7 @@ export class NightRoom extends Room {
         twin: twin ? { id: twin.id, name: twin.name } : null,
         empowered: evil(p) && p.alive && this.phase === 'night' && this.furyRound === this.round,
       }),
+      ...(pack && { pack }),
       allies: allies.map((q) => ({ id: q.id, name: q.name, target: choice(q) })),
       reports: p.reports,
     }

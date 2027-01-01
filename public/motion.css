@@ -613,3 +613,90 @@ html[data-mode='double-trouble'] .voteBars i::after {
     }
   }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .daybreak {
+    position: fixed;
+    z-index: 8;
+    top: max(10px, env(safe-area-inset-top));
+    left: 50%;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    max-width: calc(100vw - 24px);
+    width: max-content;
+    padding: 10px 20px 10px 12px;
+    background: linear-gradient(110deg, #103642, #112425);
+    color: #fff4d6;
+    border: 1px solid #e3bd7b;
+    border-radius: 18px;
+    box-shadow: 0 8px 22px #0d081855;
+    pointer-events: none;
+    animation: sunriseNote 2300ms cubic-bezier(0.22, 0.8, 0.24, 1) both;
+    & small {
+      display: block;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      color: #ffcd75;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+    & b {
+      font: 700 18px/1.2 var(--display);
+    }
+    & .horizon {
+      flex: none;
+      width: 46px;
+      height: 46px;
+      position: relative;
+      overflow: hidden;
+      border-radius: 50%;
+      background: linear-gradient(165deg, #293349 10%, #f57965 64%, #ffe580);
+    }
+    & .horizon i {
+      position: absolute;
+      left: 11px;
+      top: 9px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #fff2b3;
+      box-shadow: 0 0 12px #ffea8a;
+      animation: morningOrb 1450ms cubic-bezier(0.2, 0.72, 0.15, 1) both;
+    }
+    & .horizon::after {
+      content: '';
+      position: absolute;
+      inset: 50% 0 0;
+      background: #102437;
+      clip-path: polygon(0 0, 37% 38%, 70% 19%, 80% 28%, 100% 4%, 100% 100%, 0 100%);
+    }
+  }
+  html[data-mode='midnight-manor'] .daybreak {
+    background: linear-gradient(110deg, #441726, #281318);
+    border-radius: 3px;
+    outline: 1px solid #fce19a5e;
+    outline-offset: -5px;
+  }
+  @keyframes morningOrb {
+    from {
+      transform: translateY(24px);
+      opacity: 0.5;
+    }
+  }
+  @keyframes sunriseNote {
+    0% {
+      transform: translate(-50%, -14px);
+      opacity: 0;
+    }
+    14%,
+    83% {
+      transform: translate(-50%, 0);
+      opacity: 1;
+    }
+    100% {
+      transform: translate(-50%, -8px);
+      opacity: 0;
+    }
+  }
+}

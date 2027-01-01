@@ -141,7 +141,8 @@ const maskArt = () =>
     ? icon(gameInfo().icon, 34)
     : `<img class="maskArt" src="${shared?.logo || 'mark.svg'}" alt="">`
 function beep(high = false) {
-  if (!sound) return
+  // Everyone hears the same phase cue. Individual night taps must stay silent.
+  if (!sound || (!high && S?.muted)) return
   try {
     audio ??= new AudioContext()
     if (audio.state === 'suspended') audio.resume()
@@ -302,6 +303,8 @@ function render() {
       '#roundSide .dtLog',
       '.board .tableStage',
       '.board .nv-targets',
+      '.board .nv-packList',
+      '.board .nv-packRules > div',
       '.board .nv-private.opened',
       '.board .voteGrid',
       '.board .voteBars',

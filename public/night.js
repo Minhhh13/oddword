@@ -556,9 +556,14 @@ window.NightUI = (() => {
     ]
     if (wolves()) {
       steps[1][2] = t(
-        'Look only at your screen. Everyone picks or passes at once, then closes their eyes until dawn. Wolves see their pack’s choices. Most picks win. The Alpha can break a tie, otherwise it’s random.',
-        'Chỉ nhìn màn hình của mình. Cùng chọn hoặc bỏ lượt, rồi nhắm mắt đến khi trời sáng. Sói thấy lựa chọn của nhau. Mục tiêu được chọn nhiều nhất bị săn. Nếu hòa, Sói đầu đàn có thể quyết định, nếu không thì chọn ngẫu nhiên.',
+        'Everyone acts at the same time. Look only at your screen, choose a target or pass, then close your eyes until dawn.',
+        'Mọi người hành động cùng lúc. Chỉ nhìn màn hình của mình, chọn mục tiêu hoặc bỏ lượt, rồi nhắm mắt đến khi trời sáng.',
       )
+      steps.splice(2, 0, [
+        'paw-print',
+        t('Hunt as a pack', 'Bầy sói đi săn'),
+        packRules() + ' ' + packTies(),
+      ])
     }
     show(
       'rules',
@@ -1175,9 +1180,95 @@ window.NightUI = (() => {
       })
       .join('')}</div>`
   }
+  const packRules = () =>
+    t(
+      'With two or more wolves alive, tap a target to share your vote with the pack. No typing. Change it until you lock it. Your last pick counts even if the timer runs out or the host ends the night early. Pass to abstain.',
+      'Khi còn ít nhất hai sói, chạm vào mục tiêu để cả bầy thấy phiếu. Không cần gõ chữ. Bạn được đổi ý trước khi chốt. Lựa chọn cuối vẫn tính khi hết giờ hoặc chủ phòng kết thúc đêm sớm. Bỏ lượt thì không tính phiếu.',
+    )
+  const packTies = () =>
+    t(
+      'The pack hunts the top target. If the Alpha picked a tied leader, that pick wins. Other ties are random.',
+      'Bầy săn mục tiêu nhiều phiếu nhất. Nếu hòa, bầy theo Sói đầu đàn nếu sói này đã chọn một trong các mục tiêu dẫn đầu. Nếu không, chọn ngẫu nhiên.',
+    )
+  // The pack exists only in a living wolf's private night view. All displayed
+  // votes, including our own, come from the same server snapshot.
+  function packBallot(s) {
+    const { members, leaders, winner, alpha } = s.pack
+    const mine = members.find((m) => m.id === S.me)
+    const pass = t('Pass', 'Bỏ lượt')
+    const pickName = (id) => (id === 'skip' ? pass : id ? targetName(id) : t('Choosing…', 'Đang chọn…'))
+    const leading = winner
+      ? (leaders.length > 1 ? t('Alpha decides', 'Sói đầu đàn chọn') : t('Leading', 'Dẫn đầu')) +
+        ' · ' +
+        targetName(winner)
+      : leaders.length
+        ? t('Split vote · random if tied', 'Đang hòa · chọn ngẫu nhiên')
+        : members.every((m) => m.pick === 'skip')
+          ? t('All passed · no hunt', 'Cả bầy bỏ lượt · không săn')
+          : t('No target yet', 'Chưa có mục tiêu')
+    const crew = members
+      .map((m) => {
+        const badge = m.id === alpha ? icon('crown', 13) : ''
+        return `<div class="nv-packMember" role="listitem" data-member="${esc(m.id)}" title="${targetName(m.id)} → ${pickName(m.pick)}" data-locked="${m.locked}">
+      ${face(player(m.id)?.avatar, 30)}<div><strong>${badge}${targetName(m.id)}</strong>
+      <span>${m.locked ? `<i ${tip(t('Locked', 'Đã chốt'))}>${icon('lock', 12)}</i>` : icon('arrow-right', 12)}${pickName(m.pick)}</span></div></div>`
+      })
+      .join('')
+    const options = s.targets
+      .map((id) => {
+        const votes = members.filter((m) => m.pick === id).length
+        const tally = votes
+          ? `<b class="nv-packCount">${icon(mine.pick === id ? 'check' : 'paw-print', 13, 3)}${votes}</b>`
+          : ''
+        return button(
+          'packPick',
+          face(player(id)?.avatar, 31) + `<span class="grow">${targetName(id)}</span>` + tally,
+          'choice',
+          id,
+          `aria-pressed="${mine.pick === id}"`,
+        )
+      })
+      .join('')
+    const hint =
+      mine.pick === 'skip'
+        ? t('Pass adds no vote to the hunt.', 'Bỏ lượt không tính phiếu săn.')
+        : mine.pick
+          ? t('Tap another name to change your pick.', 'Chạm tên khác để đổi phiếu.')
+          : t('Tap a name. Only wolves see your pick.', 'Chạm tên để chọn. Chỉ sói thấy phiếu.')
+    const lock = t('Lock vote', 'Chốt phiếu')
+    return `<section class="nv-pack" aria-label="${t('Pack vote', 'Phiếu bầy sói')}">
+       <div class="nv-packHead secret opened">
+        ${seal(s.role, 22)}
+        <div class="grow"><h3>${t('Pack vote', 'Phiếu bầy sói')}</h3><small>${roleName(s.role)}</small></div>
+        <details class="nv-packRules" data-keep="pack-${S.round}">
+          <summary ${tip(t('How pack voting works', 'Cách bầy sói bỏ phiếu'))}>${icon('info', 19)}${icon('x', 19)}</summary>
+          <div><strong>${t('Only your pack can see this', 'Chỉ bầy sói thấy phiếu')}</strong><p>${packRules()}</p><p>${packTies()}</p>${['wolf', 'alpha'].includes(s.role) ? '' : `<p>${t(...roles[s.role].guide)}</p>`}</div>
+        </details>
+        ${button('reveal', icon('eye-off', 19), 'nv-hide', '', tip(t('Hide', 'Ẩn')) + ' aria-expanded="true"')}
+       </div>
+       <div class="nv-packList" role="list" aria-label="${t('Your pack', 'Bầy sói của bạn')}">${crew}</div>
+       <div class="nv-packLead" role="status">${icon(leaders.length > 1 && !winner ? 'shuffle' : 'crosshair', 16)}<span>${leading}</span></div>
+       ${privateNotes(s)}
+       ${
+         mine.locked
+           ? `<div class="nv-packLocked">${icon('lock', 19)}<b>${t('Vote locked', 'Đã chốt')} · ${pickName(mine.pick)}</b><p>${t('Watch the pack’s picks until dawn.', 'Theo dõi lựa chọn của bầy cho tới sáng.')}</p></div>`
+           : `<div class="nv-packBallot">
+           <div class="voteGrid nv-targets" role="group" aria-label="${t('Tap a target', 'Chạm để chọn mục tiêu')}">${options}</div>
+           <p class="nv-packHint">${hint}</p>
+           <div class="nv-packActions">
+             ${button('packPick', icon(mine.pick === 'skip' ? 'check' : 'skip-forward', 16) + pass, 'nv-pass', 'skip', `aria-pressed="${mine.pick === 'skip'}"`)}
+             ${button('packLock', icon('lock', 16) + lock, 'btn sun nv-packLock', mine.pick || '', mine.pick ? '' : 'disabled')}
+           </div>
+         </div>`
+       }
+    </section>`
+  }
+  // Don't commit the old mark if the player changes targets on a slow connection.
+  let marking = null
   function nightAction() {
     const s = S.secret
     if (!me.alive || !revealed) return nightScene()
+    if (wolves() && s.pack) return packBallot(s)
     if (s.target) return privateCard()
     const role = actionRole(s)
     const shortLabels = {
@@ -1440,6 +1531,37 @@ window.NightUI = (() => {
     }
     if (a === 'roles') {
       guide()
+      return true
+    }
+    if (a === 'packPick' || a === 'packLock') {
+      const s = S?.secret
+      const mine = s?.pack?.members.find((m) => m.id === S.me)
+      if (
+        !revealed ||
+        !wolves() ||
+        S?.phase !== 'night' ||
+        !me.alive ||
+        !mine ||
+        mine.locked ||
+        !v ||
+        (v !== 'skip' && !s.targets.includes(v))
+      )
+        return true
+      if (a === 'packPick') {
+        const token = { prompt: S.prompt }
+        marking = token
+        const lock = $('.nv-packLock')
+        if (lock) lock.disabled = true
+        doAction('packPick', v, null, () => {
+          if (marking !== token) return
+          marking = null
+          if (lock?.isConnected) lock.disabled = !mine.pick
+        })
+      } else if (v === mine.pick && (!marking || marking.prompt !== S.prompt)) {
+        revealed = false
+        render()
+        doAction('night', mine.pick)
+      }
       return true
     }
     if (a === 'night') {

@@ -89,6 +89,14 @@ function nightChoice(state) {
   const s = state.secret
   const targets = state.players.filter((p) => s.targets.includes(p.id))
   if (!targets.length) return 'skip'
+  if (s.pack) {
+    // Support a partner's leading vote. Keep the earlier mark in a split unless an Alpha breaks it.
+    const own = s.pack.members.find((q) => q.id === state.me)
+    const partners = s.pack.members.filter((q) => q.id !== state.me && s.targets.includes(q.pick))
+    if (s.pack.winner && partners.some((q) => q.pick === s.pack.winner)) return s.pack.winner
+    if (partners.length === 1 && !s.pack.winner) return partners[0].pick
+    if (own?.pick && s.targets.includes(own.pick)) return own.pick
+  }
   if (s.team === 'evil') {
     const ally = pick(s.allies.filter((a) => s.targets.includes(a.target)))
     if (ally && chance(83)) return ally.target
@@ -285,22 +293,25 @@ function pending(room, p) {
 }
 
 const jobs = new WeakMap()
+// Concurrent phases run in parallel. Clues are sequential, so give readers
+// a complete beat for each one before the next speaker takes the table.
 const delays = {
-  clues: 900,
-  night: 1100,
-  discuss: 1850,
-  guess: 1800,
-  ballot: 650,
-  vote: 850,
-  mission: 950,
-  reveal: 600,
+  clues: [2300, 3200],
+  night: [5100, 7300],
+  discuss: [5400, 8000],
+  captain: [3200, 5100],
+  guess: [3500, 5500],
+  ballot: [2300, 4200],
+  vote: [2300, 4200],
+  mission: [3000, 4900],
+  reveal: [1600, 3000],
 }
 // One bounded queue per active room. No per-seat timers survive a reset, switch or departure.
 export function runBots(room, now, prompt, notify) {
   if (!room.active || !openTable(room) || !room.players.some((p) => p.bot)) return
   let batch = jobs.get(room)
   if (!batch || batch.prompt !== prompt) {
-    batch = { prompt, due: new Map() }
+    batch = { prompt, due: new Map(), markAt: new Map() }
     jobs.set(room, batch)
   }
   const stage = room.phase,
@@ -308,8 +319,20 @@ export function runBots(room, now, prompt, notify) {
   let publicUpdate = false
   for (const p of room.players) {
     if (!p.bot || !pending(room, p)) continue
-    if (!batch.due.has(p))
-      batch.due.set(p, now + delays[stage] + randomInt(stage === 'clues' ? 420 : 1250))
+    if (!batch.due.has(p)) {
+      const [min, max] = delays[stage === 'discuss' && room.mode === 'starfall-crew' ? 'captain' : stage]
+      batch.due.set(p, now + randomInt(min, max))
+      // Mark before locking. All roles have the same night completion window.
+      if (stage === 'night' && room.packBallot(p)) batch.markAt.set(p, now + randomInt(2100, 3400))
+    }
+    if (batch.markAt.get(p) <= now) {
+      batch.markAt.delete(p)
+      if (room.packBallot(p) && batch.due.get(p) > now) {
+        room.act(p, 'packPick', nightChoice(room.view(p)))
+        const recipients = room.nightRecipients(p).filter((q) => !q.bot)
+        if (recipients.length) notify(room, recipients)
+      }
+    }
     if (batch.due.get(p) > now) continue
     batch.due.delete(p)
     play(room, p)

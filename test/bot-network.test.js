@@ -51,7 +51,7 @@ async function device(t) {
     async act(action, data, error) {
       assert.deepEqual(await request(action, data), error ? { error } : {}, action)
     },
-    async wait(match, ms = 7000) {
+    async wait(match, ms = 12000) {
       const signal = AbortSignal.timeout(ms)
       while (!this.state || !match(this.state)) {
         await once(socket, 'state', { signal })

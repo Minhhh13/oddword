@@ -190,6 +190,18 @@ function celebrateWin() {
   victory.prepend(shower)
   setTimeout(() => shower.remove(), 2000)
 }
+// Mark daybreak once per transition. This is independent of the role, the
+// number of wolves and the order in which private choices arrived.
+function daybreak() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || document.hidden || !$('.nv-dawn')) return
+  const banner = document.createElement('div')
+  banner.className = 'daybreak'
+  banner.setAttribute('aria-hidden', 'true')
+  const village = gameMode() === 'werewolf'
+  banner.innerHTML = `<span class="horizon"><i></i></span><span><small>${t('Day ', 'Ngày ') + S.round}</small><b>${village ? t('The village wakes', 'Dân làng thức giấc') : t('Morning at the manor', 'Bình minh ở dinh thự')}</b></span>`
+  document.body.append(banner)
+  setTimeout(() => banner.remove(), 2350)
+}
 let localCardOpen = false
 function animateOptions(previous) {
   for (const card of document.querySelectorAll('.settings [data-a=toggle][aria-pressed]')) {
@@ -204,6 +216,8 @@ function animateRound(prev) {
   if (entered) {
     board?.classList.add('enterPhase')
     $('.quirkTray')?.remove()
+    $('.daybreak')?.remove()
+    if (prev?.phase === 'night' && S.phase === 'discuss') daybreak()
   }
   if ((S.secret?.power && !prev?.secret?.power) || (S.secret?.scan && !prev?.secret?.scan))
     $('.powerStatus')?.classList.add('powerPlayed')

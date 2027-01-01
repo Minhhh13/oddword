@@ -337,7 +337,7 @@ io.on('connection', (socket) => {
             for (const peer of q.socket) peer.emit('chat', sendList(peer, room.chat))
         }
         // A private action should not interrupt other players or disclose its timing.
-        if (action === 'night') send(room, room.nightRecipients(p))
+        if (action === 'night' || action === 'packPick') send(room, room.nightRecipients(p))
         else if (['scan', 'protect', 'sabotage', 'predict', 'signal', 'doublePower'].includes(action))
           send(room, [p])
         else if (action !== 'chat') send(room, room.online, action === 'editOptions')
