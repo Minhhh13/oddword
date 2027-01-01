@@ -30,7 +30,7 @@ try {
       if (m.type() === 'error') console.log(m.text())
     })
     p.setDefaultTimeout(4000)
-    await p.goto(i ? players[0].url() : base)
+    await p.goto(i ? players[0].url() : base + '/oddword')
     await p.waitForFunction(() => socket.connected)
     if (i === 1) {
       await click(p, 'language')

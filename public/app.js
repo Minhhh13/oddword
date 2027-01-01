@@ -148,8 +148,10 @@ function error(id) {
   toast(t(...(msg[id] || msg.invalid)))
 }
 function header() {
+  const portal = !shared && !S
+  const back = portal ? tip(t('Back to Party Games', 'Quay lại Party Games')) : ''
   $('header').innerHTML =
-    `<button class="brand" data-a="brand"><img src="${shared?.logo || 'mark.svg'}" alt="">Oddword</button>
+    `<button class="brand" data-a="brand" ${back}>${portal ? icon('chevron-left', 15, 2.6) : ''}<img src="${shared?.logo || 'mark.svg'}" alt="">Oddword</button>
  <nav aria-label="${t('Preferences and help', 'Tùy chọn và trợ giúp')}">${button('rules', icon('circle-question-mark', 17, 2.1) + `<span>${t('How to play', 'Cách chơi')}</span>`, 'navbtn help', '', tip(t('How to play', 'Cách chơi')))}
  ${button('language', icon('globe', 16, 2.1) + ' ' + t('EN', 'VI') + `<span class="chev">${icon('chevron-down', 11, 2.6)}</span>`, 'navbtn', '', tip(t('Language', 'Ngôn ngữ')))}
  ${button('themes', icon('palette', 17, 2.1), 'navbtn square', '', tip(t('Color theme', 'Màu giao diện')))}
@@ -450,6 +452,8 @@ function listCategories() {
       })
       .join('') || `<p class="small">${t('No categories found.', 'Không tìm thấy chủ đề.')}</p>`
 }
+const scanRequested = () =>
+  !code && location.pathname === '/oddword' && new URLSearchParams(location.search).get('scan') === '1'
 let scanController
 function stopScanner() {
   scanController?.abort()
@@ -484,7 +488,7 @@ function inviteCode(text) {
   if (value.length !== 5) {
     try {
       const url = new URL(value)
-      if (url.pathname !== '/' || url.username || url.password) return null
+      if (!['/', '/oddword'].includes(url.pathname) || url.username || url.password) return null
       if (url.origin !== location.origin && !inviteOrigins.includes(url.origin)) return null
       value = url.searchParams.get('room') || ''
     } catch {
@@ -1081,7 +1085,11 @@ function doAction(action, d = null, done) {
       return
     }
     if (res.error) {
-      if (action === 'resume' && ['expired', 'missing'].includes(res.error)) exitHome()
+      if (action === 'resume' && ['expired', 'missing'].includes(res.error)) {
+        const scan = scanRequested()
+        exitHome()
+        if (scan) return openScanner()
+      }
       error(res.error)
       return
     }
@@ -1102,7 +1110,7 @@ function exitHome() {
   code = ''
   chatDraft = ''
   revealed = false
-  history.replaceState(null, '', '/')
+  history.replaceState(null, '', '/oddword')
   render()
 }
 function enter(action) {
@@ -1141,8 +1149,7 @@ async function act(a, v, b) {
   switch (a) {
     case 'brand':
       if (S) return invite()
-      $('#nick')?.focus()
-      break
+      return location.assign('/')
     case 'language':
       return language()
     case 'sound':
@@ -1479,6 +1486,9 @@ if (!shared) {
     if (session) {
       pending = true
       doAction('resume', session)
+    } else if (scanRequested()) {
+      history.replaceState(null, '', '/oddword')
+      openScanner()
     }
   })
   function offline() {

@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#101014" />
+    <title>Party Games • Play with friends</title>
+    <meta
+      name="description"
+      content="Get a few friends together for Oddword. Play on your phones or pass one around, in English or Vietnamese."
+    />
+    <meta property="og:title" content="Party Games" />
+    <meta
+      property="og:description"
+      content="Play Oddword with friends. Did you get the same word as your friends?"
+    />
+    <meta property="og:type" content="website" />
+    <link rel="canonical" href="https://partygames.us.com/" />
+    <meta property="og:url" content="https://partygames.us.com/" />
+    <meta property="og:image" content="https://partygames.us.com/party/hero.webp" />
+    <meta property="og:image:alt" content="Three Oddword spies looking out over the city at night." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/png" href="/party/icon.png" />
+    <link rel="apple-touch-icon" href="/party/logo.png" />
+    <link rel="preload" href="/party/jakarta-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/party/portal.css" />
+    <script defer src="/party/portal.js"></script>
+  </head>
+  <body>
+    <header>
+      <nav class="wrap">
+        <a href="/" class="brand"
+          ><img src="/party/logo.png" alt="" width="46" height="46" />Party Games</a
+        >
+        <div class="controls">
+          <div class="language">
+            <button id="language" aria-expanded="false" aria-controls="languages" aria-label="Language">
+              <svg><use href="/icons.svg#globe" /></svg><span>EN</span
+              ><svg class="chevron"><use href="/icons.svg#chevron-down" /></svg>
+            </button>
+            <div id="languages" hidden>
+              <button lang="en" data-locale="en">
+                English <svg><use href="/icons.svg#check" /></svg>
+              </button>
+              <button lang="vi" data-locale="vi">
+                Tiếng Việt <svg><use href="/icons.svg#check" /></svg>
+              </button>
+            </div>
+          </div>
+          <button id="join" class="pill glass">
+            <svg><use href="/icons.svg#scan-qr-code" /></svg><span data-vi="Vào phòng">Join room</span>
+          </button>
+          <button id="profile" class="round" aria-label="Your profile">
+            <span class="avatar"></span>
+          </button>
+        </div>
+      </nav>
+    </header>
+    <main class="wrap">
+      <section class="feature" aria-labelledby="game-title">
+        <img class="art" src="/party/hero.webp" alt="" fetchpriority="high" width="1942" height="809" />
+        <div class="hero-body">
+          <h1 id="game-title">Oddword</h1>
+          <p data-vi="Bạn có cùng từ với mọi người không?">Did you get the same word as your friends?</p>
+          <div class="facts">
+            <span
+              ><svg><use href="/icons.svg#users-round" /></svg
+              ><span data-vi="3–20 người">3–20 players</span></span
+            >
+            <i></i>
+            <span
+              ><svg><use href="/icons.svg#clock-3" /></svg
+              ><span data-vi="5–15 phút">5–15 min</span></span
+            >
+          </div>
+          <div class="actions">
+            <a class="pill lime" href="/oddword" id="play"
+              ><svg viewBox="0 0 24 24" fill="currentColor" stroke="none">
+                <path
+                  d="M5 4.7c0-2 1.9-3.1 3.6-2.1l12.1 7.3c1.7 1 1.7 3.2 0 4.2L8.6 21.4C6.9 22.4 5 21.3 5 19.3Z"
+                /></svg
+              ><span data-vi="Chơi ngay">Play now</span></a
+            >
+            <button class="pill glass" id="rules">
+              <svg><use href="/icons.svg#circle-question-mark" /></svg
+              ><span data-vi="Cách chơi">How to play</span>
+            </button>
+          </div>
+        </div>
+      </section>
+      <section class="upcoming" aria-labelledby="coming">
+        <div class="row-title">
+          <h2 id="coming" data-vi="Sắp ra mắt">Coming soon</h2>
+          <div class="arrows">
+            <button class="round" id="prev" aria-label="Previous games" aria-controls="rail" disabled>
+              <svg><use href="/icons.svg#chevron-left" /></svg>
+            </button>
+            <button class="round" id="next" aria-label="Next games" aria-controls="rail">
+              <svg><use href="/icons.svg#chevron-right" /></svg>
+            </button>
+          </div>
+        </div>
+        <div id="rail"></div>
+      </section>
+      <noscript>Enable JavaScript to join a game. Bật JavaScript để tham gia trò chơi.</noscript>
+    </main>
+    <footer class="wrap">
+      <span>© 2027 Party Games</span>
+      <button id="share">
+        <svg><use href="/icons.svg#link" /></svg
+        ><span data-vi="Chia sẻ với bạn bè">Share with friends</span>
+      </button>
+    </footer>
+    <dialog aria-labelledby="sheetTitle">
+      <div class="sheet">
+        <div class="handle" aria-hidden="true"></div>
+        <button class="round" id="close" aria-label="Close">
+          <svg><use href="/icons.svg#x" /></svg>
+        </button>
+        <div id="content"></div>
+      </div>
+    </dialog>
+    <div id="notice" role="status"></div>
+  </body>
+</html>

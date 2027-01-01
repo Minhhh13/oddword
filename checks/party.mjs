@@ -41,7 +41,7 @@ async function spokenRound(round) {
 
 try {
   for (const name of ['Lan', 'Minh', 'Duy']) {
-    const page = await open(players[0]?.url() || base)
+    const page = await open(players[0]?.url() || base + '/oddword')
     await page.fill('#nick', name)
     await click(page, players.length ? 'join' : 'create')
     await phase(page, 'lobby')

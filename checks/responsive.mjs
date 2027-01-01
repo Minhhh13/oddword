@@ -97,7 +97,7 @@ async function load(page, url) {
 }
 
 try {
-  await load(host, base)
+  await load(host, base + '/oddword')
   await host.fill('#nick', 'Nguyễn Khánh Ngọc')
   await sweep('home', async (vi) => {
     await primary('create', vi ? /Tạo/i : /Create/i)

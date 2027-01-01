@@ -21,7 +21,7 @@ async function open(url, context) {
 }
 
 try {
-  const host = await open(base)
+  const host = await open(base + '/oddword')
   await host.fill('#nick', 'Lan')
   await action(host, 'create').click()
   await lobby(host)

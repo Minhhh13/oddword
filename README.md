@@ -44,6 +44,12 @@ Open http://localhost:3000. The server binds to 0.0.0.0 and respects PORT. For a
 
 **Pass & play** · The build also produces public/pass.html. Save and open this file in a modern browser for a group sharing one device without a network. Or select How to play → Pass & play from the online game. Pass the screen privately for cards and votes, and say clues aloud. Local play uses the honor system and resets on reload.
 
+## Party Games portal
+
+The bilingual homepage at `/` shares a nickname, avatar and language with Oddword. Select **Play now** or go to `/oddword` to open the game. `/?room=ABCDE` links skip the portal, `/oddword?scan=1` opens the camera scanner and `/pass.html` opens the single-device game. The eight titles under Coming soon have illustrated previews only.
+
+With the server running, use `node checks/portal.mjs` to test portal navigation, mobile layouts, language selection and joining a room. The portal uses Plus Jakarta Sans, distributed under the SIL Open Font License in `public/party/Plus-Jakarta-Sans-LICENSE.txt`.
+
 ## Deploy to Render
 
 Push this directory to a GitHub repository accessible to Render. In the intended Render workspace create a Blueprint from the repository and review render.yaml before applying. Alternatively create one Node web service with the settings below. No database or secrets are needed.
@@ -56,11 +62,11 @@ Push this directory to a GitHub repository accessible to Render. In the intended
 | Start | `npm start` |
 | Health check | `/healthz` |
 
-The public address is https://partygames.us.com. In Porkbun DNS, point the root ALIAS (blank host) and the www CNAME to `oddword-party.onrender.com`. The TouchLine Render Blueprint manages the existing Singapore service. Render handles the www redirect and TLS. Keep the Render subdomain enabled for legacy invitations and profile imports.
+The public address is https://partygames.us.com. In Porkbun DNS, point the root ALIAS (blank host) and the www CNAME to `oddword-party.onrender.com`. The TouchLine Render Blueprint manages the existing Singapore service. Render handles TLS on both names, and Oddword redirects www links to the main site with the original path and query. Keep the Render subdomain enabled for legacy invitations and profile imports.
 
 Verify that `/healthz` returns `ok` over HTTPS and that the primary and legacy hosts return the same `X-Oddword-Instance` header. Open an invitation in a second browser, join, reload and try pass-and-play. Legacy entry pages forward to the primary site only when it serves the same running game. The server checks this at most once a minute on legacy traffic.
 
-To bring an existing profile across, open the new site in the browser that previously ran Oddword. On the home screen, tap the avatar, choose **Import old Oddword profile** and confirm in the original site's window. This copies the nickname, avatar, theme, languages, sound, high score and saved game settings on that device. Room credentials stay scoped to their original website.
+To bring an existing profile across, open the new site in the browser that previously ran Oddword. Select **Play now** to open Oddword, tap the avatar next to the nickname field, choose **Import old Oddword profile** and confirm in the original site's window. This copies the nickname, avatar, theme, languages, sound, high score and saved game settings on that device. Room credentials stay scoped to their original website.
 
 The server keeps rooms, messages and scores in memory. Deployments, restarts and free-tier spin-downs clear them. The first request after inactivity may take about a minute. This browser saves your nickname, avatar, theme and a seat token for each room. Tabs share a single seat. Reopening the site restores your seat while it exists. Leaving or being kicked ends the session in all tabs for that room. If you miss the deal while disconnected, you can watch until the next game. Offline lobby seats expire after 30 minutes. The host transfers after 15 seconds offline when another player is online. Inactive empty rooms expire after 30 minutes. Run only one instance.
 

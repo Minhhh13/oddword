@@ -31,7 +31,7 @@ try {
     players.push(page)
     page.setDefaultTimeout(10000)
     page.on('pageerror', (e) => errors.push(e))
-    await page.goto(i ? players[0].url() : base)
+    await page.goto(i ? players[0].url() : base + '/oddword')
     await page.waitForFunction(() => socket.connected)
     await page.fill('#nick', name)
     await click(page, i ? 'join' : 'create')

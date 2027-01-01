@@ -14,7 +14,7 @@ async function join(name, host, width) {
   pages.push(page)
   page.setDefaultTimeout(10000)
   page.on('pageerror', (error) => errors.push(error))
-  await page.goto(host?.url() || base)
+  await page.goto(host?.url() || base + '/oddword')
   await page.waitForFunction(() => socket.connected)
   await page.fill('#nick', name)
   await click(page, host ? 'join' : 'create')

@@ -67,7 +67,7 @@ function localLobby() {
  <div class="row"><input id="localName" maxlength="18" autocomplete="off" class="grow" placeholder="${t('Player name', 'Tên người chơi')}">${button('addLocal', icon('plus') + t('Add', 'Thêm'), 'btn sun')}</div>
  <div>${table.players.map((p) => `<div class="person row">${face(p.avatar, 34)}<b class="grow">${esc(p.name)}</b><span class="points">${p.score} ${icon('star', 15)}</span>${button('profile', icon('pencil', 16), 'close', p.id, tip(t('Edit profile', 'Sửa hồ sơ')))}${button('removeLocal', icon('x', 18), 'close', p.id, tip(t('Remove', 'Xóa')))}</div>`).join('')}</div>
  ${table.players.some((p) => p.score) ? button('clear', t('Reset scores', 'Xóa điểm'), 'textLink') : ''}
- ${location.protocol === 'https:' || location.protocol === 'http:' ? `<a class="onlineLink" href="/">${t('Back to online play', 'Chơi trực tuyến')}</a>` : ''}
+ ${location.protocol === 'https:' || location.protocol === 'http:' ? `<a class="onlineLink" href="/oddword">${t('Back to online play', 'Chơi trực tuyến')}</a>` : ''}
  </section>${settings()}</div>`
 }
 function localBoard() {

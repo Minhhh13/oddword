@@ -6,12 +6,19 @@ const base = process.env.BASE || 'http://localhost:3000'
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM, args: ['--no-sandbox'] })
 const errors = []
 const pages = []
-async function home() {
+async function home(scan = false) {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } })
   pages.push(page)
   page.on('pageerror', (e) => errors.push(e))
   page.setDefaultTimeout(10000)
-  await page.goto(base)
+  if (scan)
+    await page.addInitScript(() => {
+      navigator.mediaDevices.getUserMedia = async () => {
+        window.cameraDenied = true
+        throw new DOMException('Permission denied', 'NotAllowedError')
+      }
+    })
+  await page.goto(base + '/oddword' + (scan ? '?scan=1' : ''))
   await page.waitForFunction(() => socket.connected)
   return page
 }
@@ -80,15 +87,10 @@ try {
   assert.equal(await camera.evaluate(() => window.cameraStream.active), false)
 
   // Camera denied, no nickname yet. A full phone screenshot should fill only the room code.
-  const upload = await home()
-  await upload.evaluate(() => {
-    navigator.mediaDevices.getUserMedia = async () => {
-      window.cameraDenied = true
-      throw new DOMException('Permission denied', 'NotAllowedError')
-    }
-  })
-  await click(upload, 'scanRoom')
+  const upload = await home(true)
   await upload.waitForFunction(() => window.cameraDenied)
+  assert.equal(new URL(upload.url()).search, '')
+  assert.equal(await upload.evaluate((url) => inviteCode(url), base + '/oddword?room=' + code), code)
   const choose = upload.waitForEvent('filechooser')
   await click(upload, 'scanFile')
   await (
