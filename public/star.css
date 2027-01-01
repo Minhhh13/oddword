@@ -1005,6 +1005,7 @@ html[data-mode='starfall-crew']:root {
     margin: 2px 0 3px;
   }
   & .sfStars {
+    --star-hit: 46px;
     height: 96px;
     position: relative;
     display: grid;
@@ -1012,13 +1013,15 @@ html[data-mode='starfall-crew']:root {
   }
   & .sfStars > svg {
     position: absolute;
+    /* Polyline endpoints track button centres at every puzzle height. */
     width: 100%;
-    height: 100%;
+    top: calc(var(--star-hit) / 2);
+    height: calc(100% - var(--star-hit));
     pointer-events: none;
   }
   & .sfStars [data-a='mapStar'] {
     min-width: 0;
-    height: 46px;
+    height: var(--star-hit);
     align-self: end;
     position: relative;
     color: var(--ink);
@@ -1049,7 +1052,9 @@ html[data-mode='starfall-crew']:root {
   }
   & .sfStars .sfNewRoute {
     position: absolute;
-    inset: 23px 10%;
+    inset: 50% 10% auto;
+    min-height: 44px;
+    translate: 0 -50%;
     gap: 8px;
     color: var(--sf-screen);
     background: var(--sun);
@@ -1266,8 +1271,8 @@ html[data-mode='starfall-crew']:root {
 html[data-mode='starfall-crew'] #shell .game .board {
   container: flight / size;
   height: var(--boardH);
-  gap: clamp(6px, 1.2dvh, 12px);
-  padding: clamp(12px, 2dvh, 20px);
+  gap: clamp(7px, 3dvh - 10px, 20px);
+  padding: clamp(12px, 2dvh, 22px);
   justify-content: safe center;
 
   & > * {
@@ -1373,6 +1378,27 @@ html[data-mode='starfall-crew'] #shell .game .board {
     padding: 7px 10px;
   }
 
+  /* A disconnected seat adds a host action. Keep that action reachable
+     even with a private power, the vote tally or a missed launch warning. */
+  &:is(.phase-ballot, .phase-mission):has(> [data-a='advance']) {
+    gap: clamp(5px, 1dvh, 12px);
+    @container flight (height < 710px) {
+      &:has(.opened, details[open]) :is(.sfRoute, .sfScene) {
+        display: none;
+      }
+    }
+    @container flight (height < 480px) {
+      & .sfPrivate.opened {
+        min-height: 90px;
+      }
+      & .sfDecision:has(details[open]) {
+        min-height: 68px;
+      }
+      & .sfMiss ~ .sfPower ~ .sfTwo + .small {
+        display: none;
+      }
+    }
+  }
   @container flight (height < 710px) {
     & .sfChart {
       padding: 7px 11px;
@@ -1474,12 +1500,201 @@ html[data-mode='starfall-crew'] #shell .game .board {
       height: max(min(46cqh, 285px), calc(var(--rows) * var(--step) + 6px));
     }
   }
+  /* Keep the instruments in place as the turn changes. Give the main
+     decision the free space, leaving its controls within thumb reach. */
+  @container flight (height >= 420px) {
+    &.phase-reveal:not(:has(.sfMap)) .sfPrivate,
+    &.phase-reveal .sfPrivate.unreadCard button,
+    &.phase-reveal .sfBadge,
+    &.phase-discuss .sfDraft,
+    &.phase-discuss > details[open],
+    &.phase-discuss > .tableStage,
+    &.phase-mission .sfMoves,
+    &:is(.phase-mission, .phase-ballot):not(:has(.sfMap)) > .sfChosen,
+    & .sfDebrief,
+    & .sfMap,
+    & .sfMap .sfStars {
+      flex-grow: 1;
+    }
+    & .sfDebrief,
+    & .sfMap {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    & .sfDraft {
+      justify-content: safe center;
+    }
+    &:is(.phase-ballot, .phase-mission):not(:has(.sfMap)) > .sfChosen {
+      container: passengers / size;
+    }
+    & > .sfChosen,
+    & .tableStage,
+    & > details[open] {
+      align-content: safe center;
+    }
+    & .sfDraft .sfPerson:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+    }
+    /* Once votes lock, show vote status instead of the voting prompt.
+       Leave space for a late player's host controls or an open tally. */
+    &.phase-ballot:has(.sfMap) > h3 {
+      display: none;
+    }
+    & .sfMap {
+      flex-shrink: 1;
+    }
+    & .sfMap .sfStars {
+      height: auto;
+      min-height: calc(var(--star-hit) + 8px);
+      max-height: 200px;
+      margin-block: auto;
+    }
+  }
+  @container flight (height >= 480px) {
+    &.phase-reveal .sfRadar {
+      --radius: clamp(96px, 19cqh, 180px);
+    }
+    &.phase-reveal .sfPrivate.unreadCard .full {
+      gap: 22px;
+      font-size: 19px;
+    }
+    &.phase-reveal:not(:has(.sfMap)) .sfBadge h3,
+    &:not(:has(.opened, .sfAdjustment, details[open], .sfMiss)) .sfDebrief h3 {
+      flex-direction: column;
+      gap: 12px;
+      & svg {
+        width: clamp(42px, 8cqh, 78px);
+        height: auto;
+        padding: 9px;
+        border: 1px solid currentColor;
+        border-radius: 50%;
+        background: #06122666;
+        box-shadow: 0 0 22px color-mix(in srgb, currentColor 18%, transparent);
+      }
+    }
+    & .sfMoves:not(:has(> :nth-child(3))) .sfAction svg {
+      width: clamp(25px, 5cqh, 48px);
+      height: auto;
+    }
+  }
+  /* The captain can propose up to eight people. Keep compact rows when
+     private intel or powers are open, expand portraits when they fit. */
+  @container passengers (height >= 122px) {
+    & > .sfChosen > div {
+      gap: 8px;
+      padding: 7px 12px;
+      font-size: 15px;
+    }
+    & > .sfChosen > div .avatar {
+      width: var(--portrait, 34px) !important;
+      height: var(--portrait, 34px) !important;
+      max-width: none;
+      max-height: none;
+    }
+    & > .sfChosen:not(:has(:nth-child(4))) > div {
+      --portrait: clamp(44px, 25cqh, 76px);
+      flex-direction: column;
+      text-align: center;
+      width: min(29cqw, 140px);
+      padding: 12px 6px;
+      border-radius: 10px;
+    }
+  }
+  @container flight (height >= 500px) and (height < 610px) {
+    & .sfDraft {
+      gap: 12px;
+    }
+    & .sfDraft .sfPicker:not(:has(:nth-child(7))) .sfPerson {
+      min-height: 54px;
+    }
+  }
+  @container flight (height >= 610px) {
+    & .sfChart .between b {
+      font-size: clamp(15px, 4cqw, 18px);
+    }
+    & .sfRoute {
+      --body: clamp(29px, 8cqw, 38px);
+      height: 54px;
+      margin: 6px 4px;
+    }
+    & .sfRoute span {
+      font-size: 16px;
+    }
+    &.phase-reveal .sfBadge {
+      gap: 16px;
+      padding: 20px;
+    }
+    &.phase-reveal .sfBadge p {
+      max-width: 46ch;
+      margin-inline: auto;
+      font-size: 16px;
+    }
+    &.phase-reveal .sfBadge h3,
+    &.phase-ballot > h3,
+    &.phase-mission > h3,
+    & .sfDebrief h3 {
+      font-size: clamp(22px, 6cqw, 28px);
+    }
+    & .sfSeatPlan {
+      gap: 12px;
+    }
+    & .sfDraft {
+      gap: clamp(12px, 2.4cqh, 22px);
+    }
+    & .sfPicker:not(:has(:nth-child(9))) .sfPerson {
+      min-height: clamp(54px, 9cqh, 74px);
+    }
+    & .sfPerson[aria-pressed='false']:hover {
+      border-color: var(--sf-trim);
+    }
+    & .sfChosen {
+      gap: 10px;
+    }
+    & .sfTwo {
+      gap: 12px;
+    }
+    & .sfTwo .btn {
+      min-height: 56px;
+    }
+    & .sfMoves .sfAction:not([data-v='ambush']) {
+      gap: 9px;
+    }
+    & .sfMap .sfStars [data-a='mapStar'] span {
+      width: 38px;
+      height: 38px;
+    }
+    & .sfMap {
+      padding: 14px;
+    }
+  }
+  @container flight (height >= 650px) and (width >= 310px) {
+    & .sfRoute {
+      margin: 6px 13px 28px;
+    }
+    & .sfRoute span::before {
+      content: attr(data-world);
+      position: absolute;
+      top: calc(100% + 6px);
+      font: 600 clamp(11px, 3cqw, 14px)/1.2 var(--sf-body);
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    & .sfRoute .now::before {
+      color: var(--sun);
+    }
+  }
   @container flight (height < 565px) {
     & .sfChart {
       padding: 7px 9px;
     }
     &:not(.phase-reveal) .sfRoute {
       display: none;
+    }
+    @container flight (height >= 500px) {
+      &:is(.phase-discuss, .phase-ballot):not(:has(.opened, .sfMap, .sfMiss)) .sfRoute {
+        display: flex;
+      }
     }
     & .sfChart:has(.sfScene) {
       padding-bottom: 7px;
@@ -1530,10 +1745,8 @@ html[data-mode='starfall-crew'] #shell .game .board {
       font-size: 12px;
     }
     & .sfStars {
+      --star-hit: 40px;
       height: 50px;
-    }
-    & .sfStars [data-a='mapStar'] {
-      height: 40px;
     }
     & .sfMiss {
       font-size: 12px;
@@ -1610,6 +1823,11 @@ html[data-mode='starfall-crew'] #shell .game .board {
     }
     &.phase-mission:has(.sfMoves) .sfScene {
       display: none;
+    }
+    @container flight (height >= 500px) {
+      &.phase-mission:has(.sfMoves):not(:has(details[open], [data-a='advance'])) .sfScene {
+        display: block;
+      }
     }
     &.phase-ballot:has(.sfPrivate.opened) > .sfCount,
     &.phase-mission:has(.sfMoves, details[open]) > .sfCount,

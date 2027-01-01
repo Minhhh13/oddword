@@ -89,7 +89,34 @@ try {
   await spokenRound(1)
   assert.equal(await host.locator('[data-a=quirk]').count(), 6)
   await guest.emulateMedia({ reducedMotion: 'reduce' })
+  // Rotating or moving the browser must preserve one usable set of host controls.
+  for (const [width, height] of [
+    [1280, 720],
+    [568, 320],
+    [390, 844],
+  ]) {
+    await host.setViewportSize({ width, height })
+    await host.locator((width > 790 ? '.hostDesk' : '.board') + ' [data-a=skipVote]').waitFor()
+    assert.equal(await host.locator('[data-a=skipVote]').count(), 1)
+    assert.ok(
+      await host.evaluate(() => {
+        const nav = document.querySelector('header nav').getBoundingClientRect()
+        const bar = document.querySelector('.roomBar').getBoundingClientRect()
+        return (
+          (nav.right <= bar.left || nav.bottom <= bar.top) &&
+          document.documentElement.scrollHeight <= innerHeight + 1
+        )
+      }),
+      'The toolbars fit at ' + width,
+    )
+  }
+  const reactions = host.locator('.reactionTray summary')
+  await reactions.click()
+  await host.keyboard.press('Escape')
+  assert.equal(await host.locator('.quirks').isVisible(), false)
+  await reactions.click()
   await host.locator('[data-a=quirk][data-v=eyes]').click()
+  assert.equal(await host.locator('.quirks').isVisible(), false)
   await guest.waitForSelector('.quirkPop[data-kind=eyes]')
   assert.equal(await guest.locator('.quirkPop b').innerText(), 'Hà My')
   assert.equal(

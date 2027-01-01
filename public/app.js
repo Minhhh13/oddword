@@ -736,7 +736,7 @@ function roster() {
            : S.turn === p.id
              ? t('Giving a clue', 'Đang gợi ý')
              : S.phase === 'vote' && p.voted
-               ? t('Submitted', 'Đã gửi')
+               ? icon('check', 15) + t('Voted', 'Đã bầu')
                : p.ready && isPlaying()
                  ? t('Ready', 'Sẵn sàng')
                  : ''
@@ -744,7 +744,7 @@ function roster() {
      const online = !shared && p.online && !inactive
      return `<div class="person row ${inactive ? 'inactive' : ''} ${S.turn === p.id ? 'highlight' : ''}">
  <span class="portrait" id="portrait-${esc(p.id)}">${!shared && S.phase === 'lobby' ? button('member', face(p.avatar, 42), 'portraitLink', p.id, tip(t('View profile', 'Xem hồ sơ') + ' · ' + p.name)) : face(p.avatar, 42)}${online ? `<span class="presence" role="img" ${tip(t('Online', 'Trực tuyến'))}></span>` : ''}</span>
- <div class="grow"><div class="name">${esc(p.name)} ${p.bot ? '<small class="botBadge">' + icon('bot', 14) + ' Bot</small>' : ''}${!shared && p.id === S.me ? `<small>${t('(you)', '(bạn)')}</small>` : ''}${!shared && p.id === S.host ? icon('crown', 17) : ''}</div>${role}${status ? ` <small>${status}</small>` : ''}</div>
+ <div class="grow"><div class="name">${esc(p.name)} ${p.bot ? '<small class="botBadge">' + icon('bot', 14) + ' Bot</small>' : ''}${!shared && p.id === S.me ? `<small>${t('(you)', '(bạn)')}</small>` : ''}${!shared && p.id === S.host ? icon('crown', 17) : ''}</div>${role}${status ? ` <small class="roundStatus">${status}</small>` : ''}</div>
  ${p.points ? `<b class="gain">+${p.points}</b>` : ''}
  ${showScores ? `<span class="points">${icon('star', 15)} ${p.score}</span>` : ''}
  ${!shared && S.phase === 'lobby' && p.id === S.me ? button('profile', icon('pencil', 16) + t('Edit', 'Sửa'), 'textLink profileBtn', p.id, tip(t('Edit profile', 'Sửa hồ sơ'))) : ''}
@@ -1012,6 +1012,18 @@ function room() {
   if (S.phase !== 'lobby') {
     const signals = $('.board .dtLog')
     if (signals) $('#roundSide').append(signals)
+    // Host shortcuts belong with the room controls when a sidebar is available.
+    const tools = $('.board > .voteTools:has(button)')
+    if (tools && !compactStage.matches) {
+      $('#roundSide .roster').insertAdjacentHTML(
+        'afterend',
+        '<section class="hostDesk"><h3>' +
+          icon('crown', 18) +
+          t('Host controls', 'Chủ phòng') +
+          '</h3></section>',
+      )
+      $('.hostDesk').append(tools)
+    }
     const peek = $('.board:is(.phase-recap,.phase-vote,.phase-guess) .secret.opened')
     if (peek && ['oddword', 'double-trouble'].includes(gameMode())) {
       for (const child of $('.board').children) if (!child.contains(peek)) child.inert = true
@@ -1138,9 +1150,16 @@ const skipVoteButton = () =>
         S.phase,
       )
     : ''
+function discussionFooter(readyButton) {
+  const label = t('Reactions', 'Cảm xúc')
+  const tray = canReact()
+    ? `<details class="reactionTray" data-keep="react"><summary ${tip(label)}>${icon('face-slightly-smiling-plus', 21)}<span>${label}</span></summary>${discussionQuirks()}</details>`
+    : ''
+  return `<div class="discussActions">${tray}${readyButton}</div>`
+}
 function voteTools() {
   if (!host) return ''
-  return `<div class="voteTools">${S.phase === 'discuss' ? advance(t('Call vote now', 'Bỏ phiếu ngay'), 'textLink') : S.players.some((q) => q.alive && q.voted) ? advance(t('Close voting early', 'Chốt phiếu sớm'), 'textLink') : ''}${skipVoteButton()}</div>`
+  return `<div class="voteTools">${S.phase === 'discuss' ? advance(t('Call vote now', 'Bỏ phiếu ngay'), 'textLink') : S.players.some((q) => q.alive && q.voted) ? advance(icon('vote', 16) + t('Close voting early', 'Chốt phiếu sớm'), 'textLink') : ''}${skipVoteButton()}</div>`
 }
 const discussionActions = {
   detective: {
@@ -1231,8 +1250,8 @@ function phaseView() {
     case 'discuss':
       return `<div class="discussIntro"><h2>${t('Who seems suspicious?', 'Ai đáng nghi?')}</h2></div>
  ${meetingTable()}
- ${discussionQuirks()}${discussionPower(choices)}
- <div class="discussActions">${button('chat', icon('message-circle') + t('Chat', 'Chat'), 'btn')}${ready(t('Ready to vote', 'Sẵn sàng bỏ phiếu'))}</div>${voteTools()}`
+ ${discussionPower(choices)}
+ ${discussionFooter(ready(t('Ready to vote', 'Sẵn sàng bỏ phiếu')))}${voteTools()}`
     case 'vote':
       return `<div class="between"><h2>${S.runoff ? t('Tied! Vote again', 'Hòa! Bầu lại') : t('Cast your vote', 'Bỏ phiếu')}</h2>${icon('vote', 25)}</div>
  ${me.alive ? (me.voted ? `<p class="note row">${icon('check-check')} ${t('Vote locked in', 'Đã chốt phiếu')}${revealed ? ' · ' + (S.secret.vote === 'abstain' ? t('Skip', 'Không loại ai') : esc(player(S.secret.vote)?.name)) : ''}</p>` : `<p class="small">${t('If Skip gets the most votes, everyone stays in.', 'Nếu “Không loại ai” được nhiều phiếu nhất, mọi người đều ở lại.')}</p>${abstainButton()}${choices('vote')}`) : ''}
@@ -1886,6 +1905,11 @@ async function act(a, v, b) {
   }
 }
 document.addEventListener('click', (e) => {
+  const tray = $('.reactionTray[open]')
+  if (tray && (!tray.contains(e.target) || e.target.closest('[data-a="quirk"]'))) {
+    tray.open = false
+    if (tray.contains(e.target)) tray.querySelector('summary').focus({ preventScroll: true })
+  }
   if (e.target === dialog) {
     closeModal()
     return
@@ -1904,6 +1928,7 @@ document.addEventListener('click', (e) => {
 const compactStage = matchMedia('(max-width:790px), (max-height:520px) and (orientation:landscape)')
 compactStage.addEventListener('change', () => {
   if (viewingLog) displayLog(false)
+  if (S && !shared && $('.columns.game .voteTools')) render()
 })
 dialog.addEventListener('cancel', (e) => {
   e.preventDefault()
@@ -1920,6 +1945,12 @@ document.addEventListener('change', ({ target: e }) => {
   if (e.dataset.set) setOption(e.dataset.set, Number(e.value))
 })
 document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !dialog.open && $('.reactionTray[open]')) {
+    const tray = $('.reactionTray')
+    tray.open = false
+    tray.querySelector('summary').focus({ preventScroll: true })
+    return
+  }
   if (e.key === 'Escape' && viewingLog && !dialog.open) displayLog(false)
   if (shared && e.target.id === 'localName' && e.key === 'Enter' && !e.isComposing) {
     e.preventDefault()

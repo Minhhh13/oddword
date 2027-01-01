@@ -292,7 +292,7 @@ window.StarUI = (() => {
         const active = i + 1 === S.round && !outcome
         const kind = outcome ? (outcome.success ? 'won' : 'lost') : active ? 'now' : ''
         const state = outcome ? label(outcome) : n + t(' seats', ' chỗ')
-        return `<span class="${kind}" ${tip(destination(i + 1) + ' · ' + state)}>${outcome ? icon(outcome.success ? 'check' : 'x', 17) : n}</span>`
+        return `<span class="${kind}" data-world="${destination(i + 1)}" ${tip(destination(i + 1) + ' · ' + state)}>${outcome ? icon(outcome.success ? 'check' : 'x', 17) : n}</span>`
       })
       .join('')
     const travelling = ['mission', 'recap', 'end'].includes(S.phase)
@@ -383,7 +383,7 @@ window.StarUI = (() => {
     const { stars, step, score } = puzzle
     const points = Array.from({ length: step }, (_, i) => {
       const pos = stars.indexOf(i + 1)
-      return `${10 + pos * 20},${pos % 2 ? 24 : 76}`
+      return `${10 + pos * 20},${pos % 2 ? 0 : 100}`
     }).join(' ')
     return `<section class="sfMap">
        <div class="between"><b>${icon('orbit', 18)}${t('Star chart', 'Bản đồ sao')}</b><b>${icon('star', 16)}${score}</b></div>

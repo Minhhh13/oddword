@@ -712,8 +712,7 @@ window.DoubleUI = (() => {
         me.alive && !me.ready
           ? button('ready', icon('check') + t('Ready to vote', 'Sẵn sàng bầu'), 'btn sun full')
           : waitForParty()
-      return `${meter()}${signalButton()}${meetingTable()}${discussionQuirks()}
-        <div class="discussActions">${button('chat', icon('message-circle') + t('Chat', 'Chat'), 'btn')}${ready}</div>${voteTools()}`
+      return `${meter()}${signalButton()}${meetingTable()}${discussionFooter(ready)}${voteTools()}`
     }
     if (S.phase === 'recap') {
       const left = S.options.rounds - S.round

@@ -2174,8 +2174,10 @@ html[data-mode='werewolf'] #shell .room .columns.game .panel.board.phase-night:h
     & .nv-packList {
       grid-column: 1;
       grid-row: 3;
-      max-height: none;
-      align-self: safe center;
+      min-height: 0;
+      max-height: 100%;
+      align-self: stretch;
+      align-content: safe center;
     }
     & .nv-packMember {
       padding: 4px;
@@ -2191,6 +2193,8 @@ html[data-mode='werewolf'] #shell .room .columns.game .panel.board.phase-night:h
     & .nv-packLead {
       grid-column: 1;
       grid-row: 4;
+      max-height: 16cqh;
+      overflow: auto;
       font-size: 14px;
     }
     & .nv-facts {

@@ -812,8 +812,8 @@ window.NightUI = (() => {
     const title = {
       reveal: t('Secret roles', 'Vai bí mật'),
       night: nightLabel(S.round),
-      discuss: dayLabel(S.round),
-      vote: S.runoff ? t('Runoff', 'Bầu lại') : t('Vote', 'Bỏ phiếu'),
+      discuss: dayLabel(S.round) + t(' · Discuss', ' · Thảo luận'),
+      vote: S.runoff ? t('Runoff', 'Bầu lại') : dayLabel(S.round),
       recap: t('Dusk', 'Hoàng hôn'),
     }[S.phase]
     const clock = S.deadline
@@ -1322,7 +1322,7 @@ window.NightUI = (() => {
   function vote() {
     const total = alive().length,
       voted = alive().filter((p) => p.voted).length
-    const counter = `<div class="between"><h3>${S.runoff ? t('Tie! Vote again', 'Hòa! Bầu lại') : t('Cast your vote', 'Bỏ phiếu loại')}</h3><span class="chip">${voted}/${total}</span></div>`
+    const counter = `<div class="between"><h3>${S.runoff ? t('Tie! Vote again', 'Hòa! Bầu lại') : t('Cast your vote', 'Bỏ phiếu loại')}</h3><span class="chip ballotCount">${icon('vote', 16)}${voted}/${total} ${t('voted', 'đã bầu')}</span></div>`
     let controls = ''
     if (me.alive) {
       if (me.voted) {
@@ -1336,7 +1336,7 @@ window.NightUI = (() => {
         const text = S.runoff
           ? t('Another tie means everyone stays.', 'Hòa lần nữa thì không ai bị loại.')
           : t('If Skip leads, everyone stays.', 'Nếu phiếu bỏ qua dẫn đầu, không ai bị loại.')
-        controls = `<p class="small">${text}</p>${abstainButton()}${targetGrid(false)}`
+        controls = `<p class="small">${text}</p>${targetGrid(false)}${abstainButton()}`
       }
     }
     return counter + controls + voteTools() + (me.voted || !me.alive ? waitGame() : '')
@@ -1457,8 +1457,7 @@ window.NightUI = (() => {
           `<div class="nv-briefing">${dawn(current)}${dossier()}</div>` +
           warning +
           meetingTable() +
-          discussionQuirks() +
-          `<div class="discussActions">${button('chat', icon('message-circle', 19) + t('Chat', 'Chat'), 'btn')}${ready(t('Ready to vote', 'Sẵn sàng bỏ phiếu'))}</div>` +
+          discussionFooter(ready(t('Ready to vote', 'Sẵn sàng bỏ phiếu'))) +
           voteTools()
         )
       case 'vote':
