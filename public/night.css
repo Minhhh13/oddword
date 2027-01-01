@@ -1,0 +1,517 @@
+/* The two skylines have their own palettes, independent of the player's control theme. */
+html[data-mode='midnight-manor'] {
+  --nv-ink: #30142f;
+  --nv-sky: #ad3849;
+  --nv-cards: #8d2943;
+  --nv-gold: #ffd879;
+  --nv-hero: url('/party/midnight-manor.webp');
+}
+html[data-mode='werewolf'] {
+  --nv-ink: #0b183e;
+  --nv-sky: #087a89;
+  --nv-cards: #156475;
+  --nv-gold: #fff0aa;
+  --nv-hero: url('/party/werewolf.webp');
+}
+.nv-settings .nv-numbers,
+.nv-settings .nv-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+}
+.nv-settings .nv-numbers {
+  /* Allow "Tự động · 1" to fit next to the dropdown arrow even at 320px. */
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.9fr) minmax(0, 1fr);
+}
+.nv-numbers label {
+  min-width: 0;
+  font-size: 15px;
+}
+.nv-settings .nv-numbers select {
+  padding: 0 24px 0 10px;
+  border-color: var(--line);
+  color: var(--ink);
+  background-color: #fff;
+  font:
+    800 15px/1.3 nunito,
+    sans-serif;
+  text-overflow: ellipsis;
+}
+.nv-settings .nv-numbers select:disabled {
+  opacity: 1;
+  appearance: none;
+  -webkit-text-fill-color: currentColor;
+  padding: 0 6px;
+  text-align: center;
+}
+.nv-numbers .selectWrap svg {
+  right: 8px;
+}
+.nv-settings.guest .selectWrap svg {
+  display: none;
+}
+.nv-options .roleOption {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: clamp(12px, 4cqw, 16px);
+  padding: 10px 2px;
+}
+.nv-settings .roleHeading {
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.nv-settings .roleHeading button {
+  min-height: 40px;
+}
+.nv-seal {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 39px;
+  aspect-ratio: 1;
+  border: 2px solid var(--nv-ink);
+  border-radius: 50%;
+  color: var(--nv-ink);
+  background-color: #ffd580;
+  box-shadow:
+    inset 0 2px #ffffff61,
+    inset 0 -3px #220c351c,
+    0 1px var(--nv-ink);
+}
+.nv-options .nv-seal {
+  width: 34px;
+}
+.nv-doctor,
+.nv-protector {
+  background-color: #89e4cc;
+}
+.nv-seer,
+.nv-detective {
+  background-color: #b9b2ff;
+}
+.nv-witness,
+.nv-hunter {
+  background-color: #ffcd75;
+}
+.nv-villager,
+.nv-civil {
+  background-color: #9fcef5;
+}
+.nv-wolf,
+.nv-murderer {
+  background-color: #ff887c;
+}
+.award.wolf,
+.award.murderer {
+  color: #a13142;
+}
+
+/* The sun climbs behind a different silhouette in each game. */
+.nv-scenery {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  min-height: 80px;
+  border-radius: 16px;
+  overflow: hidden;
+  color: #fff;
+  background: linear-gradient(112deg, var(--nv-ink) 25%, var(--nv-sky));
+}
+.nv-sky {
+  color: var(--nv-ink);
+  position: absolute;
+  z-index: -1;
+  right: 0;
+  bottom: 0;
+  width: min(53%, 180px);
+  height: auto;
+}
+.nv-mist {
+  opacity: 0.22;
+}
+.nv-orb {
+  fill: var(--nv-gold);
+  filter: drop-shadow(0 0 10px #ffe79c73);
+}
+.nv-skyText {
+  display: grid;
+  width: 65%;
+  padding: 12px 0 12px 16px;
+  gap: 6px;
+  text-shadow: 0 2px 3px #10103255;
+}
+.nv-skyText h2 {
+  color: #fff;
+  font-size: clamp(22px, 5.7vw, 27px);
+}
+.nv-digits,
+.nv-clock {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font:
+    800 14px/1.25 nunito,
+    sans-serif;
+}
+.nv-clock {
+  color: var(--nv-gold);
+  gap: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.nv-clock::after {
+  content: '';
+  width: 3px;
+  height: 3px;
+  margin-left: 4px;
+  border-radius: 50%;
+  background: #ffffffad;
+}
+.phase-discuss .nv-scenery {
+  background: linear-gradient(112deg, #733244 15%, #c56349 57%, #ffcb70);
+}
+[data-mode='werewolf'] .phase-discuss .nv-scenery {
+  background: linear-gradient(112deg, #113d51 20%, #2c7a83 60%, #ffcd74);
+}
+:is(.phase-discuss, .phase-vote, .phase-recap) .nv-orb {
+  transform: translateY(12px);
+}
+:is(.phase-discuss, .phase-vote) .nv-lights {
+  opacity: 0.5;
+}
+.phase-vote .nv-scenery,
+.phase-recap .nv-scenery {
+  background: linear-gradient(117deg, var(--nv-ink) 15%, #743554 52%, #ef815c);
+}
+.phase-recap .nv-orb {
+  transform: translateY(25px);
+}
+
+/* Card backs are identical for every role, even after a player has locked a choice. */
+html[data-mode] .board .nv-private.secret {
+  background: linear-gradient(110deg, var(--nv-ink), var(--nv-cards));
+  border: 2px solid var(--nv-ink);
+  color: #fff;
+  text-align: center;
+}
+html[data-mode] .board .nv-private.deal:not(.opened) {
+  background:
+    linear-gradient(0deg, var(--nv-ink), #16122777),
+    var(--nv-hero) center 44% / cover;
+}
+.nv-private.secret.deal:not(.opened) button {
+  min-height: 165px;
+  padding: 16px 6px;
+}
+.nv-private.secret .deck {
+  width: 65px;
+  height: 83px;
+}
+html[data-mode] .nv-private.secret .deck::before,
+html[data-mode] .nv-private.secret .deck::after,
+html[data-mode] .nv-private.secret .deck > span {
+  border-color: var(--nv-ink);
+  color: var(--nv-gold);
+  background: repeating-linear-gradient(135deg, #fff1 0 2px, transparent 2px 6px), var(--nv-cards);
+  box-shadow:
+    inset 0 0 0 2px var(--nv-gold),
+    0 2px var(--nv-ink);
+}
+html[data-mode] .nv-private.secret .deck > span {
+  background: linear-gradient(140deg, var(--nv-cards), var(--nv-ink));
+}
+.nv-private.secret button > .row {
+  color: var(--nv-gold);
+  justify-content: center;
+  font-size: 16px;
+  line-height: 1.4;
+  gap: 6px;
+}
+.nv-private .nv-revealed {
+  display: grid;
+  gap: 11px;
+  justify-items: stretch;
+  margin-block: 3px;
+}
+.nv-private .nv-identity {
+  text-align: left;
+}
+.nv-private .nv-identity .nv-seal {
+  width: 46px;
+  border: 2px solid #ffffffa3;
+  margin-right: 4px;
+}
+.nv-private .nv-identity small {
+  font-size: 13px;
+  color: var(--nv-gold);
+}
+.nv-private .nv-identity h3 {
+  font-size: clamp(23px, 5.7vw, 27px);
+  margin-top: 1px;
+}
+.nv-private .nv-revealed p {
+  font-size: 15px;
+  margin-inline: auto;
+  text-wrap: pretty;
+}
+.nv-private .nv-allies,
+.nv-private .nv-report {
+  display: grid;
+  gap: 4px;
+  text-align: left;
+  padding: 9px 13px;
+  background: #060d2952;
+  border-radius: 11px;
+  font-size: 15px;
+}
+.nv-allies strong,
+.nv-report strong {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--nv-gold);
+  font-size: 13px;
+}
+.nv-allies .row {
+  flex-wrap: wrap;
+}
+.board .nv-private .nv-past summary {
+  color: var(--nv-gold);
+  font-size: 14px;
+}
+.nv-past .nv-report + .nv-report {
+  margin-top: 6px;
+}
+.nv-targets .choice {
+  min-height: 50px;
+  overflow-wrap: anywhere;
+}
+.nv-targets .choice:active {
+  background: var(--theme-soft);
+}
+.nv-summary.stack {
+  font-size: 16px;
+  line-height: 1.35;
+  gap: 10px;
+}
+.nv-summary .actions {
+  gap: 5px;
+}
+.nv-summary .chip {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.nv-history summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: var(--theme-accent);
+  list-style: none;
+  font: 800 21px/1.2 var(--display);
+}
+.nv-history summary::-webkit-details-marker {
+  display: none;
+}
+.nv-history details[open] summary svg:last-child {
+  transform: rotate(180deg);
+}
+.nv-history section {
+  margin-top: 13px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.room .nv-history section h3 {
+  font:
+    900 14px/1.3 nunito,
+    sans-serif;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+.room .columns .panel.nv-history {
+  padding-block: 10px;
+}
+[data-mode='midnight-manor'] .tableMark svg,
+[data-mode='werewolf'] .tableMark svg {
+  color: var(--nv-gold);
+}
+@media (max-width: 440px) {
+  .nv-settings .nv-numbers,
+  .nv-settings .nv-options {
+    gap: 6px;
+  }
+  .room .nv-settings .nv-numbers label {
+    font-size: 13px;
+    letter-spacing: -0.25px;
+  }
+  .nv-numbers .selectWrap svg {
+    right: 5px;
+    width: 14px;
+  }
+  .nv-settings .nv-numbers select {
+    font-size: 14px;
+    padding: 0 16px 0 7px;
+  }
+  .nv-settings .roleHeading {
+    font-size: 15px;
+  }
+  .nv-options .roleOption {
+    font-size: 13px;
+  }
+  .nv-private .nv-revealed p {
+    font-size: 14px;
+  }
+  .nv-settings small {
+    font-size: 13px;
+  }
+}
+@media (max-width: 365px) {
+  .nv-skyText {
+    padding-inline-start: 12px;
+  }
+  .board .nv-skyText h2 {
+    font-size: 21px;
+  }
+  .nv-digits,
+  .nv-clock {
+    gap: 4px;
+    font-size: 12px;
+  }
+  .nv-sky {
+    width: 50%;
+  }
+  .room .nv-settings .nv-numbers label {
+    font-size: 12px;
+  }
+  .nv-numbers .selectWrap svg {
+    width: 12px;
+    right: 3px;
+  }
+  .nv-settings .nv-numbers select {
+    font-size: 12px;
+    padding: 0 15px 0 5px;
+  }
+  .nv-options .roleOption {
+    font-size: 12px;
+  }
+  .nv-options .nv-seal {
+    width: 30px;
+  }
+  .nv-settings .roleHeading button {
+    font-size: 13px;
+  }
+  .nv-private.secret.deal:not(.opened) button {
+    min-height: 146px;
+  }
+  .nv-private.secret button > .row {
+    font-size: 14px;
+  }
+}
+
+/* Moving the art only keeps the hit areas still during rapid state changes. */
+@media (prefers-reduced-motion: no-preference) {
+  .roleChanged .nv-seal,
+  .nv-sealed svg {
+    animation: nv-stamp 300ms ease-out;
+  }
+  .nv-mist {
+    animation: nv-mist 9s ease-in-out alternate infinite;
+  }
+  .phase-night .nv-orb {
+    animation: nv-halo 4.5s ease-in-out infinite;
+  }
+  .phase-night .nv-lights {
+    animation: nv-windows 4s linear infinite;
+  }
+  .phase-night .nv-eyes {
+    animation: nv-blink 4.7s linear infinite;
+  }
+  .enterPhase.phase-discuss .nv-orb {
+    animation: nv-day 900ms cubic-bezier(0.24, 0.7, 0.3, 1);
+  }
+  .enterPhase.phase-recap .nv-orb {
+    animation: nv-dusk 900ms ease-out;
+  }
+  .enterPhase .nv-summary > .row {
+    animation: nv-arrival 350ms ease-out backwards;
+  }
+  .enterPhase .nv-summary > .row + .row {
+    animation-delay: 120ms;
+  }
+  .enterPhase .nv-summary .chip {
+    animation: nv-stamp 270ms 150ms ease-out backwards;
+  }
+  @keyframes nv-mist {
+    0% {
+      transform: translateX(-21px);
+    }
+    100% {
+      transform: translateX(24px);
+    }
+  }
+  @keyframes nv-halo {
+    50% {
+      filter: drop-shadow(0 0 14px #ffe396d9);
+    }
+  }
+  @keyframes nv-day {
+    from {
+      transform: translateY(63px);
+    }
+    to {
+      transform: translateY(12px);
+    }
+  }
+  @keyframes nv-dusk {
+    from {
+      transform: translateY(12px);
+    }
+    to {
+      transform: translateY(25px);
+    }
+  }
+  @keyframes nv-windows {
+    0%,
+    49%,
+    54%,
+    65%,
+    82%,
+    100% {
+      opacity: 1;
+    }
+    51%,
+    63%,
+    80% {
+      opacity: 0.36;
+    }
+  }
+  @keyframes nv-blink {
+    0%,
+    83%,
+    87%,
+    100% {
+      opacity: 1;
+    }
+    85% {
+      opacity: 0;
+    }
+  }
+  @keyframes nv-stamp {
+    0% {
+      transform: scale(0.8) rotate(-5deg);
+    }
+    65% {
+      transform: scale(1.07);
+    }
+    100% {
+      transform: none;
+    }
+  }
+  @keyframes nv-arrival {
+    from {
+      opacity: 0.4;
+      transform: translateY(5px);
+    }
+  }
+}

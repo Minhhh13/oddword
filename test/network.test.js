@@ -440,3 +440,38 @@ test('tosses target other living players and share the reaction cooldown across 
   assert.deepEqual(leaked, [])
   assert.deepEqual(listener.chat, [])
 })
+
+test('A single five-character invitation and seat recovery select the right game for all four new modes', async (t) => {
+  for (const mode of ['midnight-manor', 'double-trouble', 'werewolf', 'starfall-crew']) {
+    const host = await (await client(t)).enter('create', { name: 'Việt', avatar: 6, mode })
+    const { code } = host.session
+    const page = await (await fetch(url + '/?room=' + code.toLowerCase())).text()
+    assert.ok(page.includes('data-mode="' + mode + '"'))
+    assert.ok(page.includes('https://partygames.us.com/' + mode + '"'))
+    assert.ok(!page.includes(host.session.token))
+    assert.equal((await fetch(url + '/' + mode + '/')).url, url + '/' + mode)
+    assert.equal((await fetch(url + '/party/' + mode + '.webp')).status, 200)
+    const guest = await (
+      await client(t)
+    ).enter('join', { name: 'Ava', avatar: 3, mode: 'oddword', code })
+    assert.equal(guest.state.mode, mode)
+    assert.equal(guest.session.mode, mode)
+    assert.equal(guest.state.players.length, 2)
+    const next = await (await client(t)).enter('resume', guest.session)
+    assert.equal(next.state.mode, mode)
+    assert.equal(next.id, guest.id)
+    assert.equal(next.state.players.length, 2)
+    assert.equal((await guest.request('start')).error, 'host')
+    await guest.act('leave')
+    await host.act('leave')
+  }
+})
+test('Invalid game selection is refused, existing create calls still open Oddword', async (t) => {
+  const person = await client(t)
+  for (const mode of ['unfinished', 'toString', true, []])
+    assert.deepEqual(await person.request('create', { name: 'Minh', mode }), { error: 'invalid' })
+  await person.enter('create', { name: 'Minh' })
+  assert.equal(person.state.options.spies, 1)
+  assert.equal(person.state.options.timer, 0)
+  await person.act('leave')
+})

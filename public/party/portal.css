@@ -249,7 +249,8 @@ nav {
 .controls .pill {
   height: 44px;
   gap: 9px;
-  padding: 0 19px;
+  padding: 0;
+  width: 156px;
   font-size: 14px;
 }
 #profile {
@@ -756,12 +757,13 @@ input:focus {
     background: linear-gradient(90deg, #201332, #201332aa 44%, transparent 70%);
   }
 }
-@media (min-width: 701px) and (max-width: 760px) {
+@media (min-width: 701px) and (max-width: 800px) {
   .controls {
     gap: 10px;
   }
   .controls .pill {
-    padding: 0 13px;
+    width: 136px;
+    gap: 6px;
   }
 }
 @media (max-width: 700px) {
@@ -813,7 +815,7 @@ input:focus {
   .controls .pill {
     font-size: 13px;
     gap: 6px;
-    padding: 0 13px;
+    width: 126px;
     height: 38px;
     position: relative;
   }
@@ -979,7 +981,7 @@ input:focus {
     height: 34px;
   }
 }
-@media (max-width: 560px) {
+@media (max-width: 580px) {
   .brand span {
     display: none;
   }
@@ -1006,7 +1008,7 @@ input:focus {
     gap: 8px;
   }
   .controls .pill {
-    padding: 0 11px;
+    width: 114px;
     font-size: 12px;
   }
   #profile {
@@ -1025,7 +1027,7 @@ input:focus {
   }
 }
 @media (max-width: 405px) {
-  #create svg {
+  .controls .pill svg {
     display: none;
   }
   #language svg:first-child {
@@ -1041,7 +1043,7 @@ input:focus {
     justify-content: center;
   }
   .controls .pill {
-    padding: 0 10px;
+    width: clamp(82px, 29vw - 10px, 106px);
   }
   .actions .pill {
     font-size: 13px;
@@ -1059,13 +1061,10 @@ input:focus {
     height: 32px;
   }
   .controls .pill {
-    padding: 0 7px;
+    font-size: clamp(11px, 3.35vw, 12px);
   }
   .controls {
     gap: 6px;
-  }
-  .controls .pill svg {
-    display: none;
   }
   #language .chevron {
     display: none;
@@ -1142,5 +1141,138 @@ input:focus {
   }
   :root {
     --sub: #eae9f0;
+  }
+}
+
+.library {
+  margin-top: clamp(26px, 3.5vw, 40px);
+}
+#playable {
+  margin-top: clamp(15px, 2vw, 22px);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--gap);
+}
+.gameArt {
+  display: block;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 19px;
+  background: var(--surface);
+  aspect-ratio: 1.7;
+  box-shadow: inset 0 0 0 1px #fff1;
+}
+.gameArt img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.35s var(--ease);
+}
+.gameArt span {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  right: 9px;
+  bottom: 9px;
+  color: white;
+  background: #101014be;
+  border: 1px solid #fff4;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+}
+.gameArt svg {
+  width: 17px;
+  height: 17px;
+}
+.gameLink:focus-visible {
+  outline-offset: 4px;
+}
+.gamePick {
+  display: flex;
+  position: relative;
+  align-items: center;
+}
+.gamePick img,
+.gamePick svg {
+  position: absolute;
+  pointer-events: none;
+}
+.gamePick img {
+  width: 51px;
+  height: 35px;
+  object-fit: cover;
+  border-radius: 9px;
+  left: 10px;
+}
+.gamePick img[src$='hero.webp'] {
+  object-position: 95%;
+}
+.gamePick svg {
+  right: 14px;
+}
+.gamePick select {
+  color: inherit;
+  border: 1px solid #fff2;
+  border-radius: 15px;
+  font:
+    700 16px Jakarta,
+    system-ui,
+    sans-serif;
+  width: 100%;
+  appearance: none;
+  background: #16161c;
+  padding: 0 37px 0 72px;
+  height: 54px;
+}
+#content form:has(.gamePick) label {
+  margin-top: 15px;
+}
+#content form:has(.gamePick) .portraits {
+  grid-template-columns: repeat(4, minmax(0, 55px));
+  justify-content: space-evenly;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .gameLink:hover img {
+    transform: scale(1.045);
+  }
+}
+@media (max-width: 895px) {
+  #playable {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 21px;
+  }
+}
+@media (max-width: 530px) {
+  .gameArt {
+    border-radius: 15px;
+    aspect-ratio: 1.5;
+  }
+  .gameArt span {
+    width: 24px;
+    height: 24px;
+    bottom: 6px;
+    right: 6px;
+  }
+  .gameArt svg {
+    width: 15px;
+    height: 15px;
+  }
+  .gameLink b {
+    font-size: clamp(14px, 4vw, 18px);
+    margin-top: 9px;
+  }
+  .gameLink small {
+    font-size: clamp(11px, 3.1vw, 13px);
+    margin-top: 1px;
+  }
+}
+@media (max-width: 370px) {
+  .gamePick img {
+    display: none;
+  }
+  .gamePick select {
+    padding-left: 12px;
   }
 }

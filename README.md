@@ -1,8 +1,24 @@
-# Oddword
+# Party Games
+
+Go to [Party Games](https://partygames.us.com) and tap **Create a room**. Pick a game, a nickname and an avatar. Invite friends by QR code, link or five-character code. Each phone can select English or Vietnamese independently. Switch to a different game from the portal. Profiles are shared, while saved settings and recent rooms are specific to each game.
+
+| Game | Players | How to win |
+| --- | --- | --- |
+| [Oddword](https://partygames.us.com/oddword) | 3–20 | Find the spy by comparing clues about similar words. |
+| [Midnight Manor](https://partygames.us.com/midnight-manor) | 4–20 | Investigate guests, save a target or follow visitors as the optional Witness. Eliminate all murderers before they reach parity. |
+| [Werewolf](https://partygames.us.com/werewolf) | 4–20 | The Seer learns exact roles, the Protector shields villagers, and an optional Hunter marks someone to take down if eliminated. Catch the pack before it matches the village in numbers. |
+| [Double Trouble](https://partygames.us.com/double-trouble) | 5–20 | Two spies must signal each other in the same round and both survive the vote. Civilians win by catching one spy or outlasting the round limit. |
+| [Starfall Crew](https://partygames.us.com/starfall-crew) | 5–20 | A rotating captain proposes a team. A majority approves each flight. The crew needs three safe arrivals. Raiders need three failures. |
+
+**Midnight Manor and Werewolf** use private simultaneous night actions. Even ordinary players can predict the victim. Chat reopens at dawn. If nobody is eliminated for three complete rounds the game ends in a draw. Votes can tie, go to a runoff or be skipped.
+
+**Starfall Crew** gives each Scout a pair of names with one Raider among them. Only Raiders can sabotage. An Engineer can spend one rescue per game to cancel one sabotage. The flight log reveals approval votes and mission totals, never individual flight cards. Three rejected or aborted launches cost a mission. Temporary disconnects preserve seats. Removing a participant or explicitly leaving mid-flight ends that match without points.
+
+## Oddword
 
 An English and Vietnamese social deduction game for 3–20 people. The deck includes 104 categories and 2,208 bilingual pairs. Everyone plays the same deal even if they choose different display languages.
 
-## Play
+### Play Oddword
 
 1. Enter a nickname, pick an avatar and create a room. Share the five-character code, invite link or QR code with friends. Friends can tap **Scan QR** on the home screen and point their camera at **Invite** or choose a screenshot. Images are read on the device. Anyone with the code can join.
 2. Choose categories, spies, optional roles and a turn timer. The eye beside categories hides your selection from guests and hides the category during play. Use **Edit** next to your name in Players for a new nickname or photo. The palette icon changes your personal theme. New rooms start with all categories, one spy, no clue timer and no special roles. Choose **Save as default** under the start button to remember the current settings in this browser for future rooms you create and pass-and-play games. **Clear** removes the preset without changing the current room. The **Role reveals** settings keep teams hidden on deal and roles hidden on elimination by default. Hosts can still turn on automatic spy counts. Spies and Ghost together must be fewer than half the players.
@@ -46,7 +62,7 @@ Open http://localhost:3000. The server binds to 0.0.0.0 and respects PORT. For a
 
 ## Party Games portal
 
-The bilingual homepage at `/` shares a nickname, avatar and language with Oddword. Select **Play now** or go to `/oddword` to open the game. `/?room=ABCDE` links skip the portal, `/oddword?scan=1` opens the camera scanner and `/pass.html` opens the single-device game. The eight titles under Coming soon have illustrated previews only.
+The bilingual homepage at `/` offers five playable games. `/?room=ABCDE` links open the corresponding game, `/oddword?scan=1` opens the shared camera scanner and `/pass.html` opens the single-device version of Oddword. The seven titles under Coming soon are previews.
 
 With the server running, use `node checks/portal.mjs` to test portal navigation, mobile layouts, language selection and joining a room. The portal uses Plus Jakarta Sans, distributed under the SIL Open Font License in `public/party/Plus-Jakarta-Sans-LICENSE.txt`.
 

@@ -63,13 +63,6 @@ const upcoming = [
     'Đọc gợi ý và viết ngay từ đầu tiên bạn nghĩ đến. Mỗi người bạn trùng đáp án sẽ mang về cho bạn một điểm.',
   ],
   [
-    'Midnight Manor',
-    'Hidden roles',
-    'Vai trò ẩn',
-    'At night, the guests of the manor use their secret powers. By daylight everyone must agree on a suspect before another guest disappears.',
-    'Đêm đến, các vị khách trong dinh thự dùng năng lực bí mật. Ban ngày, cả nhóm phải tìm ra nghi phạm trước khi có thêm người biến mất.',
-  ],
-  [
     'Lost Tourist',
     'Social deduction',
     'Suy luận',
@@ -84,8 +77,11 @@ const upcoming = [
     'Đưa ra một lời tuyên bố về những lá bài đang giấu. Bạn bè có thể nâng cược hoặc bắt bài bạn. Khiến mọi người đoán sai để giành xu.',
   ],
 ]
-const poster = (i, extra = '') =>
-  `<span class="poster ${extra}" style="--pos:${(i % 2) * 100}% ${(Math.floor(i / 2) * 100) / 3}%"></span>`
+// The sixth position in the original print sheet is now a playable title.
+const poster = (index, extra = '') => {
+  const i = index >= 5 ? index + 1 : index
+  return `<span class="poster ${extra}" style="--pos:${(i % 2) * 100}% ${(Math.floor(i / 2) * 100) / 3}%"></span>`
+}
 const translate = [...document.querySelectorAll('[data-vi]')].map((el) => [el, el.textContent])
 function render() {
   document.documentElement.lang = vi ? 'vi' : 'en'
@@ -103,6 +99,15 @@ function render() {
   ])
     $('#' + id).setAttribute('aria-label', t(en, vn))
   $('#profile').replaceChildren(avatar(saved('avatar', '10')))
+  $('#playable').innerHTML = Object.entries(window.partyGames)
+    .filter(([mode]) => mode !== 'oddword')
+    .map(
+      ([mode, g]) => `<a href="/${mode}" class="tile gameLink">
+      <span class="gameArt"><img src="/party/${mode}.webp" alt="" loading="lazy" width="1024" height="512"><span>${icon('arrow-up-right')}</span></span>
+      <b>${g.name}</b><small>${g.min}–20 ${t('players', 'người')} · ${g.time} ${t('min', 'phút')}</small>
+    </a>`,
+    )
+    .join('')
   rail.innerHTML = upcoming
     .map(
       ([name, en, vn], i) =>
@@ -389,13 +394,29 @@ function identitySheet(creating) {
   const title = creating ? t('Create a room', 'Tạo phòng') : t('Your profile', 'Hồ sơ của bạn')
   const submit = creating ? t('Create room', 'Tạo phòng') : t('Save profile', 'Lưu hồ sơ')
   show(`<h2 id="sheetTitle">${title}</h2>
-    ${creating ? `<p class="game-summary">Oddword · ${t('3–20 players', '3–20 người')}</p>` : ''}
     <form>
+    ${
+      creating
+        ? `<label for="gameChoice">${t('Game', 'Trò chơi')}</label>
+      <div class="gamePick"><img alt="" id="choiceArt"><select id="gameChoice">
+        ${Object.entries(window.partyGames)
+          .map(([id, game]) => `<option value="${id}">${game.name} · ${game.min}–20</option>`)
+          .join('')}
+      </select>${icon('chevron-down')}</div>`
+        : ''
+    }
     <label for="nickname">${t('Nickname', 'Biệt danh')}</label>
     <input id="nickname" maxlength="18" autocomplete="nickname" aria-describedby="error" placeholder="${t('Enter your name', 'Nhập tên của bạn')}">
     <div class="portraits"></div>
     <p class="error" id="error" role="alert"></p>
     <button type="submit" class="pill lime">${submit}${creating ? icon('arrow-right') : ''}</button></form>`)
+  if (creating) {
+    const select = $('#gameChoice')
+    select.onchange = () => {
+      $('#choiceArt').src = '/party/' + (select.value === 'oddword' ? 'hero' : select.value) + '.webp'
+    }
+    select.onchange()
+  }
   const field = $('#nickname')
   field.value = saved('nickname')
   field.oninput = () => {
@@ -430,20 +451,22 @@ function identitySheet(creating) {
       return
     }
     if (creating) {
+      const mode = $('#gameChoice').value
       // Keep the request in this tab. Save the new profile only after the room opens.
       try {
         sessionStorage.setItem(
           'oddword.create',
           JSON.stringify({
+            mode,
             name: field.value.trim(),
             avatar: choice.startsWith('data:') ? choice : Number(choice),
           }),
         )
       } catch {
-        return location.assign('/oddword')
+        return location.assign('/' + mode)
       }
       dialog.close()
-      location.assign('/oddword?create=1')
+      location.assign('/' + mode + '?create=1')
       return
     }
     if (!save('nickname', field.value.trim()) || !save('avatar', choice)) {

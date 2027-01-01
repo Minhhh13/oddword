@@ -17,7 +17,7 @@ async function open(width, height, reducedMotion = 'no-preference') {
   page.on('pageerror', (e) => errors.push(e.message))
   await page.goto(base + '/')
   await page.locator('#rail button').first().waitFor()
-  assert.equal(await page.locator('#rail button').count(), 8)
+  assert.equal(await page.locator('#rail button').count(), 7)
   assert.equal(await page.locator('#play').getAttribute('href'), '/oddword')
   assert.ok(await page.locator('.art').evaluate((img) => img.complete && img.naturalWidth > 0))
   await layout(page)
@@ -47,6 +47,14 @@ async function layout(page) {
     }
     if (!sheet) {
       const create = document.querySelector('header #create').getBoundingClientRect()
+      const join = document.querySelector('#join').getBoundingClientRect()
+      if (create.width !== join.width || create.height !== join.height)
+        out.push('Room controls differ in size')
+      if (
+        getComputedStyle(document.querySelector('#join')).font !==
+        getComputedStyle(document.querySelector('#create')).font
+      )
+        out.push('Room fonts differ')
       for (const el of document.querySelectorAll('header .brand, #language, #join, #profile')) {
         const r = el.getBoundingClientRect()
         if (

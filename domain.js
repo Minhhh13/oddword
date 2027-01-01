@@ -1,11 +1,47 @@
 import { readFileSync } from 'node:fs'
+import { games } from './catalog.js'
 import { randomUUID } from 'node:crypto'
 
 export const primary = 'https://partygames.us.com'
 const legacy = 'oddword-party.onrender.com'
 const www = 'www.' + new URL(primary).hostname
 
-export function domainRoutes(app, request = fetch) {
+export function domainRoutes(app, request = fetch, roomMode = () => null) {
+  const paths = Object.keys(games).map((mode) => '/' + mode)
+  const gamePage = readFileSync(new URL('./public/index.html', import.meta.url), 'utf8')
+  app.get('/games.js', (_req, res) =>
+    res.type('js').send('window.partyGames = ' + JSON.stringify(games) + ';'),
+  )
+  function serveGame(req, res) {
+    const code = req.query.room
+    const mode =
+      (typeof code === 'string' && roomMode(code.toUpperCase())) || req.path.slice(1).toLowerCase()
+    if (!Object.hasOwn(games, mode) || mode === 'oddword')
+      return res.sendFile('index.html', { root: 'public' })
+    const { name, hook } = games[mode]
+    const art = '/party/' + mode + '.webp'
+    res.set('Cache-Control', 'no-store').send(
+      gamePage
+        .replace('<html lang="en">', '<html lang="en" data-mode="' + mode + '">')
+        .replaceAll('Oddword • Find the spy', name + ' • Party Games')
+        .replace('Three masked Oddword spies above the city skyline', name + ' cover art')
+        .replaceAll('Oddword', name)
+        .replaceAll(
+          'Give a clue. Blend in. Find the spy. Play with 3–20 friends in English or Vietnamese.',
+          hook[0],
+        )
+        .replace(
+          'Play the secret word party game with friends in English and Vietnamese. Give a clue, bluff and vote out the spy.',
+          hook[0],
+        )
+        .replace('content="1200"', 'content="1024"')
+        .replace('content="630"', mode === 'starfall-crew' ? 'content="512"' : 'content="510"')
+        .replace('type="image/svg+xml"', 'type="image/png"')
+        .replaceAll('/oddword.jpg', art)
+        .replaceAll(primary + '/oddword', primary + '/' + mode)
+        .replaceAll('/mark.svg', '/party/icon.png'),
+    )
+  }
   // Use a fixed destination even if a path starts with // or contains a URL.
   // Express GET routes also cover HEAD requests.
   app.get(/.*/, (req, res, next) => {
@@ -38,7 +74,7 @@ export function domainRoutes(app, request = fetch) {
       return false
     }
   }
-  app.get(['/', '/index.html', '/oddword', '/pass.html'], async (req, res, next) => {
+  app.get(['/', '/index.html', ...paths, '/pass.html'], async (req, res, next) => {
     if (req.hostname !== legacy) return next()
     res.set('Cache-Control', 'no-store')
     if (!ready || Date.now() - checkedAt > 60000) {
@@ -50,8 +86,7 @@ export function domainRoutes(app, request = fetch) {
       if (req.path !== '/pass.html') return res.send(legacyPage)
       return next()
     }
-    const path =
-      req.path === '/pass.html' ? '/pass.html' : req.path.startsWith('/oddword') ? '/oddword' : '/'
+    const path = req.path === '/pass.html' ? '/pass.html' : paths.includes(req.path) ? req.path : '/'
     const code = req.query.room
     const room = typeof code === 'string' && /^[A-HJ-NP-Z2-9]{5}$/i.test(code) ? '?room=' + code : ''
     res.redirect(302, primary + path + room)
@@ -60,11 +95,12 @@ export function domainRoutes(app, request = fetch) {
   // Existing room links and QR codes open the game without a trip through the portal.
   app.get(['/', '/index.html'], (req, res) => {
     const invited = typeof req.query.room === 'string' && req.query.room.length > 0
-    res.sendFile(invited ? 'index.html' : 'portal.html', { root: 'public' })
+    if (invited) return serveGame(req, res)
+    res.sendFile('portal.html', { root: 'public' })
   })
-  app.get('/oddword', (req, res) => {
+  app.get(paths, (req, res) => {
     if (req.path.endsWith('/'))
-      return res.redirect(308, '/oddword' + req.originalUrl.slice(req.path.length))
-    res.sendFile('index.html', { root: 'public' })
+      return res.redirect(308, req.path.slice(0, -1) + req.originalUrl.slice(req.path.length))
+    serveGame(req, res)
   })
 }

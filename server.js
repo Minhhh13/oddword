@@ -5,6 +5,9 @@ import { Server } from 'socket.io'
 import { randomInt } from 'node:crypto'
 import QRCode from 'qrcode'
 import { Room, categories, check } from './game.js'
+import { NightRoom } from './night.js'
+import { DoubleRoom } from './double.js'
+import { StarRoom } from './star.js'
 import { sprite } from './assets.js'
 import { domainRoutes } from './domain.js'
 const app = express(),
@@ -46,7 +49,22 @@ app.use((_req, res, next) => {
   })
   next()
 })
-domainRoutes(app)
+domainRoutes(app, fetch, (code) => rooms.get(code)?.mode || (rooms.has(code) ? 'oddword' : null))
+function makeRoom(code, mode = 'oddword') {
+  switch (mode) {
+    case 'oddword':
+      return new Room(code)
+    case 'midnight-manor':
+    case 'werewolf':
+      return new NightRoom(code, mode)
+    case 'double-trouble':
+      return new DoubleRoom(code)
+    case 'starfall-crew':
+      return new StarRoom(code)
+    default:
+      throw new Error('invalid')
+  }
+}
 app.get('/categories', (_, res) => res.json(categories))
 app.get('/invite.svg', async (req, res) => {
   const { code } = req.query
@@ -127,7 +145,13 @@ function drop(room, p, reason) {
   p.socket = null
   room.remove(p)
   if (!room.players.length) rooms.delete(room.code)
-  else send(room)
+  else {
+    if (room.cancelled && room.phase === 'lobby') {
+      for (const q of room.online)
+        for (const peer of q.socket) peer.emit('chat', sendList(peer, room.chat))
+    }
+    send(room)
+  }
 }
 io.on('connection', (socket) => {
   let last = Date.now(),
@@ -147,7 +171,7 @@ io.on('connection', (socket) => {
           check(rooms.size < 500, 'full')
           let code = newCode()
           while (rooms.has(code)) code = newCode()
-          room = new Room(code)
+          room = makeRoom(code, d.mode)
           room.applyDefaults(d.defaults)
         } else room = rooms.get(d.code)
         check(room, 'missing')
@@ -161,7 +185,7 @@ io.on('connection', (socket) => {
         socket.data = { room, p, photos: new Map() }
         if (!room.host) room.host = p.id
         rooms.set(room.code, room)
-        ack({ code: room.code, token: p.token })
+        ack({ code: room.code, token: p.token, ...(room.mode && { mode: room.mode }) })
         socket.emit('chat', sendList(socket, room.chat))
         send(room)
         return
@@ -193,7 +217,8 @@ io.on('connection', (socket) => {
             for (const peer of q.socket) peer.emit('chat', sendList(peer, room.chat))
         }
         // A private action should not interrupt other players or disclose its timing.
-        if (['scan', 'protect', 'sabotage', 'predict'].includes(action)) send(room, [p])
+        if (action === 'night') send(room, room.nightRecipients(p))
+        else if (['scan', 'protect', 'sabotage', 'predict', 'signal'].includes(action)) send(room, [p])
         else if (action !== 'chat') send(room)
       }
       ack({})

@@ -1,0 +1,289 @@
+html[data-mode='starfall-crew'] body:before {
+  background:
+    radial-gradient(ellipse at 88% 18%, #51317a, transparent 52%),
+    radial-gradient(ellipse at 40% 105%, #216295 0%, #272162 42%, #0a0d2b 80%);
+}
+html[data-mode='starfall-crew'] .rooftops,
+html[data-mode='starfall-crew'] .wisps {
+  display: none;
+}
+html[data-mode='starfall-crew'] .moon {
+  opacity: 0.42;
+  width: clamp(120px, 20vw, 300px);
+  left: -6%;
+  top: 18%;
+  color: #ffc383;
+  filter: none;
+}
+.sfManifest,
+.sfChart {
+  color: #fef7de;
+  background: radial-gradient(ellipse at top, #394991, #221747);
+  padding: 15px;
+  border-radius: 17px;
+}
+.sfManifest,
+.sfRule {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.sfRule svg,
+.sfManifest svg {
+  flex: none;
+}
+.sfManifest svg {
+  color: #ffdf66;
+}
+.sfManifest p,
+.sfRule p {
+  margin: 3px 0 0;
+  line-height: 1.35;
+  font-size: 14px;
+}
+.sfChart b {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  line-height: 1.22;
+  font-size: 15px;
+}
+.sfChart b svg:first-child {
+  color: #a0f8db;
+}
+.sfChart b svg:last-child {
+  color: #ff9689;
+}
+.sfRoute {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 14px auto 2px;
+  position: relative;
+  isolation: isolate;
+}
+.sfRoute:before {
+  content: '';
+  height: 2px;
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  z-index: -1;
+  background: repeating-linear-gradient(90deg, #ffffff72 0 5px, transparent 5px 10px);
+}
+.sfRoute span {
+  position: relative;
+  display: grid;
+  place-items: center;
+  border: 2px solid #7f76b4;
+  border-radius: 50%;
+  background: #302860;
+  width: 32px;
+  height: 32px;
+  font-weight: 900;
+}
+.sfRoute .now {
+  border: 2px solid #fff5b7;
+  background: #ffcc40;
+  color: #130c32;
+}
+.sfRoute .now:after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 2px solid #ffdb6682;
+  border-top-color: transparent;
+}
+.sfRoute .won {
+  background: #a0f8db;
+  color: #13473f;
+  border-color: #dffff3;
+}
+.sfRoute .lost {
+  background: #ff9689;
+  color: #621628;
+  border-color: #ffc1b1;
+}
+.sfPrivate .sfIntel {
+  display: block;
+  border-radius: 14px;
+  background: #7848c424;
+  padding: 8px 12px;
+  overflow-wrap: anywhere;
+}
+.sfPrivate .stack {
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.sfPrivate .stack > svg {
+  color: #ffdb66;
+}
+.sfPicker {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+.sfPerson {
+  display: flex;
+  text-align: left;
+  align-items: center;
+  gap: 7px;
+  background: #fffdf6;
+  border: 2px solid var(--line);
+  padding: 9px 8px;
+  font-size: 15px;
+  min-height: 54px;
+  border-radius: 15px;
+}
+.sfPerson > span:not(.avatar) {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.sfPerson svg {
+  flex: none;
+}
+.sfPerson[aria-pressed='true'] {
+  background: #e3d9ff;
+  color: #352356;
+  border-color: var(--plum);
+}
+.sfChosen {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.sfChosen > div {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  font-size: 14px;
+  max-width: 95px;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+.sfTwo {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.sfDebrief {
+  text-align: center;
+  border-radius: 16px;
+  padding: 16px;
+  overflow: hidden;
+}
+.sfDebrief.won {
+  background: #d1f4d9;
+  color: #15523b;
+}
+.sfDebrief.lost {
+  background: #ffdfcf;
+  color: #681b35;
+}
+.sfDebrief .small {
+  color: inherit;
+}
+html[data-mode='starfall-crew'] .board h3 {
+  overflow-wrap: anywhere;
+  text-align: center;
+  justify-content: center;
+  line-height: 1.25;
+  gap: 6px;
+}
+html[data-mode='starfall-crew'] .board details > summary {
+  min-height: 44px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: underline;
+}
+html[data-mode='starfall-crew'] .board .btn:disabled {
+  opacity: 0.58;
+}
+html[data-mode='starfall-crew'] .switches .toggle:disabled {
+  opacity: 1;
+  color: var(--ink);
+}
+@media (max-width: 390px) {
+  .sfPicker {
+    gap: 6px;
+  }
+  .sfPerson {
+    font-size: 13.5px;
+    gap: 5px;
+    padding: 7px 5px;
+  }
+  .sfChart {
+    padding: 12px;
+  }
+  .sfChart b {
+    font-size: 13px;
+  }
+  .sfTwo .btn {
+    font-size: 16px;
+    gap: 4px;
+  }
+  .sfTwo svg {
+    width: 17px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sfRoute .now:after {
+    animation: sfOrbit 3s linear infinite;
+  }
+  .enterPhase .sfChosen > div {
+    animation: sfArrive 0.42s cubic-bezier(0.25, 0.8, 0.25, 1) backwards;
+  }
+  .enterPhase .sfChosen > div:nth-child(2n) {
+    animation-delay: 0.07s;
+  }
+  .enterPhase .sfDebrief.won > svg {
+    animation: sfLaunch 0.7s cubic-bezier(0.17, 0.84, 0.35, 1.18) both;
+  }
+  .enterPhase .sfDebrief.lost > svg {
+    animation: sfBurn 0.55s ease-in-out 2 alternate;
+  }
+  .sfPerson[aria-pressed='true'] svg {
+    animation: sfArrive 0.24s ease-out;
+  }
+  @keyframes sfOrbit {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @keyframes sfArrive {
+    from {
+      opacity: 0;
+      transform: translateY(12px) scale(0.93);
+    }
+  }
+  @keyframes sfLaunch {
+    from {
+      opacity: 0;
+      transform: translate(-60px, 60px) rotate(-15deg);
+    }
+  }
+  @keyframes sfBurn {
+    from {
+      transform: rotate(-10deg) scale(0.88);
+    }
+    to {
+      transform: rotate(8deg) scale(1.12);
+    }
+  }
+}
+
+.sfPrivate .sfIntel {
+  background: #fff2;
+}
+.sfPrivate .full {
+  flex-direction: row;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+}

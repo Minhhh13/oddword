@@ -192,7 +192,13 @@ function animateRound(prev) {
   }
   // Pass & play shares its history array between snapshots. Use the phase boundary instead.
   const last = S.history?.at(-1)
-  if (entered && prev?.phase === 'vote' && last?.round === S.round) {
+  if (
+    entered &&
+    prev?.phase === 'vote' &&
+    S.phase !== 'vote' &&
+    last?.type !== 'night' &&
+    last?.round === S.round
+  ) {
     if (last.savedName) animateEvent('shield', last)
     else if (last.name) animateEvent('ejection', last)
   }
@@ -317,7 +323,7 @@ window.addEventListener('message', (event) => {
       'sound',
       'theme',
       'spotBest',
-      defaultsKey,
+      'oddword.gameDefaults.v1',
     ]) {
       if (typeof values[key] === 'string') preferences.setItem(key, values[key])
     }

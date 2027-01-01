@@ -2,6 +2,27 @@ const $ = (s) => document.querySelector(s),
   main = $('main'),
   dialog = $('dialog')
 const shared = window.passPlay
+// The server resolves the game for new and legacy room links. A join always takes
+// the authoritative room mode, even when the code was entered on a different game.
+let currentMode = shared ? 'oddword' : document.documentElement.dataset.mode || 'oddword'
+const gameMode = () => currentMode
+const gameInfo = () => window.partyGames?.[gameMode()] || { name: 'Oddword', min: 3, words: true }
+function gameUI() {
+  if (shared) return null
+  switch (gameMode()) {
+    case 'double-trouble':
+      return window.DoubleUI
+    case 'midnight-manor':
+    case 'werewolf':
+      return window.NightUI
+    case 'starfall-crew':
+      return window.StarUI
+    default:
+      return null
+  }
+}
+const gamePath = () => '/' + gameMode()
+const recentKey = () => (gameMode() === 'oddword' ? 'lastRoom' : 'lastRoom.' + gameMode())
 const partyOrigin = 'https://partygames.us.com'
 const oldOrigin = 'https://oddword-party.onrender.com'
 const inviteOrigins = [partyOrigin, 'https://www.partygames.us.com', oldOrigin]
@@ -47,16 +68,16 @@ function rememberSeat(value) {
   const previous = session
   session = value
   try {
-    if (value) sessionStorage.oddword = JSON.stringify(value)
+    if (value) sessionStorage.oddword = JSON.stringify({ ...value, mode: gameMode() })
     else sessionStorage.removeItem('oddword')
   } catch {}
   try {
     if (value) {
       preferences['seat.' + value.code] = value.token
-      preferences.lastRoom = value.code
+      preferences[recentKey()] = value.code
     } else if (previous && preferences['seat.' + previous.code] === previous.token) {
       preferences.removeItem('seat.' + previous.code)
-      if (preferences.lastRoom === previous.code) preferences.removeItem('lastRoom')
+      if (preferences[recentKey()] === previous.code) preferences.removeItem(recentKey())
     }
   } catch {}
 }
@@ -65,14 +86,14 @@ if (!shared) {
   // Only a submitted portal form can create a room. A copied link or refresh cannot.
   if (
     !code &&
-    location.pathname === '/oddword' &&
+    location.pathname === gamePath() &&
     new URLSearchParams(location.search).get('create') === '1'
   ) {
-    history.replaceState(null, '', '/oddword')
+    history.replaceState(null, '', gamePath())
     try {
       const request = JSON.parse(sessionStorage.getItem('oddword.create'))
       sessionStorage.removeItem('oddword.create')
-      if (request?.name) {
+      if (request?.name && (request.mode || 'oddword') === gameMode()) {
         nickname = request.name
         avatar = request.avatar
         createFromPortal = true
@@ -82,9 +103,11 @@ if (!shared) {
   try {
     saved = JSON.parse(sessionStorage.oddword || 'null')
   } catch {}
-  const roomCode = code || saved?.code || preferences.lastRoom
+  const sameGame = (saved?.mode || 'oddword') === gameMode()
+  const roomCode = code || (sameGame && saved?.code) || preferences[recentKey()]
   const token = preferences['seat.' + roomCode] || (saved?.code === roomCode && saved?.token)
-  if (!createFromPortal && roomCode && token) session = { code: roomCode, token }
+  const scanning = !code && new URLSearchParams(location.search).get('scan') === '1'
+  if (!scanning && !createFromPortal && roomCode && token) session = { code: roomCode, token }
 }
 const t = (en, vi) => (lang ? vi : en)
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';')
@@ -120,7 +143,10 @@ function face(n, size = 42) {
     y = (Math.floor(n / 4) * 100) / 3
   return `<span aria-hidden="true" class="avatar" style="width:${size}px;height:${size}px;background-position:${x}% ${y}%"></span>`
 }
-const maskArt = () => `<img class="maskArt" src="${shared?.logo || 'mark.svg'}" alt="">`
+const maskArt = () =>
+  gameMode() !== 'oddword'
+    ? icon(gameInfo().icon, 34)
+    : `<img class="maskArt" src="${shared?.logo || 'mark.svg'}" alt="">`
 function beep(high = false) {
   if (!sound) return
   try {
@@ -146,13 +172,18 @@ function toast(text) {
   timer = setTimeout(() => (e.textContent = ''), 3200)
 }
 function error(id) {
+  const custom = gameUI()?.error?.(id)
+  if (custom) return toast(custom)
   const msg = {
     name: ['Enter your nickname.', 'Nhập biệt danh của bạn.'],
     taken: ['That name is taken. Try another.', 'Biệt danh đã được dùng. Hãy chọn tên khác.'],
     missing: ['Room not found. Check the code.', 'Không tìm thấy phòng. Hãy kiểm tra mã.'],
     expired: ['Your seat has expired. Join again.', 'Chỗ của bạn đã hết hạn. Hãy vào lại.'],
     full: ['Room full. Try another room.', 'Phòng đã đầy. Hãy thử phòng khác.'],
-    few: ['You need 3 players to start.', 'Cần 3 người để bắt đầu.'],
+    few: [
+      'You need ' + gameInfo().min + ' players to start.',
+      'Cần ' + gameInfo().min + ' người để bắt đầu.',
+    ],
     balance: ['Add players or reduce special roles.', 'Thêm người hoặc giảm vai đặc biệt.'],
     secret: ['Keep your secret word hidden!', 'Đừng tiết lộ từ bí mật!'],
     novote: ['Wait for at least one vote.', 'Chờ ít nhất một phiếu.'],
@@ -169,7 +200,7 @@ function header() {
   const portal = !shared && !S
   const back = portal ? tip(t('Back to Party Games', 'Quay lại Party Games')) : ''
   $('header').innerHTML =
-    `<button class="brand" data-a="brand" ${back}>${portal ? icon('chevron-left', 15, 2.6) : ''}<img src="${shared?.logo || 'mark.svg'}" alt="">Oddword</button>
+    `<button class="brand" data-a="brand" ${back}>${portal ? icon('chevron-left', 15, 2.6) : ''}${gameMode() === 'oddword' ? `<img src="${shared?.logo || 'mark.svg'}" alt="">Oddword` : icon(gameInfo().icon, 24) + `<span>${gameInfo().name}</span>`}</button>
  <nav aria-label="${t('Preferences and help', 'Tùy chọn và trợ giúp')}">${button('rules', icon('circle-question-mark', 17, 2.1) + `<span>${t('How to play', 'Cách chơi')}</span>`, 'navbtn help', '', tip(t('How to play', 'Cách chơi')))}
  ${button('language', icon('globe', 16, 2.1) + ' ' + t('EN', 'VI') + `<span class="chev">${icon('chevron-down', 11, 2.6)}</span>`, 'navbtn', '', tip(t('Language', 'Ngôn ngữ')))}
  ${button('themes', icon('palette', 17, 2.1), 'navbtn square', '', tip(t('Color theme', 'Màu giao diện')))}
@@ -191,13 +222,21 @@ function home() {
     invited ? 'btn full' : 'btn sun full create',
   )
   const letters = [...'ODDWORD'].map((c) => `<span>${c}</span>`).join('')
-  main.innerHTML = `<div class="home">
- <div class="stage"><section class="hero">
+  const g = gameInfo()
+  const cover =
+    gameMode() === 'oddword'
+      ? `<section class="hero">
  <h1 aria-label="Oddword"><span aria-hidden="true">${letters}</span></h1>
  <p>${t('Give a clue. Blend in.', 'Gợi ý thật khéo.')} <strong>${t('Find the spy.', 'Tìm ra gián điệp.')}</strong></p>
  <img class="crew" src="/crew.webp" alt="" width="1610" height="977" fetchpriority="high">
  <div class="facts"><span>${icon('users-round')}3–20 ${t('players', 'người')}</span><i></i><span>${icon('clock-3')}5–15 ${t('min', 'phút')}</span><i></i>${button('browse', icon('layers') + (categories.length || 104) + ' ' + t('categories', 'chủ đề'))}</div>
- </section>
+ </section>`
+      : `<section class="gameCover">
+ <img src="/party/${gameMode()}.webp" alt="" fetchpriority="high">
+ <div><h1>${g.name}</h1><p>${g.hook[lang]}</p>
+ <div class="row"><span>${icon('users-round', 17)} ${g.min}–20</span><span>${icon('clock-3', 17)} ${g.time} ${t('min', 'phút')}</span>${button('rules', icon('book-open', 16) + t('How to play', 'Cách chơi'), 'coverRules')}</div></div>
+ </section>`
+  main.innerHTML = `<div class="home"><div class="stage">${cover}
  <div class="folder"><section class="panel entry">
  <h2 class="center">${rays}${title}${rays}</h2>
  <label for="nick" class="field">${name}</label>
@@ -209,7 +248,7 @@ function home() {
  ${invited ? create : join}
  <div class="entryLinks">
  ${button('scanRoom', icon('scan-qr-code', 21) + t('Scan QR', 'Quét QR'), 'passLink')}
- <a class="passLink" href="/pass.html">${icon('smartphone', 18)}${t('One device', 'Chơi chung máy')}</a>
+ ${gameMode() === 'oddword' ? `<a class="passLink" href="/pass.html">${icon('smartphone', 18)}${t('One device', 'Chơi chung máy')}</a>` : `<a class="passLink" href="/">${icon('gamepad-2', 19)}${t('All games', 'Các trò chơi')}</a>`}
  </div>
  </section></div>
  </div>
@@ -218,7 +257,12 @@ function home() {
 function render() {
   if (shared) return renderShared()
   document.documentElement.lang = lang ? 'vi' : 'en'
-  document.title = 'Oddword • ' + (S ? S.code : t('Find the spy', 'Tìm gián điệp'))
+  document.documentElement.dataset.mode = gameMode()
+  document.documentElement.dataset.phase = S?.phase || 'home'
+  document.title =
+    gameInfo().name +
+    ' • ' +
+    (S ? S.code : gameMode() === 'oddword' ? t('Find the spy', 'Tìm gián điệp') : 'Party Games')
   header()
   if (!S) return home()
   const openPanels = [...main.querySelectorAll('details[open]')]
@@ -312,7 +356,8 @@ const roleDesc = {
     'Mỗi ván một lần, khi thảo luận, dự đoán ai sẽ bị bầu loại trong vòng này. Đoán đúng, bạn nhận lá chắn cứu mình trong lần bị bầu loại tiếp theo.',
   ],
 }
-const roleName = (r) => (roleNames[r] ? t(...roleNames[r]) : t('Spectator', 'Khán giả'))
+const roleName = (r) =>
+  gameUI()?.roleName?.(r) ?? (roleNames[r] ? t(...roleNames[r]) : t('Spectator', 'Khán giả'))
 const rolePortrait = {
   civil: 1,
   spy: 0,
@@ -339,6 +384,7 @@ function roleTag(r) {
 const roleInfo = (r) =>
   `<div class="row role roleGuideItem">${face(rolePortrait[r], 46)}<div class="grow"><div class="roleTitle"><b>${roleName(r)}</b>${roleTag(r)}</div><p class="small">${t(...roleDesc[r])}</p></div></div>`
 function rules() {
+  if (gameUI()?.rules) return gameUI().rules(gameMode())
   show(
     'rules',
     t('How to play', 'Cách chơi'),
@@ -390,7 +436,10 @@ function language() {
     t('Language', 'Ngôn ngữ'),
     `<div class="stack"><b>${t('Interface', 'Giao diện')}</b>
  ${languages.map((l, i) => button('lang', `<span>${l}</span>` + (i === lang ? icon('check') : ''), 'choice ' + (i === lang ? 'on' : ''), i)).join('')}
- <b>${t('My secret words', 'Từ bí mật của tôi')}</b>
+ ${
+   !gameInfo().words
+     ? ''
+     : `<b>${t('My secret words', 'Từ bí mật của tôi')}</b>
  ${[...languages, t('Both languages', 'Cả hai ngôn ngữ')]
    .map((l, i) => {
      const v = ['en', 'vi', 'both'][i]
@@ -401,7 +450,8 @@ function language() {
        v,
      )
    })
-   .join('')}
+   .join('')}`
+ }
  <p class="small">${t('These settings only change what you see.', 'Các tùy chọn này chỉ thay đổi màn hình của bạn.')}</p></div>`,
   )
 }
@@ -471,7 +521,7 @@ function listCategories() {
       .join('') || `<p class="small">${t('No categories found.', 'Không tìm thấy chủ đề.')}</p>`
 }
 const scanRequested = () =>
-  !code && location.pathname === '/oddword' && new URLSearchParams(location.search).get('scan') === '1'
+  !code && location.pathname === gamePath() && new URLSearchParams(location.search).get('scan') === '1'
 let scanController
 function stopScanner() {
   scanController?.abort()
@@ -506,7 +556,12 @@ function inviteCode(text) {
   if (value.length !== 5) {
     try {
       const url = new URL(value)
-      if (!['/', '/oddword'].includes(url.pathname) || url.username || url.password) return null
+      if (
+        (url.pathname !== '/' && !Object.hasOwn(window.partyGames, url.pathname.slice(1))) ||
+        url.username ||
+        url.password
+      )
+        return null
       if (url.origin !== location.origin && !inviteOrigins.includes(url.origin)) return null
       value = url.searchParams.get('room') || ''
     } catch {
@@ -532,8 +587,8 @@ async function readQR(file) {
     const room = inviteCode(text)
     if (!room) {
       const message = t(
-        'Use a QR code from an Oddword room invite.',
-        'Hãy quét mã QR từ lời mời vào phòng Oddword.',
+        'Use a QR code from a Party Games room invite.',
+        'Hãy quét mã QR từ lời mời vào phòng Party Games.',
       )
       if (file) fallback(message)
       else status.textContent = message
@@ -645,10 +700,10 @@ const settingLabels = {
   reveal: ['Reveal eliminated roles', 'Hiện vai người bị loại'],
   autoReveal: ['Auto-reveal roles at game end', 'Tự động hiện vai khi hết ván'],
 }
-const defaultsKey = 'oddword.gameDefaults.v1'
+const defaultsKey = () => gameMode() + '.gameDefaults.v1'
 function readGameDefaults() {
   try {
-    const saved = preferences.getItem(defaultsKey)
+    const saved = preferences.getItem(defaultsKey())
     if (saved && saved.length < 2048) return JSON.parse(saved)
   } catch {}
   return null
@@ -679,13 +734,13 @@ function updateDefaultControls() {
   if (row) row.innerHTML = defaultControls()
 }
 window.addEventListener('storage', (event) => {
-  if (event.key === defaultsKey || event.key === null) updateDefaultControls()
+  if (event.key === defaultsKey() || event.key === null) updateDefaultControls()
 })
 function storeGameDefaults(clear) {
   if (!host || S?.phase !== 'lobby') return
   try {
-    if (clear) preferences.removeItem(defaultsKey)
-    else preferences.setItem(defaultsKey, JSON.stringify(S.options))
+    if (clear) preferences.removeItem(defaultsKey())
+    else preferences.setItem(defaultsKey(), JSON.stringify(S.options))
   } catch {
     return toast(t('This browser blocked saving settings.', 'Trình duyệt không cho phép lưu cài đặt.'))
   }
@@ -700,6 +755,8 @@ function storeGameDefaults(clear) {
   )
 }
 function settings() {
+  const custom = gameUI()?.settings?.()
+  if (custom != null) return custom
   const o = S.options,
     n = S.players.filter((p) => p.online).length,
     autoSpies = Math.max(1, Math.floor(n / 4)),
@@ -781,13 +838,13 @@ function settings() {
 function room() {
   main.innerHTML = `<div class="room">
  <div class="roomBar between">
- ${button('leave', icon('log-out', 18) + `<span>${t('Leave', 'Rời phòng')}</span>`, 'leave navbtn')}
+ ${button('leave', icon('log-out', 18) + `<span>${t('Leave', 'Rời phòng')}</span>`, 'leave navbtn', '', tip(t('Leave', 'Rời phòng')))}
  ${S.phase === 'lobby' ? `<h2>${t('Lobby', 'Phòng chờ')}</h2>` : button('invite', S.code + icon('qr-code', 18), 'codeSmall', '', tip(t('Invite friends', 'Mời bạn bè') + ' · ' + S.code))}
  ${button('chat', icon('message-circle', 18) + `<span>${t('Chat', 'Chat')}</span><b id="unread" ${unread ? '' : 'hidden'}>${unread}</b>`, 'navbtn')}
  </div>
  ${
    S.phase === 'lobby'
-     ? `<div class="columns lobby ${host ? 'hosting' : 'visiting'}"><div class="stack sidebar"><section class="panel between invite">
+     ? `<div class="columns lobby ${host ? 'hosting' : 'visiting'}"><div class="stack sidebar">${gameMode() === 'oddword' ? '' : `<div class="roomCover"><img src="/party/${gameMode()}.webp" alt=""><b>${gameInfo().name}</b>${button('rules', icon('book-open', 18), 'navbtn', '', tip(t('How to play', 'Cách chơi')))}</div>`}<section class="panel between invite">
  <div><b>${t('Room code', 'Mã phòng')}</b>${button('copy', S.code + icon('copy', 20), 'codeText', S.code, tip(t('Copy code', 'Sao chép mã')))}</div>
  ${button('invite', icon('qr-code') + t('Invite', 'Mời bạn'), 'btn plum')}</section>
  ${host ? '' : `<p class="waitMessage center">${icon('clock-3', 18)}${t('Waiting for the host to start…', 'Đang chờ chủ phòng bắt đầu…')}</p>`}
@@ -806,6 +863,8 @@ function shieldStatus(power) {
   return power.shield ? t('Shield ready', 'Có lá chắn') : t('Shield used', 'Đã dùng lá chắn')
 }
 function secret() {
+  const custom = gameUI()?.secret?.()
+  if (custom != null) return custom
   const r = S.secret.role,
     dealing = S.phase === 'reveal'
   const hiddenGraphic = dealing
@@ -839,6 +898,8 @@ function phaseTrack() {
 const advance = (label, cls = 'btn full') => (host ? button('advance', label, cls, S.phase) : '')
 const waiting = () => `<p class="small center">${t('Waiting for the host…', 'Đang chờ chủ phòng…')}</p>`
 function board() {
+  const custom = gameUI()?.board?.()
+  if (custom != null) return custom
   if (S.phase === 'end') return results()
   const cat = categories[S.cat]?.name[lang] || ''
   const hand = `<div class="between roundInfo"><span class="eyebrow">${S.round ? t('Round ', 'Vòng ') + S.round : t('Game ', 'Ván ') + S.game}</span>${cat ? `<span class="small row">${icon('layers', 16)} ${esc(cat)}</span>` : ''}</div>
@@ -917,6 +978,8 @@ function discussionPower(choices) {
     <p class="small">${t(...roleDesc[role])}</p>${choices(action)}</details>`
 }
 function phaseView() {
+  const custom = gameUI()?.phaseView?.()
+  if (custom != null) return custom
   const alive = S.players.filter((p) => p.alive),
     remaining = alive.filter((p) => !p.ready).length
   const clockHtml = S.deadline
@@ -994,6 +1057,8 @@ function showAwards() {
   $('#roster').scrollIntoView({ block: 'nearest' })
 }
 function results() {
+  const custom = gameUI()?.results?.()
+  if (custom != null) return custom
   const winners = {
     civil: t('Civilians win!', 'Dân thường thắng!'),
     spy: t('Spies win!', 'Gián điệp thắng!'),
@@ -1019,6 +1084,8 @@ function results() {
  <div class="stack resultActions">${controls}</div>`
 }
 function clueHistory() {
+  const custom = gameUI()?.history?.()
+  if (custom != null) return custom
   if (!S.clues.length) return ''
   const rounds = [...new Set(S.clues.map((c) => c.round))].reverse()
   return `<section class="panel stack history"><h3>${t('Clue history', 'Lịch sử gợi ý')}</h3>${rounds
@@ -1052,14 +1119,14 @@ setInterval(tick, 250)
 function showChat() {
   unread = 0
   if ($('#unread')) $('#unread').hidden = true
-  const muted = isPlaying() && !me.alive
+  const muted = S.muted || (isPlaying() && !me.alive)
   show(
     'chat',
     t('Room chat', 'Chat trong phòng'),
     `<div class="stack"><div id="messages" role="log"></div>
  ${
    muted
-     ? `<p class="small center">${t('You can chat again after the game.', 'Bạn có thể chat khi ván kết thúc.')}</p>`
+     ? `<p class="small center">${S.muted && me.alive ? t('Chat opens at daybreak.', 'Trời sáng sẽ mở chat.') : t('You can chat again after the game.', 'Bạn có thể chat khi ván kết thúc.')}</p>`
      : `<div class="actions reactions">${['😂', '👀', '🤔', '🤫', '💀', '👏'].map((e) => button('react', e, '', e)).join('')}</div>
  <div class="row"><input id="msg" class="grow" maxlength="240" value="${esc(chatDraft)}" autocomplete="off" placeholder="${t('Message', 'Tin nhắn')}">${button('sendChat', icon('send'), 'btn sun', '', tip(t('Send', 'Gửi')))}</div>`
  }</div>`,
@@ -1113,6 +1180,7 @@ function doAction(action, d = null, done) {
       return
     }
     if (res.token) {
+      currentMode = res.mode || 'oddword'
       rememberSeat(res)
       history.replaceState(null, '', '/?room=' + res.code)
     }
@@ -1129,7 +1197,7 @@ function exitHome() {
   code = ''
   chatDraft = ''
   revealed = false
-  history.replaceState(null, '', '/oddword')
+  history.replaceState(null, '', gamePath())
   render()
 }
 function enter(action) {
@@ -1152,7 +1220,7 @@ function submitEntry(action) {
       name: nickname,
       avatar,
       code,
-      ...(action === 'create' && { defaults: readGameDefaults() }),
+      ...(action === 'create' && { mode: gameMode(), defaults: readGameDefaults() }),
     })
   } else if (!socket.connected) error('offline')
 }
@@ -1168,6 +1236,7 @@ function sendChat() {
 }
 async function act(a, v, b) {
   if (shared && sharedClick(a, v)) return
+  if (gameUI()?.act?.(a, v, b)) return
   switch (a) {
     case 'brand':
       if (S) return invite()
@@ -1376,7 +1445,7 @@ async function act(a, v, b) {
       }
       return
     case 'share':
-      return navigator.share({ title: 'Oddword', url: v }).catch(() => {})
+      return navigator.share({ title: gameInfo().name, url: v }).catch(() => {})
     case 'invite':
       return invite()
     case 'manage': {
@@ -1497,6 +1566,7 @@ document.addEventListener('keydown', (e) => {
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden && socket && !socket.connected) socket.connect()
   if (document.hidden && modal === 'scanRoom' && $('#scanVideo').srcObject) closeModal()
+  if (document.hidden && modal === 'confirm' && $('[data-action="mission"]')) closeModal()
   if (document.hidden && revealed) {
     revealed = false
     render()
@@ -1512,7 +1582,7 @@ if (!shared) {
       pending = true
       doAction('resume', session)
     } else if (scanRequested()) {
-      history.replaceState(null, '', '/oddword')
+      history.replaceState(null, '', gamePath())
       openScanner()
     }
   })
@@ -1547,6 +1617,7 @@ if (!shared) {
     const prev = S
     for (const list of [state.players, state.clues, state.history]) unpackPhotos(list)
     S = state
+    currentMode = state.mode || 'oddword'
     host = S.host === S.me
     me = player(S.me)
     if (!prev || me.name !== nickname || me.avatar !== avatar) saveIdentity(me.name, me.avatar)
@@ -1563,7 +1634,7 @@ if (!shared) {
         revealed = false
         chatDraft = ''
       }
-      if (S.phase === 'end' || S.phase === 'clues') revealed = false
+      if (S.phase === 'end' || S.phase === 'clues' || gameMode() !== 'oddword') revealed = false
       window.scrollTo(0, 0)
     } else if (
       (modal === 'manage' && !player(target)) ||
@@ -1580,6 +1651,7 @@ if (!shared) {
     if (myTurn || (phaseChanged && S.phase !== 'lobby')) beep(true)
     render()
     animateRound(prev)
+    gameUI()?.after?.(prev)
     if (S.rolesRevealed && prev?.phase === 'end' && !prev.rolesRevealed && !dialog.open) showAwards()
     if (myTurn && !dialog.open) {
       const form = $('#clue')

@@ -7,7 +7,7 @@
     <title>Party Games • Play with friends</title>
     <meta
       name="description"
-      content="Get a few friends together for Oddword. Play on your phones or pass one around, in English or Vietnamese."
+      content="Play Oddword, Midnight Manor, Double Trouble, Werewolf and Starfall Crew with friends. Join from your phone in English or Vietnamese."
     />
     <meta property="og:title" content="Party Games" />
     <meta
@@ -24,6 +24,7 @@
     <link rel="apple-touch-icon" href="/party/logo.png" />
     <link rel="preload" href="/party/jakarta-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/party/portal.css" />
+    <script defer src="/games.js"></script>
     <script defer src="/party/portal.js"></script>
   </head>
   <body>
@@ -90,6 +91,10 @@
             </button>
           </div>
         </div>
+      </section>
+      <section class="library" aria-labelledby="games-title">
+        <h2 id="games-title" data-vi="Trò chơi khác">More games</h2>
+        <div id="playable"></div>
       </section>
       <section class="upcoming" aria-labelledby="coming">
         <div class="row-title">

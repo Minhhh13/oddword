@@ -1,0 +1,391 @@
+/* Double Trouble · two ends of a private line */
+html[data-mode='double-trouble'] {
+  --dt-red: #ff4886;
+  --dt-gold: #ffba36;
+  --dt-case: #390c30;
+}
+html[data-mode='double-trouble'][data-theme='midnight'] {
+  --ink: #34132a;
+  --paper: #fff6ea;
+  --sun: #ffbb40;
+  --plum: #ae1c58;
+  --theme-accent: #95244e;
+  --theme-soft: #ffe1e5;
+  --night: #30102c;
+  --dusk: linear-gradient(173deg, #2b0e30, #85174799 55%, #32152a88);
+  background-color: #340a2a;
+  &
+    :is(
+      .textLink,
+      .hint,
+      .control button,
+      .entryLinks .passLink,
+      .settings .choice,
+      .settings h2 > svg,
+      .revealOptions summary svg,
+      .track [aria-current],
+      .roster h3 > svg,
+      .chip,
+      .capacity,
+      .dtLog summary,
+      .history summary
+    ) {
+    color: var(--theme-accent);
+  }
+  & :is(.settings .choice.on, .chip, .capacity, .clueRow .hint, .person.highlight) {
+    background: var(--theme-soft);
+    border-color: #e7a9b4;
+  }
+  & :is(.track [aria-current] span, .toggle[aria-checked='true'] .switch, .folder::before) {
+    background: var(--plum);
+  }
+  & .folder::before {
+    box-shadow:
+      0 6px #140928,
+      inset 0 5px #e95884;
+  }
+  & .btn.plum {
+    background: linear-gradient(170deg, #c62464, var(--plum));
+    box-shadow:
+      0 4px var(--ink),
+      inset 0 2px #e66790;
+  }
+  & :is(.waitMessage, .sidebar > .navbtn) {
+    background: var(--dt-case);
+  }
+}
+html[data-mode='double-trouble'][data-theme='midnight'] body:before {
+  background-color: #ce3773;
+  background-blend-mode: normal, luminosity;
+}
+html[data-mode='double-trouble'][data-theme='midnight'] .felt {
+  background:
+    radial-gradient(#fff1 1px, transparent 1.5px) 0 0 / 6px 6px,
+    linear-gradient(108deg, #ab154b 49.9%, #87234d 50%);
+}
+.dtBrief,
+.dtReport,
+.dtHint {
+  background: var(--theme-soft);
+  padding: 12px 14px;
+  border-radius: 16px;
+  font-size: 14px;
+}
+.dtBrief,
+.dtReport {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+.dtSettings .switches p {
+  margin: -3px 0 9px;
+}
+.dtSettings > .row {
+  align-items: flex-end;
+}
+.dtSettings .between {
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.dtAgents {
+  display: flex;
+  flex-shrink: 0;
+}
+.dtAgents .avatar {
+  outline: 2px solid var(--paper);
+}
+.dtAgents .avatar + .avatar {
+  margin-left: -13px;
+  z-index: 1;
+}
+.dtSecret.secret {
+  background: linear-gradient(110deg, #511437, var(--dt-case));
+}
+.dtSecret.secret.deal:not(.opened) {
+  background:
+    linear-gradient(0deg, #251024 2%, #25102488 25%, transparent 53%),
+    url('/party/double-trouble.webp') center 43% / cover;
+}
+.dtSecret.secret.deal:not(.opened) button {
+  justify-content: flex-end;
+  padding-bottom: 16px;
+  min-height: clamp(160px, 42vw, 236px);
+}
+.dtSecret.secret.deal:not(.opened) .row {
+  background: var(--dt-case);
+  color: white;
+  padding: 10px 16px;
+  border-radius: 30px;
+  box-shadow: 0 3px #1a0822;
+}
+.dtSecret.secret.deal:not(.opened) .row svg {
+  color: var(--dt-gold);
+}
+.dtEcho {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  font-size: 0.9rem;
+  background: #ffffff18;
+  color: #ffd179;
+}
+.dtHint .dtEcho {
+  margin-top: 8px;
+  color: var(--ink);
+  background: #ffffff82;
+}
+.dtHint h3 {
+  margin-bottom: 4px;
+}
+.dtRound {
+  font-size: 14px;
+  margin-bottom: -6px;
+  color: var(--theme-accent);
+}
+.dtRound span {
+  display: flex;
+  gap: 4px;
+}
+.dtRound i {
+  width: 17px;
+  height: 7px;
+  border-radius: 8px;
+  background: var(--line);
+}
+.dtRound .on {
+  background: var(--theme-accent);
+}
+.dtSignal {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  gap: 12px;
+  padding: 12px 16px 12px 12px;
+  border-radius: 17px;
+  color: #fffaf0;
+  text-align: left;
+  background: linear-gradient(118deg, #420f34 35%, #882151);
+  box-shadow: 0 3px var(--ink);
+  border: 2px solid var(--ink);
+}
+.dtSignal.sent {
+  background: var(--theme-soft);
+  color: var(--ink);
+  box-shadow: none;
+  border-color: transparent;
+}
+.dtSignal b,
+.dtSignal small {
+  display: block;
+}
+.dtSignal small {
+  margin-top: 3px;
+  font-size: 13px;
+  font-weight: 700;
+  color: inherit;
+  opacity: 0.88;
+}
+.dtRadio {
+  display: grid;
+  place-items: center;
+  background: var(--dt-gold);
+  color: var(--dt-case);
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  flex: none;
+}
+.sent .dtRadio {
+  background: var(--theme-accent);
+  color: white;
+}
+.dtPicker .choice {
+  min-height: 52px;
+  overflow-wrap: anywhere;
+}
+.dtPicker .choice.on {
+  border-color: var(--theme-accent);
+  background: var(--theme-soft);
+  box-shadow: 0 2px var(--theme-accent);
+}
+.dtPicker .voteGrid,
+html[data-mode='double-trouble'] :is(.game .voteGrid, .revealGrid) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.dtPicker .textLink {
+  min-height: 44px;
+}
+.dtPicker,
+.dtLog,
+.dtSecret,
+.dtVictory,
+html[data-mode='double-trouble'] .game {
+  overflow-wrap: anywhere;
+}
+.dtBonus {
+  font-size: 15px;
+  color: var(--theme-accent);
+}
+.dtLog > div {
+  padding: 8px 0;
+  border-top: 1px dashed var(--line);
+}
+.dtLog .row {
+  margin: 5px 0;
+  font-size: 15px;
+  gap: 9px;
+}
+.dtLog .row svg:last-child {
+  color: #138966;
+}
+.dtVictory {
+  text-align: center;
+  color: var(--ink);
+}
+.dtVictory p {
+  margin: 6px auto 0;
+  font-size: 15px;
+  max-width: 355px;
+}
+.dtVictory.linked {
+  background: linear-gradient(125deg, #ffbe50, #ff798f);
+}
+.dtNetwork {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 13px;
+  padding-block: 3px;
+}
+.victory .dtNetwork svg {
+  margin: 0;
+  fill: none;
+}
+.dtNetwork i {
+  position: relative;
+  display: block;
+  width: 46px;
+  height: 2px;
+  border-top: 2px dashed var(--dt-case);
+}
+.dtNetwork i:last-child {
+  transform: rotate(180deg);
+}
+.dtNetwork i::before {
+  content: '';
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  left: 0;
+  top: -9px;
+  border-radius: 100%;
+  border: 2px solid var(--dt-case);
+  background: #fff4d4;
+}
+.dtNetwork i:last-child::before {
+  background: var(--dt-red);
+}
+@media (max-width: 385px) {
+  .dtPicker .voteGrid {
+    gap: 7px;
+  }
+  .dtPicker .choice {
+    padding: 6px;
+    gap: 6px;
+    font-size: 14px;
+  }
+  .dtPicker .choice .avatar {
+    max-width: 26px;
+    max-height: 26px;
+  }
+  .dtBrief {
+    gap: 10px;
+    padding: 10px;
+  }
+  .dtAgents {
+    flex-direction: column;
+  }
+  .dtAgents .avatar + .avatar {
+    margin-top: -11px;
+    margin-left: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dtSignal:not(.sent) .dtRadio {
+    animation: dtPing 2.4s ease-out infinite;
+  }
+  .dtSignal.dtSent .dtRadio {
+    animation: dtConfirm 0.38s cubic-bezier(0.17, 0.85, 0.22, 1.45);
+  }
+  .dtSignal.dtSent::after {
+    content: '';
+    width: 16px;
+    height: 100%;
+    left: 0;
+    top: 0;
+    position: absolute;
+    background: #fff7;
+    animation: dtSend 0.36s ease-in both;
+  }
+  .enterPhase .dtNetwork i::before {
+    animation: dtContact 0.58s 0.12s cubic-bezier(0.3, 0, 0.17, 1) forwards;
+  }
+  .enterPhase .dtNetwork svg {
+    animation: dtConfirm 0.38s 0.52s cubic-bezier(0.17, 0.85, 0.22, 1.35) both;
+  }
+  .dtSecret.secret.deal:not(.opened) .row svg {
+    animation: dtBlink 5s ease-in-out infinite;
+  }
+  @keyframes dtPing {
+    0% {
+      box-shadow: 0 0 0 0 #ffba3699;
+    }
+    72%,
+    100% {
+      box-shadow: 0 0 0 12px #ffba3600;
+    }
+  }
+  @keyframes dtConfirm {
+    from {
+      transform: scale(0.4) rotate(-20deg);
+      opacity: 0.05;
+    }
+    to {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+  @keyframes dtContact {
+    from {
+      transform: translateX(-28px) scale(0.7);
+      opacity: 0.3;
+    }
+    to {
+      transform: translateX(35px) scale(1);
+      opacity: 1;
+    }
+  }
+  @keyframes dtSend {
+    from {
+      left: 0;
+      transform: skew(-18deg);
+    }
+    to {
+      left: 115%;
+      transform: skew(-18deg);
+    }
+  }
+  @keyframes dtBlink {
+    0%,
+    75%,
+    84%,
+    100% {
+      transform: scaleY(1);
+    }
+    80% {
+      transform: scaleY(0.1);
+    }
+  }
+}

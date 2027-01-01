@@ -1,0 +1,691 @@
+// Shared room controls live in app.js. Only the player who opened a private card sees its contents.
+window.NightUI = (() => {
+  const wolves = () => gameMode() === 'werewolf'
+  const gameTitle = () => (wolves() ? t('Werewolf', 'Ma Sói') : t('Midnight Manor', 'Dinh thự Nửa Đêm'))
+  const roles = {
+    murderer: {
+      name: ['Murderer', 'Sát nhân'],
+      icon: 'skull',
+      guide: [
+        'Pick a guest to attack each night. Hide your tracks during the investigation.',
+        'Mỗi đêm, chọn một vị khách để tấn công. Hãy xóa dấu vết khi mọi người điều tra.',
+      ],
+      action: ['Attack', 'Tấn công'],
+    },
+    detective: {
+      name: ['Detective', 'Thám tử'],
+      icon: 'file-search',
+      guide: [
+        'Investigate one guest each night. At dawn, find out if they’re a murderer.',
+        'Mỗi đêm, điều tra một vị khách. Sáng hôm sau, bạn sẽ biết người đó có phải là sát nhân không.',
+      ],
+      action: ['Investigate', 'Điều tra'],
+    },
+    doctor: {
+      name: ['Doctor', 'Bác sĩ'],
+      icon: 'heart-pulse',
+      guide: [
+        'Shield someone from murder. You can save yourself once. Pick a different person each night.',
+        'Bảo vệ một người khỏi sát nhân. Bạn được tự cứu một lần. Không chọn cùng một người hai đêm liền.',
+      ],
+      action: ['Protect', 'Bảo vệ'],
+    },
+    witness: {
+      name: ['Witness', 'Nhân chứng'],
+      icon: 'binoculars',
+      guide: [
+        'Watch a guest’s room. At dawn, learn who visited them. A visitor could have helped or attacked.',
+        'Theo dõi phòng một vị khách. Khi trời sáng, bạn sẽ biết ai đã ghé qua. Họ có thể đến để giúp hoặc tấn công.',
+      ],
+      action: ['Watch', 'Theo dõi'],
+    },
+    civil: {
+      name: ['Civilian', 'Dân thường'],
+      icon: 'user-round',
+      guide: [
+        'Predict the victim for fun. Your guess is private and won’t change the outcome. Look for contradictions by day.',
+        'Thử đoán nạn nhân của đêm nay. Dự đoán chỉ mình bạn biết và không ảnh hưởng kết quả. Ban ngày, hãy tìm điểm mâu thuẫn.',
+      ],
+      action: ['Predict', 'Dự đoán'],
+    },
+    wolf: {
+      name: ['Werewolf', 'Ma sói'],
+      icon: 'paw-print',
+      guide: [
+        'Choose prey with your pack each night. Blend in with the village by day.',
+        'Mỗi đêm, chọn con mồi cùng bầy sói. Ban ngày, hãy trà trộn với dân làng.',
+      ],
+      action: ['Hunt', 'Săn'],
+    },
+    seer: {
+      name: ['Seer', 'Tiên tri'],
+      icon: 'scan-eye',
+      guide: [
+        'Choose one person each night. At dawn, learn their exact role.',
+        'Mỗi đêm, soi một người. Khi trời sáng, bạn sẽ biết chính xác vai trò của họ.',
+      ],
+      action: ['Inspect', 'Soi'],
+    },
+    protector: {
+      name: ['Protector', 'Bảo vệ'],
+      icon: 'shield-check',
+      guide: [
+        'Keep another player safe from the pack. You can’t protect yourself or the same person two nights in a row.',
+        'Bảo vệ một người khác khỏi bầy sói. Không thể tự bảo vệ hoặc chọn cùng một người hai đêm liền.',
+      ],
+      action: ['Protect', 'Bảo vệ'],
+    },
+    hunter: {
+      name: ['Hunter', 'Thợ săn'],
+      icon: 'crosshair',
+      guide: [
+        'Mark a player each night. If you die that night or in the next vote, your last shot takes them out too, even through protection.',
+        'Mỗi đêm, nhắm một người. Nếu bạn bị loại đêm đó hoặc ở lượt bỏ phiếu kế tiếp, bạn bắn luôn người đó, kể cả khi họ được bảo vệ.',
+      ],
+      action: ['Mark', 'Nhắm vào'],
+    },
+    villager: {
+      name: ['Villager', 'Dân làng'],
+      icon: 'flame',
+      guide: [
+        'Predict who will fall to the wolves. It’s just for fun. At sunrise, help the village find the pack.',
+        'Đoán xem ai sẽ bị sói cắn. Chỉ là dự đoán vui thôi! Khi trời sáng, hãy giúp cả làng tìm sói.',
+      ],
+      action: ['Predict', 'Dự đoán'],
+    },
+  }
+  const lineup = () =>
+    wolves()
+      ? { enemy: 'wolf', investigator: 'seer', guard: 'protector', extra: 'hunter', base: 'villager' }
+      : {
+          enemy: 'murderer',
+          investigator: 'detective',
+          guard: 'doctor',
+          extra: 'witness',
+          base: 'civil',
+        }
+  const roleName = (r) => (roles[r] ? t(...roles[r].name) : t('Spectator', 'Khán giả'))
+  const team = (bad) =>
+    wolves()
+      ? bad
+        ? t('Wolf pack', 'Bầy sói')
+        : t('Village', 'Phe dân làng')
+      : bad
+        ? t('Murderers', 'Phe sát nhân')
+        : t('Guests', 'Phe khách')
+  const seal = (role, size = 21) =>
+    `<span class="nv-seal nv-${role}" aria-hidden="true">${icon(roles[role].icon, size, 2.2)}</span>`
+  const nightLabel = (n) => t('Night ', 'Đêm ') + n
+  const dayLabel = (n) => t('Day ', 'Ngày ') + n
+
+  function guide() {
+    const list = Object.values(lineup())
+      .map(
+        (r) =>
+          `<div class="row role roleGuideItem">${seal(r)}
+        <div class="grow"><div class="roleTitle"><b>${roleName(r)}</b>
+          <span class="teamTag ${r === lineup().enemy ? 'spy' : ''}">${team(r === lineup().enemy)}</span></div>
+          <p class="small">${t(...roles[r].guide)}</p>
+        </div></div>`,
+      )
+      .join('')
+    show('roles', t('Role guide', 'Hướng dẫn vai trò'), `<div class="stack">${list}</div>`)
+  }
+  const guideButton = () =>
+    button('roles', icon('circle-question-mark', 17) + t('Role guide', 'Xem vai trò'), 'textLink')
+  function rules() {
+    const steps = [
+      [
+        'venetian-mask',
+        t('Keep your role secret', 'Giữ kín vai trò'),
+        wolves()
+          ? t(
+              'With 4–20 players, hunt down every wolf before the pack equals or outnumbers the other survivors.',
+              'Chơi từ 4–20 người. Loại hết sói trước khi số sói còn sống bằng hoặc nhiều hơn số người còn lại.',
+            )
+          : t(
+              'With 4–20 players, catch every murderer before they equal or outnumber the other guests.',
+              'Chơi từ 4–20 người. Tìm hết sát nhân trước khi số sát nhân bằng hoặc nhiều hơn số khách còn lại.',
+            ),
+      ],
+      [
+        'moon',
+        t('Act in silence', 'Hành động trong im lặng'),
+        t(
+          'Everyone picks a target or passes in private. The attackers see each other’s picks. Their most popular target is attacked. A tie is broken at random.',
+          'Mọi người bí mật chọn mục tiêu hoặc bỏ lượt. Phe tấn công thấy lựa chọn của nhau. Người bị chọn nhiều nhất sẽ bị tấn công. Nếu hòa, hệ thống chọn ngẫu nhiên trong số đó.',
+        ),
+      ],
+      [
+        'sunrise',
+        t('Compare stories', 'Đối chiếu lời khai'),
+        t(
+          'Check your private report at dawn. Talk out loud or use room chat. Listen for details that don’t add up. Eliminated players watch in silence.',
+          'Xem báo cáo riêng khi trời sáng. Trò chuyện trực tiếp hoặc trong khung chat. Chú ý những chi tiết vô lý. Ai bị loại chỉ được theo dõi.',
+        ),
+      ],
+      [
+        'vote',
+        t('Decide together', 'Cùng bỏ phiếu'),
+        t(
+          'Vote one player out or vote to skip. If Skip beats every player, nobody leaves. A tied vote gets one runoff. Another tie spares everyone.',
+          'Bầu loại một người hoặc chọn không loại ai. Nếu phiếu không loại ai cao nhất, mọi người ở lại. Nếu hòa, bầu lại một lần. Hòa lần nữa thì không ai bị loại.',
+        ),
+      ],
+      [
+        'hourglass',
+        t('Before time runs out', 'Trước khi hết giờ'),
+        t(
+          'Missing a night choice or ballot means you sit it out. The host can move the game along. Three full rounds without an elimination end in a draw.',
+          'Bạn sẽ mất lượt nếu hết giờ mà chưa chọn. Chủ phòng có thể chuyển lượt sớm. Ba vòng trọn vẹn không ai bị loại thì hòa.',
+        ),
+      ],
+    ]
+    show(
+      'rules',
+      gameTitle(),
+      `<div class="guide stack">
+      ${button('roles', icon('venetian-mask') + t('Meet the roles', 'Tìm hiểu vai trò'), 'btn plum full')}
+      ${steps.map(([symbol, heading, detail]) => `<div class="row role"><span class="badgeIcon">${icon(symbol, 20)}</span><div class="grow"><b>${heading}</b><p class="small">${detail}</p></div></div>`).join('')}
+      </div>`,
+    )
+  }
+
+  function settings() {
+    const o = S.options
+    const n = S.players.filter((p) => p.online).length
+    const lineupByOption = lineup()
+    const keys = ['investigator', 'guard', 'extra']
+    const auto = (count) => Math.max(1, Math.floor(count / 4))
+    const special = keys.filter((key) => o[key]).length
+    let minimum = 4
+    for (; minimum <= 20; minimum++) {
+      const enemies = o.enemies || auto(minimum)
+      if (enemies * 2 < minimum && enemies + special <= minimum) break
+    }
+    const needed = minimum - n
+    const select = (key, title, values) => `<label>${title}
+      <span class="selectWrap">${icon('chevron-down', 16)}
+      <select class="full" data-set="${key}" ${host ? '' : 'disabled'}>
+      ${values
+        .map((v) => {
+          const label =
+            key === 'enemies'
+              ? v || t('Auto', 'Tự động') + ' · ' + auto(n)
+              : v
+                ? v + t(' sec', ' giây')
+                : t('Off', 'Tắt')
+          return `<option value="${v}" ${v === o[key] ? 'selected' : ''}>${label}</option>`
+        })
+        .join('')}</select></span></label>`
+    const roleOptions = keys
+      .map((key) => {
+        const role = lineupByOption[key]
+        const check = o[key] ? `<span class="checkbox">${icon('check', 13, 3.5)}</span>` : ''
+        const label = seal(role, 19) + `<span>${roleName(role)}</span>` + check
+        const cls = 'roleOption' + (o[key] ? ' on' : '')
+        return host
+          ? button('toggle', label, cls, key, `aria-pressed="${o[key]}"`)
+          : o[key]
+            ? `<div class="${cls}">${label}</div>`
+            : ''
+      })
+      .join('')
+    const toggle = (key, label) =>
+      host
+        ? button(
+            'toggle',
+            `<span class="grow">${label}</span><span class="switch"></span>`,
+            'toggle',
+            key,
+            `id="toggle-${key}" role="switch" aria-checked="${o[key]}"`,
+          )
+        : `<div class="between small"><span>${label}</span><b>${o[key] ? t('On', 'Bật') : t('Off', 'Tắt')}</b></div>`
+    const start =
+      needed > 0
+        ? icon('users-round', 19) +
+          t(
+            'Waiting for ' + needed + ' more player' + (needed === 1 ? '' : 's'),
+            'Cần thêm ' + needed + ' người chơi',
+          )
+        : icon('play') + t('Start game', 'Bắt đầu')
+    return `<section class="panel stack settings nv-settings ${host ? '' : 'guest'}">
+      <h2 class="row">${icon('settings-2', 23)}${t('Game settings', 'Cài đặt ván chơi')}</h2>
+      <div class="nv-numbers">
+      ${select('enemies', wolves() ? t('Wolves', 'Số sói') : t('Murderers', 'Sát nhân'), [0, 1, 2, 3, 4, 5, 6])}
+      ${select('nightTimer', t('Night', 'Ban đêm'), [20, 30, 45, 60, 90])}
+      ${select('dayTimer', t('Discussion', 'Thảo luận'), [0, 30, 60, 90, 120, 180])}</div>
+      <div class="between roleHeading"><b>${t('Special roles', 'Vai đặc biệt')}</b>${guideButton()}</div>
+      ${roleOptions ? `<div class="roleGrid nv-options">${roleOptions}</div>` : `<small>${t('No special roles', 'Không có vai đặc biệt')}</small>`}
+      <small>${
+        wolves()
+          ? t('All other players are villagers.', 'Những người còn lại là dân làng.')
+          : t('All other players are civilians.', 'Những người còn lại là dân thường.')
+      }</small>
+      <details class="revealOptions" data-keep="night-reveal">
+        <summary>${icon('eye', 19)}<span class="grow">${t('Role reveals', 'Hiện vai trò')}</span>${icon('chevron-down', 17)}</summary>
+        <div class="switches">${toggle('reveal', t('Reveal eliminated roles', 'Hiện vai người bị loại'))}
+        ${toggle('autoReveal', t('Show all roles at the end', 'Hiện tất cả vai khi hết ván'))}</div>
+      </details>
+      ${
+        host
+          ? `<div class="stack starter">${button('start', start, 'btn sun full', '', needed > 0 ? 'disabled' : '')}</div>
+        <div class="defaultControls" aria-live="polite">${defaultControls()}</div>`
+          : ''
+      }
+    </section>`
+  }
+
+  // A tiny two-layer skyline for each place. The sky, lights and sun change with the phase.
+  const manor = `<path fill="currentColor" d="M3 80Q40 63 58 67L54 51H50L65 35 79 49H75V63H82V35H78L94 14V7H96V14L112 35H109V44H115V34H119V44H127V24H124L137 6L151 24H148V49H159V80Z"/>
+    <g class="nv-lights" fill="#ffcf74">
+      <path d="M62 53h3v5h-3zm6 0h3v5h-3zm18-15h4v7h-4zm13 0h5v7h-5zm32-10h4v8h-4zm9 0h4v8h-4zm-25 21h4v8h-4zm7 0h3v8h-3z"/>
+      <path d="M91 69V56a5 5 0 0 1 10 0v13Z"/><circle cx="95" cy="28" r="3"/>
+    </g>
+    <path fill="#120f25" d="M0 80q52-20 89-9t72-11v20Z"/>`
+  const pine = (x, y, scale) =>
+    `<path transform="translate(${x},${y}) scale(${scale})" d="M0 0L-7 15l4-1-8 13 6-2-9 15h12v10h4V40h11L5 25l6 2-8-13 4 1Z"/>`
+  const forest = `<g fill="currentColor">
+    ${pine(46, 36, 0.82)}${pine(67, 21, 1.1)}${pine(84, 41, 0.7)}${pine(137, 4, 1.3)}
+    <path d="M0 80Q42 51 109 68T160 50V80Z"/></g>
+    <g fill="#0e1b2d">${pine(28, 51, 0.77)}${pine(56, 39, 1.03)}${pine(79, 45, 0.89)}${pine(126, 31, 1)}${pine(151, 14, 1.43)}
+    <path d="M72 80l12-17 1-20 9 7q9-3 17 0l9-8-1 20 9 18Z"/></g>
+    <path class="nv-eyes" fill="#ffd56a" d="M91 58l8 3q-7 5-8-3Zm22 0-8 3q7 5 8-3Z"/>`
+  function scene() {
+    return `<svg class="nv-sky" viewBox="0 0 160 80" aria-hidden="true">
+      <circle class="nv-orb" cx="${wolves() ? 101 : 67}" cy="31" r="22"/>
+      <path class="nv-mist" fill="#fff" d="M8 44q41-14 60-8l51-3-38 7q-19 8-73 4Zm96-25 22-4 23 2-27 3Z"/>
+      ${wolves() ? forest : manor}
+    </svg>`
+  }
+  function banner() {
+    const n = S.players.filter((p) => p.alive).length
+    const title = {
+      reveal: t('Secret roles', 'Vai bí mật'),
+      night: nightLabel(S.round),
+      discuss: dayLabel(S.round),
+      vote: S.runoff ? t('Runoff', 'Bầu lại') : t('Vote', 'Bỏ phiếu'),
+      recap: t('Dusk', 'Hoàng hôn'),
+    }[S.phase]
+    const clock = S.deadline
+      ? `<span class="nv-clock" role="timer">${icon('timer', 15)}<b id="clock"></b></span>`
+      : ''
+    return `<div class="nv-scenery">
+      ${scene()}
+      <div class="nv-skyText">
+        <h2>${title}</h2>
+        <div class="nv-digits">${clock}<span>${t(n + ' alive', 'Còn ' + n + ' người')}</span></div>
+      </div>
+    </div>`
+  }
+
+  function reportText(r) {
+    const name = `<b>${esc(r.name)}</b>`
+    switch (r.kind) {
+      case 'detective':
+        return name + (r.evil ? t(' is a murderer.', ' là sát nhân.') : t(' is innocent.', ' vô tội.'))
+      case 'seer':
+        return name + ' · ' + roleName(r.role)
+      case 'doctor':
+      case 'protector':
+        return r.success
+          ? t('You saved ', 'Bạn đã cứu ') + name + '.'
+          : name + t(' wasn’t attacked.', ' không bị tấn công.')
+      case 'witness':
+        return r.visitors.length
+          ? t('Visitors to ', 'Người ghé phòng ') + name + ' · ' + r.visitors.map(esc).join(', ')
+          : t('Nobody visited ', 'Không ai ghé phòng ') + name + '.'
+      case 'hunter':
+        return t('You marked ', 'Bạn đã nhắm ') + name + '.'
+      case 'wolf':
+      case 'murderer':
+        return (
+          name +
+          (r.success
+            ? t(' fell to your team.', ' đã bị phe bạn loại.')
+            : t(' survived the attack.', ' đã thoát chết.'))
+        )
+      default:
+        return (
+          name +
+          ' · ' +
+          (r.success
+            ? t('Correct prediction!', 'Đoán đúng!')
+            : t('Missed this time.', 'Lần này đoán sai.'))
+        )
+    }
+  }
+
+  function reportBook() {
+    const reports = S.secret.reports
+    if (!reports.length) return ''
+    const rows = [...reports].reverse().map(
+      (r) => `<div class="nv-report">
+      <strong>${icon('notebook-pen', 15)}${nightLabel(r.round)}</strong>
+      <span>${reportText(r)}</span></div>`,
+    )
+    return (
+      rows[0] +
+      (rows.length > 1
+        ? `<details class="nv-past" data-keep="private-${S.round}"><summary>${t('Earlier notes', 'Ghi chép trước đó')} · ${rows.length - 1}</summary>${rows.slice(1).join('')}</details>`
+        : '')
+    )
+  }
+  function targetName(id) {
+    if (id === 'skip') return t('Passed', 'Bỏ lượt')
+    if (id === S.me) return t('You', 'Bạn')
+    return esc(player(id)?.name || t('Waiting…', 'Đang chờ…'))
+  }
+  function allies() {
+    const allies = S.secret.allies
+    if (!allies.length) return ''
+    const night = S.phase === 'night'
+    return `<div class="nv-allies">
+      <strong>${wolves() ? t('Your pack', 'Bầy sói của bạn') : t('Accomplices', 'Đồng phạm')}</strong>
+      ${allies.map((a) => `<div class="row"><span>${esc(a.name)}</span>${night ? icon('arrow-right', 14) + '<b>' + targetName(a.target) + '</b>' : ''}</div>`).join('')}
+    </div>`
+  }
+  function privateCard() {
+    const s = S.secret
+    if (!s) return ''
+    const night = S.phase === 'night'
+    const dealing = S.phase === 'reveal'
+    const unplayed = night && me.alive && !s.target
+    const report = s.reports.at(-1)?.round === S.round
+    const label = unplayed
+      ? t('Choose my night action', 'Hành động ban đêm')
+      : dealing
+        ? t('Reveal my role', 'Xem vai của tôi')
+        : report
+          ? t('My private report', 'Báo cáo riêng')
+          : t('My role', 'Vai của tôi')
+    const back =
+      dealing || unplayed
+        ? `<span class="deck" aria-hidden="true"><span>${icon(wolves() ? 'paw-print' : 'key-round', 39, 1.9)}</span></span>`
+        : ''
+    const heading = `<div class="center nv-identity">${seal(s.role, 25)}
+      <div><small>${team(s.team === 'evil')}</small><h3>${roleName(s.role)}</h3></div></div>`
+    const message = `<p>${t(...roles[s.role].guide)}</p>`
+    const contents = revealed
+      ? `<div class="nv-revealed">
+      ${heading}
+      ${dealing || unplayed ? message : ''}
+      ${allies()}
+      ${s.target ? `<p>${t('Your choice', 'Bạn đã chọn')} · <b>${targetName(s.target)}</b></p>` : ''}
+      ${!night ? reportBook() : ''}
+      ${!dealing && !unplayed && !report ? message : ''}
+      </div>`
+      : ''
+    return `<div class="secret nv-private stack ${back ? 'deal' : ''} ${revealed ? 'opened' : ''}">
+      ${contents}
+      ${button('reveal', (revealed ? '' : back) + `<span class="row">${icon(revealed ? 'eye-off' : report ? 'notebook-pen' : 'eye', 18)}${revealed ? t('Hide', 'Ẩn') : label}</span>`, 'full', '', `aria-expanded="${revealed}"`)}
+    </div>`
+  }
+  const alive = () => S.players.filter((p) => p.alive)
+  function ready(label) {
+    const count = alive().filter((p) => !p.ready).length
+    return me.alive && !me.ready
+      ? button('ready', icon('check') + label, 'btn sun full')
+      : `<p class="small center" role="status">${t('Waiting for ' + count + ' more…', 'Chờ thêm ' + count + ' người…')}</p>`
+  }
+  function targetGrid(night) {
+    const candidates = alive().filter((p) =>
+      night ? S.secret.targets.includes(p.id) : p.id !== S.me && (!S.runoff || S.runoff.includes(p.id)),
+    )
+    return `<div class="voteGrid nv-targets">${candidates
+      .map((p) =>
+        button(
+          night ? 'night' : 'vote',
+          face(p.avatar, 36) + `<span class="grow">${targetName(p.id)}</span>`,
+          'choice',
+          p.id,
+        ),
+      )
+      .join('')}</div>`
+  }
+  function nightAction() {
+    const s = S.secret
+    if (!me.alive) return ''
+    if (s.target)
+      return `<p class="note row nv-locked" role="status">${icon('check-check', 20)}
+      ${t('Choice locked. Wait for dawn.', 'Đã chốt. Chờ trời sáng nhé.')}</p>`
+    if (!revealed)
+      return `<p class="small center">${t('Keep your screen private. Act before dawn.', 'Giữ kín màn hình. Hãy hành động trước bình minh.')}</p>`
+    const action = t(...roles[s.role].action)
+    const previous = player(s.previous)
+    const limits = []
+    if (s.selfUsed) limits.push(t('You used your self-save.', 'Bạn đã dùng lượt tự cứu.'))
+    if (previous?.alive && previous.id !== me.id)
+      limits.push(esc(previous.name) + t(' was protected last night.', ' đã được bảo vệ đêm qua.'))
+    return `<div class="between"><h3>${action}</h3>
+      ${button('night', icon('skip-forward', 16) + t('Pass', 'Bỏ lượt'), 'textLink', 'skip')}</div>
+      ${targetGrid(true)}
+      ${limits.length ? '<small>' + limits.join(' ') + '</small>' : ''}`
+  }
+  function vote() {
+    const total = alive().length,
+      voted = alive().filter((p) => p.voted).length
+    const counter = `<div class="between"><h3>${S.runoff ? t('Tie! Vote again', 'Hòa! Bầu lại') : t('Cast your vote', 'Bỏ phiếu loại')}</h3><span class="chip">${voted}/${total}</span></div>`
+    let controls = ''
+    if (me.alive) {
+      if (me.voted) {
+        const choice =
+          S.secret.vote === 'abstain'
+            ? t('You voted to skip', 'Bạn đã bầu không loại ai')
+            : t('Your vote', 'Phiếu của bạn') + ' · ' + targetName(S.secret.vote)
+        controls = `<p class="note row">${icon('check-check')}${choice}</p>`
+      } else {
+        const text = S.runoff
+          ? t('Another tie means everyone stays.', 'Hòa lần nữa thì không ai bị loại.')
+          : t(
+              'If Skip beats every player, no one is out.',
+              'Nếu phiếu không loại ai cao nhất, mọi người ở lại.',
+            )
+        controls = `<p class="small">${text}</p>${abstainButton()}${targetGrid(false)}`
+      }
+    }
+    return counter + controls + voteTools() + (me.voted || !me.alive ? waitGame() : '')
+  }
+
+  function outcome(event) {
+    if (event.name)
+      return (
+        esc(event.name) +
+        (event.type === 'night'
+          ? t(' died overnight', ' đã chết trong đêm')
+          : t(' was voted out', ' đã bị bầu loại')) +
+        (event.role ? ' · ' + roleName(event.role) : '')
+      )
+    if (event.type === 'night')
+      return t('Everyone survived the night.', 'Mọi người đều qua đêm an toàn.')
+    if (event.tie) return t('Tied again. Nobody leaves.', 'Lại hòa. Không ai bị loại.')
+    return event.abstained
+      ? t('Skip wins. Nobody leaves.', 'Đa số chọn không loại ai.')
+      : t('Vote skipped.', 'Đã bỏ qua bầu chọn.')
+  }
+  function summary(event) {
+    if (!event) return ''
+    const shot = event.shot
+    const votes = event.totals.map((v) => `<span class="chip">${esc(v.name)} · ${v.count}</span>`)
+    if (event.abstained)
+      votes.push(
+        `<span class="chip">${icon('hand', 14)}${t('Skip', 'Không loại ai')} · ${event.abstained}</span>`,
+      )
+    return `<div class="nv-summary stack">
+      <div class="row">${event.name ? face(event.avatar, 35) : icon(event.type === 'night' ? 'sunrise' : 'hand', 24)}
+        <b class="grow">${outcome(event)}</b></div>
+      ${shot ? `<div class="row">${icon('crosshair', 20)}<span class="grow">${t('The hunter also shot ', 'Thợ săn cũng bắn ')}<b>${esc(shot.name)}</b>${shot.role ? ' · ' + roleName(shot.role) : ''}.</span></div>` : ''}
+      ${votes.length ? `<div class="actions">${votes.join('')}</div>` : ''}
+      </div>`
+  }
+  function history() {
+    if (!S.history.length) return ''
+    return `<section class="panel history nv-history">
+      <details data-keep="night-history"><summary>${icon('book-open-text', 20)}
+        <span class="grow">${wolves() ? t('Village chronicle', 'Nhật ký làng') : t('Case file', 'Hồ sơ vụ án')}</span>${icon('chevron-down', 17)}</summary>
+      ${[...S.history]
+        .reverse()
+        .map(
+          (event) =>
+            `<section><h3>${event.type === 'night' ? nightLabel(event.round) : dayLabel(event.round)}</h3>${summary(event)}</section>`,
+        )
+        .join('')}</details></section>`
+  }
+
+  function results() {
+    const winners = wolves()
+      ? { evil: t('The pack wins!', 'Bầy sói thắng!'), good: t('The village wins!', 'Dân làng thắng!') }
+      : { evil: t('Murderers win!', 'Sát nhân thắng!'), good: t('Guests win!', 'Phe khách thắng!') }
+    const title = winners[S.winner] || t('Draw', 'Hòa')
+    const note =
+      S.winner === 'draw'
+        ? S.stalemate >= 3
+          ? t('Three rounds passed without an elimination.', 'Ba vòng trôi qua mà không ai bị loại.')
+          : t('No survivors.', 'Không còn ai sống sót.')
+        : t(
+            'Every winning teammate earns 1 point, even if eliminated.',
+            'Mỗi người phe thắng được 1 điểm, kể cả khi đã bị loại.',
+          )
+    const controls = host
+      ? (S.rolesRevealed
+          ? ''
+          : button('revealRoles', icon('eye') + t('Reveal roles', 'Hiện vai trò'), 'btn sun full')) +
+        button(
+          'again',
+          icon('rotate-ccw', 18) + t('Back to lobby', 'Về phòng chờ'),
+          S.rolesRevealed ? 'btn sun full' : 'textLink',
+        )
+      : S.rolesRevealed
+        ? waiting()
+        : `<p class="small center">${t('The host can reveal everyone’s roles.', 'Chủ phòng có thể hiện vai của mọi người.')}</p>`
+    return `<div class="victory center">${rays}<div>${icon('trophy', 36)}<h2>${title}</h2></div>${rays}</div>
+      ${summary(S.history.at(-1))}
+      <p class="small center">${note}</p>
+      ${S.secret?.reports.at(-1)?.round === S.round ? privateCard() : ''}
+      <div class="stack resultActions">${controls}</div>`
+  }
+
+  function board() {
+    if (S.phase === 'end') return results()
+    const current = summary(S.history.at(-1))
+    const status = me.alive
+      ? ''
+      : `<p class="note small center">${
+          me.watch
+            ? t('You’re watching. Join the next game!', 'Bạn đang xem. Hãy tham gia ván sau!')
+            : t(
+                'You’re out. Watch quietly until the end.',
+                'Bạn đã bị loại. Hãy yên lặng theo dõi đến hết ván.',
+              )
+        }</p>`
+    const warning =
+      S.stalemate === 2
+        ? `<p class="small center">${t('One more round without an elimination means a draw.', 'Thêm một vòng không ai bị loại là hòa.')}</p>`
+        : ''
+    const header = banner() + status
+    switch (S.phase) {
+      case 'reveal':
+        return (
+          header +
+          privateCard() +
+          ready(t('I’m ready', 'Sẵn sàng')) +
+          advance(t('Start the night now', 'Bắt đầu đêm ngay'), 'textLink') +
+          (me.ready || !me.alive ? waitGame() : '')
+        )
+      case 'night':
+        return (
+          header +
+          (me.alive ? privateCard() : '') +
+          nightAction() +
+          advance(t('End night early', 'Kết thúc đêm sớm'), 'textLink') +
+          (S.secret?.target || !me.alive ? waitGame() : '')
+        )
+      case 'discuss':
+        return (
+          header +
+          current +
+          warning +
+          privateCard() +
+          meetingTable() +
+          discussionQuirks() +
+          `<div class="discussActions">${button('chat', icon('message-circle', 19) + t('Chat', 'Chat'), 'btn')}${ready(t('Ready to vote', 'Sẵn sàng bỏ phiếu'))}</div>` +
+          voteTools()
+        )
+      case 'vote':
+        return header + privateCard() + vote()
+      case 'recap':
+        return (
+          header +
+          current +
+          warning +
+          (host
+            ? advance(icon('moon', 19) + t('Next night', 'Đêm tiếp theo'), 'btn sun full')
+            : `<p class="small center">${t('Night begins when the timer ends.', 'Đêm bắt đầu khi hết giờ.')}</p>`)
+        )
+    }
+    return ''
+  }
+
+  function act(a, v, b) {
+    if (a === 'roles') {
+      guide()
+      return true
+    }
+    if (a === 'night') {
+      const s = S.secret
+      if (!s || s.target || !me.alive || !revealed) return true
+      const skip = v === 'skip'
+      if (!skip && !s.targets.includes(v)) return true
+      const title = skip
+        ? t('Pass tonight?', 'Bỏ lượt đêm nay?')
+        : v === S.me
+          ? t('Protect yourself?', 'Tự bảo vệ mình?')
+          : t(...roles[s.role].action) + ' ' + esc(player(v)?.name) + '?'
+      confirmAction(
+        title,
+        'night',
+        v,
+        skip
+          ? t('You won’t act this night.', 'Bạn sẽ không hành động đêm nay.')
+          : v === S.me
+            ? t('You can do this once per game.', 'Bạn chỉ được tự cứu một lần mỗi ván.')
+            : t('You can’t change this choice.', 'Bạn không thể đổi lựa chọn này.'),
+      )
+      return true
+    }
+    if (a === 'advance' && v === 'night') {
+      confirmAction(
+        t('End night early?', 'Kết thúc đêm sớm?'),
+        a,
+        v,
+        t('Anyone who hasn’t picked yet will miss their turn.', 'Ai chưa chọn sẽ mất lượt.'),
+      )
+      return true
+    }
+    if (a === 'confirm' && b.dataset.action === 'night') {
+      // Conceal the card even if the network takes a while to acknowledge the pick.
+      revealed = false
+      render()
+    }
+    return false
+  }
+
+  function after(prev) {
+    if (S.phase === 'night' && prev?.phase === 'night' && !prev.secret?.target && S.secret?.target)
+      $('.nv-locked')?.classList.add('nv-sealed')
+    if (
+      S.phase === 'night' &&
+      prev?.secret?.target &&
+      me.alive &&
+      !S.secret?.target &&
+      prev.round === S.round
+    )
+      toast(t('Your target left. Choose again.', 'Mục tiêu đã rời phòng. Hãy chọn lại.'))
+  }
+
+  // A hidden role should never leave a named private confirmation on screen when returning.
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && document.querySelector('dialog[open] [data-action="night"]')) closeModal()
+  })
+  return { settings, board, history, rules, act, after, roleName }
+})()
