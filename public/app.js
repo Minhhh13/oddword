@@ -1249,19 +1249,33 @@ function enter(action) {
   }
   submitEntry(action)
 }
+let queuedEntry
 function submitEntry(action) {
-  if (!pending && socket.connected) {
-    pending = true
-    $('.entry [data-a=' + action + ']')?.setAttribute('aria-busy', 'true')
-    doAction(action, {
-      name: nickname,
-      avatar,
-      code,
-      ...(action === 'create'
-        ? { mode: gameMode(), defaults: readGameDefaults() }
-        : { token: preferences['seat.' + code] }),
-    })
-  } else if (!socket.connected) error('offline')
+  if (pending) return
+  pending = true
+  $('.entry [data-a=' + action + ']')?.setAttribute('aria-busy', 'true')
+  const request = {
+    name: nickname,
+    avatar,
+    code,
+    ...(action === 'create'
+      ? { mode: gameMode(), defaults: readGameDefaults() }
+      : { token: preferences['seat.' + code] }),
+  }
+  if (socket.connected) return doAction(action, request)
+  // A cached page can be interactive before the first socket handshake.
+  // Keep only this tap, and never send a forgotten request much later.
+  const expiry = setTimeout(() => {
+    queuedEntry = null
+    pending = false
+    $('.entry [aria-busy]')?.removeAttribute('aria-busy')
+    error('offline')
+  }, 12000)
+  queuedEntry = () => {
+    clearTimeout(expiry)
+    queuedEntry = null
+    doAction(action, request)
+  }
 }
 function setOption(key, value) {
   doAction('settings', { ...S.options, [key]: value })
@@ -1628,14 +1642,18 @@ if (!shared) {
     } else if (session) {
       pending = true
       doAction('resume', session)
+    } else if (queuedEntry) {
+      queuedEntry()
     } else if (scanRequested()) {
       history.replaceState(null, '', gamePath())
       openScanner()
     }
   })
   function offline() {
-    pending = false
-    $('.entry [aria-busy]')?.removeAttribute('aria-busy')
+    if (!queuedEntry) {
+      pending = false
+      $('.entry [aria-busy]')?.removeAttribute('aria-busy')
+    }
     $('#offline').hidden = false
     $('#offline').textContent = t('Reconnecting…', 'Đang kết nối lại…')
   }
@@ -1737,7 +1755,7 @@ if (!shared) {
     }
   })
   // Keep the loading screen until the lobby arrives instead of flashing the entry form.
-  if (!createFromPortal) render()
+  if (!createFromPortal && !session) render()
   fetch('/categories')
     .then((r) => r.json())
     .then((c) => {

@@ -87,6 +87,8 @@ try {
       await friend.locator('#resume:visible').waitFor()
       assert.match(await friend.locator('#resume').innerText(), /Starfall Crew/)
       await friend.tap('#resume')
+      await friend.waitForURL(base + url)
+      await friend.locator('html[data-phase=lobby]').waitFor()
     }
     await friend.waitForFunction((m) => S?.phase === 'lobby' && gameMode() === m, mode)
     if (mode === 'starfall-crew') {
@@ -105,9 +107,25 @@ try {
       await snap(p, mode + '-' + p.viewportSize().width)
     }
     if (mode === 'werewolf') {
+      // A phone may submit the code before the initial handshake completes.
+      let unblock
+      const handshake = new Promise((resolve) => {
+        unblock = resolve
+      })
+      await friend.route(
+        '**/socket.io/?**',
+        async (route) => {
+          await handshake
+          await route.continue()
+        },
+        { times: 1 },
+      )
       await friend.goto(base + '/double-trouble')
       await friend.fill('#code', code)
       await click(friend, 'join')
+      const connected = await friend.evaluate(() => socket.connected)
+      unblock()
+      assert.equal(connected, false)
       await friend.waitForFunction(() => S?.mode === 'werewolf' && S.players.length === 2)
       await friend.reload()
       await friend.waitForFunction(() => S?.mode === 'werewolf')
