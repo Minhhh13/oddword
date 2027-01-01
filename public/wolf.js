@@ -137,6 +137,18 @@ window.WolfUI = (() => {
       <path fill="#ffc673" d="m29 14 17 7-3 7-17-7Z"/><path d="m36 23-4 8-4-2 4-8Z"/>
       <path stroke="#fff0b0" d="M17 17l4 5m-7 4 5 1m31-9 4-4m-2 11h5M24 35h24"/>`,
     ],
+    direwolf: [
+      '#a4b6ce',
+      `<path d="M13 15l14 9 9-6 9 6 14-9-5 23 4 7-11 1-11 13-11-13-11-1 4-7Z"/>
+       <path fill="#ffb457" stroke="none" d="m19 31 13 3-3 5Zm34 0-13 3 3 5Z"/>
+       <path fill="#f8ecbd" stroke="none" d="M23 42l6 2 1 8Zm26 0-6 2-1 8Z"/><path stroke="#eee5c4" d="m33 44 3 3 3-3"/>`,
+    ],
+    bard: [
+      '#92b977',
+      `<path d="M16 16q6 18 3 26c-1 10 10 14 17 14s18-4 17-14q-3-8 3-26l-8 5v20q0 9-12 9t-12-9V21Z"/>
+       <path stroke="#ffe59e" d="M28 26v19m5-19v21m6-21v21m5-21v19"/>
+       <path stroke-width="3" d="M22 25h28M36 49v8M26 59h20"/><path d="m36 12 3 5-3 5-3-5Z"/>`,
+    ],
     mistwolf: [
       '#85b6cb',
       `<path d="M15 14 29 24l12-2 14-9-3 18 5 4-15 5-3 7-9-4-13 3 3-9-5-6Z"/>

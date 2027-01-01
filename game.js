@@ -120,7 +120,7 @@ export class Room {
     return p
   }
   transfer() {
-    if (!this.player(this.host)?.socket) this.host = this.online[0]?.id ?? null
+    if (!this.player(this.host)?.socket) this.host = this.online.find((p) => !p.bot)?.id ?? null
   }
   remove(p) {
     this.players = this.players.filter((q) => q !== p)
@@ -379,7 +379,7 @@ export class Room {
         this.players.forEach((q) => assignRole(q, null))
         break
       case 'transfer':
-        check(this.player(d)?.socket)
+        check(this.player(d)?.socket && !this.player(d).bot)
         this.host = d
         break
       case 'ready':

@@ -358,3 +358,107 @@ test('A departed backup target frees the ability but a lost connection never can
   host(g, 'skipVote')
   assert.equal(g.winner, 'spy')
 })
+
+const fullLineup = { ...all, tracker: true, warden: true }
+test('Each combination of six roles uses existing seats and respects the saved minimum', () => {
+  for (let mask = 0; mask < 64; mask++) {
+    const keys = Object.keys(fullLineup)
+    const options = Object.fromEntries(keys.map((key, index) => [key, !!(mask & (1 << index))]))
+    const need = options.jammer && options.analyst && options.tracker && options.warden ? 6 : 5
+    const g = room(5, options)
+    assert.equal(g.minimum(), need)
+    if (need === 6) {
+      assert.throws(() => host(g, 'start'), /few/)
+      assert.equal(g.phase, 'lobby')
+      g.join('Sixth', 3).socket = {}
+    }
+    host(g, 'start')
+    assert.equal(g.alive.filter((p) => p.role === 'spy').length, 2)
+    for (const key of keys) {
+      const matching = g.alive.filter((p) => p.special === key)
+      assert.equal(matching.length, Number(options[key]))
+      if (matching.length)
+        assert.equal(matching[0].role, ['relay', 'scout'].includes(key) ? 'spy' : 'civil')
+    }
+  }
+})
+
+test('Tracker counts backup signals after voting, excludes jammed senders and never exposes names', () => {
+  for (const jam of [true, false]) {
+    const g = room(6, fullLineup)
+    discuss(g)
+    const { tracker, relay, scout, jammer, warden } = people(g)
+    const before = structuredClone({ ...g.view(warden), now: 0 })
+    assert.throws(() => power(g, tracker, tracker), /invalid/)
+    power(g, tracker, warden)
+    assert.deepEqual({ ...g.view(warden), now: 0 }, before)
+    assert.throws(() => power(g, tracker, scout), /invalid/)
+    g.act(relay, 'signal', jammer.id)
+    power(g, relay, warden)
+    g.act(scout, 'signal', warden.id)
+    g.act(jammer, 'signal', warden.id)
+    if (jam) power(g, jammer, relay)
+    assert.equal(g.view(tracker).secret.ability.arrivals, undefined)
+    host(g, 'skipVote')
+    assert.deepEqual(g.view(tracker).secret.ability, {
+      round: 1,
+      target: warden.id,
+      names: [warden.name],
+      arrivals: jam ? 1 : 2,
+    })
+    assert.equal(g.view(warden).transmissions, undefined)
+    discuss(g)
+    assert.throws(() => power(g, tracker, scout), /invalid/)
+    host(g, 'skipVote')
+    assert.equal(g.view(tracker).secret.ability.arrivals, jam ? 1 : 2)
+  }
+})
+
+test('Warden saves a civilian in a runoff without announcing the protector, and expires next round', () => {
+  const g = room(6, fullLineup)
+  discuss(g)
+  const { tracker, relay, scout, jammer, warden, analyst } = people(g)
+  const before = structuredClone({ ...g.view(tracker), now: 0 })
+  assert.throws(() => power(g, warden, warden), /invalid/)
+  power(g, warden, tracker)
+  assert.deepEqual({ ...g.view(tracker), now: 0 }, before)
+  power(g, tracker, warden)
+  host(g)
+  for (const p of [warden, analyst, scout]) g.act(p, 'vote', tracker.id)
+  for (const p of [tracker, relay, jammer]) g.act(p, 'vote', warden.id)
+  assert.ok(g.runoff)
+  assert.equal(g.view(warden).secret.ability.saved, undefined)
+  assert.equal(g.view(tracker).secret.ability.arrivals, undefined)
+  eliminate(g, tracker)
+  assert.equal(g.history[0].savedName, tracker.name)
+  assert.ok(!g.history[0].role && tracker.alive)
+  assert.equal(g.view(warden).secret.ability.saved, true)
+  assert.equal(g.view(tracker).secret.ability.arrivals, 0)
+  discuss(g)
+  assert.throws(() => power(g, warden, tracker), /invalid/)
+  eliminate(g, tracker)
+  assert.equal(tracker.alive, false)
+  assert.equal(g.view(warden).secret.ability.saved, true)
+})
+
+test('A shield never saves a spy, changes a successful link, or reveals a target before tally', () => {
+  for (const protectSpy of [true, false]) {
+    const g = room(6, fullLineup)
+    discuss(g)
+    const { tracker, relay, scout, warden } = people(g)
+    const target = protectSpy ? scout : tracker
+    link(g, [relay, scout])
+    power(g, warden, target)
+    power(g, tracker, relay)
+    assert.equal(g.view(warden).secret.ability.saved, undefined)
+    eliminate(g, target)
+    assert.equal(g.winner, protectSpy ? 'civil' : 'spy')
+    assert.equal(g.view(warden).secret.ability.saved, !protectSpy)
+    assert.equal(g.view(tracker).secret.ability.arrivals, 1)
+    assert.equal(g.view(warden).rolesRevealed, false)
+    assert.equal(g.view(scout).transmissions, undefined)
+    host(g, 'revealRoles')
+    assert.equal(g.view(scout).players.find((p) => p.id === warden.id).role, 'warden')
+    assert.ok(g.view(scout).players.every((p) => !p.ability))
+  }
+})

@@ -1,5 +1,5 @@
-// A six-player room fits every optional role exactly once. Exercise the same
-// controls on phones in both languages, without fixing a particular deal.
+// Rotate two lineups in a six-player room to exercise every optional role on
+// phones in both languages, without fixing a particular deal.
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
 
@@ -57,6 +57,17 @@ const all = (fn) => Promise.all(pages.map(fn))
 const phase = (name) => all((p) => p.waitForFunction((phase) => S?.phase === phase, name))
 const roleMap = new Map()
 const byRole = (key) => roleMap.get(key).p
+async function start(host) {
+  roleMap.clear()
+  await tap(host, 'start')
+  await phase('reveal')
+  await all(async (p) => {
+    const [role, id] = await p.evaluate(() => [S.secret.role, S.me])
+    roleMap.set(role, { p, id })
+    await tap(p, 'ready')
+  })
+  assert.equal(roleMap.size, 6)
+}
 async function propose(host, members) {
   await phase('discuss')
   const captain = await host.evaluate(() => S.captain)
@@ -92,14 +103,7 @@ try {
   const guest = await enter(5, host.url())
   await host.waitForFunction(() => S.players.length === 6)
   assert.ok(await guest.locator('[data-a=toggle][data-v=envoy]').isDisabled())
-  await tap(host, 'start')
-  await phase('reveal')
-  await all(async (p) => {
-    const [role, id] = await p.evaluate(() => [S.secret.role, S.me])
-    roleMap.set(role, { p, id })
-    await tap(p, 'ready')
-  })
-  assert.equal(roleMap.size, 6)
+  await start(host)
   await propose(host, ['navigator', 'jammer'])
   await voteWith('jammer', 'jam', 4)
   await phase('recap')
@@ -163,9 +167,56 @@ try {
   assert.equal(result.success, false)
   assert.equal(result.hits, 2)
   assert.equal(result.rescued, true)
+
+  await choose(host, 'reset')
+  await phase('lobby')
+  for (const key of ['analyst', 'hijacker', 'navigator', 'corsair']) {
+    await tap(host, 'toggle', key)
+    await host.waitForFunction((key) => !!S.options[key] === ['analyst', 'hijacker'].includes(key), key)
+  }
+  await start(host)
+  const analyst = byRole('analyst')
+  const hijacker = byRole('hijacker')
+  const members = ['analyst', 'scout']
+  await propose(host, members)
+  if (await hijacker.evaluate(() => S.captain === S.me)) {
+    await tap(hijacker, 'reveal')
+    assert.equal(await hijacker.locator('[data-v=hijack]').count(), 0)
+    await all((p) => choose(p, 'ballot', 'no'))
+    await phase('recap')
+    await tap(host, 'advance')
+    await propose(host, members)
+  }
+  for (const [actor, power] of [
+    [analyst, 'audit'],
+    [hijacker, 'hijack'],
+  ]) {
+    assert.equal(await actor.locator('[data-v="' + power + '"]').count(), 0)
+    await tap(actor, 'reveal')
+    await check(actor, power)
+    await choose(actor, 'ballot', power)
+  }
+  await Promise.all(
+    pages
+      .filter((p) => p !== analyst && p !== hijacker)
+      .map((p) => choose(p, 'ballot', p === byRole('jammer') ? 'yes' : 'no')),
+  )
+  await phase('recap')
+  await tap(analyst, 'reveal')
+  await analyst.locator('.sfReading').waitFor()
+  await check(analyst, 'audit-report')
+  for (const p of pages) {
+    const [reading, exposed] = await p.evaluate(() => [S.secret.reading, 'nextCaptain' in S])
+    assert.equal(exposed, false)
+    if (p === analyst) assert.equal(reading.count, 1)
+    else assert.equal(reading, undefined)
+  }
+  await tap(host, 'advance')
+  await phase('discuss')
+  assert.equal(await hijacker.evaluate(() => S.captain === S.me), true)
   assert.deepEqual(errors, [])
   console.log(
-    'Starfall Crew passed all four optional powers, ballot modifiers, saved settings, private scan recovery and a double hit against rescue.',
+    'Starfall Crew passed six optional powers, saved settings, scan recovery, double hit against rescue, private ballot audit and secret captain takeover.',
   )
 } finally {
   await all((p) =>

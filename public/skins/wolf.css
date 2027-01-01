@@ -432,6 +432,7 @@ html[data-mode='werewolf']:root {
     color: var(--muted);
   }
   & .invite .codeText {
+    min-height: 40px;
     font: 800 clamp(25px, 7vw, 35px) var(--display);
     letter-spacing: 0.05em;
     color: var(--paper);
@@ -760,7 +761,11 @@ html[data-mode='werewolf']:root {
     & .folder .entry h2 {
       font-size: 22px;
     }
+    & .folder .entry #nick::placeholder {
+      font-size: 14px;
+    }
     & .folder .entry .passLink {
+      min-height: 42px;
       font-size: 13px;
     }
     & .folder .entry .btn {
@@ -1033,6 +1038,22 @@ html[data-mode='werewolf']:root {
   & #shell .board .nv-targets .choice:hover {
     border-color: var(--mint);
   }
+  @media (max-width: 390px), (min-width: 791px) and (max-width: 940px) {
+    & .room .panel.invite {
+      padding-inline: 12px;
+      gap: 8px;
+    }
+    & .invite .codeText {
+      font-size: clamp(20px, 6.1vw, 24px);
+      white-space: nowrap;
+      gap: 6px;
+    }
+    & .invite .btn {
+      padding-inline: 10px;
+      font-size: 15px;
+      white-space: nowrap;
+    }
+  }
   @media (max-width: 365px) {
     & .board.phase-night .nv-private .nv-identity .nv-seal {
       width: 42px;
@@ -1271,8 +1292,11 @@ html[data-mode='werewolf']:root {
 
 html[data-mode='werewolf']:root {
   & .wolf-groups .wolf-pair {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 5px;
+  }
+  & #shell :is(.defaultControls .textLink, .profileBtn) {
+    min-height: 40px;
   }
   & .wolf-groups .wolf-pair .roleOption {
     flex-direction: column;

@@ -68,6 +68,13 @@ window.StarUI = (() => {
       'Open your role during a ballot. Once per game, use Boost to approve the crew and add one extra yes.',
       'Mở thẻ vai khi bỏ phiếu. Một lần mỗi ván, dùng Tiếp sức để duyệt đội và thêm một phiếu đồng ý.',
     ],
+    analyst: [
+      'scan-search',
+      'Analyst',
+      'Nhà phân tích',
+      'Once per game, open your role during a ballot and choose Audit to vote no. When voting closes, your card privately shows how many Raiders voted yes.',
+      'Mỗi ván một lần, mở thẻ vai khi bỏ phiếu và chọn Kiểm tra để bỏ phiếu từ chối. Khi chốt phiếu, chỉ bạn biết có bao nhiêu kẻ phá hoại đã đồng ý.',
+    ],
     raider: [
       'flame',
       'Raider',
@@ -89,9 +96,21 @@ window.StarUI = (() => {
       'You can sabotage flights. Once per game, if you are the only Raider among 3 or more passengers, Ambush deals two hits. One rescue cannot stop both.',
       'Bạn có thể phá chuyến bay. Một lần mỗi ván, nếu là kẻ phá hoại duy nhất trên tàu có từ 3 người, dùng Phục kích để phá hai lần. Một thẻ cứu hộ chỉ chặn được một lần.',
     ],
+    hijacker: [
+      'crown',
+      'Hijacker',
+      'Kẻ đoạt quyền',
+      'You can sabotage flights. Once per game, when someone else is captain, open your role and choose Hijack to vote no. If the crew is rejected, you become captain. If approved, the power is lost.',
+      'Bạn có thể phá chuyến bay. Khi người khác làm đội trưởng, mở thẻ vai và chọn Đoạt quyền để bỏ phiếu từ chối. Nếu đội bị bác, bạn sẽ làm đội trưởng. Chỉ dùng một lần mỗi ván, kể cả khi đội được duyệt.',
+    ],
   }
-  const crew = ['engineer', 'scout', 'navigator', 'envoy']
-  const raiders = ['jammer', 'corsair']
+  const crew = ['engineer', 'scout', 'navigator', 'envoy', 'analyst']
+  const raiders = ['jammer', 'corsair', 'hijacker']
+  const powers = { envoy: 'boost', jammer: 'jam', analyst: 'audit', hijacker: 'hijack' }
+  function minimum(options) {
+    if (raiders.every((key) => options[key])) return 9
+    return Math.max(5, 2 + crew.filter((key) => options[key]).length)
+  }
   const roleName = (key) => (roles[key] ? t(roles[key][1], roles[key][2]) : t('Spectator', 'Khán giả'))
   const desc = (key) => t(roles[key][3], roles[key][4])
   const who = (id) => esc(player(id)?.name || t('Former player', 'Người đã rời'))
@@ -153,7 +172,17 @@ window.StarUI = (() => {
   }
   function settings() {
     const n = S.players.filter((p) => p.online).length
-    const min = crew.every((key) => S.options[key]) ? 6 : 5
+    const min = minimum(S.options)
+    const balance =
+      min === 9
+        ? t(
+            'All 3 Raider roles need 9 players. Deselect one for a smaller group.',
+            'Cần 9 người để dùng cả 3 vai phá hoại. Bỏ bớt một vai nếu nhóm ít người.',
+          )
+        : t(
+            'These crew roles need ' + min + ' players. Deselect a role for a smaller group.',
+            'Cần ' + min + ' người cho các vai phi hành đoàn này. Bỏ bớt vai nếu nhóm ít người.',
+          )
     const panel = (keys, bad) => `<div class="sfOptions ${bad ? 'hostile' : ''}">
       <strong>${teamLabel(bad)}</strong>
       ${keys
@@ -184,11 +213,20 @@ window.StarUI = (() => {
     <label>${t('Time per phase', 'Thời gian mỗi giai đoạn')}<span class="selectWrap">${icon('chevron-down', 18)}<select data-set="timer" class="full" ${host ? '' : 'disabled'}>${[0, 30, 60, 90, 120].map((v) => `<option value="${v}" ${v === S.options.timer ? 'selected' : ''}>${v ? v + t(' sec', ' giây') : t('Off', 'Tắt')}</option>`).join('')}</select></span></label>
     ${S.options.timer ? `<p class="small">${t('Timeouts pick a random team, count missing votes as no, or abort an incomplete flight.', 'Hết giờ sẽ chọn đội ngẫu nhiên, tính phiếu thiếu là không hoặc hủy chuyến bay chưa đủ bài.')}</p>` : ''}
     ${panel(crew, false)}${panel(raiders, true)}
-    ${min === 6 && n < min ? `<p class="sfMiss danger">${icon('circle-exclamation-point', 16)}${t('With 5 players, choose up to 3 crew roles.', 'Với 5 người chơi, hãy chọn tối đa 3 vai phi hành đoàn.')}</p>` : ''}
+    ${S.options.hijacker ? `<p class="small">${t('With the Hijacker in play, a rejected crew gets a random new captain unless the Hijacker takes command.', 'Khi có Kẻ đoạt quyền, nếu đội bị từ chối, đội trưởng mới được chọn ngẫu nhiên trừ khi có người đoạt quyền.')}</p>` : ''}
+    ${min > 5 && n < min ? `<p class="sfMiss danger">${icon('circle-exclamation-point', 16)}${balance}</p>` : ''}
     <div class="switches">${toggle('autoReveal', t('Show roles at game end', 'Hiện vai khi hết ván'))}</div>
     ${host ? button('start', n < min ? icon('users-round') + t('Need ' + (min - n) + ' more', 'Cần thêm ' + (min - n) + ' người') : icon('play') + t('Start game', 'Bắt đầu'), 'btn sun full', '', n < min ? 'disabled' : '') + `<div class="defaultControls" aria-live="polite">${defaultControls()}</div>` : ''}</section>`
   }
   function reading(scan) {
+    if (scan.ballot) {
+      const entry = S.history[scan.ballot - 1]
+      const yes = entry.votes.filter((v) => v.yes).map((v) => v.id)
+      return `<div class="sfReading"><div>${icon('scan-search', 18)}
+        ${t('Audit', 'Kiểm tra')} · ${destination(entry.round)} · ${t('Ballot', 'Lượt bầu')} #${scan.ballot}</div>
+        <p>${t('Raiders who voted yes', 'Kẻ phá hoại đã đồng ý')} × ${scan.count}</p>
+        <p>${t('All yes votes', 'Tất cả người đồng ý')} · ${names(yes) || '—'}</p></div>`
+    }
     const entry = S.history.find((h) => h.round === scan.round && 'hits' in h)
     return `<div class="sfReading"><div>${icon('scan-search', 18)}
       ${t('Scan', 'Quét')} · ${destination(scan.round)} · ${t('Raiders', 'Kẻ phá hoại')} × ${scan.count}</div>
@@ -204,7 +242,8 @@ window.StarUI = (() => {
       ? `<div class="sfIntel">${s.raider ? t('Other Raiders', 'Đồng đội phá hoại') : t('One is a Raider', 'Có một kẻ phá hoại')}${hasTurn ? ' · ' + names(s.intel) : chosen(s.intel)}</div>`
       : ''
     const first = !revealed && S.phase === 'reveal' && !me.ready
-    const ballotPowers = S.phase === 'ballot' && !s.vote && (S.options.envoy || S.options.jammer)
+    const ballotPowers =
+      S.phase === 'ballot' && !s.vote && Object.keys(powers).some((key) => S.options[key])
     const action = revealed
       ? t('Hide card', 'Ẩn thẻ')
       : hasTurn
@@ -477,8 +516,10 @@ window.StarUI = (() => {
   function votePower() {
     const s = S.secret
     if (!revealed || !s || s.spent || s.vote) return ''
-    const key = { envoy: 'boost', jammer: 'jam' }[s.role]
+    const key = powers[s.role]
     if (!key) return ''
+    if (key === 'hijack' && S.captain === S.me)
+      return `<p class="small center">${t('Hijack is available when someone else is captain.', 'Chỉ được Đoạt quyền khi người khác làm đội trưởng.')}</p>`
     const [glyph, title, detail] = cardInfo()[key]
     return button(
       'ballot',
@@ -508,6 +549,22 @@ window.StarUI = (() => {
     )
   }
   const cardInfo = () => ({
+    audit: [
+      'scan-search',
+      t('Audit', 'Kiểm tra'),
+      t(
+        'Reject and privately count Raiders who vote yes.',
+        'Từ chối và xem riêng số kẻ phá hoại đồng ý.',
+      ),
+    ],
+    hijack: [
+      'crown',
+      t('Hijack', 'Đoạt quyền'),
+      t(
+        'Vote no. Take command if the crew is rejected.',
+        'Bỏ phiếu từ chối. Làm đội trưởng nếu đội bị bác.',
+      ),
+    ],
     boost: [
       'radio',
       t('Boost', 'Tiếp sức'),
@@ -658,7 +715,7 @@ window.StarUI = (() => {
       chart() +
       (S.phase === 'end' ? '' : roleCard()) +
       body +
-      (S.phase === 'end' && S.options.navigator && S.secret ? roleCard() : '')
+      (S.phase === 'end' && (S.options.navigator || S.options.analyst) && S.secret ? roleCard() : '')
     )
   }
   function after(prev) {
@@ -703,24 +760,31 @@ window.StarUI = (() => {
           (cardInfo()[v]?.[1] || b.textContent.trim()) + '?',
           a,
           v,
-          a === 'ballot' && ['boost', 'jam'].includes(v)
+          a === 'ballot' && ['audit', 'hijack'].includes(v)
             ? cardInfo()[v][2] +
+                ' ' +
+                t(
+                  'Your vote appears as no. This spends your only use.',
+                  'Phiếu sẽ hiện là từ chối. Bạn chỉ có một lần dùng.',
+                )
+            : a === 'ballot' && ['boost', 'jam'].includes(v)
+              ? cardInfo()[v][2] +
                 ' ' +
                 t(
                   'One use per game. The final adjustment is public.',
                   'Dùng một lần mỗi ván. Mức điều chỉnh cuối cùng sẽ được công khai.',
                 )
-            : a === 'ballot'
-              ? t(
-                  'Votes are public when the ballot closes.',
-                  'Phiếu được công khai khi kết thúc bầu chọn.',
-                )
-              : cardInfo()[v][2] +
-                ' ' +
-                t(
-                  'Your card is secret and final.',
-                  'Thẻ của bạn được giữ bí mật và không thể thay đổi.',
-                ),
+              : a === 'ballot'
+                ? t(
+                    'Votes are public when the ballot closes.',
+                    'Phiếu được công khai khi kết thúc bầu chọn.',
+                  )
+                : cardInfo()[v][2] +
+                  ' ' +
+                  t(
+                    'Your card is secret and final.',
+                    'Thẻ của bạn được giữ bí mật và không thể thay đổi.',
+                  ),
         )
         return true
       case 'confirm':
@@ -776,5 +840,5 @@ window.StarUI = (() => {
         return false
     }
   }
-  return { cover, lobbyCover, roleName, settings, rules, board, history, act, after }
+  return { cover, lobbyCover, roleName, settings, rules, board, history, act, after, minimum }
 })()

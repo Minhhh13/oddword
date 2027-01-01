@@ -345,6 +345,8 @@ dialog {
   position: fixed;
   padding: 0;
   border: 0;
+  /* Only the sheet should scroll. The UA dialog cap clips short bottom sheets. */
+  max-height: none;
   width: min(440px, 100% - 32px);
   margin: auto;
   border-radius: 29px;
@@ -391,7 +393,7 @@ dialog::backdrop {
 }
 #sheetTitle {
   font-size: 27px;
-  padding-right: 25px;
+  margin-right: 36px;
   line-height: 1.25;
 }
 .sheet p {
@@ -971,6 +973,10 @@ dialog:has(.upcoming:not([hidden])) #close {
   header nav {
     height: 54px;
   }
+  .brand img {
+    max-width: 38px;
+    max-height: 38px;
+  }
   body {
     padding-bottom: max(7px, env(safe-area-inset-bottom));
   }
@@ -984,5 +990,162 @@ dialog:has(.upcoming:not([hidden])) #close {
   body {
     padding-left: env(safe-area-inset-left);
     padding-right: env(safe-area-inset-right);
+  }
+}
+
+/* Keep the actions visible below the avatar picker and rules on short phones. */
+@media (max-height: 680px) {
+  #content:not(:has(.preview)) {
+    padding: 30px 20px 18px;
+  }
+  #sheetTitle {
+    font-size: 23px;
+  }
+  .sheet .partyHint {
+    margin-top: 5px;
+  }
+  .sheet label {
+    margin: 12px 0 7px;
+  }
+  #nickname,
+  .sheet .pill {
+    height: 46px;
+  }
+  .sheet .pill {
+    margin-top: 14px;
+  }
+  .sheet .pill + .pill {
+    margin-top: 9px;
+  }
+  .step {
+    margin-top: 14px;
+    gap: 8px;
+  }
+  .step p {
+    line-height: 1.43;
+  }
+  .sheet .avatarPicker .portraitSets {
+    margin-top: 12px;
+  }
+  .sheet .avatarPicker .portraitSets + .portraits {
+    grid-template-columns: repeat(4, minmax(0, clamp(43px, 7.7dvh, 51px)));
+    gap: 8px;
+  }
+  .sheet .avatarPicker .portraits:has([data-avatar='photo']) {
+    grid-template-columns: repeat(5, minmax(0, 47px));
+  }
+}
+
+/* Put related controls side by side when the phone is turned. */
+@media (min-width: 540px) and (max-height: 550px) {
+  dialog,
+  dialog:has(.upcoming:not([hidden])) {
+    width: min(740px, 100% - env(safe-area-inset-left) - env(safe-area-inset-right));
+    margin-inline: auto;
+    bottom: var(--keyboard, 0px);
+  }
+  .sheet {
+    max-height: calc(min(94dvh, var(--available, 100dvh)) - env(safe-area-inset-top));
+    padding-bottom: 0;
+  }
+  #content,
+  #content:not(:has(.preview)),
+  .sheet .upcoming {
+    padding: 26px 22px max(16px, env(safe-area-inset-bottom));
+  }
+  .handle {
+    height: 32px;
+  }
+  .sheet .pill {
+    font-size: 15px;
+    padding-inline: 12px;
+  }
+  form:has(#nickname) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 20px;
+    grid-template-rows: auto auto auto auto 1fr;
+    align-items: start;
+    margin-top: 6px;
+  }
+  .avatarPicker {
+    grid-column: 2;
+    grid-row: 1 / 6;
+  }
+  .sheet .avatarPicker .portraitSets {
+    margin: 0;
+  }
+  .sheet .avatarPicker .portraitSets button {
+    min-height: 36px;
+    font-size: 12px;
+  }
+  .sheet .avatarPicker .portraitSets + .portraits {
+    grid-template-columns: repeat(4, minmax(0, clamp(36px, 11dvh, 50px)));
+    gap: 7px;
+    margin-top: 10px;
+  }
+  .sheet .avatarPicker .portraits:has([data-avatar='photo']) {
+    grid-template-columns: repeat(5, minmax(0, clamp(36px, 11dvh, 46px)));
+  }
+  form:has(#roomCode),
+  #content:has(.step) {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    column-gap: 14px;
+  }
+  form:has(#roomCode) > *,
+  #content:has(.step) h2 {
+    grid-column: 1 / -1;
+  }
+  .step {
+    grid-column: span 2;
+    display: block;
+  }
+  .step .number {
+    float: left;
+    width: 22px;
+    height: 22px;
+    font-size: 14px;
+    margin-right: 6px;
+  }
+  .step strong {
+    font-size: 14px;
+  }
+  .step p {
+    clear: both;
+    line-height: 1.4;
+  }
+  .sheet :is(form:has(#roomCode), #content:has(.step)) .pill {
+    grid-column: span 3;
+    margin-top: 14px;
+  }
+  #content:has(.preview) {
+    display: grid;
+    grid-template-columns: 40% 1fr;
+    align-items: center;
+    column-gap: 20px;
+  }
+  .sheet .preview {
+    margin: 0;
+    border-radius: 16px;
+    grid-row: 1 / 5;
+  }
+  .sheet .eyebrow {
+    margin: 7px 40px 8px 0;
+  }
+  .sheet .preview ~ p {
+    line-height: 1.45;
+    margin-top: 6px;
+  }
+  .upcoming .row-title {
+    padding-right: 48px;
+    margin-bottom: 10px;
+  }
+  dialog:has(.upcoming:not([hidden])) #close {
+    top: 26px;
+    right: 20px;
+  }
+  .upcoming #rail {
+    grid-auto-columns: min(46%, 62dvh);
   }
 }

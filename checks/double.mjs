@@ -139,9 +139,9 @@ try {
   await click(host, 'again')
   await Promise.all(pages.map((p) => phase(p, 'lobby')))
   assert.ok(await host.evaluate(() => S.players.length === 5 && !S.transmissions && !S.secret))
-  // Replay with all four specialists. Exercise the second signal, compare, scout,
-  // a successful jam, the private report and a new round with no jam.
-  const keys = ['relay', 'scout', 'analyst', 'jammer']
+  // Six roles need six seats. An enabled Warden saves the Jammer while the
+  // Tracker counts spy signals and the Jammer stops a successful backup.
+  const keys = ['relay', 'scout', 'analyst', 'jammer', 'tracker', 'warden']
   for (const key of keys) {
     await host.locator('.dtEquip[data-v="' + key + '"]').click()
     await guests[0].waitForFunction((key) => S.options[key], key)
@@ -152,6 +152,12 @@ try {
   await inspect(guests[0], 'role-guide')
   await click(guests[0], 'close')
   await click(host, 'saveDefaults')
+  assert.ok(await host.locator('[data-a=start]').isDisabled())
+  const extra = await open(375, host.url())
+  await extra.fill('#nick', 'Nguyễn Khánh Ngọc')
+  await click(extra, 'join')
+  await phase(extra, 'lobby')
+  await host.waitForFunction(() => S.players.length === 6)
   await click(host, 'start')
   const roles = {}
   await Promise.all(
@@ -169,7 +175,7 @@ try {
     }),
   )
   const clues = async () => {
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < pages.length; i++) {
       await host.waitForFunction(
         (n) => S.phase === 'clues' && S.clues.filter((c) => c.round === S.round).length === n,
         i,
@@ -186,8 +192,15 @@ try {
     await p.click('[data-a=signal][data-v="' + id + '"]')
     await p.waitForFunction((id) => S.secret.signal === id, id)
   }
-  await signal('relay', 'civil')
-  const targets = { relay: ['scout'], jammer: ['relay'], analyst: ['scout', 'civil'], scout: [] }
+  await signal('relay', 'warden')
+  const targets = {
+    relay: ['scout'],
+    jammer: ['relay'],
+    analyst: ['scout', 'warden'],
+    scout: [],
+    tracker: ['relay'],
+    warden: ['jammer'],
+  }
   await Promise.all(
     keys.map(async (key) => {
       const { p } = roles[key]
@@ -206,9 +219,26 @@ try {
     }),
   )
   assert.equal(await roles.analyst.p.evaluate(() => S.secret.ability.same), false)
+  assert.equal(await roles.tracker.p.evaluate(() => S.secret.ability.arrivals), undefined)
+  assert.equal(await roles.warden.p.evaluate(() => S.secret.ability.saved), undefined)
   await signal('scout', 'relay')
-  await host.evaluate(() => doAction('skipVote', S.phase))
-  await phase(host, 'recap')
+  await host.evaluate(() => doAction('advance', S.phase))
+  await Promise.all(
+    pages.map(async (p) => {
+      await phase(p, 'vote')
+      await p.evaluate(
+        (id) => (id === S.me ? doAction('abstain') : doAction('vote', id)),
+        roles.jammer.id,
+      )
+      await phase(p, 'recap')
+    }),
+  )
+  assert.equal(await roles.tracker.p.evaluate(() => S.secret.ability.arrivals), 1)
+  assert.equal(await roles.warden.p.evaluate(() => S.secret.ability.saved), true)
+  await click(roles.tracker.p, 'dtReceipt')
+  assert.equal(await roles.tracker.p.locator('.dtPings .on').count(), 1)
+  await inspect(roles.tracker.p, 'tracked')
+  await click(roles.tracker.p, 'close')
   await click(roles.relay.p, 'dtReceipt')
   await inspect(roles.relay.p, 'jammed')
   assert.equal(await roles.relay.p.evaluate(() => S.secret.echo.blocked), true)
@@ -220,6 +250,9 @@ try {
   await host.evaluate(() => doAction('skipVote', S.phase))
   await phase(host, 'end')
   assert.equal(await host.evaluate(() => S.winner), 'spy')
+  await click(roles.warden.p, 'dtReceipt')
+  await inspect(roles.warden.p, 'protected')
+  await click(roles.warden.p, 'close')
   await click(host, 'revealRoles')
   await host.locator('.dtLog summary').click()
   await host.click('[data-a=dtReplay][data-v="1"]')
@@ -228,7 +261,7 @@ try {
   await inspect(host, 'role-replay')
   assert.deepEqual(errors, [])
   console.log(
-    'Double Trouble passed for five browsers, including a hidden deal, private signals, reconnect, voting, reveals and all four specialists.',
+    'Double Trouble passed for six browsers, including a hidden deal, private signals, reconnect, voting, reveals and all six specialists.',
   )
 } finally {
   await Promise.allSettled(

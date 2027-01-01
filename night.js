@@ -8,7 +8,7 @@ const teams = {
   werewolf: ['wolf', 'seer', 'protector', 'hunter', 'villager'],
 }
 // Named attackers replace regular attackers. Twins take two village seats.
-const packRoles = ['alpha', 'cub', 'mistwolf']
+const packRoles = ['alpha', 'cub', 'mistwolf', 'direwolf']
 const villageRoles = [
   'witch',
   'elder',
@@ -21,9 +21,10 @@ const villageRoles = [
   'mayor',
   'blacksmith',
   'oracle',
+  'bard',
 ]
-const killers = ['forger', 'prowler']
-const guestRoles = ['locksmith', 'coroner', 'barrister', 'valet']
+const killers = ['forger', 'prowler', 'mastermind']
+const guestRoles = ['locksmith', 'coroner', 'barrister', 'valet', 'concierge', 'courier', 'inspector']
 const expansion = {
   'midnight-manor': { enemies: killers, allies: guestRoles },
   werewolf: { enemies: packRoles, allies: villageRoles },
@@ -37,15 +38,17 @@ const team = (p) => (evil(p) ? 'evil' : 'good')
 function dealRoles(mode, options, n) {
   const [enemy, investigator, defender, extra, ordinary] = teams[mode]
   const deck = expansion[mode].enemies.filter((role) => options[role])
-  const count = options.enemies || Math.max(Math.floor(n / 4), deck.length)
-  check(count >= deck.length && count * 2 < n, 'balance')
+  const special = expansion[mode].allies.filter((role) => options[role])
+  if (options.investigator) special.push(investigator)
+  if (options.guard) special.push(defender)
+  if (options.extra) special.push(extra)
+  if (mode === 'werewolf' && options.twins) special.push('twins')
+  // At the room limit, keep all enabled roles by reducing only generic enemies.
+  const count =
+    options.enemies || Math.max(1, deck.length, Math.min(Math.floor(n / 4), 20 - special.length))
+  check(count >= deck.length && count * 2 < n && count + special.length <= n, 'balance')
   while (deck.length < count) deck.push(enemy)
-  if (options.investigator) deck.push(investigator)
-  if (options.guard) deck.push(defender)
-  if (options.extra) deck.push(extra)
-  for (const role of expansion[mode].allies) if (options[role]) deck.push(role)
-  if (mode === 'werewolf' && options.twins) deck.push('twins')
-  check(deck.length <= n, 'balance')
+  deck.push(...special)
   while (deck.length < n) deck.push(ordinary)
   for (let i = n - 1; i > 0; i--) {
     const j = randomInt(i + 1)
@@ -67,6 +70,7 @@ function assign(p, role) {
     ward: false,
     alibi: false,
     lastVisit: null,
+    lastBallot: null,
     reports: [],
     points: 0,
   })
@@ -156,6 +160,7 @@ export class NightRoom extends Room {
 
   targets(p) {
     if (!p.alive || this.phase !== 'night') return []
+    if (p.role === 'inspector' && this.round === 1) return []
     if (p.role === 'medium' || p.role === 'coroner')
       return this.players.filter((q) => !q.alive && q.role).map((q) => q.id)
     return this.alive
@@ -178,8 +183,8 @@ export class NightRoom extends Room {
   attack(blocked) {
     const choices = this.alive.filter((p) => p !== blocked && evil(p) && p.target && p.target !== 'skip')
     const { leaders } = countTargets(choices.map((p) => p.target))
-    const alpha = choices.find((p) => p.role === 'alpha')
-    if (alpha && leaders.includes(alpha.target)) return this.player(alpha.target)
+    const leader = choices.find((p) => p.role === 'alpha' || p.role === 'mastermind')
+    if (leader && leaders.includes(leader.target)) return this.player(leader.target)
     return leaders.length ? this.player(leaders[randomInt(leaders.length)]) : null
   }
 
@@ -190,8 +195,18 @@ export class NightRoom extends Room {
     if (evil(p)) return attacked
     if (
       guard(p) ||
-      ['detective', 'seer', 'hunter', 'tracker', 'ranger', 'valet', 'oracle'].includes(p.role) ||
-      (!p.spent && ['blacksmith', 'witch', 'locksmith', 'barrister'].includes(p.role))
+      [
+        'detective',
+        'seer',
+        'hunter',
+        'tracker',
+        'ranger',
+        'valet',
+        'oracle',
+        'concierge',
+        'bard',
+      ].includes(p.role) ||
+      (!p.spent && ['blacksmith', 'witch', 'locksmith', 'barrister', 'courier'].includes(p.role))
     )
       return this.player(p.target)
     return null
@@ -207,6 +222,7 @@ export class NightRoom extends Room {
     const result = { round: this.round, kind: p.role, name: target.name }
     if (evil(p)) {
       result.success = target === night.victim
+      if (p.role === 'direwolf' && result.success && night.visits.get(p)) result.role = target.role
       if (p.role === 'prowler' && night.visits.get(p))
         result.visitors = this.alive
           .filter((q) => !evil(q) && night.visits.get(q) === target)
@@ -233,13 +249,19 @@ export class NightRoom extends Room {
       result.visitors = this.alive
         .filter((q) => q !== p && q.role !== 'mistwolf' && night.visits.get(q) === target)
         .map((q) => q.name)
-    } else if (p.role === 'tracker') {
+    } else if (p.role === 'inspector') {
+      result.ballot = target.lastBallot
+    } else if (p.role === 'bard') {
+      result.active = target.role !== 'mistwolf' && !!night.visits.get(target)
+    } else if (p.role === 'tracker' || p.role === 'concierge') {
       const visit = target.role === 'mistwolf' ? null : night.visits.get(target)
       result.visitors = visit ? [visit.name] : []
     } else if (p.role !== 'hunter') {
-      if (!p.spent && ['witch', 'blacksmith', 'locksmith', 'barrister'].includes(p.role)) {
+      if (!p.spent && ['witch', 'blacksmith', 'locksmith', 'barrister', 'courier'].includes(p.role)) {
         result.success = true
         p.spent = true
+        if (p.role === 'courier')
+          target.reports.push({ round: this.round, kind: 'letter', name: p.name })
       } else {
         result.kind = this.mode === 'werewolf' ? 'villager' : 'civil'
         result.success = target === night.victim || target === night.poison
@@ -329,6 +351,16 @@ export class NightRoom extends Room {
     const { totals, max, leaders } = countTargets(ballots.filter((id) => id !== 'abstain'))
     const tie = max > 0 && max >= abstained && (leaders.length > 1 || max === abstained)
     if (tie && !this.runoff) return this.beginVote(leaders)
+    // Record only the completed ballot, never a replaced vote or a host-skipped round.
+    if (this.options.inspector)
+      for (const p of this.alive) {
+        p.lastBallot =
+          skip || !p.vote
+            ? null
+            : p.vote === 'abstain'
+              ? { abstain: true }
+              : { name: this.player(p.vote).name }
+      }
     const event = {
       type: 'vote',
       round: this.round,

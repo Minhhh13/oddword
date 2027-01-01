@@ -344,3 +344,124 @@ test('Both special Raiders can sabotage normally, earn points and remain hidden 
     new Set(['jammer', 'corsair']),
   )
 })
+
+test('Analyst and Hijacker are opt-in, respect both team limits and load old settings', () => {
+  const r = flight(6, specials)
+  assert.equal(r.options.analyst, false)
+  assert.equal(r.options.hijacker, false)
+  r.act(host(r), 'reset')
+  r.applyDefaults({ timer: 30, engineer: true, scout: true, ...specials })
+  assert.equal(r.options.analyst, false)
+  assert.equal(r.options.hijacker, false)
+  assert.throws(() => flight(6, { ...specials, analyst: true }), /balance/)
+  assert.throws(() => flight(8, { ...specials, hijacker: true }), /balance/)
+  assert.doesNotThrow(() => flight(7, { ...specials, analyst: true }))
+  for (let n = 9; n <= 20; n++) {
+    const room = flight(n, { ...specials, analyst: true, hijacker: true })
+    assert.equal(room.players.filter((q) => room.view(q).secret.raider).length, Math.floor(n / 3))
+    assert.ok(pilot(room, 'analyst'))
+    assert.ok(pilot(room, 'hijacker'))
+  }
+})
+
+test('Audit counts yes-voting Raiders privately even when a signal changes the outcome', () => {
+  const r = flight(7, { ...specials, analyst: true })
+  const analyst = pilot(r, 'analyst')
+  const scout = pilot(r, 'scout')
+  const late = r.join('Watching', 2)
+  step(r)
+  propose(r)
+  poll(r, false)
+  step(r)
+  propose(r)
+  assert.throws(() => r.act(scout, 'ballot', 'audit'), /invalid/)
+  assert.throws(() => r.act(late, 'ballot', 'audit'), /invalid/)
+  r.act(analyst, 'ballot', 'audit')
+  assert.equal(r.view(analyst).secret.reading, null)
+  for (const p of r.alive.filter((q) => q !== analyst)) {
+    const yes = ['corsair', 'engineer', 'navigator', 'envoy'].includes(p.role)
+    r.act(p, 'ballot', p.role === 'jammer' ? 'jam' : yes ? 'yes' : 'no')
+  }
+  assert.equal(r.phase, 'recap')
+  assert.equal(r.history.at(-1).shift, -1)
+  assert.deepEqual(r.view(analyst).secret.reading, { ballot: 2, count: 1 })
+  for (const q of r.players.filter((p) => p !== analyst)) {
+    const view = r.view(q)
+    assert.ok(!view.secret?.reading)
+    assert.ok(!JSON.stringify(view).includes('audit'))
+    assert.deepEqual(
+      view.history.at(-1).votes.find((v) => v.id === analyst.id),
+      { id: analyst.id, yes: false },
+    )
+  }
+  step(r)
+  propose(r)
+  assert.throws(() => r.act(analyst, 'ballot', 'audit'), /invalid/)
+  assert.deepEqual(r.view(analyst).secret.reading, { ballot: 2, count: 1 })
+  r.act(host(r), 'reset')
+  assert.equal(analyst.reading, null)
+})
+
+test('Hijack takes command only on rejection, stays masked and cannot repeat', () => {
+  const r = flight(5, { analyst: true, hijacker: true })
+  const hijacker = pilot(r, 'hijacker')
+  const scout = pilot(r, 'scout')
+  const analyst = pilot(r, 'analyst')
+  const watcher = r.join('Late', 3)
+  step(r)
+  r.captain = hijacker.id
+  propose(r)
+  assert.throws(() => r.act(hijacker, 'ballot', 'hijack'), /invalid/)
+  poll(r, false)
+  step(r)
+  assert.notEqual(r.captain, hijacker.id)
+  const captain = r.captain
+  propose(r)
+  assert.throws(() => r.act(scout, 'ballot', 'hijack'), /invalid/)
+  r.act(hijacker, 'ballot', 'hijack')
+  r.act(analyst, 'ballot', 'audit')
+  r.advance()
+  assert.equal(r.phase, 'recap')
+  assert.equal(r.captain, captain)
+  assert.deepEqual(r.view(analyst).secret.reading, { ballot: 2, count: 0 })
+  for (const p of [watcher, scout, analyst]) {
+    const v = r.view(p)
+    assert.equal(v.nextCaptain, undefined)
+    assert.equal(JSON.stringify(v.history).includes('hijack'), false)
+    assert.deepEqual(
+      v.history.at(-1).votes.find((q) => q.id === hijacker.id),
+      { id: hijacker.id, yes: false },
+    )
+  }
+  step(r)
+  assert.equal(r.captain, hijacker.id)
+  const team = propose(r, [hijacker, analyst])
+  poll(r)
+  for (const q of team) r.act(q, 'mission', q === hijacker ? 'sabotage' : 'fly')
+  assert.equal(r.failures, 1)
+  step(r)
+  assert.notEqual(r.captain, hijacker.id)
+  propose(r)
+  assert.throws(() => r.act(hijacker, 'ballot', 'hijack'), /invalid/)
+})
+
+test('An approved ballot spends Hijack without affecting the next captain or a new game', () => {
+  const r = flight(5, { hijacker: true })
+  const hijacker = pilot(r, 'hijacker')
+  step(r)
+  const index = r.players.indexOf(hijacker)
+  r.captain = r.players[(index + 1) % 5].id
+  const team = propose(r)
+  for (const p of r.alive) r.act(p, 'ballot', p === hijacker ? 'hijack' : 'yes')
+  assert.equal(r.phase, 'mission')
+  assert.equal(r.view(hijacker).secret.spent, true)
+  for (const p of team) r.act(p, 'mission', 'fly')
+  step(r)
+  assert.equal(r.captain, r.players[(index + 2) % 5].id)
+  propose(r)
+  assert.throws(() => r.act(hijacker, 'ballot', 'hijack'), /invalid/)
+  poll(r, false)
+  r.act(host(r), 'reset')
+  assert.equal(r.nextCaptain, null)
+  assert.ok(r.players.every((q) => !q.spent))
+})

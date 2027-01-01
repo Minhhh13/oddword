@@ -15,7 +15,19 @@ function lineup(keys, choices, auto = false) {
 const night = ['investigator', 'guard', 'extra']
 export const mixes = {
   'midnight-manor': lineup(
-    [...night, 'forger', 'prowler', 'locksmith', 'coroner', 'barrister', 'valet'],
+    [
+      ...night,
+      'forger',
+      'prowler',
+      'locksmith',
+      'coroner',
+      'barrister',
+      'valet',
+      'mastermind',
+      'courier',
+      'inspector',
+      'concierge',
+    ],
     [
       [classic, 'key-round', 4, ['investigator', 'guard']],
       [
@@ -30,6 +42,12 @@ export const mixes = {
         'sunrise',
         7,
         ['forger', 'prowler', 'investigator', 'guard', 'extra', 'barrister', 'coroner'],
+      ],
+      [
+        ['Midnight post', 'Thư lúc nửa đêm'],
+        'send',
+        5,
+        ['mastermind', 'concierge', 'courier', 'inspector', 'guard'],
       ],
     ],
     true,
@@ -51,6 +69,8 @@ export const mixes = {
       'mayor',
       'blacksmith',
       'oracle',
+      'direwolf',
+      'bard',
     ],
     [
       [classic, 'moon', 4, ['investigator', 'guard']],
@@ -62,20 +82,27 @@ export const mixes = {
         9,
         ['alpha', 'mistwolf', 'investigator', 'guard', 'twins', 'drunk', 'mayor', 'medium'],
       ],
+      [
+        ['Song of the woods', 'Khúc ca rừng sâu'],
+        'moon',
+        5,
+        ['direwolf', 'bard', 'ranger', 'guard', 'investigator'],
+      ],
     ],
     true,
   ),
   'double-trouble': lineup(
-    ['relay', 'scout', 'jammer', 'analyst'],
+    ['relay', 'scout', 'jammer', 'analyst', 'tracker', 'warden'],
     [
       [classic, 'hat-glasses', 5, []],
       [['Crossed wires', 'Nhiễu sóng'], 'radio-tower', 5, ['relay', 'jammer']],
       [['Counterspy', 'Phản gián'], 'scan-search', 5, ['scout', 'analyst']],
       [['All channels', 'Mở mọi kênh'], 'radio', 5, ['relay', 'scout', 'jammer', 'analyst']],
+      [['Safe house', 'Nhà an toàn'], 'shield-check', 5, ['relay', 'warden', 'tracker', 'scout']],
     ],
   ),
   'starfall-crew': lineup(
-    ['engineer', 'scout', 'navigator', 'envoy', 'jammer', 'corsair'],
+    ['engineer', 'scout', 'navigator', 'envoy', 'jammer', 'corsair', 'analyst', 'hijacker'],
     [
       [classic, 'rocket', 5, ['engineer', 'scout']],
       [['Split decision', 'Lá phiếu quyết định'], 'vote', 5, ['scout', 'envoy', 'jammer']],
@@ -86,6 +113,7 @@ export const mixes = {
         6,
         ['engineer', 'scout', 'navigator', 'envoy', 'jammer', 'corsair'],
       ],
+      [['Mutiny', 'Nổi loạn'], 'crown', 5, ['analyst', 'hijacker', 'engineer', 'scout']],
     ],
   ),
 }

@@ -435,7 +435,7 @@ function identitySheet(creating) {
     ${creating ? `<p class="partyHint">${t('Invite your friends, then pick a game together.', 'Mời bạn bè rồi cùng chọn trò chơi.')}</p>` : ''}
     <label for="nickname">${t('Nickname', 'Biệt danh')}</label>
     <input id="nickname" maxlength="18" autocomplete="nickname" aria-describedby="error" placeholder="${t('Enter your name', 'Nhập tên của bạn')}">
-    <div class="portraits"></div>
+    <div class="avatarPicker"><div class="portraits"></div></div>
     <p class="error" id="error" role="alert"></p>
     <button type="submit" class="pill lime">${submit}${creating ? icon('arrow-right') : ''}</button></form>`)
   const field = $('#nickname')

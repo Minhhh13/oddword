@@ -71,6 +71,79 @@ html[data-mode='oddword'] {
   & .room .switchGame {
     border-color: #a98cdca3;
   }
+  /* A wide five-letter code must fit in the tablet sidebar as well as a phone. */
+  & .lobby .invite {
+    container-type: inline-size;
+    gap: 9px;
+  }
+  & .lobby .invite > div {
+    padding-right: 6px;
+  }
+  & .invite .codeText {
+    white-space: nowrap;
+    gap: clamp(5px, 2cqi, 10px);
+    font-size: clamp(22px, 9.1cqi, 39px);
+    letter-spacing: 0.02em;
+  }
+  & .invite .btn {
+    white-space: nowrap;
+  }
+  @container (max-width: 350px) {
+    & .invite .btn {
+      font-size: 16px;
+      padding-inline: 10px;
+      gap: 7px;
+    }
+  }
+  @container (max-width: 280px) {
+    & .invite .btn {
+      padding-inline: 7px;
+      font-size: 15px;
+      gap: 5px;
+    }
+    & .invite .btn svg {
+      width: 18px;
+    }
+  }
+  /* The offline timer sits beside the speaker's name without a chip. */
+  & .turnTitle #clock,
+  & .turnTitle .chip {
+    flex: none;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  & .turnTitle + .timeBar {
+    margin-top: 0;
+  }
+  & .revealOptions summary small {
+    max-width: 44%;
+    text-align: right;
+  }
+  @media (max-width: 360px) {
+    & .revealOptions summary {
+      font-size: 14px;
+      gap: 6px;
+    }
+    & .revealOptions summary small {
+      font-size: 13px;
+    }
+  }
+  @container (max-width: 300px) {
+    & .roleGrid .roleOption {
+      grid-column: span 2;
+      flex-direction: row;
+      justify-content: flex-start;
+      text-align: left;
+      padding: 7px;
+      gap: 7px;
+      font-size: 13px;
+      line-height: 1.2;
+    }
+    & .roleGrid .roleOption .checkbox {
+      left: 2px;
+      right: auto;
+    }
+  }
   @media (prefers-reduced-motion: no-preference) {
     & .secret:not(.opened) .oddLens {
       animation: searchCards 5s ease-in-out infinite;

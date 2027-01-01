@@ -2275,7 +2275,7 @@ html[data-mode='double-trouble'] {
   }
   & .dtWire svg {
     position: absolute;
-    right: -2px;
+    right: 0;
     top: -7px;
     background: var(--ink);
   }
@@ -2531,9 +2531,19 @@ html[data-mode='double-trouble'] {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
   }
+  & .dtCapacity {
+    display: flex;
+    align-items: center;
+    padding: 10px;
+    gap: 9px;
+    color: var(--ink);
+    background: var(--theme-soft);
+    border-left: 4px solid var(--theme-accent);
+    font-size: 13px;
+  }
   & .dtEquip {
     display: grid;
-    grid-template-columns: auto 1fr auto;
+    grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
     padding: 8px;
     min-height: 55px;
@@ -2684,12 +2694,35 @@ html[data-mode='double-trouble'] {
     border-bottom-color: transparent;
     border-radius: inherit;
   }
-  & .dtCommit {
-    position: sticky;
-    bottom: 0;
-    z-index: 1;
+  & .dtPowerList {
+    gap: 10px;
+  }
+  @media (min-height: 500px) {
+    /* Let the instructions scroll away. The confirmation stays outside the list
+       so it can't cover the last candidate on short phones. */
+    & .dtPowerList {
+      max-height: min(calc(100dvh - 244px), 560px);
+      overflow-y: auto;
+      scroll-padding-block: 10px;
+    }
+    & .dtPowerList .voteGrid {
+      padding: 5px 7px 4px 0;
+    }
+  }
+  & .dtPings {
+    display: flex;
+    flex: none;
+    gap: 4px;
+  }
+  & .dtGadget.used .dtPings i {
+    width: 11px;
+    height: 11px;
+    border: 2px solid var(--ink);
     background: var(--paper);
-    padding: 7px 0;
+    border-radius: 50%;
+  }
+  & .dtGadget.used .dtPings i.on {
+    background: var(--plum);
   }
   & .dtCommit small {
     background: var(--ink);
@@ -2701,6 +2734,14 @@ html[data-mode='double-trouble'] {
   }
   & .dtRoute > b small {
     justify-content: start;
+  }
+  @media (max-width: 500px) {
+    & .room .revealGrid.dtWide {
+      grid-template-columns: 1fr;
+    }
+    & :is(.dtPicker, .dtBallots) .choice:has(.dtWide) {
+      grid-column: 1 / -1;
+    }
   }
   @media (max-width: 400px) {
     & .dtEquip {
@@ -2727,11 +2768,15 @@ html[data-mode='double-trouble'] {
     & .dtEquip {
       font-size: 12px;
       padding: 5px;
-      gap: 5px;
+      gap: 4px;
     }
     & .dtEquip i:last-child {
       width: 15px;
       height: 15px;
+    }
+    & .dtEquip i:last-child svg {
+      width: 11px;
+      height: 11px;
     }
     & .dtEquip small {
       font-size: 10px;
@@ -2755,16 +2800,12 @@ html[data-mode='double-trouble'] {
       animation: dtSweep 6s linear infinite;
     }
     & .dtDecoded,
+    & .dtPings i.on,
     & .dtEquip[aria-pressed='true'] i:last-child svg {
       animation: dtDecode 0.28s cubic-bezier(0.18, 1.4, 0.46, 1) both;
     }
     & .dtDecoded strong {
       animation: dtRead 0.24s 0.1s ease-out backwards;
-    }
-  }
-  @keyframes dtSweep {
-    to {
-      transform: rotate(1turn);
     }
   }
   @keyframes dtDecode {

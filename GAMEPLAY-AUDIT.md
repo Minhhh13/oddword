@@ -18,7 +18,7 @@ The hub test uses four independent browser sessions. It covers joining, chat, a 
 
 ## Role expansion and replay audit
 
-The second pass adds 16 optional roles across four titles. No Oddword roles changed. Each of these four lobbies offers four **Role mixes**, including **Classic**. The host can change the mix, edit individual roles and save the result as a default. Night games set the attacker count to Auto when applying a mix. Other preferences such as timers, category selections and end reveals stay in place.
+Two rounds of additions introduced 26 optional roles across four titles. No Oddword roles changed. Each of these four lobbies offers five **Role mixes**, including **Classic**. The host can change the mix, edit individual roles and save the result as a default. Night games set the attacker count to Auto when applying a mix. Other preferences such as timers, category selections and end reveals stay in place.
 
 | Game | New role | Once per game unless otherwise stated |
 | --- | --- | --- |
@@ -38,6 +38,24 @@ The second pass adds 16 optional roles across four titles. No Oddword roles chan
 | Starfall Crew | Corsair | Deals two hits as the only Raider on a flight of at least three. |
 | Werewolf | Mist Wolf | Hunts without leaving tracks every night. The Seer can still identify them. |
 | Werewolf | Oracle | Each night, checks whether either of a target’s two living neighbors is a wolf. |
+| Midnight Manor | Mastermind | Each night, breaks a tie when their choice is one of the leading targets. |
+| Midnight Manor | Concierge | Tracks one person’s night visit each round. |
+| Midnight Manor | Courier | Sends a signed letter confirming the Courier’s role to one recipient. |
+| Midnight Manor | Inspector | From night two, learns one guest’s final ballot from the previous day. |
+| Werewolf | Dire Wolf | Learns the victim’s true role on each successful hunt they join. |
+| Werewolf | Bard | Listens at a home each night to hear if its occupant went out. Mist Wolves are silent. |
+| Double Trouble | Tracker | Counts the unblocked spy signals that reached one player. |
+| Double Trouble | Warden | Protects another player from the ballot if they are a civilian. |
+| Starfall Crew | Analyst | Votes no and privately counts the Raiders who voted yes. |
+| Starfall Crew | Hijacker | Can take the next captaincy if a crew they reject fails to pass. |
+
+### Playing solo and managing the party
+
+- In the hub, tap the robot by Invite. In any game lobby, use **Add bots** beside **Switch game**. Fill to the suggested size or specify a number. The server counts bots toward the 20 seats and marks them with a robot. Their turns use the regular game actions. They cannot lead, occupy a disconnected human’s seat or keep an empty room open.
+- Bots use their own private information and publicly visible choices. They can follow a hunt, compare clues, send signals, join votes, make flight proposals and choose mission cards. Their clue bank covers all 104 categories in both languages. They have no access to microphones or speech. They cannot interpret free-form conversation.
+- The live roster shows portraits and connection status. Open a portrait to see profile actions. Host edits to another person’s name are local to the party. Only connected people can receive the crown. Tests cover the 15-second grace period on disconnect, reconnects, permission checks, score carryover and private bot actions.
+- The party browser check listens for the actual animation events on a new seat, profile, bot picker, removal and host transfer. A second browser using reduced motion verifies these effects stay off.
+- The toolbar, roster, team filters, game settings, word cards, role guides and dialogs were checked on narrow screens. The browser checks include portrait and landscape viewports, both languages, custom avatars, long nicknames and reduced motion. Scroll the member row to reach everyone or open the player count for a full list.
 
 ### Findings and regression coverage
 
@@ -45,7 +63,7 @@ The second pass adds 16 optional roles across four titles. No Oddword roles chan
 - The Starfall Scout used to sample the first Raider every time. Scans now draw from the whole Raider team. Submitting in one tab closes stale private controls in the other.
 - Double Trouble keeps specialist results private, refunds a pending targeted ability if its target leaves and keeps the vote lock across a runoff.
 - Night guides filter by team. The settings check seat limits before starting. The Oracle confirmation names the two neighbors the player will check.
-- `test/mixes.test.js` plays through scoring, reveals, reset and a second deal for all 254 supported mix and player-count combinations. These are game engine checks. Separate browser checks exercise representative live interactions. These checks do not measure win rates or prove competitive balance.
+- `test/mixes.test.js` plays through scoring, reveals, reset and a second deal for all 318 supported mix and player-count combinations. These are game engine checks. Separate browser checks exercise representative live interactions. These checks do not measure win rates or prove competitive balance.
 
 ## Earlier Werewolf options
 

@@ -468,6 +468,8 @@ html[data-mode='starfall-crew']:root {
   }
   & .lobby .invite {
     padding: 16px 20px;
+    container-type: inline-size;
+    gap: 9px;
   }
   & .invite::before {
     background: var(--sf-grid), var(--sf-panel);
@@ -484,8 +486,30 @@ html[data-mode='starfall-crew']:root {
   & .invite .codeText svg {
     color: var(--plum);
   }
+  & .lobby .invite .codeText {
+    white-space: nowrap;
+    font-size: clamp(23px, 9cqi, 37px);
+    gap: 7px;
+    line-height: 1.16;
+  }
   & .lobby .invite .btn {
     min-height: 47px;
+    white-space: nowrap;
+  }
+  @container (max-width: 355px) {
+    & .lobby .invite .btn {
+      padding-inline: 10px;
+      font-size: 16px;
+    }
+  }
+  @container (max-width: 290px) {
+    & .lobby .invite .btn {
+      padding-inline: 7px;
+      gap: 5px;
+    }
+    & .lobby .invite > div {
+      padding-right: 6px;
+    }
   }
   &
     :is(
@@ -574,7 +598,7 @@ html[data-mode='starfall-crew']:root {
   & :is(.award, .gain) {
     color: #66f7cd;
   }
-  & .award:is(.raider, .corsair, .jammer) {
+  & .award:is(.raider, .corsair, .jammer, .hijacker) {
     color: #ffad93;
   }
   & .sfOptions,
@@ -630,6 +654,9 @@ html[data-mode='starfall-crew']:root {
   & .sfOption:disabled {
     opacity: 1;
     cursor: default;
+  }
+  & .sfOption:last-child:nth-child(even) {
+    grid-column: 1/-1;
   }
   & .sfOption > svg {
     color: var(--crew-color);

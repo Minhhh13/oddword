@@ -66,11 +66,11 @@ async function run(mode, width, language) {
     await click('rules')
     await click('roles')
     const guideSize = await page.locator('.roleGuideItem').count()
-    assert.equal(guideSize, mode === 'werewolf' ? 19 : 11)
+    assert.equal(guideSize, mode === 'werewolf' ? 21 : 15)
     await click('wolfFilter', 'pack')
-    assert.equal(await page.locator('.roleGuideItem:visible').count(), mode === 'werewolf' ? 4 : 3)
+    assert.equal(await page.locator('.roleGuideItem:visible').count(), mode === 'werewolf' ? 5 : 4)
     await click('wolfFilter', 'town')
-    assert.equal(await page.locator('.roleGuideItem:visible').count(), mode === 'werewolf' ? 15 : 8)
+    assert.equal(await page.locator('.roleGuideItem:visible').count(), mode === 'werewolf' ? 16 : 11)
     await click('wolfFilter', 'all')
     await snapshot('guide')
     await click('close')
@@ -92,12 +92,13 @@ async function run(mode, width, language) {
     await page.waitForFunction(() => S.players.length === 5)
     await click('toggle', 'extra')
     await page.waitForFunction(() => S.options.extra)
-    const additions = mode === 'werewolf' ? ['mistwolf', 'oracle'] : ['forger', 'locksmith']
+    const additions = mode === 'werewolf' ? ['direwolf', 'bard'] : ['mastermind', 'courier']
     await page.locator('.wolf-more summary').tap()
     for (const role of additions) {
       await click('toggle', role)
       await page.waitForFunction((r) => S.options[r], role)
     }
+    assert.equal(await page.evaluate(() => NightUI.minimum(S.options)), 5)
     await snapshot('expanded')
     await page.locator('.wolf-more summary').tap()
     await click('saveDefaults')

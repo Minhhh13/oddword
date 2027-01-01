@@ -952,3 +952,169 @@ test('Oracle privately checks both adjacent living seats including wraparound be
   assert.deepEqual(oracle.reports[1].neighbors, [oracle.name, others[3].name])
   assert.equal(oracle.reports[1].evil, false)
 })
+
+test('Every optional role fits at 20 with Auto and enemy variants never occupy town seats', () => {
+  for (const mode of [manor, village]) {
+    const room = lobby(mode, 20)
+    const keys = Object.keys(room.options).filter(
+      (k) => typeof room.options[k] === 'boolean' && !['reveal', 'autoReveal'].includes(k),
+    )
+    const patch = Object.fromEntries(keys.map((k) => [k, true]))
+    host(room, 'settings', { ...room.options, ...patch })
+    host(room, 'start')
+    for (const key of keys.slice(3)) role(room, key)
+    assert.equal(
+      room.alive.filter((p) => room.secret(p).team === 'evil').length,
+      mode === village ? 4 : 5,
+    )
+  }
+  for (const room of [
+    lobby(manor, 7, { mastermind: true, forger: true, enemies: 1 }),
+    lobby(village, 8, { direwolf: true, alpha: true, cub: true, mistwolf: true }),
+  ])
+    assert.throws(() => host(room, 'start'), /balance/)
+})
+
+test('Mastermind wins a tied attack, but never a minority vote or a lock', () => {
+  for (const scenario of ['tie', 'minority', 'locked']) {
+    const r = game(manor, 10, { enemies: 3, mastermind: true, locksmith: true })
+    const m = role(r, 'mastermind'),
+      other = r.alive.filter((p) => p.role === 'murderer'),
+      target = role(r, 'doctor'),
+      alt = role(r, 'detective')
+    night(r, m, target)
+    night(r, other[0], alt)
+    if (scenario === 'minority') night(r, other[1], alt)
+    if (scenario === 'locked') night(r, role(r, 'locksmith'), m)
+    sleep(r)
+    assert.equal(target.alive, scenario !== 'tie')
+    assert.equal(alt.alive, scenario === 'tie')
+  }
+})
+
+test('Concierge follows the final attack and cannot see a skipped or blocked visit', () => {
+  const r = game(manor, 9, { mastermind: true, concierge: true, locksmith: true })
+  const m = role(r, 'mastermind'),
+    other = role(r, 'murderer'),
+    c = role(r, 'concierge'),
+    victim = role(r, 'civil')
+  night(r, m, victim)
+  night(r, other, c)
+  night(r, c, other)
+  sleep(r)
+  assert.deepEqual(c.reports[0].visitors, [victim.name])
+  nextNight(r)
+  night(r, role(r, 'locksmith'), other)
+  night(r, c, other)
+  night(r, other, c)
+  sleep(r)
+  assert.deepEqual(c.reports[1].visitors, [])
+})
+
+test('Courier identity reaches one recipient privately even when killed. A lock preserves the letter.', () => {
+  const r = game(manor, 7, { courier: true, locksmith: true })
+  const c = role(r, 'courier'),
+    lock = role(r, 'locksmith'),
+    d = role(r, 'detective'),
+    m = role(r, 'murderer')
+  night(r, c, d)
+  night(r, lock, c)
+  sleep(r)
+  assert.ok(!c.spent && !d.reports.length)
+  nextNight(r)
+  night(r, c, d)
+  night(r, d, m)
+  night(r, m, c)
+  sleep(r)
+  assert.ok(c.spent && !c.alive)
+  assert.deepEqual(
+    d.reports.find((item) => item.kind === 'letter'),
+    { round: 2, kind: 'letter', name: c.name },
+  )
+  assert.equal(d.reports.length, 2)
+  assert.equal(
+    r.view(m).secret.reports.some((item) => item.kind === 'letter'),
+    false,
+  )
+  assert.ok(r.view(m).players.every((p) => !('reports' in p) && !('role' in p)))
+})
+
+test('Courier can only send once. Later choices become private predictions.', () => {
+  const r = game(manor, 5, { courier: true }),
+    c = role(r, 'courier'),
+    d = role(r, 'doctor'),
+    m = role(r, 'murderer')
+  night(r, c, d)
+  sleep(r)
+  nextNight(r)
+  night(r, c, m)
+  sleep(r)
+  assert.equal(c.reports[1].kind, 'civil')
+  assert.equal(m.reports.length, 0)
+})
+
+test('Inspector sees only the last completed ballot, distinguishing a runoff, skip and missing vote', () => {
+  for (const value of ['vote', 'abstain', 'skip']) {
+    const r = game(manor, 7, { inspector: true })
+    const i = role(r, 'inspector'),
+      m = role(r, 'murderer'),
+      d = role(r, 'doctor'),
+      p = role(r, 'detective')
+    assert.deepEqual(r.targets(i), [])
+    assert.throws(() => night(r, i, m), /invalid/)
+    sleep(r)
+    ready(r)
+    r.act(m, 'vote', d.id)
+    r.act(i, 'vote', p.id)
+    host(r)
+    assert.equal(r.phase, 'vote')
+    assert.ok(r.runoff.includes(p.id))
+    if (value === 'skip') host(r, 'skipVote')
+    else {
+      if (value === 'abstain') r.act(m, 'abstain')
+      else r.act(m, 'vote', p.id)
+      host(r)
+    }
+    assert.ok(r.view(i).players.every((x) => !('lastBallot' in x)))
+    nextNight(r)
+    night(r, i, m)
+    sleep(r)
+    assert.deepEqual(
+      i.reports[0].ballot,
+      value === 'skip' ? null : value === 'abstain' ? { abstain: true } : { name: p.name },
+    )
+  }
+})
+
+test('Only a participating Dire Wolf learns the real role on a successful hunt', () => {
+  for (const scenario of ['kill', 'skip', 'blocked']) {
+    const r = game(village, 9, { direwolf: true, drunk: true }),
+      w = role(r, 'direwolf'),
+      other = role(r, 'wolf'),
+      victim = role(r, 'drunk')
+    if (scenario !== 'skip') night(r, w, victim)
+    if (scenario === 'blocked') night(r, role(r, 'protector'), victim)
+    night(r, other, victim)
+    sleep(r)
+    assert.equal(w.reports[0].role, scenario === 'kill' ? 'drunk' : undefined)
+    assert.ok(!('role' in other.reports[0]))
+    assert.ok(!r.history[0].role)
+  }
+})
+
+test('Bard hears an outing but gets no destination. Mist Wolf and predictions are silent.', () => {
+  for (const kind of ['mistwolf', 'villager', 'seer', 'wolf']) {
+    const r = game(village, 9, { mistwolf: true, bard: true }),
+      bard = role(r, 'bard'),
+      subject = role(r, kind)
+    night(r, bard, subject)
+    night(r, subject, role(r, 'protector'))
+    sleep(r)
+    assert.deepEqual(bard.reports[0], {
+      round: 1,
+      kind: 'bard',
+      name: subject.name,
+      active: ['seer', 'wolf'].includes(kind),
+    })
+  }
+})

@@ -1,7 +1,14 @@
 import { randomInt } from 'node:crypto'
 import { Room, check } from './game.js'
 
-const specialists = { relay: 'spy', scout: 'spy', jammer: 'civil', analyst: 'civil' }
+const specialists = {
+  relay: 'spy',
+  scout: 'spy',
+  jammer: 'civil',
+  analyst: 'civil',
+  tracker: 'civil',
+  warden: 'civil',
+}
 const selected = (opts) =>
   Object.fromEntries(Object.keys(specialists).map((key) => [key, opts[key] === true]))
 
@@ -22,9 +29,18 @@ export class DoubleRoom extends Room {
     Object.assign(this.options, { rounds, echo: !!echo }, selected(opts))
   }
 
+  minimum() {
+    return Math.max(
+      5,
+      2 +
+        Object.keys(specialists).filter((key) => specialists[key] === 'civil' && this.options[key])
+          .length,
+    )
+  }
+
   start() {
     check(this.phase === 'lobby')
-    check(this.online.length >= 5, 'few')
+    check(this.online.length >= this.minimum(), 'few')
     super.start()
     this.reason = null
     this.transmissions = []
@@ -61,7 +77,7 @@ export class DoubleRoom extends Room {
   activate(p, data) {
     check(p.special && p.special === data?.role && !p.ability)
     const targets = data.targets
-    const count = { relay: 1, scout: 0, analyst: 2, jammer: 1 }[p.special]
+    const count = p.special === 'scout' ? 0 : p.special === 'analyst' ? 2 : 1
     check(Array.isArray(targets) && targets.length === count && new Set(targets).size === count)
     const people = targets.map((id) => this.player(id))
     check(people.every((q) => q?.alive && q !== p))
@@ -80,7 +96,14 @@ export class DoubleRoom extends Room {
   }
 
   currentTarget(p) {
-    return p.ability?.round === this.round ? p.ability.target : null
+    return p?.ability?.round === this.round ? p.ability.target : null
+  }
+
+  // Reuse the normal ballot and runoff rules. A Warden can never save a spy.
+  powerHolder(role) {
+    if (role !== 'guardian') return super.powerHolder(role)
+    const targetId = this.currentTarget(this.players.find((p) => p.special === 'warden'))
+    if (this.player(targetId)?.role === 'civil') return { targetId }
   }
 
   act(p, action, data) {
@@ -125,11 +148,15 @@ export class DoubleRoom extends Room {
   resolve() {
     // Include a spy just voted out. A runoff has not reached resolve yet.
     const spies = this.players.filter((p) => p.role === 'spy')
-    const jammer = this.players.find((p) => p.special === 'jammer')
+    const jammed = this.currentTarget(this.players.find((p) => p.special === 'jammer'))
+    const tracker = this.players.find((p) => p.special === 'tracker')
+    const watched = this.currentTarget(tracker)
+    let arrivals = 0
     const picks = spies.map((spy) => {
       const target = this.player(spy.signal)
       const backup = spy.special === 'relay' && this.player(this.currentTarget(spy))
-      const blocked = jammer && this.currentTarget(jammer) === spy.id
+      const blocked = jammed === spy.id
+      if (watched && !blocked && (target?.id === watched || backup?.id === watched)) arrivals++
       const hit = !blocked && (target?.role === 'spy' || backup?.role === 'spy')
       const reached = backup?.role === 'spy' ? backup : target || backup
       if (this.options.echo && reached)
@@ -145,6 +172,10 @@ export class DoubleRoom extends Room {
       }
     })
     this.transmissions.push({ round: this.round, picks })
+    // Reveal counts only after the last ballot, never sender identities.
+    if (watched) tracker.ability.arrivals = arrivals
+    const warden = this.players.find((p) => p.special === 'warden')
+    if (this.currentTarget(warden)) warden.ability.saved = !!this.history.at(-1).savedName
     const out = this.player(this.out)
     if (this.options.reveal && out?.special) this.history.at(-1).role = out.special
     if (out?.role === 'spy') return this.finish('civil', 'caught')

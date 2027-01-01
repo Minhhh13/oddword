@@ -17,7 +17,7 @@ function partyHeader() {
       ${
         S
           ? `${button('chat', icon('message-circle', 19) + '<b id="unread" ' + (unread ? '' : 'hidden') + '>' + unread + '</b>', 'hubIcon', '', tip(t('Chat', 'Nhắn tin')))}
-        ${!browsingHub ? button('profile', face(me.avatar, 33), 'hubIcon', me.id, tip(t('Edit profile', 'Sửa hồ sơ'))) : ''}
+        ${!browsingHub ? button('profile', face(me.avatar, 30), 'hubIcon', me.id, tip(t('Edit profile', 'Sửa hồ sơ'))) : ''}
         ${button('leave', icon('log-out', 18), 'hubIcon', '', tip(t('Leave room', 'Rời phòng')))}`
           : ''
       }
@@ -42,13 +42,21 @@ function partyEntry() {
 }
 
 function partyStrip() {
-  const online = S.players.filter((p) => p.online)
-  const label = t('Players', 'Người chơi') + ' · ' + online.length
-  const list = online
-    .slice(0, 3)
-    .map((p) => face(p.avatar, 29))
-    .join('')
-  const count = online.length > 3 ? '+' + (online.length - 3) : ''
+  if (browsingHub)
+    return button(
+      'returnGame',
+      icon('arrow-left', 18) + t('Back to ', 'Quay lại ') + gameInfo().name,
+      'pgPrimary',
+    )
+  const n = S.players.filter((p) => p.online).length
+  const label = t('Your party', 'Nhóm của bạn') + ' · ' + n
+  const seats = button(
+    'partyPlayers',
+    icon('users-round', 17) + n + icon('chevron-down', 14),
+    'pgMembers',
+    '',
+    tip(label),
+  )
   const roomButton = button(
     'copy',
     S.code + icon('copy', 15),
@@ -56,23 +64,180 @@ function partyStrip() {
     S.code,
     tip(t('Copy room code', 'Sao chép mã phòng') + ' ' + S.code),
   )
-  const seats = button(
-    'partyPlayers',
-    '<span class="pgFaces">' + list + '</span>' + count + icon('chevron-down', 14),
-    'pgMembers',
+  const members = S.players
+    .map((p) =>
+      button(
+        'member',
+        `<span class="portrait">${face(p.avatar, 30)}<i class="presence"></i></span>
+  <span class="memberName">${esc(p.name)}</span>${p.bot ? icon('bot', 15) : p.id === S.host ? icon('crown', 15) : ''}`,
+        'pgPerson' + (p.online ? '' : ' away'),
+        p.id,
+        tip(p.name + ' · ' + seatStatus(p)),
+      ),
+    )
+    .join('')
+  const inviteButton = button('invite', icon('qr-code', 18) + t('Invite', 'Mời bạn'), 'pgPrimary')
+  return `<div class="pgGroup">${roomButton}${seats}</div>
+  <div class="memberTrack" role="group" aria-label="${label}">${members}</div>
+  <div class="pgGroup">${host ? botButton('pgBot') : ''}${inviteButton}</div>`
+}
+
+function seatStatus(p) {
+  return !p.online
+    ? t('Offline', 'Mất kết nối')
+    : p.bot
+      ? t('Bot', 'Bot')
+      : p.id === S.host
+        ? t('Party leader', 'Chủ phòng')
+        : t('Online', 'Trực tuyến')
+}
+function botButton(cls = 'textLink') {
+  const title = t('Add bots', 'Thêm bot')
+  const full = S.players.length >= 20
+  const label = full ? t('Bots', 'Bot') : title
+  if (full && !S.players.some((p) => p.bot)) return ''
+  const compact = cls === 'pgBot' ? '<span class="shortBots">' + t('Bots', 'Bot') + '</span>' : ''
+  return button(
+    'bots',
+    icon('bot', 20) + '<span>' + label + '</span>' + compact,
+    cls + ' botLink',
     '',
     tip(label),
   )
-  const inviteButton = button('invite', icon('qr-code', 18) + t('Invite', 'Mời bạn'), 'pgPrimary')
-  return browsingHub
-    ? button(
-        'returnGame',
-        icon('arrow-left', 18) + t('Back to ', 'Quay lại ') + gameInfo().name,
-        'pgPrimary',
-      )
-    : `<div class="pgGroup">${seats}${roomButton}</div>
-    <span class="pgCue">${icon('crown', 17)} ${host ? t('Pick a game for everyone', 'Chọn trò chơi cho cả nhóm') : esc(player(S.host)?.name) + t(' is choosing a game', ' đang chọn trò chơi')}</span>
-    ${inviteButton}`
+}
+function showBots() {
+  const remaining = 20 - S.players.length
+  const bots = S.players.filter((p) => p.bot).length
+  const n = S.players.filter((p) => p.online).length
+  const needed = gameMode() === 'hub' ? 5 : (gameUI()?.minimum?.(S.options) ?? oddMinimum(S.options))
+  const amount = needed - n
+  const fill = amount > 0 && amount <= remaining
+  const pick = (value, label, cls = 'btn') => button('addBots', label, cls + ' full', value)
+  show(
+    'bots',
+    t('Party bots', 'Bot trong phòng'),
+    `
+  <div class="stack botSetup">
+    <div class="botCast">${[33, 26, 38].map((i) => face(i, 52)).join('')}</div>
+    <p class="small center">${t('Bots play their own turns and stay when you switch games.', 'Bot tự chơi khi đến lượt và ở lại khi bạn đổi trò chơi.')}</p>
+    <b class="center">${n}/20 ${t('online', 'trực tuyến')} · ${bots} ${t(bots === 1 ? 'bot' : 'bots', 'bot')}</b>
+    ${fill ? pick(amount, icon('sparkles', 19) + t('Fill to ' + needed + ' players', 'Thêm cho đủ ' + needed + ' người'), 'btn sun') : ''}
+    ${remaining && (!fill || amount !== 1) ? pick(1, icon('plus', 18) + t('Add one bot', 'Thêm một bot')) : ''}
+    ${remaining > 1 ? `<div class="row"><label class="grow" for="botCount">${t('Custom', 'Tùy chọn')}</label><select id="botCount">${Array.from({ length: remaining }, (_, i) => '<option value="' + (i + 1) + '">+' + (i + 1) + '</option>').join('')}</select>${button('botCount', t('Add', 'Thêm'), 'btn')}</div>` : ''}
+    ${bots ? button('clearBots', icon('minus', 18) + t('Remove all bots', 'Xóa tất cả bot'), 'textLink') : ''}
+  </div>`,
+  )
+}
+function memberCard(p) {
+  if (!p) return
+  target = p.id
+  const self = p.id === S.me
+  const canEdit = S.phase === 'lobby' && (host || self)
+  const actions = [
+    canEdit
+      ? button(
+          self ? 'profile' : 'renameSeat',
+          icon('pencil', 17) +
+            (self
+              ? t('Edit profile', 'Sửa hồ sơ')
+              : t('Edit room nickname', 'Sửa biệt danh trong phòng')),
+          'btn',
+          p.id,
+        )
+      : '',
+    !self && host && p.online && !p.bot
+      ? button('transfer', icon('crown', 18) + t('Make host', 'Chuyển chủ phòng'), 'btn', p.id)
+      : '',
+    !self && host
+      ? button(
+          'kick',
+          icon('user-round-x', 17) + t('Remove player', 'Mời ra khỏi phòng'),
+          'btn removeSeat',
+          p.id,
+        )
+      : '',
+  ].join('')
+  show(
+    'manage',
+    t('Player profile', 'Hồ sơ người chơi'),
+    `<div class="memberCard stack">
+    <div class="profileHero">${face(p.avatar, 86)}<strong>${esc(p.name)}</strong>
+    <span class="row">${icon(p.bot ? 'bot' : p.id === S.host ? 'crown' : 'user-round', 17)}${seatStatus(p)} · ${p.score} ${t(p.score === 1 ? 'point' : 'points', 'điểm')}</span></div>
+    ${actions}</div>`,
+  )
+}
+function editRoomName(p) {
+  if (!p || !host || p.id === S.me) return
+  target = p.id
+  show(
+    'renameSeat',
+    t('Room nickname', 'Biệt danh trong phòng'),
+    `<div class="stack memberCard">
+   <label class="row">${face(p.avatar, 46)}<input id="roomNickname" class="grow" aria-label="${t('Nickname', 'Biệt danh')}" maxlength="18" autocomplete="off" value="${esc(p.name)}"></label>
+   <p class="small">${t('Only changes their name in this party.', 'Chỉ đổi tên của họ trong phòng này.')}</p>
+   ${button('saveSeat', icon('check', 17) + t('Save nickname', 'Lưu biệt danh'), 'btn sun', p.id)}</div>`,
+  )
+  $('#roomNickname').select()
+}
+
+function partyChanges(prev) {
+  if (!prev || prev.code !== S.code) return
+  const joined = S.players.filter((p) => !prev.players.some((q) => p.id === q.id))
+  const changed = S.players.filter((p) =>
+    prev.players.some(
+      (q) => p.id === q.id && (p.name !== q.name || p.avatar !== q.avatar || p.online !== q.online),
+    ),
+  )
+  if (
+    prev.phase === S.phase &&
+    (S.phase === 'vote' || S.phase === 'ballot' || S.phase === 'reveal' || S.phase === 'discuss')
+  ) {
+    for (const p of S.players) {
+      const q = prev.players.find((other) => other.id === p.id)
+      if (q && ((p.ready && !q.ready) || (p.voted && !q.voted)))
+        $('#portrait-' + CSS.escape(p.id))
+          ?.closest('.person')
+          ?.classList.add('isReady')
+    }
+  }
+  const leader = prev.host !== S.host && player(S.host)
+  for (const p of [...joined, ...changed, ...(leader ? [leader] : [])]) {
+    const chip = $('.pgPerson[data-v="' + p.id + '"]')
+    const row = $('#portrait-' + CSS.escape(p.id))?.closest('.person')
+    for (const el of [chip, row]) el?.classList.add('seatArrived')
+  }
+  if (joined.length) {
+    const track = $('.memberTrack')
+    if (track)
+      track.scrollTo({
+        left: track.scrollWidth,
+        behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+      })
+  }
+  const renamed = changed.find(
+    (p) => p.id === S.me && p.roomAlias && prev.players.find((q) => q.id === p.id)?.name !== p.name,
+  )
+  const p = leader || joined[0] || renamed
+  if (!p) return
+  const msg = leader
+    ? t(' is now host', ' là chủ phòng mới')
+    : renamed
+      ? t(' is your room nickname', ' là biệt danh mới của bạn')
+      : t(' joined', ' đã vào phòng')
+  $('.joinNotice')?.remove()
+  const banner = document.createElement('div')
+  banner.className = 'joinNotice'
+  banner.setAttribute('role', 'status')
+  banner.innerHTML =
+    face(p.avatar, 32) +
+    '<span>' +
+    (joined.length > 1
+      ? t(joined.length + ' bots joined', joined.length + ' bot đã vào phòng')
+      : esc(p.name) + msg) +
+    '</span>' +
+    icon(leader ? 'crown' : p.bot ? 'bot' : 'user-round-plus', 17)
+  document.body.append(banner)
+  setTimeout(() => banner.remove(), 2300)
 }
 
 function partyLobby() {
@@ -82,7 +247,9 @@ function partyLobby() {
     <div class="pgBar invite"></div>
     ${window.partyShelf(!!lang, host && !browsingHub ? 'host' : 'guest')}</div>`
   }
+  const selected = $('.memberTrack')?.scrollLeft || 0
   $('#partyHub .pgBar').innerHTML = partyStrip()
+  if ($('.memberTrack')) $('.memberTrack').scrollLeft = selected
   if (modal === 'partyPlayers') {
     const scrolled = $('.people')?.scrollTop || 0
     $('#roster').outerHTML = roster()
@@ -93,6 +260,29 @@ function partyLobby() {
 function partyAct(action, value) {
   if (!S) return false
   switch (action) {
+    case 'member':
+      memberCard(player(value))
+      return true
+    case 'renameSeat':
+      editRoomName(player(value))
+      return true
+    case 'saveSeat':
+      doAction('renameSeat', { id: value, name: $('#roomNickname').value.trim() }, () => {
+        if (modal === 'renameSeat') closeModal()
+      })
+      return true
+    case 'bots':
+      showBots()
+      return true
+    case 'botCount':
+    case 'addBots':
+      doAction('addBots', Number(action === 'botCount' ? $('#botCount').value : value), () => {
+        if (modal === 'bots') closeModal()
+      })
+      return true
+    case 'clearBots':
+      confirmAction(t('Remove all bots?', 'Xóa tất cả bot?'), 'removeBots', '', '')
+      return true
     case 'partyHub':
       if (host && !isPlaying()) {
         doAction('switchGame', { from: gameMode(), mode: 'hub' })
@@ -118,4 +308,32 @@ function partyAct(action, value) {
     default:
       return false
   }
+}
+
+function tableTalk({ speaker, suspect, line }) {
+  const from = player(speaker),
+    to = player(suspect)
+  if (!from || !to) return ''
+  const name = esc(to.name)
+  const message = {
+    pass: t(name + ' passed. Playing it safe?', name + ' bỏ lượt. Sợ lộ à?'),
+    clue: t(name + ', how does your clue fit?', name + ' ơi, gợi ý của bạn liên quan thế nào nhỉ?'),
+    night: t('Who can vouch for ' + name + '?', 'Ai làm chứng cho ' + name + ' được không?'),
+    watch: t('I’m keeping an eye on ' + name + '.', 'Mình đang để ý ' + name + '.'),
+    vote: t(
+      'I’m leaning toward ' + name + '. What do you think?',
+      'Mình nghi ' + name + '. Mọi người thấy sao?',
+    ),
+  }[line]
+  return (
+    '<div class="botLine">' +
+    face(from.avatar, 36) +
+    '<div><b>' +
+    esc(from.name) +
+    ' ' +
+    icon('bot', 15) +
+    '</b><span>' +
+    message +
+    '</span></div></div>'
+  )
 }

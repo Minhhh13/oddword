@@ -8,6 +8,7 @@ import { Room, categories, check } from './game.js'
 import { NightRoom } from './night.js'
 import { DoubleRoom } from './double.js'
 import { StarRoom } from './star.js'
+import { changeBots, runBots, botOpinion } from './bots.js'
 import { sprite } from './assets.js'
 import { domainRoutes } from './domain.js'
 const app = express(),
@@ -95,16 +96,20 @@ function switchGame(room, p, request) {
   next.chat = room.chat
   next.game = room.game
   next.used = room.used
-  next.players = room.players.map(({ id, token, name, avatar, score, offline, socket }) => ({
-    id,
-    token,
-    name,
-    avatar,
-    score,
-    offline,
-    socket,
-    alive: false,
-  }))
+  next.players = room.players.map(
+    ({ id, token, name, avatar, score, offline, socket, bot, roomAlias }) => ({
+      id,
+      token,
+      name,
+      avatar,
+      score,
+      offline,
+      socket,
+      bot,
+      roomAlias,
+      alive: false,
+    }),
+  )
   rooms.set(next.code, next)
   for (const seat of next.online) {
     for (const peer of seat.socket) Object.assign(peer.data, { room: next, p: seat })
@@ -182,11 +187,19 @@ function promptId(room) {
 }
 function send(room, recipients = room.online, optionsOnly = false) {
   room.changed = Date.now()
+  const opinion = botOpinion(room)
   for (const p of recipients) {
+    if (p.bot) continue
     const state = room.view(p)
+    for (const item of state.players) {
+      const seat = room.player(item.id)
+      if (seat.bot) item.bot = true
+      if (seat.roomAlias && seat === p) item.roomAlias = true
+    }
     for (const socket of p.socket) {
       socket.emit('state', {
         ...state,
+        ...(opinion && { opinion }),
         ...(optionsOnly && { optionsOnly: true }),
         prompt: promptId(room),
         players: sendList(socket, state.players),
@@ -207,7 +220,7 @@ function drop(room, p, reason) {
   }
   p.socket = null
   room.remove(p)
-  if (!room.players.length) rooms.delete(room.code)
+  if (!room.players.some((q) => !q.bot)) rooms.delete(room.code)
   else {
     if (room.cancelled && room.phase === 'lobby') {
       for (const q of room.online)
@@ -248,7 +261,8 @@ io.on('connection', (socket) => {
         } else room = rooms.get(d.code)
         check(room, 'missing')
         // Manual codes and QR scans can reach a saved party from a different game.
-        const saved = action !== 'create' && d.token && room.players.find((q) => q.token === d.token)
+        const saved =
+          action !== 'create' && d.token && room.players.find((q) => !q.bot && q.token === d.token)
         if (action === 'resume') check(saved, 'expired')
         p = saved || room.join(d.name, d.avatar)
         // All tabs for this seat share a single vote, score and role.
@@ -295,13 +309,21 @@ io.on('connection', (socket) => {
         check(room.host === p.id && d !== p.id && room.player(d), 'host')
         drop(room, room.player(d), 'removed')
       } else {
-        if (action === 'editOptions') {
+        if (action === 'addBots') changeBots(room, p, d)
+        else if (action === 'renameSeat') {
+          check(room.host === p.id, 'host')
+          const seat = room.player(d?.id)
+          check(room.phase === 'lobby' && seat && seat !== p)
+          seat.name = room.profile(d.name, seat.avatar, seat).name
+          seat.roomAlias = true
+        } else if (action === 'editOptions') {
           // Merge only the keys the host touched. Another tap (or another host
           // tab) can arrive before the first settings snapshot reaches the phone.
           check(d && typeof d === 'object' && !Array.isArray(d))
           check(Object.keys(d).every((key) => Object.hasOwn(room.options, key)))
           room.act(p, 'settings', { ...room.options, ...d })
         } else room.act(p, action, d)
+        if (action === 'profile') delete p.roomAlias
         if (['chat', 'start', 'reset'].includes(action)) {
           for (const q of room.online)
             for (const peer of q.socket) peer.emit('chat', sendList(peer, room.chat))
@@ -328,23 +350,31 @@ io.on('connection', (socket) => {
 setInterval(() => {
   const now = Date.now()
   for (const [code, r] of rooms) {
-    if (!r.online.length && now - r.changed > 30 * 60_000) {
+    const connected = r.online.some((p) => !p.bot)
+    if (!connected && now - r.changed > 30 * 60_000) {
       rooms.delete(code)
       continue
     }
     let update = r.timeout()
     const host = r.player(r.host)
-    if (host && !host.socket && now - host.offline > 15_000 && r.online.length) {
+    if (host && !host.socket && now - host.offline > 15_000 && connected) {
       r.transfer()
       update = true
     }
-    if (!r.active && r.online.length)
+    if (!r.active && connected)
       for (const p of [...r.players])
         if (!p.socket && now - p.offline > 30 * 60_000) {
           r.remove(p)
           update = true
         }
     if (update) send(r)
+    if (r.active && connected && r.players.some((p) => p.bot)) {
+      try {
+        runBots(r, now, promptId(r), send)
+      } catch (err) {
+        console.error('Bot action failed', r.mode || 'oddword', r.phase, err.message)
+      }
+    }
   }
 }, 500).unref()
 server.listen(process.env.PORT || 3000, '0.0.0.0', () =>

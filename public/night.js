@@ -272,6 +272,60 @@ window.NightUI = (() => {
       ],
       action: ['Forge a ward for', 'Trao bùa cho'],
     },
+    mastermind: {
+      name: ['Mastermind', 'Chủ mưu'],
+      icon: 'skull',
+      guide: [
+        'Lead the murderers. If several attack targets tie for first place, your pick wins if it’s among them.',
+        'Cầm đầu phe sát nhân. Nếu nhiều mục tiêu cùng có số phiếu cao nhất, mục tiêu bạn chọn sẽ thắng nếu nằm trong số đó.',
+      ],
+      action: ['Attack', 'Tấn công'],
+    },
+    concierge: {
+      name: ['Concierge', 'Lễ tân'],
+      icon: 'footprints',
+      guide: [
+        'Follow one guest each night to see whose room they visit. Murderers visit the final target. Predictions and desk work leave no trail.',
+        'Mỗi đêm, theo dõi một người để biết họ ghé phòng ai. Sát nhân đến phòng mục tiêu cuối cùng. Dự đoán và tra hồ sơ không để lại dấu vết.',
+      ],
+      action: ['Follow', 'Theo dõi'],
+    },
+    courier: {
+      name: ['Courier', 'Người đưa thư'],
+      icon: 'book-open',
+      guide: [
+        'Send one signed letter per game. At dawn the recipient learns you are the Courier, even if you die that night. Pass to keep the letter.',
+        'Mỗi ván, gửi một lá thư có chữ ký. Khi trời sáng, người nhận sẽ biết bạn là Người đưa thư, kể cả khi bạn đã chết trong đêm. Bỏ lượt để giữ thư.',
+      ],
+      action: ['Write to', 'Gửi thư cho'],
+    },
+    inspector: {
+      name: ['Inspector', 'Thanh tra'],
+      icon: 'vote',
+      guide: [
+        'From night two, secretly read one living guest’s final ballot from yesterday. You can tell a vote to skip from a missing ballot.',
+        'Từ đêm thứ hai, bí mật xem lá phiếu cuối cùng của một người còn sống trong ngày trước. Phân biệt được phiếu không loại ai và không bỏ phiếu.',
+      ],
+      action: ['Check vote of', 'Xem phiếu của'],
+    },
+    direwolf: {
+      name: ['Dire Wolf', 'Sói dữ'],
+      icon: 'paw-print',
+      guide: [
+        'Join a successful hunt to learn your prey’s true role, even if roles are hidden. If you pass or the hunt fails, you learn nothing.',
+        'Tham gia săn thành công để biết vai thật của con mồi, kể cả khi ẩn vai. Nếu bỏ lượt hoặc săn thất bại, bạn không biết vai.',
+      ],
+      action: ['Hunt', 'Săn'],
+    },
+    bard: {
+      name: ['Bard', 'Thi sĩ'],
+      icon: 'footprints',
+      guide: [
+        'Listen for footsteps at one home. You’ll hear if the resident went out, without knowing where. Predictions and the Mist Wolf are silent.',
+        'Lắng nghe tiếng bước chân tại một nhà. Bạn biết chủ nhà có ra ngoài hay không nhưng không biết họ đi đâu. Dự đoán và Sói sương không gây tiếng động.',
+      ],
+      action: ['Listen to', 'Nghe ngóng'],
+    },
     forger: {
       name: ['Forger', 'Kẻ giả mạo'],
       icon: 'pencil',
@@ -345,7 +399,7 @@ window.NightUI = (() => {
       action: ['Read neighbors of', 'Xem hai người cạnh'],
     },
   }
-  const packRoles = ['alpha', 'cub', 'mistwolf']
+  const packRoles = ['alpha', 'cub', 'mistwolf', 'direwolf']
   const villageRoles = [
     'witch',
     'tracker',
@@ -358,9 +412,10 @@ window.NightUI = (() => {
     'drunk',
     'mayor',
     'oracle',
+    'bard',
   ]
-  const killers = ['forger', 'prowler']
-  const guestRoles = ['locksmith', 'coroner', 'barrister', 'valet']
+  const killers = ['forger', 'prowler', 'mastermind']
+  const guestRoles = ['locksmith', 'coroner', 'barrister', 'valet', 'concierge', 'courier', 'inspector']
   const wolfCrests = [...packRoles, ...villageRoles]
   const lineup = () =>
     wolves()
@@ -384,6 +439,13 @@ window.NightUI = (() => {
   // Each optional role has an engraved badge. Its face is used only in public
   // role guides, settings and the owner's opened hand.
   const dies = {
+    mastermind:
+      '<path d="M11 19l9 6L30 13l10 12 9-6-6 21H17ZM17 46h26M18 34h24"/><circle cx="30" cy="26" r="3"/><circle cx="30" cy="11" r="2" fill="currentColor"/>',
+    concierge: '<path d="M10 39h40M14 35a16 16 0 0 1 32 0ZM30 18v-6m-5 0h10M23 25l-3 5M13 44h34"/>',
+    courier:
+      '<path d="M10 17h40v27H10ZM10 17l20 16 20-16M10 44l14-15m26 15L36 29"/><circle cx="30" cy="33" r="4" fill="currentColor"/>',
+    inspector: '<path d="M11 30h38v15H11ZM16 30l-4-14 22-5 4 19M19 21l4 3 8-7M18 37h24"/>',
+
     forger:
       '<path d="M12 43l9-2 25-25-7-7-25 25Z M16 30l8 8m11-25 7 7M27 43h20M9 17h14M9 23h8"/><path d="m12 43 3-7 4 4Z" fill="currentColor"/>',
     prowler:
@@ -463,8 +525,8 @@ window.NightUI = (() => {
         'moon',
         t('Act in silence', 'Hành động trong im lặng'),
         t(
-          'Everyone acts at the same time. Look only at your screen, pick or pass, then close your eyes until dawn. Attackers see each other’s picks. The most popular target is attacked, with ties broken at random.',
-          'Mọi người hành động cùng lúc. Chỉ nhìn màn hình của mình, chọn mục tiêu hoặc bỏ lượt, rồi nhắm mắt đến khi trời sáng. Phe tấn công thấy lựa chọn của nhau. Người được chọn nhiều nhất bị tấn công. Nếu hòa, chọn ngẫu nhiên trong số đó.',
+          'Everyone acts at the same time. Look only at your screen, pick or pass, then close your eyes until dawn. Attackers see each other’s picks. The top target is attacked. The Mastermind can break a tie, otherwise it’s random.',
+          'Mọi người hành động cùng lúc. Chỉ nhìn màn hình của mình, chọn mục tiêu hoặc bỏ lượt, rồi nhắm mắt đến khi trời sáng. Phe tấn công thấy lựa chọn của nhau. Người được chọn nhiều nhất bị tấn công. Nếu hòa, Chủ mưu có thể phân định, nếu không thì chọn ngẫu nhiên.',
         ),
       ],
       [
@@ -508,27 +570,34 @@ window.NightUI = (() => {
     )
   }
 
-  function settings() {
-    const o = S.options
-    const n = S.players.filter((p) => p.online).length
-    const lineupByOption = lineup()
+  function seating(o) {
     const keys = ['investigator', 'guard', 'extra']
     const enemyOptions = wolves() ? packRoles : killers
     const allyOptions = wolves() ? villageRoles : guestRoles
     const additions = [...enemyOptions, ...allyOptions]
     const pack = enemyOptions.filter((key) => o[key]).length
-    const auto = (count) => Math.max(1, pack, Math.floor(count / 4))
     const special =
       keys.filter((key) => o[key]).length +
       allyOptions.filter((key) => o[key]).length +
       Number(!!o.twins)
-    const enemies = o.enemies || auto(n)
-    const invalidPack = enemies < pack
+    const auto = (count) => Math.max(1, pack, Math.min(Math.floor(count / 4), 20 - special))
+    const invalidPack = !!o.enemies && o.enemies < pack
     let minimum = 4
     for (; minimum <= 20; minimum++) {
       const enemies = o.enemies || auto(minimum)
-      if (enemies * 2 < minimum && enemies + special <= minimum) break
+      if (!invalidPack && enemies * 2 < minimum && enemies + special <= minimum) break
     }
+    return { keys, enemyOptions, allyOptions, additions, pack, special, auto, invalidPack, minimum }
+  }
+  const minimum = (options) => seating(options).minimum
+
+  function settings() {
+    const o = S.options
+    const n = S.players.filter((p) => p.online).length
+    const lineupByOption = lineup()
+    const { keys, enemyOptions, allyOptions, additions, pack, special, auto, invalidPack, minimum } =
+      seating(o)
+    const enemies = o.enemies || auto(n)
     const needed = minimum - n
     const overCapacity = minimum > 20
     const block = invalidPack || needed > 0
@@ -569,7 +638,7 @@ window.NightUI = (() => {
       <summary>${icon('sparkles', 18)}<b class="grow">${t('More roles', 'Thêm vai trò')}</b>
         <span>${chosenExtras.length}/${additions.length}</span>${icon('chevron-down', 16)}</summary>
       <div class="wolf-groups">
-        <div><b>${team(true)}</b><p>${wolves() ? t('Replace regular wolves. Auto adjusts the pack size.', 'Thay thế sói thường. Chọn Tự động để đủ chỗ trong bầy.') : t('Replace regular murderers. Auto includes both if selected.', 'Thay sát nhân thường. Chế độ Tự động đủ chỗ cho cả hai nếu cùng được chọn.')}</p></div>
+        <div><b>${team(true)}</b><p>${wolves() ? t('Replace regular wolves. Auto adjusts the pack size.', 'Thay thế sói thường. Chọn Tự động để đủ chỗ trong bầy.') : t('Replace regular murderers. Auto makes room for your picks.', 'Thay sát nhân thường. Chọn Tự động để đủ chỗ cho các vai đã chọn.')}</p></div>
         <div class="roleGrid nv-options wolf-pair">${cards(enemyOptions)}</div>
         <div><b>${team(false)}</b><p>${wolves() ? t('The Twins need two seats.', 'Song sinh cần hai chỗ.') : t('Each takes one guest seat.', 'Mỗi vai dành cho một vị khách.')}</p></div>
         <div class="roleGrid nv-options">${cards(allyOptions)}</div>
@@ -815,6 +884,31 @@ window.NightUI = (() => {
           r.neighbors.map(esc).join(t(' and ', ' và ')) +
           '.'
         )
+      case 'courier':
+        return t('You sent your letter to ', 'Bạn đã gửi thư cho ') + name + '.'
+      case 'letter':
+        return (
+          t('A signed letter confirms ', 'Thư có chữ ký xác nhận ') +
+          name +
+          t(' is the Courier.', ' là Người đưa thư.')
+        )
+      case 'inspector':
+        return (
+          name +
+          (!r.ballot
+            ? t(' cast no ballot yesterday.', ' không bỏ phiếu hôm qua.')
+            : r.ballot.abstain
+              ? t(' voted to skip yesterday.', ' đã bầu không loại ai hôm qua.')
+              : t(' voted yesterday against ', ' hôm qua đã bầu loại ') + esc(r.ballot.name) + '.')
+        )
+      case 'bard':
+        return (
+          name +
+          (r.active
+            ? t(' went out last night.', ' đã ra ngoài đêm qua.')
+            : t(' made no sound last night.', ' không gây tiếng động đêm qua.'))
+        )
+      case 'concierge':
       case 'tracker':
         return (
           name +
@@ -846,6 +940,8 @@ window.NightUI = (() => {
       case 'alpha':
       case 'cub':
       case 'wolf':
+      case 'mastermind':
+      case 'direwolf':
       case 'mistwolf':
       case 'forger':
       case 'prowler':
@@ -856,6 +952,7 @@ window.NightUI = (() => {
             : t('Your attack on ', 'Đòn tấn công của bạn nhắm vào ') +
               name +
               t(' was blocked.', ' đã bị chặn.')) +
+          (r.role ? t(' True role · ', ' Vai thật · ') + roleName(r.role) + '.' : '') +
           (r.visitors
             ? r.visitors.length
               ? t(' Guests who visited · ', ' Khách ghé thăm · ') + r.visitors.map(esc).join(', ')
@@ -876,15 +973,16 @@ window.NightUI = (() => {
   function reportBook() {
     const reports = S.secret.reports
     if (!reports.length) return ''
+    const shown = reports.filter((r) => r.round === reports.at(-1).round).length
     const rows = [...reports].reverse().map(
       (r) => `<div class="nv-report">
       <strong>${icon('notebook-pen', 15)}${nightLabel(r.round)}</strong>
       <span>${reportText(r)}</span></div>`,
     )
     return (
-      rows[0] +
-      (rows.length > 1
-        ? `<details class="nv-past" data-keep="private-${S.round}"><summary>${t('Earlier notes', 'Ghi chép trước đó')} · ${rows.length - 1}</summary>${rows.slice(1).join('')}</details>`
+      rows.slice(0, shown).join('') +
+      (rows.length > shown
+        ? `<details class="nv-past" data-keep="private-${S.round}"><summary>${t('Earlier notes', 'Ghi chép trước đó')} · ${rows.length - shown}</summary>${rows.slice(shown).join('')}</details>`
         : '')
     )
   }
@@ -907,6 +1005,21 @@ window.NightUI = (() => {
   }
   // A concise prompt leaves room for target buttons, even on small phones.
   const instructions = {
+    mastermind: [
+      'Choose an attack target to break a tie.',
+      'Chọn mục tiêu tấn công để phân định khi hòa.',
+    ],
+    concierge: ['See whose room this person visits.', 'Xem người này ghé phòng ai.'],
+    courier: [
+      'Reveal your role to one person. Pass to keep the letter.',
+      'Tiết lộ vai của bạn cho một người. Bỏ lượt để giữ thư.',
+    ],
+    inspector: [
+      'Read one player’s final vote from yesterday.',
+      'Xem phiếu cuối cùng hôm qua của một người.',
+    ],
+    direwolf: ['Join the hunt to learn the victim’s role.', 'Tham gia đi săn để biết vai của nạn nhân.'],
+    bard: ['Hear if someone leaves their home.', 'Nghe xem ai đó có ra khỏi nhà không.'],
     prowler: ['Attack and see who else visits.', 'Tấn công để biết khách nào ghé thăm.'],
     locksmith: [
       'Cancel one night action. Pass to keep your key.',
@@ -963,7 +1076,7 @@ window.NightUI = (() => {
   function actionRole(s) {
     if (s.role === 'cub' || s.role === 'mistwolf') return 'wolf'
     if (s.role === 'forger') return 'murderer'
-    if (s.spent && ['locksmith', 'barrister'].includes(s.role)) return 'civil'
+    if (s.spent && ['locksmith', 'barrister', 'courier'].includes(s.role)) return 'civil'
     if (!instructions[s.role] || (['witch', 'blacksmith'].includes(s.role) && s.spent)) return 'villager'
     return s.role
   }
@@ -977,6 +1090,7 @@ window.NightUI = (() => {
     if (s.spent) {
       const note = {
         forger: ['Your forged papers have been used.', 'Giấy tờ giả của bạn đã được dùng.'],
+        courier: ['Letter sent.', 'Đã gửi thư.'],
         locksmith: ['Key used.', 'Đã dùng chìa khóa.'],
         barrister: ['Alibi used.', 'Đã dùng chứng cứ ngoại phạm.'],
         witch: ['Potion used.', 'Đã dùng thuốc độc.'],
@@ -1060,20 +1174,27 @@ window.NightUI = (() => {
     if (!me.alive || !revealed) return nightScene()
     if (s.target) return privateCard()
     const role = actionRole(s)
-    const action =
-      role === 'oracle'
-        ? t('Read signs', 'Xem điềm')
-        : role === 'locksmith'
-          ? t('Lock door', 'Khóa cửa')
-          : role === 'barrister'
-            ? t('Defend', 'Bào chữa')
-            : role === 'blacksmith'
-              ? t('Forge ward', 'Trao bùa')
-              : t(...roles[role].action)
+    const shortLabels = {
+      inspector: ['Check vote', 'Xem phiếu'],
+      bard: ['Listen', 'Lắng nghe'],
+      courier: ['Send letter', 'Gửi thư'],
+      oracle: ['Read signs', 'Xem điềm'],
+      locksmith: ['Lock door', 'Khóa cửa'],
+      barrister: ['Defend', 'Bào chữa'],
+      blacksmith: ['Forge ward', 'Trao bùa'],
+    }
+    const action = t(...(shortLabels[role] || roles[role].action))
     const previous = player(s.previous)
     const limits = []
     if (!s.targets.length)
-      limits.push(t('No eligible targets. Pass to sleep.', 'Chưa có mục tiêu. Bỏ lượt để đi ngủ.'))
+      limits.push(
+        role === 'inspector'
+          ? t(
+              'Pass tonight. Ballots are available from night two.',
+              'Bỏ lượt đêm nay. Từ đêm thứ hai mới có phiếu.',
+            )
+          : t('No eligible targets. Pass to sleep.', 'Chưa có mục tiêu. Bỏ lượt để đi ngủ.'),
+      )
     if (s.selfUsed) limits.push(t('You used your self-save.', 'Bạn đã dùng lượt tự cứu.'))
     if (previous?.alive && previous.id !== me.id)
       limits.push(esc(previous.name) + t(' was protected last night.', ' đã được bảo vệ đêm qua.'))
@@ -1282,6 +1403,10 @@ window.NightUI = (() => {
       )
     }
     const hints = {
+      courier: [
+        'Your role will be revealed to this person at dawn.',
+        'Người này sẽ biết vai của bạn khi trời sáng.',
+      ],
       locksmith: ['This spends your only key.', 'Bạn chỉ có một chìa khóa.'],
       barrister: ['This spends your only alibi.', 'Bạn chỉ có một lần bào chữa.'],
       valet: ['You risk dying in their place.', 'Bạn có thể chết thay họ.'],
@@ -1368,5 +1493,5 @@ window.NightUI = (() => {
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && isManor() && modal === 'manorBook') closeModal()
   })
-  return { settings, board, history, rules, act, after, tick, roleName, cover, lobbyCover }
+  return { minimum, settings, board, history, rules, act, after, tick, roleName, cover, lobbyCover }
 })()

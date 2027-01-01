@@ -707,14 +707,15 @@ function roster() {
      const role = shown && p.role ? `<small class="award ${p.role}">${roleName(p.role)}</small>` : ''
      const online = !shared && p.online && !inactive
      return `<div class="person row ${inactive ? 'inactive' : ''} ${S.turn === p.id ? 'highlight' : ''}">
- <span class="portrait" id="portrait-${esc(p.id)}">${face(p.avatar, 42)}${online ? `<span class="presence" role="img" ${tip(t('Online', 'Trực tuyến'))}></span>` : ''}</span>
- <div class="grow"><div class="name">${esc(p.name)} ${!shared && p.id === S.me ? `<small>${t('(you)', '(bạn)')}</small>` : ''}${!shared && p.id === S.host ? icon('crown', 17) : ''}</div>${role}${status ? ` <small>${status}</small>` : ''}</div>
+ <span class="portrait" id="portrait-${esc(p.id)}">${!shared && S.phase === 'lobby' ? button('member', face(p.avatar, 42), 'portraitLink', p.id, tip(t('View profile', 'Xem hồ sơ') + ' · ' + p.name)) : face(p.avatar, 42)}${online ? `<span class="presence" role="img" ${tip(t('Online', 'Trực tuyến'))}></span>` : ''}</span>
+ <div class="grow"><div class="name">${esc(p.name)} ${p.bot ? '<small class="botBadge">' + icon('bot', 14) + ' Bot</small>' : ''}${!shared && p.id === S.me ? `<small>${t('(you)', '(bạn)')}</small>` : ''}${!shared && p.id === S.host ? icon('crown', 17) : ''}</div>${role}${status ? ` <small>${status}</small>` : ''}</div>
  ${p.points ? `<b class="gain">+${p.points}</b>` : ''}
  ${showScores ? `<span class="points">${icon('star', 15)} ${p.score}</span>` : ''}
  ${!shared && S.phase === 'lobby' && p.id === S.me ? button('profile', icon('pencil', 16) + t('Edit', 'Sửa'), 'textLink profileBtn', p.id, tip(t('Edit profile', 'Sửa hồ sơ'))) : ''}
  ${!shared && host && p.id !== S.me ? button('manage', icon('ellipsis-vertical', 19), 'dots', p.id, tip(t('Manage', 'Quản lý') + ' ' + p.name)) : ''}</div>`
    })
    .join('')}</div>
+ ${!shared && host && gameMode() === 'hub' ? botButton() : ''}
  </section>`
 }
 const settingLabels = {
@@ -778,13 +779,7 @@ function storeGameDefaults(clear) {
       : t('Saved for new games in this browser.', 'Đã lưu cho các phòng mới trên trình duyệt này.'),
   )
 }
-function settings() {
-  const custom = gameUI()?.settings?.()
-  if (custom != null) return custom
-  const o = S.options,
-    n = S.players.filter((p) => p.online).length,
-    autoSpies = Math.max(1, Math.floor(n / 4)),
-    spy = o.spies || autoSpies
+function oddMinimum(o) {
   const slots = specialRoles.filter((r) => r !== 'saboteur' && o[r]).length
   // The automatic spy count can increase as new players fill the room.
   let minimum = 3
@@ -792,6 +787,17 @@ function settings() {
     const count = o.spies || Math.max(1, Math.floor(minimum / 4))
     if (count + slots <= minimum && (count + Number(o.blank)) * 2 < minimum) break
   }
+
+  return minimum
+}
+function settings() {
+  const custom = gameUI()?.settings?.()
+  if (custom != null) return custom
+  const o = S.options,
+    n = S.players.filter((p) => p.online).length,
+    autoSpies = Math.max(1, Math.floor(n / 4)),
+    spy = o.spies || autoSpies
+  const minimum = oddMinimum(o)
   const block = n < minimum
   const select = (key, values) =>
     `<label class="grow">${t(...settingLabels[key])}<span class="selectWrap">${icon('chevron-down', 18)}<select class="full" data-set="${key}" ${!host ? 'disabled' : ''}>${values.map((v) => `<option value="${v}" ${v === o[key] ? 'selected' : ''}>${v ? v + (key === 'timer' ? t(' sec', ' giây') : '') : key === 'timer' ? t('Off', 'Tắt') : t('Auto', 'Tự động') + ' (' + autoSpies + ')'}</option>`).join('')}</select></span></label>`
@@ -906,12 +912,14 @@ function room() {
      ? `<div class="columns lobby ${host ? 'hosting' : 'visiting'}"><div class="stack sidebar">${gameUI()?.lobbyCover(gameInfo()) ?? ''}<section class="panel between invite">
  <div><b>${t('Room code', 'Mã phòng')}</b>${button('copy', S.code + icon('copy', 20), 'codeText', S.code, tip(t('Copy code', 'Sao chép mã')))}</div>
  ${button('invite', icon('qr-code') + t('Invite', 'Mời bạn'), 'btn plum')}</section>
- ${switchControl()}
+ ${!shared && host ? `<div class="lobbyTools">${switchControl()}${botButton('switchGame quickBots')}</div>` : ''}
  ${host ? '' : `<p class="waitMessage center">${icon('clock-3', 18)}${t('Waiting for the host to start…', 'Đang chờ chủ phòng bắt đầu…')}</p>`}
  ${roster()}</div>${settings()}</div>`
      : `<div class="columns game"><div class="stack"><section class="panel stack board phase-${S.phase}">${board()}</section>${S.phase === 'end' && host ? button('partyHub', icon('gamepad-2') + t('Choose the next game', 'Chọn trò chơi tiếp theo'), 'btn partyNext full') : ''}${clueHistory()}</div><div class="stack sidebar">${roster()}${host && isPlaying() ? button('reset', icon('rotate-ccw', 17) + t('End game', 'Kết thúc ván'), 'navbtn') : ''}</div></div>`
  }
  </div>`
+  if (S.opinion && S.phase === 'discuss')
+    $('.discussActions')?.insertAdjacentHTML('beforebegin', tableTalk(S.opinion))
 }
 function pair(w) {
   if (!w) return t('No word', 'Không có từ')
@@ -956,7 +964,7 @@ function clueLabel(c) {
     ? t('Spoken', 'Đã nói')
     : c.kind === 'skip'
       ? t('Passed', 'Bỏ lượt')
-      : esc(c.text)
+      : esc((lang && c.translation) || c.text)
 }
 function suspectChoice(p, action) {
   const clue = S.clues.find((c) => c.round === S.round && c.id === p.id)
@@ -1308,7 +1316,14 @@ function confirmAction(label, action, value = '', details = '') {
       scan: 'scan-search',
       ambush: 'flame',
     }[value],
-    ballot: { yes: 'check', no: 'x', boost: 'arrow-up-right', jam: 'radio-tower' }[value],
+    ballot: {
+      yes: 'check',
+      no: 'x',
+      boost: 'arrow-up-right',
+      jam: 'radio-tower',
+      audit: 'scan-search',
+      hijack: 'crown',
+    }[value],
   }[action]
   const verbs = {
     vote: ['Vote', 'Bỏ phiếu'],
@@ -1690,6 +1705,7 @@ async function act(a, v, b) {
         revealed = false
         render()
       }
+      if (b.dataset.action === 'removeBots') return doAction('addBots', 0)
       return doAction(b.dataset.action, v)
     case 'copy':
       try {
@@ -1704,15 +1720,8 @@ async function act(a, v, b) {
       return navigator.share({ title: gameInfo().name, url: v }).catch(() => {})
     case 'invite':
       return invite()
-    case 'manage': {
-      target = v
-      const p = player(v)
-      return show(
-        'manage',
-        esc(p.name),
-        `<div class="stack">${p.online ? button('transfer', icon('crown') + t('Make host', 'Chuyển chủ phòng'), 'btn', v) : ''}${button('kick', icon('user-round-x') + t('Remove player', 'Mời ra khỏi phòng'), 'btn', v)}</div>`,
-      )
-    }
+    case 'manage':
+      return memberCard(player(v))
     case 'scan':
     case 'predict':
     case 'sabotage':
@@ -1819,10 +1828,11 @@ document.addEventListener('keydown', (e) => {
     msg: 'sendChat',
     guess: 'guess',
     profileName: 'saveProfile',
+    roomNickname: 'saveSeat',
   }[e.target.id]
   if (command) {
     e.preventDefault()
-    act(command)
+    act(command, command === 'saveSeat' ? target : undefined)
   }
 })
 // Avoid capturing a hidden word or private report in a page transition.
@@ -1914,6 +1924,7 @@ if (!shared) {
     const previousProfile = prev?.players.find((p) => p.id === prev.me)
     if (
       !restoringSeat &&
+      !me.roomAlias &&
       (!previousProfile || me.name !== previousProfile.name || me.avatar !== previousProfile.avatar)
     )
       saveIdentity(me.name, me.avatar)
@@ -1935,13 +1946,13 @@ if (!shared) {
       if (S.phase === 'reveal' || !isPlaying()) chatDraft = ''
       window.scrollTo(0, 0)
     } else if (
-      (modal === 'manage' && !player(target)) ||
+      (['manage', 'renameSeat'].includes(modal) && !player(target)) ||
       (modal === 'browse' && S.options.hideCategories) ||
       (modal === 'confirm' && (prev?.prompt !== S.prompt || invalidConfirmation(prev))) ||
       (prev?.host !== S.host &&
         (modal === 'switcher' ||
           modal === 'mixes' ||
-          modal === 'manage' ||
+          ['manage', 'renameSeat', 'bots'].includes(modal) ||
           modal === 'cats' ||
           (modal === 'confirm' && $('[data-action]')?.dataset.action !== 'leave')))
     )
@@ -1950,6 +1961,22 @@ if (!shared) {
     if (myTurn && modal === 'chat') closeModal()
     if (myTurn || switched || (phaseChanged && S.phase !== 'lobby')) beep(true)
     render()
+    if (!switched) {
+      if (
+        modal === 'manage' &&
+        player(target) &&
+        prev?.players.some(
+          (q) =>
+            q.id === target &&
+            (q.online !== player(target).online ||
+              q.name !== player(target).name ||
+              q.avatar !== player(target).avatar),
+        )
+      )
+        memberCard(player(target))
+      if (modal === 'bots' && prev?.players.length !== S.players.length) closeModal()
+      partyChanges(prev)
+    }
     if (switched) {
       if (currentMode !== 'hub') toast(t('Now playing ', 'Đã chuyển sang ') + gameInfo().name)
       if (!matchMedia('(prefers-reduced-motion: reduce)').matches)

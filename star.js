@@ -1,8 +1,8 @@
 import { randomInt } from 'node:crypto'
 import { Room, check } from './game.js'
 
-const raiderRoles = ['jammer', 'corsair']
-const crewRoles = ['engineer', 'scout', 'navigator', 'envoy']
+const raiderRoles = ['jammer', 'corsair', 'hijacker']
+const crewRoles = ['engineer', 'scout', 'navigator', 'envoy', 'analyst']
 const raider = (p) => p.role === 'raider' || raiderRoles.includes(p.role)
 const shuffle = (items) => {
   const copy = [...items]
@@ -36,6 +36,8 @@ export class StarRoom extends Room {
       envoy: false,
       jammer: false,
       corsair: false,
+      analyst: false,
+      hijacker: false,
     }
   }
   settings(o) {
@@ -60,6 +62,7 @@ export class StarRoom extends Room {
     this.route = route
     this.round = 1
     this.rejections = 0
+    this.nextCaptain = null
     this.history = []
     this.successes = 0
     this.failures = 0
@@ -102,6 +105,11 @@ export class StarRoom extends Room {
     if (phase === 'discuss') this.team = []
   }
   rotate() {
+    if (this.nextCaptain) {
+      this.captain = this.nextCaptain
+      this.nextCaptain = null
+      return
+    }
     const seats = this.alive
     this.captain = seats[(seats.findIndex((p) => p.id === this.captain) + 1) % seats.length].id
   }
@@ -123,6 +131,15 @@ export class StarRoom extends Room {
       Number(this.alive.some((p) => p.vote === 'boost')) -
       Number(yes > 0 && this.alive.some((p) => p.vote === 'jam'))
     const approved = yes + shift > votes.length / 2
+    // Count actual people, before any signal adjustment. Only the Analyst
+    // receives this reading. The ballot index distinguishes repeated attempts.
+    const analyst = this.alive.find((p) => p.vote === 'audit')
+    if (analyst) {
+      analyst.reading = {
+        ballot: this.history.length + 1,
+        count: votes.filter((v) => v.yes && raider(this.player(v.id))).length,
+      }
+    }
     this.history.push({
       round: this.round,
       captain: this.captain,
@@ -132,6 +149,13 @@ export class StarRoom extends Room {
       ...(shift && { shift }),
     })
     if (approved) return this.move('mission')
+    if (this.options.hijacker) {
+      // Every rejection uses the lottery, so the normal seat order cannot
+      // single out a Hijacker. The winner becomes public only on rotation.
+      const eligible = this.alive.filter((p) => p.id !== this.captain)
+      const takeover = eligible.find((p) => p.vote === 'hijack')
+      this.nextCaptain = (takeover || eligible[randomInt(eligible.length)]).id
+    }
     this.rejections++
     if (this.rejections === 3) return this.finish({ grounded: true, success: false })
     this.move('recap')
@@ -242,7 +266,11 @@ export class StarRoom extends Room {
         check(p.alive && this.phase === 'ballot' && !p.vote)
         if (d !== 'yes' && d !== 'no') {
           check(
-            !p.spent && ((p.role === 'envoy' && d === 'boost') || (p.role === 'jammer' && d === 'jam')),
+            !p.spent &&
+              ((p.role === 'envoy' && d === 'boost') ||
+                (p.role === 'jammer' && d === 'jam') ||
+                (p.role === 'analyst' && d === 'audit') ||
+                (p.role === 'hijacker' && d === 'hijack' && p.id !== this.captain)),
           )
           p.spent = true
         }
@@ -272,6 +300,7 @@ export class StarRoom extends Room {
       case 'reset':
         super.act(p, action, d)
         this.cards?.clear()
+        this.nextCaptain = null
         this.history = []
         for (const q of this.players) Object.assign(q, { reading: null, spent: false, beacon: null })
         return
@@ -334,7 +363,7 @@ export class StarRoom extends Room {
               role: p.role,
               raider: raider(p),
               spent: p.spent,
-              ...(p.role === 'navigator' && { reading: p.reading }),
+              ...(['navigator', 'analyst'].includes(p.role) && { reading: p.reading }),
               ...(p.role === 'corsair' && { canAmbush: this.canAmbush(p) }),
               vote: p.vote,
               card: this.cards.get(p.id),
