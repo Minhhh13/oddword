@@ -18,11 +18,13 @@ export function domainRoutes(app, request = fetch, roomMode = () => null) {
       (typeof code === 'string' && roomMode(code.toUpperCase())) || req.path.slice(1).toLowerCase()
     if (!Object.hasOwn(games, mode) || mode === 'oddword')
       return res.sendFile('index.html', { root: 'public' })
-    const { name, hook } = games[mode]
+    const { name, hook, color, displayFont } = games[mode]
     const art = '/party/' + mode + '.webp'
     res.set('Cache-Control', 'no-store').send(
       gamePage
         .replace('<html lang="en">', '<html lang="en" data-mode="' + mode + '">')
+        .replace('#16092f', color)
+        .replace('/lilita.woff2', '/type/' + displayFont + '.woff2')
         .replaceAll('Oddword • Find the spy', name + ' • Party Games')
         .replace('Three masked Oddword spies above the city skyline', name + ' cover art')
         .replaceAll('Oddword', name)
@@ -39,7 +41,7 @@ export function domainRoutes(app, request = fetch, roomMode = () => null) {
         .replace('type="image/svg+xml"', 'type="image/png"')
         .replaceAll('/oddword.jpg', art)
         .replaceAll(primary + '/oddword', primary + '/' + mode)
-        .replaceAll('/mark.svg', '/party/icon.png'),
+        .replaceAll('/mark.svg', '/worlds/' + mode + '.png'),
     )
   }
   // Use a fixed destination even if a path starts with // or contains a URL.

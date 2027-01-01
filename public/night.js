@@ -1,6 +1,77 @@
 // Shared room controls live in app.js. Only the player who opened a private card sees its contents.
 window.NightUI = (() => {
   const wolves = () => gameMode() === 'werewolf'
+  const isManor = () => gameMode() === 'midnight-manor'
+  const flourish = `<svg aria-hidden="true" class="manor-flourish" viewBox="0 0 220 32" fill="none" stroke="currentColor">
+    <path d="M1 21H79l11 6h40l11-6h78M32 18h48l10 5h40l10-5h48M103 24 87 13l8-5 12 14-8-17 7-2 4 17 4-17 7 2-8 17 12-14 8 5-16 11"/>
+    <path fill="currentColor" d="M110 17l5 7-5 7-5-7ZM75 21l4-3 4 3-4 3Zm62 0 4-3 4 3-4 3Z"/>
+  </svg>`
+  function cover(g) {
+    if (wolves()) return window.WolfUI.cover(g)
+    return `<section class="manor-title">
+      ${flourish}
+      <h1>Midnight <span>Manor</span></h1>
+      <p>${esc(g.hook[lang])}</p>
+      <div class="manor-facts">
+        <span>${icon('users-round', 16)} ${g.min}–20</span>
+        <span>${icon('clock-3', 16)} ${g.time} ${t('min', 'phút')}</span>
+        ${button('rules', icon('book-open', 16) + t('How to play', 'Cách chơi'), 'coverRules')}
+      </div></section>`
+  }
+  function lobbyCover(g) {
+    if (wolves()) return window.WolfUI.lobbyCover(g)
+    return `<div class="manor-hall">${flourish}<h1>${g.name}</h1>
+      ${button('rules', icon('book-open', 16) + t('How to play', 'Cách chơi'), 'coverRules')}</div>`
+  }
+
+  // Notes are only for this player's eyes. They have no connection to votes or room state.
+  let bookKey
+  let suspects
+  function casebook() {
+    const key = [S.code, S.game, S.me].join('.')
+    if (key !== bookKey) {
+      bookKey = key
+      suspects = new Set()
+    }
+    const rows = alive()
+      .filter((p) => p.id !== S.me)
+      .map((p) => {
+        const marked = suspects.has(p.id)
+        return button(
+          'manorMark',
+          face(p.avatar, 34) + `<span class="grow">${esc(p.name)}</span>` + icon('flag', 19),
+          'manor-mark',
+          p.id,
+          `aria-pressed="${marked}"`,
+        )
+      })
+      .join('')
+    show(
+      'manorBook',
+      t('My casebook', 'Sổ tay của tôi'),
+      `<div class="stack manor-book"><p class="small">${t(
+        'Flag a suspect or tap again to clear. Only you can see these marks. They disappear on refresh or when a new game starts.',
+        'Chạm để đánh dấu hoặc bỏ đánh dấu người đáng ngờ. Chỉ bạn thấy các dấu này. Tải lại trang hoặc bắt đầu ván mới sẽ xóa chúng.',
+      )}</p>
+        <div>${rows}</div>${reportBook()}</div>`,
+    )
+  }
+  function dossier() {
+    if (!isManor() || !S.secret) return privateCard()
+    return `<div class="manor-dossier ${revealed ? 'expanded' : ''}">${privateCard()}
+      ${button('manorBook', icon('notebook-pen', 18) + t('Casebook', 'Sổ tay'), 'manor-openbook')}</div>`
+  }
+  function watchFace() {
+    const ticks = Array.from(
+      { length: 12 },
+      (_, i) => `<path transform="rotate(${i * 30} 32 32)" d="M32 8v${i % 3 === 0 ? 6 : 3}"/>`,
+    ).join('')
+    return `<svg class="manor-watch" viewBox="0 0 64 64" stroke="currentColor" fill="none" aria-hidden="true">
+      <circle cx="32" cy="32" r="30"/><circle cx="32" cy="32" r="26"/> ${ticks}
+      <path d="M22 26l10 6 9-15" stroke-width="2.7" stroke-linejoin="round"/>
+      <path class="manor-hand" d="M32 39V12"/><circle cx="32" cy="32" r="2.5" fill="currentColor"/>
+    </svg>`
+  }
   const gameTitle = () => (wolves() ? t('Werewolf', 'Ma Sói') : t('Midnight Manor', 'Dinh thự Nửa Đêm'))
   const roles = {
     murderer: {
@@ -213,7 +284,7 @@ window.NightUI = (() => {
             key === 'enemies'
               ? v || t('Auto', 'Tự động') + ' · ' + auto(n)
               : v
-                ? v + t(' sec', ' giây')
+                ? v + (wolves() ? t('s', ' giây') : t(' sec', ' giây'))
                 : t('Off', 'Tắt')
           return `<option value="${v}" ${v === o[key] ? 'selected' : ''}>${label}</option>`
         })
@@ -276,13 +347,7 @@ window.NightUI = (() => {
     </section>`
   }
 
-  // A tiny two-layer skyline for each place. The sky, lights and sun change with the phase.
-  const manor = `<path fill="currentColor" d="M3 80Q40 63 58 67L54 51H50L65 35 79 49H75V63H82V35H78L94 14V7H96V14L112 35H109V44H115V34H119V44H127V24H124L137 6L151 24H148V49H159V80Z"/>
-    <g class="nv-lights" fill="#ffcf74">
-      <path d="M62 53h3v5h-3zm6 0h3v5h-3zm18-15h4v7h-4zm13 0h5v7h-5zm32-10h4v8h-4zm9 0h4v8h-4zm-25 21h4v8h-4zm7 0h3v8h-3z"/>
-      <path d="M91 69V56a5 5 0 0 1 10 0v13Z"/><circle cx="95" cy="28" r="3"/>
-    </g>
-    <path fill="#120f25" d="M0 80q52-20 89-9t72-11v20Z"/>`
+  // The sun climbs over the pines when the village wakes.
   const pine = (x, y, scale) =>
     `<path transform="translate(${x},${y}) scale(${scale})" d="M0 0L-7 15l4-1-8 13 6-2-9 15h12v10h4V40h11L5 25l6 2-8-13 4 1Z"/>`
   const forest = `<g fill="currentColor">
@@ -293,9 +358,9 @@ window.NightUI = (() => {
     <path class="nv-eyes" fill="#ffd56a" d="M91 58l8 3q-7 5-8-3Zm22 0-8 3q7 5 8-3Z"/>`
   function scene() {
     return `<svg class="nv-sky" viewBox="0 0 160 80" aria-hidden="true">
-      <circle class="nv-orb" cx="${wolves() ? 101 : 67}" cy="31" r="22"/>
+      <circle class="nv-orb" cx="101" cy="31" r="22"/>
       <path class="nv-mist" fill="#fff" d="M8 44q41-14 60-8l51-3-38 7q-19 8-73 4Zm96-25 22-4 23 2-27 3Z"/>
-      ${wolves() ? forest : manor}
+      ${forest}
     </svg>`
   }
   function banner() {
@@ -310,6 +375,10 @@ window.NightUI = (() => {
     const clock = S.deadline
       ? `<span class="nv-clock" role="timer">${icon('timer', 15)}<b id="clock"></b></span>`
       : ''
+    if (isManor())
+      return `<div class="manor-chapter">${watchFace()}
+        <div class="grow"><small>Midnight Manor</small><h2>${title}</h2></div>
+        <div class="manor-count">${clock}<span>${t(n + ' alive', 'Còn ' + n + ' người')}</span></div></div>`
     return `<div class="nv-scenery">
       ${scene()}
       <div class="nv-skyText">
@@ -401,7 +470,9 @@ window.NightUI = (() => {
           : t('My role', 'Vai của tôi')
     const back =
       dealing || unplayed
-        ? `<span class="deck" aria-hidden="true"><span>${icon(wolves() ? 'paw-print' : 'key-round', 39, 1.9)}</span></span>`
+        ? isManor()
+          ? `<span class="manor-wax" aria-hidden="true"><i>M</i></span>`
+          : `<span class="wolfBack" aria-hidden="true"><span class="nv-seal nv-hidden"></span></span>`
         : ''
     const heading = `<div class="center nv-identity">${seal(s.role, 25)}
       <div><small>${team(s.team === 'evil')}</small><h3>${roleName(s.role)}</h3></div></div>`
@@ -558,7 +629,11 @@ window.NightUI = (() => {
       : S.rolesRevealed
         ? waiting()
         : `<p class="small center">${t('The host can reveal everyone’s roles.', 'Chủ phòng có thể hiện vai của mọi người.')}</p>`
-    return `<div class="victory center">${rays}<div>${icon('trophy', 36)}<h2>${title}</h2></div>${rays}</div>
+    const verdict = isManor()
+      ? `<div class="victory manor-verdict">${flourish}
+      <span>${S.winner === 'draw' ? t('Unsolved', 'Chưa phá án') : t('Case closed', 'Khép lại vụ án')}</span><h2>${title}</h2></div>`
+      : window.WolfUI.verdict(title)
+    return `${verdict}
       ${summary(S.history.at(-1))}
       <p class="small center">${note}</p>
       ${S.secret?.reports.at(-1)?.round === S.round ? privateCard() : ''}
@@ -605,14 +680,14 @@ window.NightUI = (() => {
           header +
           current +
           warning +
-          privateCard() +
+          dossier() +
           meetingTable() +
           discussionQuirks() +
           `<div class="discussActions">${button('chat', icon('message-circle', 19) + t('Chat', 'Chat'), 'btn')}${ready(t('Ready to vote', 'Sẵn sàng bỏ phiếu'))}</div>` +
           voteTools()
         )
       case 'vote':
-        return header + privateCard() + vote()
+        return header + dossier() + vote()
       case 'recap':
         return (
           header +
@@ -627,6 +702,16 @@ window.NightUI = (() => {
   }
 
   function act(a, v, b) {
+    if (isManor() && a === 'manorBook' && S?.secret) {
+      casebook()
+      return true
+    }
+    if (isManor() && a === 'manorMark' && modal === 'manorBook') {
+      if (suspects.has(v)) suspects.delete(v)
+      else suspects.add(v)
+      b.setAttribute('aria-pressed', String(suspects.has(v)))
+      return true
+    }
     if (a === 'roles') {
       guide()
       return true
@@ -686,6 +771,7 @@ window.NightUI = (() => {
   // A hidden role should never leave a named private confirmation on screen when returning.
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && document.querySelector('dialog[open] [data-action="night"]')) closeModal()
+    if (document.hidden && isManor() && modal === 'manorBook') closeModal()
   })
-  return { settings, board, history, rules, act, after, roleName }
+  return { settings, board, history, rules, act, after, roleName, cover, lobbyCover }
 })()

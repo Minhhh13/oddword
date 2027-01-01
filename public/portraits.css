@@ -1,0 +1,60 @@
+.avatar[data-sheet='1'] {
+  background-image: url(/legends.webp);
+}
+.avatar[data-sheet='2'] {
+  background-image: url(/party-pals.webp);
+}
+.portraitSets {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3px;
+  border-radius: 13px;
+  background: color-mix(in srgb, currentColor 9%, transparent);
+  padding: 4px;
+}
+.portraitSets button {
+  border-radius: 10px;
+  color: inherit;
+  min-height: 40px;
+  font-size: 14px;
+  line-height: 1.15;
+  padding: 0 3px;
+  font-weight: 750;
+  transition: background 0.18s ease;
+  touch-action: manipulation;
+}
+.portraitSets button[aria-pressed='true'] {
+  background: var(--theme-accent, var(--accent));
+  color: var(--paper, #17171c);
+}
+.sheet .portraitSets {
+  margin-top: 16px;
+}
+.sheet .portraitSets + .portraits {
+  margin-top: 12px;
+  grid-template-columns: repeat(4, minmax(0, 55px));
+  justify-content: space-evenly;
+}
+html:is([data-mode='werewolf'], [data-mode='starfall-crew']) .portraitSets button[aria-pressed='true'] {
+  color: var(--night);
+}
+html[data-mode='werewolf'] .profileEditor .avatars .on {
+  outline-color: var(--mint);
+}
+@media (max-width: 365px) {
+  .portraitSets button {
+    font-size: 12px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .portraits button,
+  .avatars [data-a='avatar'] {
+    animation: portraitIn 0.19s ease-out;
+  }
+  @keyframes portraitIn {
+    from {
+      transform: scale(0.92);
+      opacity: 0.5;
+    }
+  }
+}

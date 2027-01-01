@@ -1,4 +1,4 @@
-/* Shared covers keep the invitation and room controls in the same order in every game. */
+/* Common game navigation and loading state. */
 html[data-mode]:not([data-mode='oddword']) .brand {
   font: 800 25px/1 var(--display);
   gap: 6px;
@@ -9,105 +9,10 @@ html[data-mode]:not([data-mode='oddword']) .brand {
 html[data-mode]:not([data-mode='oddword']) .brand svg {
   flex: none;
 }
-.gameCover,
-.roomCover {
-  position: relative;
-  display: flex;
-  isolation: isolate;
-  overflow: hidden;
-  color: #fff;
-  background: #201332;
-  border-radius: 26px;
-  width: 100%;
-  box-shadow:
-    0 9px 18px #0c041633,
-    inset 0 0 0 1px #fff3;
-}
-.gameCover {
-  padding: 0 30px 22px;
-  min-height: clamp(325px, 37vw, 455px);
-  align-items: flex-end;
-}
-.gameCover img,
-.roomCover img {
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: 100%;
-  height: 100%;
-  z-index: -2;
-  object-fit: cover;
-}
-.gameCover img {
-  height: 78%;
-  object-position: center center;
-}
-.gameCover:after,
-.roomCover:after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(transparent 25%, #120d28b3 56%, #120d28 78%);
-  z-index: -1;
-}
-.gameCover h1 {
-  font:
-    400 clamp(40px, 4.6vw, 64px)/1.12 Lilita,
-    var(--display);
-  text-shadow:
-    0 3px 0 #120d28,
-    0 0 12px #120d28;
-  margin: 0;
-  letter-spacing: -0.025em;
-}
-.gameCover p {
-  font-size: 17px;
-  margin: 7px 0;
-  line-height: 1.4;
-  text-wrap: balance;
-}
-.gameCover .row {
-  gap: 18px;
-  font-size: 15px;
-  flex-wrap: wrap;
-}
-.gameCover .row span,
 .coverRules {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-}
-.gameCover .coverRules {
-  font-size: inherit;
-  min-height: 44px;
-  color: var(--sun);
-  padding: 0;
-}
-.roomCover {
-  min-height: 106px;
-  position: relative;
-  padding: 12px 17px;
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 8px;
-  border-radius: 22px;
-}
-.roomCover b {
-  font:
-    400 30px/1.2 Lilita,
-    var(--display);
-  text-shadow: 0 2px 2px #130d26;
-}
-.roomCover:after {
-  background: linear-gradient(0deg, #120d28db, transparent 85%);
-}
-.roomCover .navbtn {
-  width: 44px;
-  height: 44px;
-  background: #0f0a21bd;
-  align-self: center;
-  padding: 0;
 }
 @media (max-width: 850px) {
   html[data-mode]:not([data-mode='oddword']) .home {
@@ -116,38 +21,8 @@ html[data-mode]:not([data-mode='oddword']) .brand svg {
   html[data-mode]:not([data-mode='oddword']) .stage {
     padding-bottom: 0;
   }
-  .gameCover {
-    padding: 0 16px 5px;
-    min-height: clamp(175px, 28svh, 230px);
-    margin-bottom: 16px;
-    border-radius: 21px;
-  }
-  .gameCover img {
-    height: 77%;
-    object-position: center 45%;
-  }
-  .gameCover h1 {
-    font-size: clamp(29px, 8.8vw, 42px);
-  }
-  .gameCover .row {
-    gap: 13px;
-    font-size: 13px;
-  }
-  .gameCover p {
-    font-size: 14px;
-    margin: 3px 0;
-  }
-  .gameCover .row span,
   .coverRules {
     gap: 4px;
-  }
-  .roomCover {
-    min-height: 75px;
-    padding: 9px 14px;
-    margin-bottom: -5px;
-  }
-  .roomCover b {
-    font-size: 25px;
   }
 }
 @media (max-width: 790px) {
@@ -175,27 +50,6 @@ html[data-mode]:not([data-mode='oddword']) .brand svg {
   html[data-mode]:not([data-mode='oddword']) .brand {
     font-size: 15px;
   }
-  .gameCover {
-    padding-inline: 12px;
-  }
-  .gameCover .row {
-    font-size: 12px;
-    gap: 9px;
-  }
-  .gameCover .row svg {
-    width: 14px;
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .gameCover > div {
-    animation: coverRise 0.4s ease-out both;
-  }
-  @keyframes coverRise {
-    from {
-      opacity: 0.25;
-      transform: translateY(7px);
-    }
-  }
 }
 @media (max-width: 360px) {
   .room > .roomBar .leave span {
@@ -208,8 +62,23 @@ html[data-mode]:not([data-mode='oddword']) .brand svg {
   }
 }
 
-@media (max-width: 370px) {
-  .gameCover:after {
-    background: linear-gradient(transparent 12%, #120d289c 36%, #120d28 78%);
+html[data-mode]:not([data-mode='oddword']) .loading {
+  background: #03071188;
+  color: #fff7e1;
+  & strong {
+    font: 800 clamp(28px, 6vw, 40px)/1.2 var(--display);
+    text-align: center;
   }
+  & .spyOrbit {
+    background: #080b14c7;
+  }
+  & img {
+    width: 105px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+  }
+}
+html[data-mode='werewolf'] .loading strong {
+  font-family: var(--title);
+  text-transform: uppercase;
 }

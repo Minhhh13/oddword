@@ -1,0 +1,126 @@
+/* Oddword alone gets the taped stationery, comic inks and spy gadgets. */
+html[data-mode='oddword'] {
+  & .secret .deck > .oddLens {
+    position: absolute;
+    width: 70px;
+    height: auto;
+    right: -36px;
+    bottom: 0;
+    z-index: 2;
+    transform: rotate(7deg);
+    filter: drop-shadow(0 3px 0 #12072355);
+  }
+  & .secret.deal {
+    background:
+      radial-gradient(ellipse at center, transparent 28%, #11062aad 100%),
+      repeating-conic-gradient(from 7deg at 50% 52%, #fff1 0 7deg, transparent 7deg 17deg),
+      var(--theme-accent);
+    border: 2px solid var(--ink);
+    box-shadow: inset 0 -4px #190e414a;
+  }
+  & .secret .deck > span {
+    background: repeating-linear-gradient(45deg, #ffffff22 0 3px, transparent 3px 7px), var(--plum);
+  }
+  & .secret .deck::after {
+    background-color: #fa747a;
+  }
+  & .secret .deck::before {
+    background-color: #51cebb;
+  }
+  & .secret.deal.opened {
+    background: radial-gradient(ellipse at center, #ffffff12, transparent 80%), #211041;
+  }
+  & .secret.deal.opened h2 {
+    text-shadow: 0 3px 0 #160a29;
+    letter-spacing: 0;
+  }
+  & .secret.deal.opened .translation {
+    text-shadow: none;
+  }
+  & .secret.deal .secretRole {
+    color: var(--sun);
+  }
+  & .track [aria-current] span {
+    box-shadow:
+      0 0 0 2px var(--paper),
+      0 0 0 4px var(--sun);
+    transform: rotate(-6deg);
+  }
+  & .phase-vote .voteGrid .choice {
+    background: linear-gradient(90deg, var(--theme-soft) 0 8px, #fffefa 8px);
+    border: 2px solid var(--ink);
+    box-shadow: 0 2px var(--ink);
+    border-radius: 10px;
+  }
+  & .phase-vote .voteGrid .choice:is(:hover, :focus-visible) {
+    background: var(--theme-soft);
+  }
+  & .phase-vote .voteGrid .choice:active {
+    box-shadow: none;
+    transform: translateY(2px);
+  }
+  & .clueRow .avatar {
+    transform: rotate(-4deg);
+  }
+  & .clueRow:nth-child(even) .avatar {
+    transform: rotate(5deg);
+  }
+  & .meetingTable .felt::before {
+    border-width: 2px;
+  }
+  & .room .switchGame {
+    border-color: #a98cdca3;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    & .secret:not(.opened) .oddLens {
+      animation: searchCards 5s ease-in-out infinite;
+    }
+    & .secret.justOpened .secretRole {
+      animation: stampInfo 0.26s ease-out;
+    }
+    & .hero h1 span span:nth-child(4) {
+      animation: spotTitle 8s 2.5s ease-in-out infinite;
+    }
+    & .seat.centerSeat .micBadge {
+      animation: micPulse 2.2s ease-out infinite;
+    }
+  }
+}
+@keyframes searchCards {
+  0%,
+  54%,
+  100% {
+    transform: rotate(7deg);
+  }
+  18% {
+    transform: translate(-38px, -14px) rotate(-9deg);
+  }
+  35% {
+    transform: translate(-23px, 1px) rotate(-4deg);
+  }
+}
+@keyframes stampInfo {
+  from {
+    opacity: 0;
+    transform: scale(1.24) rotate(-6deg);
+  }
+}
+@keyframes spotTitle {
+  0%,
+  7%,
+  100% {
+    translate: 0;
+  }
+  3.5% {
+    translate: 0 -0.055em;
+  }
+}
+@keyframes micPulse {
+  0% {
+    box-shadow: 0 0 0 0 #ffcf36ac;
+  }
+  66%,
+  100% {
+    box-shadow: 0 0 0 10px #ffcf3600;
+  }
+}

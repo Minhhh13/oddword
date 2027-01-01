@@ -5,7 +5,7 @@ let localPlayer = null,
 function addLocal() {
   const field = $('#localName')
   try {
-    const p = table.join(field.value, table.players.length % 16)
+    const p = table.join(field.value, table.players.length % portraits.length)
     p.socket = true
     renderShared()
     $('#localName')?.focus()
@@ -126,6 +126,7 @@ function renderShared() {
   S = table.view(p || table.players[0] || { id: table.host })
   me = player(localPlayer)
   host = true
+  document.documentElement.dataset.mode = 'oddword'
   document.documentElement.lang = lang ? 'vi' : 'en'
   header()
   main.innerHTML = `<div class="room">${

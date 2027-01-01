@@ -5,8 +5,18 @@ const palettes = [
   ['sunset', 'Sunset', 'Hoàng hôn', '#471732', '#b33255', '#ffaf67'],
   ['forest', 'Forest', 'Rừng xanh', '#07362f', '#146844', '#bee66d'],
 ]
+function gamePalettes() {
+  const signature = {
+    'midnight-manor': ['Candlelight', 'Ánh nến', '#280d17', '#701b2a', '#f4cf8b'],
+    'double-trouble': ['Hot ink', 'Mực đỏ', '#170e15', '#f42b68', '#ffcd3a'],
+    werewolf: ['Moonrise', 'Trăng lên', '#051417', '#86e3bc', '#eabc71'],
+    'starfall-crew': ['Orbit', 'Quỹ đạo', '#061226', '#6ce4ff', '#ff994c'],
+  }[gameMode()]
+  return signature ? [['midnight', ...signature], ...palettes.slice(1)] : palettes
+}
 function applyTheme(id) {
-  const theme = palettes.find((item) => item[0] === id) || palettes[0]
+  const colors = gamePalettes()
+  const theme = colors.find((item) => item[0] === id) || colors[0]
   document.documentElement.dataset.theme = theme[0]
   $('meta[name=theme-color]')?.setAttribute('content', theme[3])
 }
@@ -14,7 +24,7 @@ function themePicker() {
   show(
     'themes',
     t('Color theme', 'Màu giao diện'),
-    `<div class="paletteGrid">${palettes
+    `<div class="paletteGrid">${gamePalettes()
       .map(([id, en, vi, bg, accent, sun]) => {
         const active = document.documentElement.dataset.theme === id
         return button(
@@ -55,10 +65,23 @@ function profileEditor(person) {
     <input type="file" id="photoFile" accept="image/*" hidden>
     ${button('photo', icon('image', 20) + t('Choose a photo', 'Chọn ảnh'), 'btn full')}
     <p class="small center">${t('Everyone in the room can see your picture.', 'Mọi người trong phòng sẽ thấy ảnh của bạn.')}</p>
-    <div class="avatars">${portraits.map((item, i) => button('avatar', face(i, Math.min(62, innerWidth * 0.145)), i === profileDraft.avatar ? 'on' : '', i, tip(t(...item)) + ' aria-pressed="' + (i === profileDraft.avatar) + '"')).join('')}</div>
+    <div class="avatars"></div>
     ${!editing && !shared && location.origin === partyOrigin ? button('importProfile', t('Import old Oddword profile', 'Nhập hồ sơ Oddword cũ'), 'textLink') : ''}
     ${editing ? button('saveProfile', icon('check') + t('Save changes', 'Lưu thay đổi'), 'btn sun full') : ''}</div>`,
   )
+  portraitPicker($('.profileEditor .avatars'), profileDraft.avatar, (ids) => {
+    $('.profileEditor .avatars').innerHTML = ids
+      .map((i) =>
+        button(
+          'avatar',
+          face(i, Math.min(62, innerWidth * 0.145)),
+          i === profileDraft.avatar ? 'on' : '',
+          i,
+          tip(t(...portraits[i])) + ' aria-pressed="' + (i === profileDraft.avatar) + '"',
+        ),
+      )
+      .join('')
+  })
   $('#photoFile').onchange = (e) => {
     if (e.target.files[0]) choosePhoto(e.target.files[0])
     e.target.value = ''

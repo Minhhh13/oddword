@@ -1,74 +1,9 @@
 /* Double Trouble · two ends of a private line */
-html[data-mode='double-trouble'] {
-  --dt-red: #ff4886;
-  --dt-gold: #ffba36;
-  --dt-case: #390c30;
-}
-html[data-mode='double-trouble'][data-theme='midnight'] {
-  --ink: #34132a;
-  --paper: #fff6ea;
-  --sun: #ffbb40;
-  --plum: #ae1c58;
-  --theme-accent: #95244e;
-  --theme-soft: #ffe1e5;
-  --night: #30102c;
-  --dusk: linear-gradient(173deg, #2b0e30, #85174799 55%, #32152a88);
-  background-color: #340a2a;
-  &
-    :is(
-      .textLink,
-      .hint,
-      .control button,
-      .entryLinks .passLink,
-      .settings .choice,
-      .settings h2 > svg,
-      .revealOptions summary svg,
-      .track [aria-current],
-      .roster h3 > svg,
-      .chip,
-      .capacity,
-      .dtLog summary,
-      .history summary
-    ) {
-    color: var(--theme-accent);
-  }
-  & :is(.settings .choice.on, .chip, .capacity, .clueRow .hint, .person.highlight) {
-    background: var(--theme-soft);
-    border-color: #e7a9b4;
-  }
-  & :is(.track [aria-current] span, .toggle[aria-checked='true'] .switch, .folder::before) {
-    background: var(--plum);
-  }
-  & .folder::before {
-    box-shadow:
-      0 6px #140928,
-      inset 0 5px #e95884;
-  }
-  & .btn.plum {
-    background: linear-gradient(170deg, #c62464, var(--plum));
-    box-shadow:
-      0 4px var(--ink),
-      inset 0 2px #e66790;
-  }
-  & :is(.waitMessage, .sidebar > .navbtn) {
-    background: var(--dt-case);
-  }
-}
-html[data-mode='double-trouble'][data-theme='midnight'] body:before {
-  background-color: #ce3773;
-  background-blend-mode: normal, luminosity;
-}
-html[data-mode='double-trouble'][data-theme='midnight'] .felt {
-  background:
-    radial-gradient(#fff1 1px, transparent 1.5px) 0 0 / 6px 6px,
-    linear-gradient(108deg, #ab154b 49.9%, #87234d 50%);
-}
 .dtBrief,
 .dtReport,
 .dtHint {
   background: var(--theme-soft);
   padding: 12px 14px;
-  border-radius: 16px;
   font-size: 14px;
 }
 .dtBrief,
@@ -91,42 +26,15 @@ html[data-mode='double-trouble'][data-theme='midnight'] .felt {
   display: flex;
   flex-shrink: 0;
 }
-.dtAgents .avatar {
-  outline: 2px solid var(--paper);
-}
-.dtAgents .avatar + .avatar {
-  margin-left: -13px;
-  z-index: 1;
-}
-.dtSecret.secret {
-  background: linear-gradient(110deg, #511437, var(--dt-case));
-}
-.dtSecret.secret.deal:not(.opened) {
-  background:
-    linear-gradient(0deg, #251024 2%, #25102488 25%, transparent 53%),
-    url('/party/double-trouble.webp') center 43% / cover;
-}
 .dtSecret.secret.deal:not(.opened) button {
   justify-content: flex-end;
   padding-bottom: 16px;
-  min-height: clamp(160px, 42vw, 236px);
-}
-.dtSecret.secret.deal:not(.opened) .row {
-  background: var(--dt-case);
-  color: white;
-  padding: 10px 16px;
-  border-radius: 30px;
-  box-shadow: 0 3px #1a0822;
-}
-.dtSecret.secret.deal:not(.opened) .row svg {
-  color: var(--dt-gold);
 }
 .dtEcho {
   display: flex;
   align-items: center;
   gap: 8px;
   padding: 8px 12px;
-  border-radius: 12px;
   font-size: 0.9rem;
   background: #ffffff18;
   color: #ffd179;
@@ -162,19 +70,8 @@ html[data-mode='double-trouble'][data-theme='midnight'] .felt {
   isolation: isolate;
   overflow: hidden;
   gap: 12px;
-  padding: 12px 16px 12px 12px;
-  border-radius: 17px;
-  color: #fffaf0;
   text-align: left;
-  background: linear-gradient(118deg, #420f34 35%, #882151);
-  box-shadow: 0 3px var(--ink);
   border: 2px solid var(--ink);
-}
-.dtSignal.sent {
-  background: var(--theme-soft);
-  color: var(--ink);
-  box-shadow: none;
-  border-color: transparent;
 }
 .dtSignal b,
 .dtSignal small {
@@ -191,7 +88,7 @@ html[data-mode='double-trouble'][data-theme='midnight'] .felt {
   display: grid;
   place-items: center;
   background: var(--dt-gold);
-  color: var(--dt-case);
+  color: var(--dt-black);
   border-radius: 50%;
   width: 40px;
   height: 40px;
@@ -200,15 +97,6 @@ html[data-mode='double-trouble'][data-theme='midnight'] .felt {
 .sent .dtRadio {
   background: var(--theme-accent);
   color: white;
-}
-.dtPicker .choice {
-  min-height: 52px;
-  overflow-wrap: anywhere;
-}
-.dtPicker .choice.on {
-  border-color: var(--theme-accent);
-  background: var(--theme-soft);
-  box-shadow: 0 2px var(--theme-accent);
 }
 .dtPicker .voteGrid,
 html[data-mode='double-trouble'] :is(.game .voteGrid, .revealGrid) {
@@ -249,9 +137,6 @@ html[data-mode='double-trouble'] .game {
   font-size: 15px;
   max-width: 355px;
 }
-.dtVictory.linked {
-  background: linear-gradient(125deg, #ffbe50, #ff798f);
-}
 .dtNetwork {
   display: flex;
   justify-content: center;
@@ -268,7 +153,7 @@ html[data-mode='double-trouble'] .game {
   display: block;
   width: 46px;
   height: 2px;
-  border-top: 2px dashed var(--dt-case);
+  border-top: 2px dashed var(--dt-black);
 }
 .dtNetwork i:last-child {
   transform: rotate(180deg);
@@ -281,36 +166,11 @@ html[data-mode='double-trouble'] .game {
   left: 0;
   top: -9px;
   border-radius: 100%;
-  border: 2px solid var(--dt-case);
+  border: 2px solid var(--dt-black);
   background: #fff4d4;
 }
 .dtNetwork i:last-child::before {
-  background: var(--dt-red);
-}
-@media (max-width: 385px) {
-  .dtPicker .voteGrid {
-    gap: 7px;
-  }
-  .dtPicker .choice {
-    padding: 6px;
-    gap: 6px;
-    font-size: 14px;
-  }
-  .dtPicker .choice .avatar {
-    max-width: 26px;
-    max-height: 26px;
-  }
-  .dtBrief {
-    gap: 10px;
-    padding: 10px;
-  }
-  .dtAgents {
-    flex-direction: column;
-  }
-  .dtAgents .avatar + .avatar {
-    margin-top: -11px;
-    margin-left: 0;
-  }
+  background: var(--dt-pink);
 }
 @media (prefers-reduced-motion: no-preference) {
   .dtSignal:not(.sent) .dtRadio {

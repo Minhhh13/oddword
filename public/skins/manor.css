@@ -1,0 +1,1702 @@
+/* Midnight Manor. Parchment is used for documents, claret for the room itself. */
+html[data-mode='midnight-manor'] {
+  --display: 'Playfair Display', Georgia, serif;
+  --m-sans: 'Source Sans 3', system-ui, sans-serif;
+  --m-ink: #30161b;
+  --m-muted: #6f5144;
+  --m-cream: #fff2d7;
+  --m-light: #dec8ad;
+  --m-gold: #f4cf8b;
+  --m-brass: #b48643;
+  --m-wine: #701b2a;
+  --m-shadow: #280d17;
+  --m-deep: #130a10;
+  --m-gild: linear-gradient(108deg, #b47e37, #f6d897 18%, #ffe9b4 44%, #d6a45d 84%, #ecc984);
+  --m-stock:
+    linear-gradient(107deg, #eedaaf2e, #fffaf166 30%, transparent 88%),
+    repeating-linear-gradient(122deg, #e8ca9518 0 1px, transparent 1px 4px), #fff0d2;
+  --m-velvet:
+    radial-gradient(ellipse at 60% 0%, color-mix(in srgb, var(--m-wine), #151016 52%), transparent 95%),
+    var(--m-shadow);
+  --m-cut: polygon(
+    var(--m-edge, 12px) 0,
+    calc(100% - var(--m-edge, 12px)) 0,
+    100% var(--m-edge, 12px),
+    100% calc(100% - var(--m-edge, 12px)),
+    calc(100% - var(--m-edge, 12px)) 100%,
+    var(--m-edge, 12px) 100%,
+    0 calc(100% - var(--m-edge, 12px)),
+    0 var(--m-edge, 12px)
+  );
+  --m-art: url('/worlds/midnight-manor.webp');
+  --m-screen: linear-gradient(180deg, #140511a6, transparent 22%, #10040b24 44%, #100309d9 85%, #100309);
+  --ink: var(--m-ink);
+  --paper: var(--m-cream);
+  --muted: var(--m-muted);
+  --line: #c6a77196;
+  --theme-soft: #edd7b1;
+  --theme-accent: var(--m-wine);
+  --sun: var(--m-gold);
+  --plum: var(--m-wine);
+  background: var(--m-deep);
+  font: 500 16px/1.4 var(--m-sans);
+
+  & .palette[data-v='midnight'] {
+    --m-wine: #701b2a;
+    --m-shadow: #280d17;
+    --m-gold: #f4cf8b;
+  }
+  &[data-theme='forest'],
+  & .palette[data-v='forest'] {
+    --m-wine: #24533f;
+    --m-shadow: #071d1b;
+    --m-gold: #ffe3a3;
+  }
+  &[data-theme='lagoon'],
+  & .palette[data-v='lagoon'] {
+    --m-wine: #175062;
+    --m-shadow: #091925;
+    --m-gold: #f3dfb4;
+  }
+  &[data-theme='sunset'],
+  & .palette[data-v='sunset'] {
+    --m-wine: #883619;
+    --m-shadow: #331311;
+    --m-gold: #ffc997;
+  }
+
+  & body::before {
+    background:
+      var(--m-screen),
+      var(--m-art) 26% 43% / cover no-repeat;
+    background-blend-mode: normal;
+  }
+  &:not([data-phase='home']) body::before {
+    --m-screen: linear-gradient(180deg, #0b050ba8, #16060fa6 55%, #0d0309ed);
+  }
+  &[data-phase='night'] body::before {
+    filter: saturate(0.75) brightness(0.7);
+  }
+  &[data-phase='discuss'] body::before {
+    filter: sepia(0.28) brightness(1.1);
+  }
+  & .worldFX i {
+    position: absolute;
+    left: var(--m-x, 21%);
+    top: var(--m-y, 37%);
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: #f8da84;
+    box-shadow:
+      0 0 5px 2px #ffac29a6,
+      0 0 12px 4px #ff841d40;
+    opacity: 0.55;
+  }
+  & .worldFX i:nth-child(2) {
+    --m-x: 8%;
+    --m-y: 69%;
+    --m-shift: 6s;
+  }
+  & .worldFX i:nth-child(3) {
+    --m-x: 41%;
+    --m-y: 53%;
+    --m-shift: 2s;
+  }
+  & .worldFX i:nth-child(4) {
+    --m-x: 72%;
+    --m-y: 77%;
+    --m-shift: 4s;
+  }
+  & .worldFX i:nth-child(5) {
+    --m-x: 56%;
+    --m-y: 40%;
+    --m-shift: 1s;
+  }
+  & .worldFX i:nth-child(6) {
+    --m-x: 89%;
+    --m-y: 34%;
+    --m-shift: 3s;
+  }
+  & .worldFX i:nth-child(7) {
+    --m-x: 24%;
+    --m-y: 65%;
+    --m-shift: 5s;
+  }
+  & .worldFX i:nth-child(8) {
+    --m-x: 66%;
+    --m-y: 62%;
+    --m-shift: 7s;
+  }
+  & :is(button, input, select, .nv-settings .nv-numbers select, .palette, .spotGame *) {
+    font-family: var(--m-sans);
+  }
+  & button {
+    font-weight: 650;
+    touch-action: manipulation;
+  }
+  & button:enabled:hover {
+    transform: none;
+  }
+  & button:enabled:active {
+    transform: scale(0.976);
+  }
+  & strong,
+  & b,
+  & label {
+    font-weight: 700;
+  }
+  & :is(h1, h2, h3, .modalTitle h2, .room .panel h2, .room .panel h3) {
+    font-family: var(--display);
+    font-weight: 650;
+    line-height: 1.19;
+    letter-spacing: -0.025em;
+  }
+  & :is(.room, h2, h3, .modal, .manor-title, .btn) svg {
+    stroke-width: 1.75;
+  }
+  & .rays,
+  & .folder::before,
+  & .folder::after,
+  & .nightScene {
+    display: none;
+  }
+  & :is(.hubLink, button):focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -4px;
+  }
+  & .avatar {
+    border: 1px solid #b6884b;
+    box-shadow:
+      0 0 0 2px #4b261e,
+      0 0 0 3px #d7af6f;
+  }
+  & .avatar:not(.photo) {
+    filter: sepia(0.38) saturate(0.8);
+  }
+  & #shell header {
+    width: 100%;
+    max-width: 1480px;
+    padding: max(env(safe-area-inset-top), 12px) clamp(22px, 4vw, 65px) 12px;
+  }
+  & .hubLink,
+  & .brand,
+  & header nav .navbtn {
+    color: var(--m-cream);
+    font: 650 14px/1 var(--m-sans);
+    text-shadow: 0 1px 4px #140509;
+    border-radius: 0;
+  }
+  & .hubLink img {
+    filter: grayscale(1) sepia(1) brightness(1.25) saturate(1.4);
+  }
+  & .hubLink::before,
+  & header nav::before {
+    inset: 2px 0;
+    background: #1a090fc9;
+    border: 1px solid #d6ac6d80;
+    box-shadow: none;
+    border-radius: 1px;
+  }
+  & .hubLink:hover::before {
+    background: #451b24db;
+  }
+  & .hubLink svg,
+  & header nav .navbtn[data-a='language'] {
+    color: var(--m-gold);
+  }
+  & header nav .navbtn + .navbtn::before {
+    background: #d6ac6d72;
+  }
+  & .gameHeading .brand {
+    display: none;
+  }
+  & header .navbtn .chev {
+    color: var(--m-gold);
+  }
+  & .home {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px 5% clamp(35px, 7svh, 96px);
+  }
+  & .home .stage {
+    width: 100%;
+    max-width: 1370px;
+    min-height: min(77svh, 920px);
+    grid-template-columns: minmax(0, 1fr) clamp(390px, 36vw, 488px);
+    align-items: center;
+    gap: clamp(28px, 6vw, 112px);
+  }
+  & .manor-title,
+  & .manor-hall {
+    color: var(--m-cream);
+    text-align: center;
+    text-shadow:
+      0 2px 10px #11040d,
+      0 0 28px #20050c;
+  }
+  & .manor-title {
+    align-self: end;
+    padding-bottom: 8px;
+    container-type: inline-size;
+    filter: drop-shadow(0 5px 20px #16070a8c);
+  }
+  & .manor-flourish {
+    display: block;
+    margin: 0 auto;
+    width: clamp(138px, 38%, 235px);
+    color: var(--m-gold);
+    stroke-width: 1.25;
+  }
+  & .manor-title h1 {
+    margin: 9px 0 0;
+    color: #ffe6ad;
+    font-size: clamp(34px, 11.5cqw, 93px);
+    font-weight: 600;
+    text-transform: uppercase;
+    line-height: 1;
+    letter-spacing: 0.033em;
+    text-shadow:
+      0 1px 0 #9a5b25,
+      0 2px 0 #39121b,
+      0 5px 14px #130307,
+      0 0 25px #130307a1;
+  }
+  & .manor-title h1 span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.88em;
+    letter-spacing: 0.16em;
+    padding-left: 0.16em;
+    gap: 0.22em;
+    margin-top: 0.06em;
+  }
+  & .manor-title h1 span::before,
+  & .manor-title h1 span::after {
+    content: '';
+    width: 1.03em;
+    height: 5px;
+    margin-right: 0.16em;
+    background:
+      linear-gradient(90deg, transparent, var(--m-gold)) left top/100% 1px no-repeat,
+      linear-gradient(90deg, transparent, var(--m-gold)) right bottom/74% 1px no-repeat;
+  }
+  & .manor-title h1 span::after {
+    transform: scaleX(-1);
+    margin: 0 0 0 -0.16em;
+  }
+  & .manor-title p {
+    margin: 16px auto 2px;
+    font-size: clamp(16px, 3cqw, 20px);
+    text-wrap: balance;
+    font-weight: 500;
+  }
+  & .manor-facts {
+    display: flex;
+    gap: clamp(12px, 5cqw, 26px);
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    color: var(--m-gold);
+    font-weight: 600;
+  }
+  & .manor-facts > span,
+  & .coverRules {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+    white-space: nowrap;
+  }
+  & .coverRules {
+    font-weight: 650;
+    color: var(--m-cream);
+    text-decoration: underline;
+    text-decoration-color: #c49963;
+    text-underline-offset: 4px;
+  }
+
+  /* Layered line engraving follows the chamfered invitation edges. */
+  & :is(#shell, dialog) .panel {
+    --m-edge: 13px;
+    position: relative;
+    isolation: isolate;
+    clip-path: var(--m-cut);
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    color: var(--m-ink);
+    background: var(--m-stock);
+  }
+  & :is(#shell, dialog) .panel::before {
+    content: '';
+    position: absolute;
+    inset: 4px;
+    pointer-events: none;
+    z-index: -1;
+    border: 20px solid transparent;
+    border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80' width='80' height='80'%3E%3Cg fill='none' stroke='%23ae8246'%3E%3Cpath d='M12 1H68L79 12V68L68 79H12L1 68V12Z' stroke-width='1.5'/%3E%3Cpath d='M14 5H66L75 14V66L66 75H14L5 66V14Z' stroke-width='.8'/%3E%3Cpath d='M4 24H10V10H24M56 10H70V24H76M4 56H10V70H24M56 70H70V56H76'/%3E%3Cpath fill='%23ae8246' d='M10 7l3 3-3 3-3-3ZM70 7l3 3-3 3-3-3ZM10 67l3 3-3 3-3-3ZM70 67l3 3-3 3-3-3Z'/%3E%3C/g%3E%3C/svg%3E")
+      30;
+  }
+  & .folder {
+    filter: drop-shadow(0 20px 38px #0b02068c);
+  }
+  & #shell .folder .entry {
+    --m-edge: 19px;
+    padding: clamp(30px, 3.1vw, 43px) clamp(29px, 3vw, 42px) 24px;
+  }
+  & #shell .folder .entry::before {
+    border-width: 33px;
+    inset: 6px;
+  }
+  & .entry h2 {
+    display: block;
+    font-size: clamp(27px, 2.3vw, 35px);
+    color: var(--m-wine);
+    line-height: 1.23;
+    margin-bottom: 22px;
+    text-wrap: balance;
+  }
+  & .entry h2::after {
+    content: '';
+    display: block;
+    margin: 13px auto 0;
+    width: 128px;
+    height: 10px;
+    background:
+      linear-gradient(45deg, transparent 23%, var(--m-brass) 24% 76%, transparent 77%) center / 8px 8px
+        no-repeat,
+      linear-gradient(
+          90deg,
+          transparent,
+          var(--m-brass) 36%,
+          transparent 37% 63%,
+          var(--m-brass) 64%,
+          transparent
+        )
+        center/100% 1px no-repeat;
+    clip-path: polygon(
+      0 0,
+      46% 0,
+      46% 48%,
+      50% 0,
+      54% 48%,
+      54% 0,
+      100% 0,
+      100% 100%,
+      54% 100%,
+      54% 52%,
+      50% 100%,
+      46% 52%,
+      46% 100%,
+      0 100%
+    );
+  }
+  & .entry .field,
+  & .nv-settings .nv-numbers label {
+    color: var(--m-muted);
+    text-transform: uppercase;
+    font-size: 12px;
+    font-weight: 750;
+    letter-spacing: 0.135em;
+  }
+  & :is(#shell, dialog) :is(input, .control, select) {
+    font: 600 17px/1.25 var(--m-sans);
+    color: var(--m-ink);
+    background: #fffbefab;
+    border: 1px solid #b69062;
+    border-radius: 1px;
+    box-shadow: inset 0 2px 4px #6e290411;
+  }
+  & :is(#shell, dialog) .control input {
+    border: 0;
+    outline: none;
+    box-shadow: none;
+    background: none;
+  }
+  & :is(#shell, dialog) input::placeholder {
+    font-weight: 450;
+    color: #826353;
+  }
+  & .control button {
+    color: var(--m-wine);
+  }
+  & :is(#shell, dialog) input:focus:not(.control input),
+  & #shell .control:focus-within {
+    border-color: var(--m-wine);
+    outline: 2px solid #ad8145;
+    outline-offset: 1px;
+  }
+  & .identity .avatar {
+    max-width: 52px;
+    max-height: 52px;
+  }
+  & .identity .edit {
+    color: var(--m-gold);
+    background: var(--m-wine);
+    border: 1px solid var(--m-gold);
+  }
+  & .identity {
+    margin: 0 0 20px 3px;
+  }
+  & :is(#shell, dialog) .btn {
+    --m-edge: 6px;
+    position: relative;
+    isolation: isolate;
+    background: var(--m-wine);
+    clip-path: var(--m-cut);
+    color: var(--m-cream);
+    border-radius: 0;
+    border: 0;
+    box-shadow: none;
+    padding: 11px 17px;
+    min-height: 48px;
+    line-height: 1.2;
+    letter-spacing: 0.02em;
+    font-weight: 650;
+    font-size: 18px;
+  }
+  & :is(#shell, dialog) .btn::after {
+    content: '';
+    pointer-events: none;
+    position: absolute;
+    inset: 3px;
+    border: 1px solid #ecd68a66;
+    clip-path: var(--m-cut);
+    z-index: -1;
+  }
+  & :is(#shell, dialog) .btn:enabled:is(.sun, .plum) {
+    background: var(--m-gild);
+    color: #301509;
+    box-shadow: none;
+  }
+  & :is(#shell, dialog) .btn:is(.sun, .plum)::after {
+    border-color: #74421292;
+  }
+  & #shell .entry .btn {
+    min-height: 53px;
+    font-size: 18px;
+    font-weight: 700;
+    background: #fff4d977;
+    color: var(--m-wine);
+    border: 1px solid var(--m-brass);
+    clip-path: none;
+  }
+  & #shell .entry .btn::after {
+    border: 0;
+  }
+  & #shell .entry .btn.sun:enabled {
+    background: linear-gradient(110deg, #ffffff14, transparent 43%, #250a154a), var(--m-wine);
+    color: var(--m-cream);
+    clip-path: var(--m-cut);
+    border: 0;
+    font-weight: 650;
+  }
+  & #shell .entry .btn.sun::after {
+    border: 1px solid #f7db908c;
+  }
+  & #shell .entry .create {
+    font: 650 21px/1.3 var(--display);
+    letter-spacing: 0.005em;
+    min-height: 56px;
+  }
+  & .entry .create svg {
+    width: 21px;
+    color: var(--m-gold);
+  }
+  & .divider {
+    color: var(--m-muted);
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    margin: 17px 0;
+  }
+  & .divider::before,
+  & .divider::after {
+    height: 1px;
+    background: var(--line);
+  }
+  & .passLink {
+    min-height: 44px;
+    margin-top: 10px;
+    color: var(--m-wine);
+    font-size: 15px;
+    font-weight: 650;
+  }
+  & .entryLinks::after {
+    background: var(--m-brass);
+  }
+}
+html[data-mode='midnight-manor'] {
+  & .room {
+    max-width: 1100px;
+    margin-bottom: 40px;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  & #shell .roomBar {
+    padding: 3px 0;
+    color: var(--m-cream);
+    border-block: 1px solid #f3d79d69;
+    background: #16050ddd;
+    text-shadow: none;
+  }
+  & #shell .roomBar h2,
+  & #shell .roomBar .codeSmall {
+    font: 600 25px/1.24 var(--display);
+    letter-spacing: 0.06em;
+    color: var(--m-gold);
+    box-shadow: none;
+    border-radius: 0;
+    border: 0;
+    background: none;
+  }
+  & .roomBar .codeSmall::before {
+    display: none;
+  }
+  & .roomBar .navbtn {
+    border-radius: 0;
+    color: var(--m-cream);
+    padding: 0 14px;
+    font-weight: 550;
+  }
+  & #shell .room .sidebar > .navbtn,
+  & #shell .room .waitMessage {
+    color: var(--m-light);
+    border: 1px solid #e5bb7366;
+    border-radius: 0;
+    box-shadow: none;
+    background: #1c0b11cc;
+    line-height: 1.3;
+  }
+  & .manor-hall {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 3px;
+  }
+  & .manor-hall h1 {
+    color: #ffe4ac;
+    font-size: clamp(26px, 3vw, 40px);
+  }
+  & .manor-hall .coverRules {
+    font-size: 15px;
+  }
+  & #shell .panel.invite {
+    --m-edge: 12px;
+    color: var(--m-ink);
+    padding: 20px 24px;
+    background: var(--m-stock);
+  }
+  & #shell .panel.invite > div {
+    border: 0;
+  }
+  & .invite b {
+    text-transform: uppercase;
+    font-size: 12px;
+    letter-spacing: 0.15em;
+    color: var(--m-muted);
+  }
+  & #shell .invite .btn.plum {
+    min-width: 110px;
+    color: var(--m-cream);
+    background: var(--m-wine);
+  }
+  & #shell .invite .btn.plum::after {
+    border-color: #f2cf9885;
+  }
+  & .codeText {
+    color: var(--m-wine);
+    font: 650 31px/1.1 var(--m-sans);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.07em;
+  }
+  & .codeText svg {
+    width: 17px;
+  }
+  & #shell .columns .panel.settings,
+  & #shell .columns .panel.board {
+    --muted: var(--m-light);
+    --line: #e2ba7c54;
+    --theme-accent: var(--m-gold);
+    background: var(--m-velvet);
+    color: var(--m-cream);
+    padding: 28px;
+  }
+  & #shell :where(.room) .panel h2 {
+    font-size: 26px;
+    color: var(--m-gold);
+  }
+  & #shell .panel :is(h2, h3) > svg {
+    color: currentColor;
+  }
+  & #shell .panel h3 {
+    font-size: 22px;
+  }
+  & .settings {
+    gap: 18px;
+  }
+  & #shell .nv-settings .nv-numbers label {
+    text-transform: none;
+    font: 600 15px/1.25 var(--m-sans);
+    color: var(--m-light);
+    letter-spacing: 0.015em;
+  }
+  & #shell .nv-settings .nv-numbers select {
+    background-color: #1d0a1180;
+    color: var(--m-cream);
+    border: 1px solid #d8a85ba6;
+    font-size: 16px;
+  }
+  & .nv-settings option {
+    color: var(--m-ink);
+    background: var(--m-cream);
+  }
+  & #shell .settings .selectWrap svg {
+    color: var(--m-gold);
+  }
+  & #shell .textLink {
+    color: var(--m-wine);
+    min-height: 42px;
+    font-size: 15px;
+    font-weight: 650;
+  }
+  & #shell :is(.settings, .board) .textLink,
+  & #shell .settings .revealOptions summary svg {
+    color: var(--m-gold);
+  }
+  & .roleHeading {
+    margin-bottom: -10px;
+  }
+  & :is(.roleHeading, .revealOptions summary) {
+    font-family: var(--m-sans);
+    font-weight: 600;
+    color: var(--m-cream);
+  }
+  & #shell .nv-options .roleOption {
+    border-radius: 0;
+    border: 1px solid var(--line);
+    box-shadow: none;
+    background: #15091247;
+    color: var(--m-light);
+    font-weight: 550;
+    gap: 5px;
+    padding: 10px 2px;
+  }
+  & #shell .nv-options .roleOption.on {
+    border: 1px solid var(--m-gold);
+    color: var(--m-cream);
+    background: #f8cb7c16;
+  }
+  & #shell .roleOption .checkbox {
+    background: var(--m-gold);
+    color: var(--m-shadow);
+    box-shadow: none;
+    width: 15px;
+    height: 15px;
+    top: 5px;
+    right: 5px;
+  }
+  & #shell .nv-seal,
+  & dialog .nv-seal {
+    background: var(--m-gild);
+    color: var(--m-ink);
+    border: 1px solid #7b4c23;
+    outline: 1px solid #ffe3ad88;
+    outline-offset: 1px;
+    box-shadow: none;
+  }
+  & .roleOption:not(.on) .nv-seal {
+    background: transparent;
+    color: var(--m-light);
+  }
+  & #shell .settings .toggle {
+    font-weight: 550;
+  }
+  & #shell .toggle .switch {
+    border: 1px solid #cdab78;
+    background: #16081187;
+    flex-shrink: 0;
+  }
+  & #shell .toggle .switch::before {
+    top: 3px;
+    left: 3px;
+    background: #c9af8e;
+  }
+  & #shell .toggle[aria-checked='true'] .switch {
+    background: var(--m-gild);
+  }
+  & #shell .toggle[aria-checked='true'] .switch::before {
+    background: var(--m-shadow);
+  }
+  & #shell .settings .starter button:disabled {
+    opacity: 1;
+    background: #ecd6a524;
+    color: #e4caaa;
+    font-size: 16px;
+  }
+  & #shell .settings .starter button:disabled::after {
+    border-color: #e6c2895e;
+  }
+  & .defaultControls {
+    color: var(--m-gold);
+    font-weight: 550;
+  }
+  & .roleGuideItem:not(:first-child) {
+    border-color: var(--line);
+  }
+  & #shell .columns .panel.roster {
+    padding: 24px;
+  }
+  & #shell .roster h3 {
+    color: var(--m-wine);
+  }
+  & #shell .roster :is(.capacity, .points, .profileBtn),
+  & #shell .name svg {
+    color: var(--m-wine);
+    background: none;
+    font-family: var(--m-sans);
+    border-radius: 0;
+  }
+  & #shell .roster .capacity {
+    border-left: 1px solid var(--m-brass);
+    font-weight: 600;
+    padding: 0 0 0 10px;
+  }
+  & #shell .roster :is(.name, .points) {
+    font-weight: 650;
+  }
+  & .portrait .presence {
+    background: #276748;
+    border-color: var(--m-cream);
+  }
+  & #shell .profileBtn {
+    padding: 0 5px;
+  }
+  & .roster .award {
+    display: block;
+  }
+  & #shell .person {
+    padding-inline: 4px;
+  }
+  & #shell .dots:hover {
+    background: #c1a98838;
+  }
+  & .people {
+    padding-inline: 1px;
+  }
+  & .room .columns:not(.lobby) {
+    grid-template-columns: minmax(0, 1.54fr) minmax(0, 1fr);
+  }
+  & .room .columns > .stack {
+    gap: 18px;
+  }
+  & .columns .sidebar .navbtn {
+    padding-inline: 16px;
+  }
+  & dialog::backdrop {
+    background: #10050ec7;
+    backdrop-filter: blur(7px);
+  }
+  & dialog .modal {
+    clip-path: none;
+    border: 1px solid var(--m-brass);
+    outline: 1px solid var(--m-brass);
+    outline-offset: 3px;
+    padding: 24px;
+  }
+  & dialog .modal::before {
+    display: none;
+  }
+  & .modalTitle h2 {
+    color: var(--m-wine);
+    font-size: 26px;
+  }
+  & .close {
+    color: var(--m-wine);
+    border-radius: 0;
+    background: #5a0c1310;
+  }
+  & #messages .role p:not(.small) {
+    background: #ecd6b3;
+    color: var(--m-ink);
+    border-radius: 0;
+  }
+  & .modal :is(.avatar, .profileEditor .avatar) {
+    box-shadow: none;
+  }
+  & .modal .avatars .on {
+    outline: 2px solid var(--m-wine);
+  }
+  & dialog .palette {
+    color: var(--m-ink);
+    border-radius: 0;
+    border: 1px solid var(--m-brass);
+    background: #fff7ea;
+  }
+  & dialog .palette.chosen {
+    box-shadow: inset 0 0 0 2px var(--m-wine);
+  }
+  & .swatches {
+    border-radius: 0;
+    background: var(--m-shadow) !important;
+  }
+  & .swatches i {
+    background: var(--m-wine) !important;
+    border: 1px solid var(--m-gold);
+  }
+  & .swatches i + i {
+    background: var(--m-gold) !important;
+  }
+  & .modal .badgeIcon {
+    border-radius: 0;
+    border: 1px solid var(--m-brass);
+    box-shadow: none;
+  }
+  & #toast,
+  & #offline,
+  & .eventBanner {
+    background: var(--m-shadow);
+    color: var(--m-cream);
+    border: 1px solid var(--m-brass);
+    border-radius: 2px;
+    font: 600 16px/1.25 var(--m-sans);
+    box-shadow: 0 6px 16px #16040a69;
+  }
+}
+/* The brass pocket watch replaces the sky banner. */
+html[data-mode='midnight-manor'] {
+  & .manor-chapter {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    color: var(--m-gold);
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--line);
+  }
+  & .manor-watch {
+    width: 55px;
+    height: 55px;
+    stroke-width: 1.45;
+  }
+  & .manor-hand {
+    transform-origin: 32px 32px;
+    stroke: #fff2ce;
+  }
+  & .manor-chapter small {
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: var(--m-light);
+    font: 550 12px/1 var(--m-sans);
+    letter-spacing: 0.16em;
+  }
+  & #shell .board .manor-chapter h2 {
+    font-size: 28px;
+    color: var(--m-cream);
+  }
+  & .manor-count {
+    display: grid;
+    justify-items: end;
+    gap: 2px;
+    color: var(--m-light);
+    font-size: 14px;
+  }
+  & .manor-count .nv-clock {
+    font: 550 19px/1 var(--m-sans);
+    font-variant-numeric: tabular-nums;
+  }
+  & .manor-count .nv-clock::after {
+    display: none;
+  }
+  & #shell .board .nv-private.secret {
+    --muted: var(--m-muted);
+    --line: #b183504a;
+    color: var(--m-ink);
+    border: 0;
+    box-shadow: 0 4px 18px #15080961;
+    background: var(--m-stock);
+    padding: 3px;
+    border-radius: 1px;
+  }
+  & #shell .nv-private.secret::before {
+    display: none;
+  }
+  & .nv-private.secret button > .row,
+  & #shell .nv-private.secret button {
+    color: var(--m-wine);
+    text-shadow: none;
+    font: 650 17px/1.24 var(--m-sans);
+    border-radius: 0;
+  }
+  & #shell .board .nv-private.deal:not(.opened) {
+    background:
+      linear-gradient(to bottom left, #ecd8b9 0 49.6%, #a3743d 49.9% 50%, transparent 50.6%) 0 0 / 50.05%
+        50% no-repeat,
+      linear-gradient(to bottom right, #ecd8b9 0 49.6%, #a3743d 49.9% 50%, transparent 50.6%) 100% 0 /
+        50.05% 50% no-repeat,
+      var(--m-stock);
+  }
+  & #shell .nv-private.secret.deal:not(.opened) button {
+    position: relative;
+    min-height: 182px;
+    gap: 16px;
+    padding: 26px 12px 14px;
+  }
+  & .manor-wax {
+    width: 80px;
+    height: 80px;
+    padding: 7px;
+    display: grid;
+    place-items: center;
+    border-radius: 49% 54% 48% 57%/53% 51% 48% 56%;
+    background: radial-gradient(ellipse at 35% 21%, #e2443f, #901722 57%, #6f0c17 69%, #b63824);
+    box-shadow:
+      inset 1px 2px 3px #fa8b6f,
+      inset -1px -3px 2px #5d000e,
+      0 3px 5px #57111781;
+    color: #f6b490;
+    transform: rotate(-8deg);
+  }
+  & .manor-wax i {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    border: 3px double #fd9b6f;
+    background: linear-gradient(145deg, #6c0413, #ad2627);
+    font: 650 36px/1 var(--display);
+    text-shadow:
+      0 1px #4c0000,
+      0 -1px #ffc6a6;
+    box-shadow: inset 0 2px 4px #5a070b;
+  }
+  & #shell .board .nv-private.secret.opened {
+    padding: 20px 17px 9px;
+    outline: 1px solid #af8248;
+    outline-offset: -5px;
+  }
+  & #shell .nv-private.opened button {
+    background: none;
+  }
+  & #shell .nv-private .nv-identity small {
+    color: var(--m-muted);
+    letter-spacing: 0.1em;
+    font: 650 12px/1.3 var(--m-sans);
+    text-transform: uppercase;
+  }
+  & #shell .nv-private .nv-identity h3 {
+    font-size: 27px;
+    color: var(--m-wine);
+  }
+  & .nv-private .nv-revealed p {
+    font-weight: 500;
+    font-size: 16px;
+  }
+  & :is(.nv-allies, .nv-report) {
+    color: var(--m-ink);
+    background: transparent;
+    border-radius: 0;
+    border-block: 1px solid #9f713957;
+    padding: 10px 3px;
+    font-size: 16px;
+  }
+  & :is(.nv-allies, .nv-report) strong,
+  & #shell .nv-private .nv-past summary,
+  & dialog .nv-past summary {
+    font-weight: 700;
+    color: var(--m-wine);
+  }
+  & .manor-mark {
+    display: flex;
+    width: 100%;
+    gap: 12px;
+    padding: 9px 10px;
+    justify-content: space-between;
+    text-align: left;
+    border-bottom: 1px solid var(--line);
+    font-size: 16px;
+    color: var(--m-ink);
+    overflow-wrap: anywhere;
+  }
+  & .manor-mark .avatar {
+    flex: none;
+  }
+  & .manor-mark svg {
+    color: var(--m-muted);
+  }
+  & .manor-mark[aria-pressed='true'] {
+    background: #8f1f2515;
+    color: #730e1d;
+  }
+  & .manor-mark[aria-pressed='true'] svg {
+    fill: #a2232a;
+    color: #8b0e1d;
+  }
+  & .manor-dossier {
+    display: grid;
+    grid-template-columns: 1.32fr 1fr;
+    gap: 8px;
+  }
+  & .manor-dossier.expanded {
+    grid-template-columns: 1fr;
+  }
+  & .manor-openbook {
+    border: 1px solid var(--m-brass);
+    color: var(--m-gold);
+    min-height: 46px;
+    padding: 6px;
+  }
+  & #shell .board .manor-dossier:not(.expanded) .nv-private button > .row,
+  & .manor-openbook {
+    font-size: 15px;
+    line-height: 1.16;
+  }
+  & #shell .board .nv-targets .choice {
+    color: var(--m-cream);
+    background: #14061059;
+    border: 1px solid #bf965c9c;
+    border-radius: 1px;
+    gap: 10px;
+    font: 600 16px/1.16 var(--m-sans);
+    box-shadow: none;
+    padding: 11px;
+  }
+  & #shell .board .nv-targets .choice:is(:hover, :focus-visible) {
+    background: #e9c47a29;
+    border-color: var(--m-gold);
+  }
+  & .nv-summary :is(.avatar, svg) {
+    flex-shrink: 0;
+  }
+  & #shell .board .nv-summary .chip,
+  & #shell .board .chip {
+    color: var(--m-gold);
+    background: #19070e69;
+    border: 1px solid var(--line);
+    border-radius: 0;
+    font-weight: 600;
+  }
+  & #shell .note {
+    background: #ffe4ad1a;
+    color: var(--m-cream);
+    border-radius: 0;
+    padding: 12px;
+  }
+  & #shell .nv-history {
+    color: var(--m-ink);
+    background: var(--m-stock);
+  }
+  & #shell .nv-history summary {
+    font: 600 20px/1.3 var(--display);
+    color: var(--m-wine);
+  }
+  & #shell .board .btn.abstain,
+  & #shell .board .discussActions .btn:not(.sun) {
+    background: #210b1369;
+    color: var(--m-gold);
+    border: 1px solid #ce9f627d;
+    clip-path: none;
+  }
+  & #shell .board .btn.abstain::after,
+  & #shell .board .discussActions .btn:not(.sun)::after {
+    display: none;
+  }
+  & .spotGame {
+    color: var(--m-ink);
+    background: var(--m-stock);
+    border-radius: 0;
+    --muted: var(--m-muted);
+    --theme-accent: var(--m-wine);
+  }
+  & .spotPrompt {
+    font-weight: 550;
+  }
+  & .spotFaces .avatar {
+    box-shadow: none;
+  }
+  & .spotHead .spotScore,
+  & .spotHead .spotBest {
+    border-radius: 1px;
+  }
+  & #shell .manor-verdict {
+    padding: 5px 5px 18px;
+    color: var(--m-gold);
+    text-align: center;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    border-bottom: 1px solid var(--line);
+  }
+  & .manor-verdict::before {
+    display: none;
+  }
+  & #shell .manor-verdict h2 {
+    font-size: clamp(28px, 5vw, 42px);
+    color: var(--m-cream);
+  }
+  & .manor-verdict > span:not(.confetti) {
+    display: inline-block;
+    margin: 13px 0 5px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+  }
+  & .manor-verdict .confetti i {
+    height: 6px;
+    background: #ffe7a5;
+    box-shadow: 0 0 8px #ffcf63;
+    clip-path: polygon(50% 0, 60% 38%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+  }
+}
+/* The dining table has a brass inlay and a three-branch candelabrum. */
+html[data-mode='midnight-manor'] {
+  & .meetingTable .felt {
+    border: 4px solid #361820;
+    border-radius: 42% / 49%;
+    background:
+      radial-gradient(ellipse at center, #ffbf5233, transparent 53%),
+      repeating-linear-gradient(133deg, #fff1 0 1px, transparent 1px 3px),
+      linear-gradient(145deg, var(--m-wine), var(--m-shadow));
+    box-shadow:
+      0 0 0 1px #805831,
+      0 0 0 4px #42241a,
+      0 3px 0 6px #1b0c13,
+      inset 0 0 0 1px #f2d493,
+      inset 0 0 0 4px #3f231c,
+      inset 0 0 0 5px #c99b5c,
+      inset 0 0 0 6px #f9db8d,
+      inset 0 7px 18px #170c1194;
+  }
+  & .meetingTable .felt::before {
+    border: 1px solid #efcb7769;
+    inset: 12px;
+  }
+  & .largeTable .meetingTable .felt {
+    border-radius: 15%;
+  }
+  & .seatFace .avatar {
+    box-shadow: none;
+  }
+  & .seatFace {
+    box-shadow:
+      0 0 0 2px #291217,
+      0 0 0 3px var(--m-brass);
+  }
+  & .seatName {
+    font: 650 clamp(11px, 3.7cqw, 14px)/1.24 var(--m-sans);
+    color: var(--m-cream);
+    background: #281016;
+    border-radius: 2px;
+  }
+  & .mySeat .seatFace {
+    box-shadow:
+      0 0 0 3px var(--m-gold),
+      0 1px 5px 5px #dea1446b;
+  }
+  & .mySeat .seatName {
+    background: var(--m-gold);
+    color: var(--m-ink);
+  }
+  & .tableMark {
+    font: 550 clamp(13px, 4.5cqw, 18px)/1.26 var(--display);
+    color: #ffe2ac;
+    letter-spacing: 0.015em;
+    gap: 4px;
+  }
+  & .tableMark > svg {
+    display: none;
+  }
+  & .tableMark:before {
+    content: '';
+    width: clamp(40px, 18cqw, 62px);
+    aspect-ratio: 1;
+    filter: drop-shadow(0 -6px 8px #f6be4570);
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23f4ce84' stroke-width='2'%3E%3Cpath d='M13 33q1 9 9 8t10 5q2-6 10-5t9-8M32 21v34m-12 4h24M8 31h10m28 0h10M25 21h14M22 58l10-6 10 6'/%3E%3Ccircle cx='32' cy='36' r='3' fill='%23fed985'/%3E%3C/g%3E%3Cpath fill='%23ffedbc' d='M29 12h6v8h-6zm-18 9h4v9h-4zm38 0h4v9h-4zM32 0q6 10 0 10T32 0ZM13 10q5 9 0 9t0-9ZM51 10q5 9 0 9t0-9Z'/%3E%3C/svg%3E")
+      center/contain no-repeat;
+  }
+  & #shell :is(.tossTip, .tossChoice) {
+    font: 500 14px/1.32 var(--m-sans);
+  }
+  & #shell .tossChoice {
+    background: #140a1045;
+    color: var(--m-cream);
+    border-radius: 0;
+  }
+  & .tossChoice .close {
+    color: var(--m-light);
+  }
+  & #shell .quirks {
+    border: 1px solid var(--line);
+    background: #23091470;
+    border-radius: 0;
+  }
+  & .quirks button:hover,
+  & .quirks .quirkPager {
+    background: #efd6ac26;
+    color: var(--m-cream);
+    border-radius: 0;
+  }
+  & .quirkPop {
+    background: var(--m-cream);
+    border: 1px solid var(--m-brass);
+    border-radius: 2px;
+  }
+  & .quirkPop b {
+    font-family: var(--m-sans);
+  }
+  @media (min-width: 791px) {
+    & .lobby {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    }
+    & .room .lobby .sidebar {
+      position: static;
+    }
+    & .room .columns {
+      align-items: start;
+    }
+  }
+  @media (max-width: 850px) {
+    & #shell header,
+    & #shell:has(.room) header {
+      width: min(100%, 556px);
+      padding: max(6px, env(safe-area-inset-top)) 15px 5px;
+    }
+    & header nav::before,
+    & .hubLink::before {
+      inset: 5px 0;
+    }
+    & .hubLink {
+      font-size: 13px;
+      gap: 4px;
+    }
+    & header nav .navbtn {
+      font-size: 12px;
+    }
+    &[data-phase='home'] {
+      --m-height: max(58vw, clamp(302px, 49svh, 515px));
+    }
+    &[data-phase='home'] body::before {
+      position: absolute;
+      height: var(--m-height);
+      background:
+        linear-gradient(
+          180deg,
+          #16041329,
+          transparent 30%,
+          #130a1040 41%,
+          #130a10b5 65%,
+          var(--m-deep) 100%
+        ),
+        var(--m-art) min(0px, calc(50vw - var(--m-height) * 0.415)) center / auto 100% no-repeat;
+    }
+    & #shell .home {
+      flex: 0;
+      padding: 0 14px max(20px, env(safe-area-inset-bottom));
+    }
+    & .home .stage {
+      min-height: 0;
+      max-width: 456px;
+      padding: 0;
+      gap: 6px;
+    }
+    & .manor-title {
+      display: flex;
+      width: 100%;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 0;
+      min-height: calc(var(--m-height) - 94px);
+    }
+    & .manor-title h1 {
+      margin-top: 6px;
+      font-size: clamp(35px, min(12cqw, 5.65svh), 54px);
+    }
+    & .manor-title p {
+      font-size: 16px;
+      line-height: 1.25;
+      margin: 11px 0 0;
+    }
+    & .manor-facts {
+      font-size: 14px;
+      gap: 15px;
+    }
+    & #shell .folder .entry {
+      padding: 26px 24px 13px;
+      --m-edge: 14px;
+    }
+    & #shell .folder .entry::before {
+      border-width: 23px;
+      inset: 4px;
+    }
+    & .entry h2 {
+      font-size: 26px;
+      margin-bottom: 12px;
+    }
+    & .entry h2::after {
+      margin-top: 6px;
+    }
+    & .entry .identity {
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    & #shell .entry .btn {
+      min-height: 49px;
+      padding: 9px 13px;
+      font-size: 17px;
+    }
+    & #shell .entry .create {
+      font-size: 20px;
+    }
+    & .entry .control {
+      height: 49px;
+    }
+    & .divider {
+      margin: 12px 0;
+    }
+    & .passLink {
+      margin-top: 5px;
+    }
+    & .entryLinks::after {
+      margin-top: 5px;
+    }
+    & .identity .avatar {
+      max-width: 45px;
+      max-height: 45px;
+    }
+  }
+  @media (max-width: 790px) {
+    & .room .columns:not(.lobby) {
+      grid-template-columns: 1fr;
+    }
+    & #shell .roomBar {
+      padding: 0 5px;
+      margin: 0 0 12px;
+    }
+    & #shell .roomBar h2 {
+      font-size: 23px;
+    }
+    & #shell .roomBar .navbtn {
+      font-size: 14px;
+      padding-inline: 6px;
+      min-height: 44px;
+    }
+    & #shell .roomBar .codeSmall {
+      font-size: 18px;
+      min-height: 44px;
+      letter-spacing: 0.1em;
+    }
+    & .manor-hall {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 2px;
+      gap: 8px;
+    }
+    & .manor-hall h1 {
+      font-size: 23px;
+      line-height: 1.16;
+    }
+    & .manor-hall .manor-flourish {
+      display: none;
+    }
+    & .manor-hall .coverRules {
+      font-size: 14px;
+    }
+    & #shell .lobby {
+      gap: 13px;
+    }
+    & #shell .panel.invite {
+      padding: 16px 20px;
+    }
+    & #shell .columns .panel.settings,
+    & #shell .columns .panel.board,
+    & #shell .columns .panel.roster {
+      padding: 21px 18px;
+    }
+    & #shell :where(.room) .panel h2 {
+      font-size: 24px;
+    }
+    & #shell .panel h3 {
+      font-size: 20px;
+    }
+    & #shell .panel.settings {
+      gap: 13px;
+    }
+    & #shell .nv-settings .nv-numbers label {
+      font-size: 14px;
+    }
+    & #shell .nv-settings .nv-numbers select {
+      font-size: 15px;
+    }
+    & #shell .nv-options .roleOption {
+      font-size: 14px;
+    }
+    & #shell .settings .starter {
+      margin: 0;
+    }
+    & .defaultControls {
+      margin-bottom: -4px;
+    }
+    & .roleHeading {
+      margin-block: -4px -7px;
+    }
+    & .board .manor-chapter {
+      padding-bottom: 12px;
+      gap: 10px;
+    }
+    & .manor-watch {
+      width: 45px;
+      height: 45px;
+    }
+    & #shell .board .manor-chapter h2 {
+      font-size: 23px;
+    }
+    & .manor-chapter small {
+      font-size: 10px;
+    }
+    & #shell .board .nv-targets .choice {
+      font-size: 15px;
+      gap: 8px;
+      padding: 9px;
+    }
+    & #shell .board .btn {
+      font-size: 17px;
+      padding-inline: 10px;
+    }
+    & .room .columns > .stack {
+      gap: 15px;
+    }
+    & .nv-private .nv-revealed p {
+      font-size: 15px;
+    }
+  }
+  @media (max-width: 373px) {
+    & #shell header,
+    & #shell:has(.room) header {
+      padding-inline: 10px;
+    }
+    & .manor-hall h1 {
+      font-size: 20px;
+    }
+    & .manor-hall .coverRules,
+    & .manor-facts {
+      font-size: 13px;
+    }
+    & .manor-title p {
+      font-size: 15px;
+    }
+    & .manor-facts {
+      gap: 12px;
+    }
+    & .manor-facts > span,
+    & .coverRules {
+      gap: 4px;
+    }
+    & #shell .folder .entry {
+      padding-inline: 20px;
+    }
+    & .entry h2 {
+      font-size: 23px;
+    }
+    & #shell .entry .join .btn {
+      padding-inline: 8px;
+    }
+    & .passLink {
+      font-size: 14px;
+    }
+    & #shell .invite .btn.plum {
+      padding: 9px;
+      font-size: 16px;
+      min-width: 96px;
+    }
+    & .codeText {
+      font-size: 26px;
+      gap: 6px;
+    }
+    & #shell :where(.room) .panel h2 {
+      font-size: 21px;
+    }
+    & #shell .panel h3 {
+      font-size: 19px;
+    }
+    & #shell .nv-settings .nv-numbers select {
+      font-size: 13px;
+    }
+    & #shell .nv-settings .nv-numbers label {
+      font-size: 13px;
+    }
+    & #shell .nv-options .roleOption {
+      font-size: 13px;
+    }
+    & #shell .nv-options .checkbox {
+      top: 2px;
+      right: 2px;
+    }
+    & #shell .board .manor-chapter h2 {
+      font-size: 21px;
+    }
+    & .manor-count {
+      font-size: 13px;
+    }
+    & .manor-count .nv-clock {
+      font-size: 16px;
+    }
+    & #shell .board .manor-dossier:not(.expanded) .nv-private button > .row,
+    & .manor-openbook {
+      font-size: 14px;
+    }
+    & #shell .board .nv-targets .choice {
+      font-size: 14px;
+    }
+    & #shell .board .btn {
+      font-size: 16px;
+    }
+    & #shell .board .discussActions {
+      gap: 7px;
+    }
+    & #shell .voteTools .textLink {
+      font-size: 13px;
+    }
+  }
+  @media (max-width: 850px) and (max-height: 720px) {
+    &[data-phase='home'] {
+      --m-height: max(55vw, 43svh);
+    }
+    & .manor-title {
+      min-height: max(144px, calc(var(--m-height) - 79px));
+    }
+    & .manor-title h1 {
+      font-size: clamp(31px, 5.5svh, 39px);
+    }
+    & .manor-title p,
+    & .manor-title .manor-flourish {
+      display: none;
+    }
+    & .home .stage {
+      gap: 1px;
+    }
+    & #shell .folder .entry {
+      padding-block: 18px 9px;
+    }
+    & .entry h2 {
+      font-size: 22px;
+      margin-bottom: 9px;
+    }
+    & .entry h2::after {
+      display: none;
+    }
+    & .entry .identity {
+      margin-bottom: 11px;
+    }
+    & .entry .control {
+      height: 45px;
+    }
+    & .entry .divider {
+      margin: 8px 0;
+    }
+    & #shell .entry .btn {
+      min-height: 45px;
+      padding-block: 8px;
+    }
+    & .passLink {
+      margin-top: 3px;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    & .worldFX i {
+      animation: manorDust 8s calc(-1 * var(--m-shift, 0s)) infinite ease-in-out;
+    }
+    & .manor-title {
+      animation: manorGleam 0.9s cubic-bezier(0.18, 0.74, 0.3, 1) both;
+    }
+    & .entry {
+      animation: manorArrival 0.58s cubic-bezier(0.18, 0.74, 0.3, 1) both;
+    }
+    & .manor-hand {
+      animation: manorTick 60s steps(60, end) infinite;
+    }
+    & .enterPhase .manor-wax,
+    & .nv-locked.nv-sealed svg {
+      animation: manorStamp 0.45s cubic-bezier(0.3, 0.8, 0.5, 1.2);
+    }
+    & .nv-private.justOpened .nv-revealed {
+      animation: manorLetter 0.42s ease-out;
+    }
+    & .tableMark:before {
+      animation: manorFlames 3.2s infinite alternate;
+    }
+    & .enterPhase .manor-verdict .manor-flourish {
+      animation: manorGleam 0.9s ease-out;
+    }
+    & .manor-mark[aria-pressed='true'] svg {
+      animation: manorStamp 0.25s ease-out;
+    }
+  }
+}
+@keyframes manorDust {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translate(-5px, 42px) scale(0.5);
+  }
+  48% {
+    opacity: 0.9;
+    transform: translate(5px, 0) scale(1.1);
+  }
+  80% {
+    opacity: 0.55;
+    transform: translate(12px, -23px);
+  }
+}
+@keyframes manorTick {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes manorGleam {
+  from {
+    opacity: 0.2;
+    transform: translateY(8px);
+    filter: brightness(1.45);
+  }
+}
+@keyframes manorArrival {
+  from {
+    opacity: 0;
+    transform: perspective(900px) translateY(10px) rotateX(6deg);
+  }
+}
+@keyframes manorStamp {
+  0% {
+    opacity: 0.3;
+    transform: scale(1.32) rotate(-14deg);
+  }
+  75% {
+    opacity: 1;
+    transform: scale(0.92) rotate(-8deg);
+  }
+}
+@keyframes manorLetter {
+  from {
+    opacity: 0.4;
+    transform: perspective(600px) rotateX(-9deg);
+    transform-origin: center top;
+  }
+}
+@keyframes manorFlames {
+  0%,
+  61%,
+  93% {
+    filter: drop-shadow(0 -4px 5px #ffad3370);
+  }
+  28%,
+  54%,
+  84%,
+  100% {
+    filter: drop-shadow(0 -9px 10px #ffe1a79c);
+  }
+}

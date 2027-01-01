@@ -1,0 +1,951 @@
+/* A view from the lodge. The poster is one continuous landscape behind the title. */
+html[data-mode='werewolf']:root {
+  --fir: #0b2628;
+  --wood: #183c3a;
+  --night: #051417;
+  --gold: #eabc71;
+  --paper: #fcf3d9;
+  --ink: #fff3d8;
+  --muted: #bbd1c6;
+  --line: #416662;
+  --mint: #86e3bc;
+  --sun: var(--gold);
+  --plum: var(--wood);
+  --theme-accent: var(--mint);
+  --theme-soft: #1b4641;
+  --nv-ink: #082222;
+  --nv-cards: #224744;
+  --nv-gold: var(--gold);
+  --nv-sky: #0b7170;
+  --display: 'Bitter', Georgia, serif;
+  --body: 'Manrope', system-ui, sans-serif;
+  --title: 'Metal Mania', Georgia, serif;
+  --lodge:
+    linear-gradient(120deg, #c6eece08, transparent 53%),
+    repeating-linear-gradient(172deg, #aaecec03 0px 1px, transparent 1px 4px), var(--fir);
+  --carve: polygon(
+    0 12px,
+    6px 10px,
+    10px 5px,
+    12px 0,
+    calc(100% - 12px) 0,
+    calc(100% - 10px) 5px,
+    calc(100% - 6px) 10px,
+    100% 12px,
+    100% calc(100% - 12px),
+    calc(100% - 6px) calc(100% - 10px),
+    calc(100% - 10px) calc(100% - 5px),
+    calc(100% - 12px) 100%,
+    12px 100%,
+    10px calc(100% - 5px),
+    6px calc(100% - 10px),
+    0 calc(100% - 12px)
+  );
+  --brush: polygon(
+    0 6%,
+    23% 1%,
+    28% 3%,
+    31% 1%,
+    83% 3%,
+    84% 1%,
+    100% 4%,
+    99% 16%,
+    100% 23%,
+    99% 60%,
+    100% 94%,
+    88% 96%,
+    84% 100%,
+    52% 97%,
+    51% 100%,
+    21% 97%,
+    0 99%,
+    1% 84%,
+    0 82%,
+    1% 71%
+  );
+  --wolf-art: url(/worlds/werewolf.webp);
+  font: 600 16px/1.45 var(--body);
+  color: var(--ink);
+  color-scheme: dark;
+  background: var(--night);
+  &[data-theme='lagoon'] {
+    --fir: #072638;
+    --wood: #143752;
+    --line: #3b627d;
+    --mint: #7cdded;
+    --gold: #a4ebef;
+  }
+  &[data-theme='sunset'] {
+    --fir: #301b25;
+    --wood: #532332;
+    --line: #805560;
+    --mint: #f8a48e;
+    --gold: #ffbd85;
+  }
+  &[data-theme='forest'] {
+    --fir: #10251d;
+    --wood: #203f2a;
+    --line: #4d6944;
+    --mint: #b1da87;
+    --gold: #f0cb7a;
+  }
+  & body::before {
+    background:
+      linear-gradient(180deg, #0115188c, transparent 20%, transparent 48%, #020f13be 87%, #030f12f5),
+      var(--wolf-art) left 21% top 27% / cover no-repeat;
+    background-blend-mode: normal;
+    background-color: var(--night);
+  }
+  &:not([data-phase='home']) body::before {
+    background:
+      linear-gradient(#01141882, #010d11a3),
+      var(--wolf-art) 23% top/cover no-repeat;
+  }
+  & .worldFX::after {
+    content: '';
+    position: absolute;
+    left: -10%;
+    top: 32%;
+    width: 110%;
+    height: 32%;
+    background:
+      radial-gradient(ellipse at 15% 62%, #afffed19, transparent 48%),
+      radial-gradient(ellipse at 75% 55%, #d9fee328, transparent 42%);
+    animation: pineHaze 14s ease-in-out infinite alternate;
+  }
+  & .worldFX i {
+    position: absolute;
+    width: 3px;
+    height: 3px;
+    top: 70%;
+    left: 4%;
+    border-radius: 50%;
+    background: #ffeb9f;
+    box-shadow: 0 0 8px 2px #f6c663aa;
+    animation: wolfMote 6s ease-in-out infinite both;
+    &:nth-child(2) {
+      top: 50%;
+      left: 37%;
+      animation-delay: -2.6s;
+    }
+    &:nth-child(3) {
+      top: 92%;
+      left: 20%;
+      animation-delay: -4.6s;
+    }
+    &:nth-child(4) {
+      top: 88%;
+      left: 61%;
+      animation-delay: -2s;
+    }
+    &:nth-child(5) {
+      top: 58%;
+      left: 92%;
+      animation-delay: -5s;
+    }
+    &:nth-child(6) {
+      top: 31%;
+      left: 41%;
+      animation-delay: -3.5s;
+    }
+    &:nth-child(7) {
+      top: 60%;
+      left: 10%;
+      animation-delay: -1s;
+    }
+    &:nth-child(8) {
+      top: 82%;
+      left: 43%;
+      animation-delay: -4s;
+    }
+  }
+  & header :is(.navbtn, .hubLink),
+  & .roomBar .navbtn {
+    font-family: var(--body);
+    color: var(--paper);
+  }
+  & header nav::before,
+  & .hubLink::before,
+  & .codeSmall,
+  & .roomBar .navbtn {
+    background: #041618e8;
+    border: 1px solid #95b7a052;
+    box-shadow: none;
+    border-radius: 5px;
+  }
+  & .roomBar h2 {
+    text-shadow: 0 2px 4px #000b;
+    font-size: clamp(21px, 5.6vw, 34px);
+  }
+  & .gameHeading .brand {
+    color: var(--paper);
+    font: 400 clamp(19px, 2.1vw, 30px) var(--title);
+    text-transform: uppercase;
+    letter-spacing: 0.015em;
+    text-shadow: 0 2px 6px black;
+    & svg {
+      color: var(--gold);
+    }
+  }
+  & .home {
+    padding: 3vh 7% 6vh;
+    min-height: calc(100svh - 90px);
+  }
+  & .stage {
+    max-width: 1230px;
+    grid-template-columns: minmax(0, 1fr) minmax(384px, 450px);
+    gap: 6vw;
+  }
+  & .wolfTitle {
+    color: var(--paper);
+    text-align: center;
+    justify-self: start;
+    margin-top: min(44svh, 39vw);
+    width: min(100%, 610px);
+    text-shadow: 0 3px 7px #011;
+    isolation: isolate;
+    position: relative;
+    &::before {
+      content: '';
+      position: absolute;
+      inset: -35% -18% -20%;
+      background: radial-gradient(ellipse at center, #020e0fbd, transparent 70%);
+      z-index: -1;
+    }
+    & h1 {
+      font: 400 clamp(66px, 8.6vw, 133px)/0.96 var(--title);
+      letter-spacing: -0.015em;
+      text-transform: uppercase;
+      text-shadow:
+        0 0.045em #071d1b,
+        0 4px 18px #0007;
+    }
+    & p {
+      font-size: clamp(15px, 1.35vw, 19px);
+      margin: 7px auto;
+      text-wrap: balance;
+    }
+  }
+  & .wolfFacts {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(12px, 2vw, 24px);
+    font-size: 14px;
+    font-weight: 800;
+    & span,
+    & button {
+      display: inline-flex;
+      gap: 6px;
+      align-items: center;
+    }
+    & svg {
+      color: var(--gold);
+    }
+  }
+  & .coverRules {
+    color: var(--gold);
+    min-height: 44px;
+  }
+  & .folder {
+    padding: 2px;
+    background: linear-gradient(115deg, #95784f, #edcd88 18%, #537064 32%, #48675e 71%, #d1ac71);
+    clip-path: var(--carve);
+  }
+  & .folder::before,
+  & .folder::after,
+  & .entry h2 .rays {
+    display: none;
+  }
+  & .folder .entry {
+    clip-path: var(--carve);
+    border: 0;
+    border-radius: 0;
+    box-shadow: inset 0 0 90px #00101190;
+    padding: 28px 35px 18px;
+    position: relative;
+    &::before {
+      position: absolute;
+      content: '';
+      inset: 7px;
+      pointer-events: none;
+      border: 1px solid #9ebda333;
+      border-radius: 6px;
+    }
+    & h2 {
+      font-size: clamp(25px, 2.35vw, 32px);
+      letter-spacing: -0.03em;
+      margin: 7px 0 18px;
+      text-align: center;
+    }
+    & .field {
+      font: 700 14px/1.5 var(--body);
+      color: var(--muted);
+    }
+    & .btn {
+      min-height: 55px;
+      font-size: 19px;
+    }
+    & .passLink {
+      font-size: 15px;
+    }
+  }
+  & .wolfMoons {
+    display: block;
+    width: 60%;
+    max-width: 209px;
+    color: var(--gold);
+    margin: auto;
+  }
+  & .panel,
+  & .room .panel:not(.invite),
+  & .room .panel.invite,
+  & dialog .modal {
+    color: var(--ink);
+    border: 1px solid var(--line);
+    background: var(--lodge);
+    box-shadow:
+      inset 0 1px #e1f0e70d,
+      0 12px 28px #0116;
+    border-radius: 7px;
+  }
+  & :is(.control, input:not(.control input), select, .nv-settings .nv-numbers select) {
+    color: var(--ink);
+    border: 1px solid var(--line);
+    background: #021316b0;
+    border-radius: 5px;
+    box-shadow: none;
+    font-family: var(--body);
+    &:focus-within {
+      outline: 2px solid var(--mint);
+    }
+  }
+  & .control input {
+    color: var(--paper);
+    font-weight: 600;
+  }
+  & input::placeholder,
+  & .control button,
+  & .control > svg {
+    color: #acbcb5;
+  }
+  & .entryLinks::after {
+    background: var(--line);
+  }
+  & .passLink,
+  & .textLink,
+  & .roleHeading button,
+  & .settings h2 svg,
+  & .row .textLink,
+  & .person.me b {
+    color: var(--mint);
+  }
+  & .avatar {
+    border-color: #062426;
+  }
+  & .edit {
+    border-color: var(--fir);
+    color: var(--night);
+  }
+  & .divider {
+    color: var(--muted);
+    font: 700 12px var(--body);
+    margin: 19px 0;
+    letter-spacing: 0.14em;
+  }
+  & .divider::before,
+  & .divider::after {
+    border: none;
+    background: var(--line);
+    height: 1px;
+  }
+  & :is(.btn, .btn.sun, .btn.plum),
+  & .btn:active:enabled {
+    background: var(--wood);
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    box-shadow: none;
+    color: var(--paper);
+    font: 750 17px/1.2 var(--display);
+    &:enabled:active {
+      transform: scale(0.975);
+    }
+  }
+  & .btn.sun,
+  & .btn.sun:active:enabled {
+    background:
+      repeating-linear-gradient(173deg, #30210c0b 0 1px, transparent 1px 4px),
+      linear-gradient(120deg, #fff6c267, transparent 65%), var(--gold);
+    color: #0a1918;
+    clip-path: var(--brush);
+    border: none;
+    font-weight: 850;
+  }
+  & .btn.plum,
+  & .btn.plum:active:enabled {
+    background: var(--mint);
+    color: #061418;
+    border: none;
+    clip-path: var(--brush);
+  }
+  & :is(h2, h3) {
+    letter-spacing: -0.02em;
+  }
+  & :is(.small, .note, small, .divider) {
+    color: var(--muted);
+  }
+  & :is(.close, .palette, .person, .choice, .chip, .chatMsg, .navbtn) {
+    font-family: var(--body);
+  }
+  & .wolfVillage {
+    min-height: 142px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    text-align: center;
+    color: var(--paper);
+    padding: 0 5%;
+    clip-path: var(--carve);
+    background:
+      linear-gradient(90deg, transparent 15%, #03191a55 39%, #03191ade 60%),
+      var(--wolf-art) 12% 22%/120% auto;
+    & h1 {
+      font: 400 clamp(29px, 7.8vw, 43px)/1 var(--title);
+      text-transform: uppercase;
+    }
+    & button {
+      font-size: 14px;
+    }
+  }
+  & .lobby .sidebar,
+  & .lobby {
+    gap: 16px;
+  }
+  & .room .panel.invite {
+    background: var(--wood);
+  }
+  & .invite > div {
+    border-right: 1px solid var(--line);
+  }
+  & .invite b {
+    font-size: 13px;
+    color: var(--muted);
+  }
+  & .invite .codeText {
+    font: 800 clamp(25px, 7vw, 35px) var(--display);
+    letter-spacing: 0.05em;
+    color: var(--paper);
+  }
+  & :is(.settings h2, .roster h3, .modalTitle h2) {
+    font-size: clamp(22px, 5.8vw, 27px);
+  }
+  & :is(.defaultControls .textLink, .revealOptions summary, .roleOption, .small, .chip, summary) {
+    font-family: var(--body);
+  }
+  &
+    :is(
+      .close,
+      .palette,
+      .choice,
+      .roleOption,
+      .chip,
+      .note,
+      .waitMessage,
+      .revealOptions,
+      .quirk,
+      .tossChoice,
+      .tossTip,
+      .switch,
+      .timeBar,
+      .role,
+      .teamTag
+    ) {
+    background: var(--wood);
+    color: var(--ink);
+    border-color: var(--line);
+    border-radius: 6px;
+    box-shadow: none;
+  }
+  & :is(.chip, .teamTag) {
+    color: var(--mint);
+    font-size: 13px;
+  }
+  & .teamTag.spy {
+    color: #ffb292;
+  }
+  & .nv-settings .roleOption {
+    align-items: center;
+    padding: 12px 3px;
+    flex-direction: column;
+    gap: 4px;
+    border: 1px solid var(--line);
+  }
+  & .nv-settings .roleOption[aria-pressed='true'],
+  & .palette.chosen {
+    border-color: var(--mint);
+    background: var(--theme-soft);
+  }
+  & .nv-settings .roleOption::after {
+    display: none;
+  }
+  & .nv-numbers label {
+    font-size: 14px;
+  }
+  & .nv-numbers .selectWrap svg {
+    color: var(--mint);
+  }
+  & .nv-settings .nv-numbers select {
+    font-size: 14px;
+    padding: 0 20px 0 7px;
+  }
+  & .nv-options .nv-seal {
+    width: clamp(42px, 13vw, 67px);
+  }
+  & .people .person {
+    border-color: var(--line);
+  }
+  & :is(.seatName, .seatName b, .playerName, .person b) {
+    color: var(--ink);
+  }
+  & .nv-seal {
+    background: #061718 url(/worlds/wolf-seals.webp) 0 0/300% 200%;
+    box-shadow: none;
+    border: 0;
+    overflow: hidden;
+    & svg {
+      display: none;
+    }
+    &.nv-seer {
+      background-position: 50% 0;
+    }
+    &.nv-protector {
+      background-position: 100% 0;
+    }
+    &.nv-hunter {
+      background-position: 0 100%;
+    }
+    &.nv-villager {
+      background-position: 50% 100%;
+    }
+    &.nv-hidden {
+      background-position: 100% 100%;
+    }
+  }
+  & .nv-private .nv-identity .nv-seal {
+    width: 80px;
+    border: 0;
+  }
+  & .nv-private.secret {
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    box-shadow: none;
+    background: radial-gradient(ellipse at 50% 0%, #2b595166, transparent 70%), #061718;
+    & button {
+      font: 700 16px var(--body);
+      color: var(--gold);
+    }
+    & p {
+      color: var(--paper);
+      font: 600 15px/1.5 var(--body);
+    }
+    & .nv-identity h3 {
+      color: var(--ink);
+      font-family: var(--display);
+    }
+    & .nv-allies,
+    & .nv-report {
+      background: var(--wood);
+    }
+  }
+  & .wolfBack {
+    display: grid;
+    place-items: center;
+    position: relative;
+    margin: 10px 0;
+    color: var(--gold);
+    & .nv-seal {
+      width: 105px;
+      filter: drop-shadow(0 0 18px #eeaf5036);
+    }
+    &::before {
+      content: '';
+      border: 1px dashed currentColor;
+      border-radius: 50%;
+      position: absolute;
+      inset: -6px;
+    }
+  }
+  & .nv-scenery {
+    border-radius: 4px;
+    background: linear-gradient(130deg, #0a151e, #1c6b6c);
+    border: 1px solid var(--line);
+  }
+  &[data-phase='discuss'] .nv-scenery,
+  &[data-phase='vote'] .nv-scenery {
+    background: linear-gradient(115deg, #173f3a 22%, #619886 70%, #fdde8e);
+  }
+  &[data-phase='recap'] .nv-scenery {
+    background: linear-gradient(110deg, #3b1d26, #d56640);
+  }
+  & .nv-skyText h2 {
+    font-family: var(--display);
+  }
+  & .nv-digits,
+  & .nv-clock {
+    font-family: var(--body);
+  }
+  & .wolfVictory {
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+    padding: 16px;
+    text-align: center;
+    background:
+      linear-gradient(#011d1d7d, #021a1af0),
+      var(--wolf-art) 75% 65% / cover;
+    clip-path: var(--carve);
+    & .nv-seal {
+      width: 92px;
+    }
+    & h2 {
+      font-size: clamp(24px, 6vw, 36px);
+    }
+  }
+  & .felt {
+    background:
+      radial-gradient(#d88737af, transparent 38%),
+      repeating-radial-gradient(closest-side, #1a434111 0 13px, #07141533 14px 15px), #17332d;
+    border: 2px solid #516053;
+    box-shadow: inset 0 0 18px #030b0b;
+  }
+  & .felt::before {
+    border-color: #b8ccbd49;
+  }
+  & .seat .seatName {
+    color: var(--paper);
+    text-shadow: 0 1px 1px #001;
+  }
+  & .tableMark {
+    text-shadow: 0 2px 2px #111;
+  }
+  & .campfire {
+    width: clamp(48px, 17cqw, 72px);
+    filter: drop-shadow(0 0 15px #ffbc54b8);
+  }
+  & .campfire path {
+    transform-origin: 50% 75%;
+  }
+  & :is(.history, .nv-history) summary {
+    font-size: 18px;
+  }
+  & .nv-targets .choice {
+    background: var(--wood);
+    font-size: 15px;
+  }
+  & #toast {
+    background: var(--fir);
+    color: var(--paper);
+    border: 1px solid var(--gold);
+  }
+  @media (min-width: 851px) and (max-height: 700px) {
+    & .home {
+      padding-block: 14px 32px;
+    }
+    & .wolfTitle {
+      margin-top: 38svh;
+    }
+  }
+  @media (max-width: 850px) {
+    & body::before {
+      --scene: clamp(312px, 89vw, 485px);
+      background:
+        linear-gradient(#0217186b 0, transparent 22%, transparent 46%, var(--night) 95%) top/100%
+          var(--scene) no-repeat,
+        var(--wolf-art) 6% 0 / auto var(--scene) no-repeat;
+    }
+    & .home {
+      display: block;
+      padding: 0 15px 26px;
+      min-height: auto;
+    }
+    & .stage {
+      gap: 0;
+      max-width: 460px;
+      padding: 0;
+      margin: auto;
+    }
+    & .wolfTitle::before {
+      inset-inline: 0;
+    }
+    & .wolfTitle {
+      margin: clamp(149px, 42vw, 245px) 0 8px;
+      width: 100%;
+    }
+    & .wolfTitle h1 {
+      font-size: clamp(57px, 15.3vw, 87px);
+    }
+    & .wolfTitle p {
+      font-size: 14px;
+      margin: 5px 0 0;
+    }
+    & .wolfFacts {
+      font-size: 13px;
+      gap: 16px;
+    }
+    & .folder .entry {
+      padding: 20px 21px 10px;
+    }
+    & .folder .entry h2 {
+      font-size: 24px;
+      margin: 2px 0 13px;
+    }
+    & .folder .entry .btn {
+      font-size: 17px;
+      min-height: 49px;
+    }
+    & .folder .entry .passLink {
+      font-size: 14px;
+    }
+    & .identity {
+      margin-bottom: 15px;
+    }
+    & .divider {
+      margin: 13px 0;
+    }
+    & .entry .wolfMoons {
+      width: 45%;
+    }
+    & .entry .control {
+      height: 49px;
+    }
+    & .wolfVillage {
+      min-height: 96px;
+    }
+    & .gameHeading .brand {
+      font-size: 18px;
+    }
+    & .roomBar h2 {
+      font-size: clamp(19px, 5vw, 26px);
+    }
+    & .nv-settings .nv-numbers {
+      gap: 6px;
+    }
+    & .room .nv-numbers select {
+      height: 45px;
+    }
+    & .room .nv-settings {
+      gap: 13px;
+    }
+  }
+  @media (max-width: 380px) {
+    & .home {
+      padding-inline: 11px;
+    }
+    & .gameHeading .brand svg {
+      display: none;
+    }
+    & .folder .entry {
+      padding: 14px 17px 9px;
+    }
+    & .wolfTitle {
+      margin-top: 132px;
+    }
+    & .wolfFacts {
+      gap: 10px;
+      font-size: 12px;
+    }
+    & .entry .identity {
+      gap: 9px;
+    }
+    & .folder .entry h2 {
+      font-size: 22px;
+    }
+    & .folder .entry .passLink {
+      font-size: 13px;
+    }
+    & .folder .entry .btn {
+      font-size: 16px;
+    }
+    & .nv-settings .nv-numbers select {
+      font-size: 13px;
+    }
+    & .nv-numbers label {
+      font-size: 12px;
+    }
+    & .roomBar .navbtn {
+      font-size: 13px;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    & .wolfTitle {
+      animation: moonRise 0.65s ease-out both;
+    }
+    & .wolfBack::before {
+      animation: moonRim 48s linear infinite;
+    }
+    & .nv-revealed .nv-seal {
+      animation: wolfFlip 0.38s ease-out;
+    }
+    & .campfire path:nth-child(3) {
+      animation: wolfFire 0.7s alternate infinite;
+    }
+    & .campfire path:nth-child(4) {
+      animation: wolfFire 0.46s 0.2s alternate-reverse infinite;
+    }
+  }
+}
+@keyframes pineHaze {
+  to {
+    transform: translate(10%, 4%);
+  }
+}
+@keyframes wolfFire {
+  to {
+    transform: skew(-4deg) scale(0.91, 1.1);
+  }
+}
+@keyframes wolfFlip {
+  from {
+    transform: perspective(400px) rotateY(80deg);
+    opacity: 0.3;
+  }
+}
+@keyframes moonRise {
+  from {
+    transform: translateY(9px);
+    opacity: 0.24;
+  }
+}
+@keyframes moonRim {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@keyframes wolfMote {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  35% {
+    opacity: 0.94;
+  }
+  60% {
+    opacity: 0.6;
+    transform: translate(-24px, -35px);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(8px, -65px);
+  }
+}
+
+html[data-mode='werewolf']:root {
+  & .roster h3 > svg,
+  & .revealOptions summary svg,
+  & .nv-settings .roleOption .checkbox {
+    color: var(--mint);
+  }
+  & .capacity,
+  & .person .award,
+  & .points,
+  & .gain,
+  & .profileBtn,
+  & .quirks .quirkPager {
+    color: var(--mint);
+    background: var(--wood);
+    font-family: var(--body);
+    border-radius: 4px;
+  }
+  & .person .award.wolf {
+    color: #ffad90;
+  }
+  & .person .points svg {
+    color: var(--gold);
+  }
+  & .sidebar > .navbtn,
+  & .room .waitMessage,
+  & .person.highlight,
+  & #messages .role p:not(.small) {
+    background: var(--fir);
+    color: var(--ink);
+    border-radius: 5px;
+    border: 1px solid var(--line);
+  }
+  & .revealOptions {
+    padding: 0 10px;
+  }
+  & .toggle .switch {
+    background: #365451;
+    border-color: #7e9996;
+    border-radius: 20px;
+  }
+  & .toggle[aria-checked='true'] .switch {
+    background: #227b59;
+    border-color: var(--mint);
+  }
+  & .codeSmall::before,
+  & .roomBar .navbtn::before,
+  & .nv-private.secret::before {
+    display: none;
+  }
+  & .seat .seatName {
+    color: var(--paper);
+    background: var(--night);
+    text-shadow: none;
+  }
+  & .mySeat .seatName {
+    color: var(--night);
+    background: var(--gold);
+  }
+  & .seat.aimed .seatName {
+    color: var(--night);
+    background: var(--mint);
+  }
+  & .nv-settings .nv-numbers select {
+    font-weight: 650;
+  }
+  & .nv-settings .nv-numbers .selectWrap svg {
+    width: 13px;
+    right: 4px;
+  }
+  & .nv-settings .nv-numbers .selectWrap select {
+    padding: 0 14px 0 4px;
+  }
+  & .roleGuideItem {
+    padding-inline: 8px;
+  }
+  & .roleGuideItem .nv-seal {
+    width: 48px;
+  }
+  & .room .roleGrid .roleOption:not(.on) {
+    background: #021616;
+  }
+  & .nv-private.secret.opened [data-a='reveal'] {
+    background: var(--wood);
+  }
+  & .roster .gain {
+    color: var(--gold);
+  }
+  & .roleOption.on .checkbox {
+    padding: 1px;
+  }
+}
+
+html[data-mode='werewolf']:root {
+  & :is(#offline, .eventBanner, .quirkPop) {
+    color: var(--paper);
+    background: var(--fir);
+    box-shadow: 0 6px 20px #0119;
+    border: 1px solid var(--gold);
+    border-radius: 6px;
+  }
+  & .eventBanner {
+    font-size: 17px;
+  }
+  & #messages .role {
+    padding: 8px;
+  }
+  & .nv-seal.nv-hidden {
+    background-position: 100% 100%;
+  }
+}

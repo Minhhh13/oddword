@@ -1304,3 +1304,11 @@ input:focus {
     padding: 10px 12px;
   }
 }
+
+.sheet .partyHint {
+  margin: 9px 0 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #c9c8d3;
+  text-wrap: pretty;
+}

@@ -1,0 +1,851 @@
+/* Starfall Crew · the flight deck. Keep the star field fixed behind the controls. */
+html[data-mode='starfall-crew']:root {
+  --display: 'Chakra Petch', 'Space Grotesk', nunito, sans-serif;
+  --sf-body: 'Space Grotesk', nunito, sans-serif;
+  --ink: #f1f8ff;
+  --paper: #f1f8ff;
+  --night: #061226;
+  --sf-panel: #0e243f;
+  --sf-key: #16395a;
+  --sf-screen: #051426;
+  --sun: #ff994c;
+  --plum: #6ce4ff;
+  --muted: #b7cbe3;
+  --line: color-mix(in srgb, var(--plum) 28%, var(--sf-panel));
+  --sf-trim: color-mix(in srgb, var(--plum) 55%, var(--sf-panel));
+  --theme-accent: var(--plum);
+  --theme-soft: var(--sf-key);
+  --sf-grid:
+    linear-gradient(#8cd3ff10 1px, transparent 1px) 50% 50%/22px 22px,
+    linear-gradient(90deg, #8cd3ff10 1px, transparent 1px) 50% 50%/22px 22px;
+  color: var(--ink);
+  color-scheme: dark;
+  font: 500 16px/1.42 var(--sf-body);
+  background-color: var(--night);
+
+  &[data-theme='lagoon'] {
+    --night: #021725;
+    --sf-panel: #082e42;
+    --sf-key: #114e64;
+    --sf-screen: #031d2c;
+    --sun: #5bf5d5;
+    --plum: #9ad8ff;
+  }
+  &[data-theme='sunset'] {
+    --night: #1a0f26;
+    --sf-panel: #351933;
+    --sf-key: #562641;
+    --sf-screen: #1e1027;
+    --sun: #ffb569;
+    --plum: #ffacba;
+    --muted: #e1c7d5;
+  }
+  &[data-theme='forest'] {
+    --night: #061c20;
+    --sf-panel: #0b332f;
+    --sf-key: #194c43;
+    --sf-screen: #041b1a;
+    --sun: #cbf782;
+    --plum: #68edc4;
+    --muted: #bdded1;
+  }
+  & body::before {
+    background:
+      linear-gradient(180deg, #02091d47, transparent 22%, transparent 39%, #020a1cbf 82%, var(--night)),
+      url(/worlds/starfall-crew.webp) 30% 38% / cover no-repeat,
+      var(--night);
+    background-blend-mode: normal;
+  }
+  &:not([data-phase='home']) body::before {
+    opacity: 0.44;
+  }
+  & .worldFX i {
+    position: absolute;
+    top: var(--y, 24%);
+    left: var(--x, 65%);
+    background: white;
+    border-radius: 50%;
+    box-shadow: 0 0 5px 1px var(--plum);
+    width: 3px;
+    height: 3px;
+    opacity: 0.7;
+  }
+  & .worldFX i:nth-child(2) {
+    --x: 35%;
+    --y: 65%;
+  }
+  & .worldFX i:nth-child(3) {
+    --x: 11%;
+    --y: 18%;
+  }
+  & .worldFX i:nth-child(4) {
+    --x: 89%;
+    --y: 85%;
+  }
+  & .worldFX i:nth-child(5) {
+    --x: 76%;
+    --y: 12%;
+  }
+  & .worldFX i:nth-child(6) {
+    --x: 5%;
+    --y: 48%;
+  }
+  & .worldFX i:nth-child(n + 7) {
+    --x: 48%;
+    --y: 10%;
+    opacity: 0;
+    height: 1.5px;
+    width: clamp(74px, 10vw, 168px);
+    background: linear-gradient(90deg, transparent, var(--plum) 78%, white);
+    box-shadow: none;
+  }
+  & .worldFX i:nth-child(8) {
+    --x: 3%;
+    --y: 43%;
+  }
+  & :is(button, b, strong, label, .name) {
+    font-weight: 700;
+  }
+  & :is(h2, h3) {
+    font-family: var(--display);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+  }
+  & .loading strong {
+    font: 700 30px var(--display);
+  }
+  & :is(.hubLink, header nav .navbtn, .roomBar .navbtn) {
+    color: var(--paper);
+    font-family: var(--sf-body);
+    font-weight: 600;
+    border-radius: 7px;
+  }
+  & :is(header nav, .hubLink)::before {
+    background: #06152adc;
+    border-radius: 7px;
+    border-color: var(--line);
+    box-shadow: inset 0 1px #ffffff14;
+  }
+  & header .brand {
+    font: 700 21px/1 var(--display);
+    color: var(--paper);
+    text-transform: uppercase;
+    letter-spacing: 0.015em;
+  }
+  & header .brand svg {
+    color: var(--sun);
+  }
+  &:is([data-phase='home'], [data-phase='lobby']) .brand,
+  & .folder::before,
+  & .folder::after,
+  & .rays {
+    display: none;
+  }
+  & .sfHero {
+    color: var(--paper);
+    text-shadow:
+      0 2px 8px #03081c,
+      0 0 30px #020818;
+  }
+  & :is(.sfHero h1, .sfDock b) {
+    font-family: var(--display);
+    font-weight: 700;
+    text-transform: uppercase;
+    transform: skew(-8deg);
+    letter-spacing: -0.045em;
+  }
+  & :is(.sfHero h1, .sfDock b) em {
+    font-style: normal;
+    color: var(--sun);
+  }
+  & .sfHero h1 {
+    font-size: clamp(56px, 6.5vw, 96px);
+    line-height: 0.9;
+    text-shadow:
+      0 0.04em #153556,
+      0 0.08em 0.14em #030a1d;
+  }
+  & .sfHero p {
+    font-size: clamp(16px, 1.45vw, 22px);
+    line-height: 1.4;
+    text-wrap: balance;
+    max-width: 31ch;
+    margin: 20px 0 6px;
+  }
+  & .sfFacts {
+    display: flex;
+    align-items: center;
+    column-gap: clamp(12px, 2vw, 27px);
+    flex-wrap: wrap;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  & :is(.sfFacts span, .sfFacts button) {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  & .sfFacts svg {
+    color: var(--plum);
+  }
+  & .sfFacts button {
+    min-height: 44px;
+    color: var(--plum);
+    text-shadow: inherit;
+  }
+  & .sfFacts button:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  @media (min-width: 851px) {
+    & .home {
+      padding: 0 6% 7svh;
+    }
+    & .stage {
+      min-height: clamp(510px, 76svh, 860px);
+      max-width: 1220px;
+      grid-template-columns: 1fr minmax(380px, min(38vw, 456px));
+      gap: 46px;
+    }
+    & .sfHero {
+      align-self: end;
+    }
+    & .sfHero h1 em {
+      display: flex;
+      gap: 0.2em;
+      align-items: center;
+      width: max-content;
+    }
+    & .sfHero h1 em::after {
+      content: '';
+      width: 0.92em;
+      height: 0.66em;
+      transform: skew(-13deg);
+      background: linear-gradient(
+        90deg,
+        var(--sun) 29%,
+        transparent 29% 39%,
+        #ffbd77 39% 68%,
+        transparent 68% 78%,
+        var(--plum) 78%
+      );
+    }
+  }
+
+  /* A bevel around the inset instrument panel follows the clipped corners. */
+  & :is(.panel, .room .panel:not(.invite), .room .invite) {
+    --cut: 17px;
+    position: relative;
+    isolation: isolate;
+    background: linear-gradient(
+      145deg,
+      var(--sf-trim),
+      var(--line) 33%,
+      var(--line) 70%,
+      var(--sf-trim)
+    );
+    color: var(--ink);
+    clip-path: polygon(
+      var(--cut) 0,
+      100% 0,
+      100% calc(100% - var(--cut)),
+      calc(100% - var(--cut)) 100%,
+      0 100%,
+      0 var(--cut)
+    );
+    border-radius: 0;
+    box-shadow: none;
+    border: 0;
+  }
+  & .panel::before {
+    content: '';
+    position: absolute;
+    inset: 1px;
+    z-index: -1;
+    clip-path: inherit;
+    background: linear-gradient(150deg, var(--sf-panel) 25%, var(--sf-screen));
+    box-shadow: inset 0 1px #ffffff12;
+    pointer-events: none;
+  }
+  & .folder {
+    filter: drop-shadow(0 22px 36px #0006);
+  }
+  & .entry {
+    --cut: 23px;
+    padding: 29px 28px 16px;
+  }
+  & .entry h2 {
+    justify-content: start;
+    margin-bottom: 20px;
+    font-size: clamp(23px, 2.2vw, 30px);
+    gap: 12px;
+    text-align: left;
+  }
+  & .entry h2::after {
+    content: '';
+    width: 31px;
+    height: 14px;
+    transform: skew(-23deg);
+    background: repeating-linear-gradient(90deg, var(--sun) 0 6px, transparent 6px 10px);
+    margin: 0 2px 0 auto;
+    flex: none;
+  }
+  & :is(.field, .invite b, .settings label) {
+    font: 700 13px/1.4 var(--display);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  & :is(.avatar, .photo) {
+    border: 1.5px solid var(--sf-trim);
+  }
+  & .identity .avatar {
+    width: 54px !important;
+    height: 54px !important;
+    border-color: var(--plum);
+  }
+  & .edit {
+    background: var(--plum);
+    color: var(--sf-screen);
+    border-color: var(--sf-screen);
+  }
+  & :is(.control, .join .control, input, .settings select, .choice, .palette) {
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    box-shadow: inset 0 2px 4px #0002;
+    background: var(--sf-screen);
+    font-family: var(--sf-body);
+    font-weight: 600;
+  }
+  & #shell .control input,
+  & #shell .control input:focus {
+    background: none;
+    border: 0;
+    box-shadow: none;
+    outline: none;
+  }
+  & input::placeholder {
+    color: var(--muted);
+    font-weight: 500;
+  }
+  &
+    :is(
+      .control button,
+      .control > svg,
+      .passLink,
+      .textLink,
+      .choice.on,
+      .close,
+      .sfRule svg,
+      .roster h3 > svg,
+      .room .capacity
+    ) {
+    color: var(--plum);
+  }
+  & .palette svg {
+    fill: var(--sf-screen);
+  }
+  & :is(.choice.on, .palette.chosen) {
+    background: var(--sf-key);
+    border-color: var(--plum);
+  }
+  & #code {
+    font-weight: 700;
+  }
+  & button {
+    touch-action: manipulation;
+  }
+  & button:active:enabled {
+    transform: translateY(1px);
+  }
+  & :is(.panel .btn, .room .btn) {
+    position: relative;
+    min-height: 48px;
+    font-size: 18px;
+    gap: 8px;
+    border: 1px solid var(--sf-trim);
+    border-radius: 7px;
+    box-shadow:
+      inset 0 -3px #0003,
+      0 3px 0 #030c1999;
+    background: var(--sf-key);
+    color: var(--ink);
+    line-height: 1.16;
+    font-weight: 700;
+  }
+  & .entry .btn {
+    min-height: 54px;
+    font-size: 20px;
+  }
+  & .btn:is(.sun, .plum):enabled {
+    --key: var(--sun);
+    background: linear-gradient(175deg, color-mix(in srgb, var(--key), white 24%), var(--key) 68%);
+    color: #071528;
+    box-shadow:
+      inset 0 2px #fff4,
+      inset 0 -3px #02122c25,
+      0 3px #020a188c,
+      0 2px 24px color-mix(in srgb, var(--key) 15%, transparent);
+    border: 1px solid color-mix(in srgb, var(--key), white 30%);
+  }
+  & .btn.plum:enabled {
+    --key: var(--plum);
+  }
+  & .btn:disabled {
+    color: var(--muted);
+    border: 1px dashed var(--sf-trim);
+    background: var(--sf-panel);
+    box-shadow: none;
+    opacity: 0.9;
+  }
+  & .btn:enabled:active {
+    box-shadow: inset 0 2px 6px #07142b55;
+  }
+  & .entry .create {
+    font-size: 21px;
+  }
+  & .divider {
+    font: 700 12px/1 var(--display);
+    margin: 19px 0;
+    color: var(--muted);
+  }
+  & .divider::after,
+  & .divider::before {
+    height: 1px;
+    background: var(--line);
+  }
+  & .entryLinks::after {
+    background: var(--line);
+  }
+  & .passLink {
+    margin-top: 12px;
+    min-height: 44px;
+    font-size: 15px;
+  }
+  & .room > .roomBar {
+    text-shadow: 0 1px 5px #0009;
+    margin-bottom: 12px;
+  }
+  & .roomBar h2 {
+    font: 700 clamp(20px, 5.3vw, 28px)/1 var(--display);
+    letter-spacing: 0;
+  }
+  & .room > .roomBar .codeSmall {
+    color: var(--plum);
+    background: var(--sf-screen);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    box-shadow: none;
+    font-family: var(--display);
+    font-size: 17px;
+  }
+  & .room > .roomBar .codeSmall::before {
+    display: none;
+  }
+  & .sfDock {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--paper);
+    text-shadow: 0 2px 6px #000a;
+    margin-bottom: -14px;
+  }
+  & .sfDock b {
+    font-size: clamp(20px, 5.6vw, 28px);
+  }
+  & .sfDock .sfShuttle {
+    width: clamp(54px, 17vw, 82px);
+    transform: rotate(-14deg);
+  }
+  & .sfDock .navbtn {
+    background: none;
+    color: var(--plum);
+    width: 44px;
+    margin-left: auto;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+  & .lobby .invite {
+    padding: 16px 20px;
+  }
+  & .invite::before {
+    background: var(--sf-grid), var(--sf-panel);
+  }
+  & .invite > div {
+    border-right: 1px dashed var(--sf-trim);
+    padding-right: 9px;
+  }
+  & .codeText {
+    font: 700 clamp(27px, 7.5vw, 37px)/1 var(--display);
+    letter-spacing: 0.045em;
+    color: var(--ink);
+  }
+  & .invite .codeText svg {
+    color: var(--plum);
+  }
+  & .lobby .invite .btn {
+    min-height: 47px;
+  }
+  &
+    :is(
+      .waitMessage,
+      .game .sidebar .navbtn,
+      .note,
+      .profileBtn,
+      .points,
+      .room .capacity,
+      .close,
+      .tossChoice,
+      .quirks,
+      .quirks .quirkPager
+    ) {
+    background: var(--sf-key);
+    box-shadow: none;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+  }
+  & .waitMessage {
+    color: var(--ink);
+  }
+  & .settings {
+    gap: 16px;
+  }
+  & .settings h2 {
+    font-size: clamp(21px, 5.5vw, 27px);
+  }
+  & :is(.settings .textLink, .roster .textLink, .dots) {
+    min-height: 44px;
+  }
+  & .settings select {
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  & .settings :is(.toggle, select):disabled {
+    opacity: 1;
+    color: var(--ink);
+    -webkit-text-fill-color: currentColor;
+  }
+  & .settings .toggle {
+    gap: 12px;
+    font-size: 16px;
+    font-weight: 600;
+  }
+  & .switches {
+    padding: 0;
+  }
+  & .switches .switch {
+    background: var(--sf-screen);
+    width: 46px;
+    height: 26px;
+    border: 1px solid var(--sf-trim);
+    border-radius: 6px;
+  }
+  & .switches .switch::before {
+    inset: 3px auto auto 3px;
+    width: 18px;
+    height: 18px;
+    border-radius: 3px;
+    background: var(--muted);
+  }
+  & .toggle[aria-checked='true'] .switch {
+    background: color-mix(in srgb, var(--plum) 30%, var(--sf-screen));
+    border-color: var(--plum);
+  }
+  & .toggle[aria-checked='true'] .switch::before {
+    transform: translateX(20px);
+    background: var(--plum);
+    box-shadow: 0 0 8px color-mix(in srgb, var(--plum) 40%, transparent);
+  }
+  & :is(.roster .capacity, .tossTip, .seatName) {
+    font-family: var(--sf-body);
+    font-weight: 600;
+  }
+  & .presence {
+    border-color: var(--sf-panel);
+    background: #57ffc6;
+  }
+  & .dots:hover {
+    background: var(--sf-key);
+  }
+  & :is(.name svg, .points) {
+    color: var(--sun);
+  }
+  & :is(.award, .gain) {
+    color: #66f7cd;
+  }
+  & .award.raider {
+    color: #ffad93;
+  }
+  & .game .sidebar .navbtn {
+    color: #ffc5b1;
+    background: #241e32;
+  }
+  & dialog[open] .modal.panel {
+    isolation: auto;
+    background: var(--sf-panel);
+    border-bottom: 2px solid var(--sf-trim);
+  }
+  & .modal::before {
+    display: none;
+  }
+  & .modal .close {
+    width: 44px;
+    height: 44px;
+  }
+  & .modalTitle h2 {
+    font-size: clamp(21px, 5.4vw, 28px);
+  }
+  & dialog::backdrop {
+    background: #010b1bc7;
+    backdrop-filter: blur(7px);
+  }
+  & .qr {
+    border: 4px solid var(--plum);
+    border-radius: 8px;
+    padding: 9px;
+  }
+  & #messages .role p:not(.small) {
+    background: var(--sf-key);
+    color: var(--paper);
+  }
+  & :is(#toast, #offline, .eventBanner, .quirkPop) {
+    background: var(--sf-screen);
+    border: 1px solid var(--sf-trim);
+    color: var(--ink);
+    border-radius: 8px;
+    box-shadow: 0 4px 18px #0007;
+  }
+  & #unread {
+    color: var(--sf-screen);
+    border-color: var(--sf-screen);
+  }
+  & :focus-visible {
+    outline-color: var(--plum);
+  }
+  & :is(input:not(.control input):focus, .control:focus-within) {
+    border-color: var(--plum);
+    outline: 2px solid color-mix(in srgb, var(--plum) 42%, transparent);
+  }
+
+  @media (max-width: 850px) {
+    &[data-phase='home'] body::before {
+      --poster-h: max(64vw, clamp(320px, 61svh, 650px));
+      background:
+        linear-gradient(180deg, #000d2259, transparent 20% 36%, #061226d6 74%, var(--night) 99%) center
+          top/100% var(--poster-h) no-repeat,
+        url(/worlds/starfall-crew.webp) 10% top/auto var(--poster-h) no-repeat,
+        var(--night);
+    }
+    & .home {
+      align-items: start;
+      padding: 0 16px max(16px, env(safe-area-inset-bottom));
+    }
+    & .stage {
+      max-width: 460px;
+    }
+    & .sfHero {
+      text-align: center;
+      min-height: clamp(210px, 58svh - 135px, 466px);
+      display: flex;
+      flex-direction: column;
+      justify-content: end;
+      width: 100%;
+      padding-bottom: 7px;
+    }
+    & .sfHero h1 {
+      font-size: clamp(35px, 10.8vw, 55px);
+    }
+    & .sfHero p {
+      margin: 11px auto 1px;
+      font-size: 16px;
+      max-width: 34ch;
+    }
+    & .sfFacts {
+      justify-content: center;
+      gap: 16px;
+      font-size: 14px;
+    }
+    & .entry {
+      padding: 19px 18px 7px;
+    }
+    & .entry h2 {
+      font-size: 23px;
+      margin-bottom: 14px;
+    }
+    & .entry .btn {
+      min-height: 50px;
+      font-size: 18px;
+    }
+    & .identity {
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    & .entry .identity .avatar {
+      width: 50px !important;
+      height: 50px !important;
+    }
+    & .divider {
+      margin-block: 14px;
+    }
+    & .room > .roomBar {
+      margin-bottom: 6px;
+    }
+    & .room .panel {
+      padding: 16px;
+    }
+    & .room .settings {
+      gap: 11px;
+    }
+    & .room .lobby {
+      gap: 12px;
+    }
+    & .sfDock {
+      margin-bottom: -8px;
+    }
+    & .room .roster {
+      gap: 4px;
+    }
+  }
+  @media (max-width: 390px) {
+    & .sfFacts {
+      gap: 10px;
+      font-size: 13px;
+    }
+    & .sfHero p {
+      font-size: 15px;
+    }
+    & .room .panel {
+      padding: 14px;
+    }
+    & .sfDock {
+      gap: 6px;
+    }
+    & .entry {
+      padding-inline: 14px;
+    }
+    & .entry h2 {
+      font-size: 21px;
+    }
+    & .room .settings h2 {
+      font-size: 20px;
+    }
+    & .room .sfDock .navbtn {
+      padding: 0;
+    }
+    & .room .btn {
+      font-size: 16px;
+    }
+  }
+  @media (max-width: 352px) {
+    & .home {
+      padding-inline: 11px;
+    }
+    & .sfFacts {
+      font-size: 12px;
+      gap: 9px;
+    }
+    & :is(.sfFacts button, .sfFacts span) {
+      gap: 4px;
+    }
+    & .sfFacts svg {
+      width: 14px;
+    }
+    & .sfHero p {
+      font-size: 14px;
+    }
+    & .room .codeText {
+      font-size: 25px;
+      gap: 6px;
+    }
+    & .invite .btn {
+      padding-inline: 8px;
+    }
+    & .sfDock b {
+      font-size: 19px;
+    }
+  }
+  @media (max-height: 680px) and (max-width: 850px) {
+    &[data-phase='home'] body::before {
+      --poster-h: max(64vw, 320px, 56svh);
+    }
+    & .sfHero {
+      min-height: 184px;
+    }
+    & .sfHero p {
+      line-height: 1.25;
+      margin-top: 6px;
+    }
+    & .divider {
+      margin: 10px 0;
+    }
+    & .entry {
+      padding-block: 12px 4px;
+    }
+    & .entry h2 {
+      margin-bottom: 8px;
+    }
+    & .identity {
+      margin-bottom: 10px;
+    }
+    & .entry .btn {
+      min-height: 47px;
+    }
+    & .entry .passLink {
+      margin-top: 6px;
+      font-size: 14px;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    & .worldFX i {
+      animation: sfTwinkle 4s ease-in-out infinite alternate;
+    }
+    & .worldFX i:nth-child(even) {
+      animation-delay: -2s;
+    }
+    & .worldFX i:nth-child(3n) {
+      animation-delay: -3.5s;
+    }
+    & .worldFX i:nth-child(n + 7) {
+      animation: sfMeteor 10s ease-in infinite;
+    }
+    & .worldFX i:nth-child(8) {
+      animation-delay: -6s;
+    }
+    & .sfHero {
+      animation: sfLift 0.43s ease-out both;
+    }
+  }
+}
+@keyframes sfLift {
+  from {
+    opacity: 0;
+    transform: translateY(9px);
+  }
+}
+@keyframes sfTwinkle {
+  from {
+    opacity: 0.2;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+}
+@keyframes sfMeteor {
+  0%,
+  80% {
+    opacity: 0;
+    transform: rotate(28deg) translateX(-48vw);
+  }
+  84%,
+  88% {
+    opacity: 0.85;
+  }
+  92%,
+  100% {
+    opacity: 0;
+    transform: rotate(28deg) translateX(58vw);
+  }
+}

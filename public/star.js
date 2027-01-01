@@ -2,6 +2,36 @@
 window.StarUI = (() => {
   let picks = new Set()
   let draft = ''
+  // One swept-wing shuttle, also used as the little ship on the flight recorder.
+  const shuttle = `<svg class="sfShuttle" viewBox="0 0 120 56" fill="none" aria-hidden="true">
+    <path d="M55 25 8 28l47 3M44 13l-30 2 30 1M44 40l-30 1 30 2" fill="currentColor" class="sfJets"/>
+    <path d="M80 21 53 4H38l9 17M80 35 53 52H38l9-17" fill="#376488" stroke="#95e4ff"/>
+    <path d="M54 5h-7l9 14h18ZM54 51h-7l9-14h18Z" fill="var(--sun)"/>
+    <path d="M62 21H37l-8-5h-4l4 12-4 12h4l8-5h25Z" fill="#275075" stroke="#b9efff"/>
+    <path d="m42 19 45 1q12 0 26 8-14 8-26 8l-45 1-7-4V23Z" fill="#e9f6fd" stroke="#bdddf0"/>
+    <path d="M35 28h78q-14 8-26 8l-45 1-7-4Z" fill="#94bad7"/>
+    <path d="M92 27c-3-5-9-6-15-6l-5 7 5 7c6 0 12-1 15-6Z" fill="#092039" stroke="currentColor"/>
+    <path d="M50 20v16m5-16v16m10-15v14" stroke="#275075"/>
+    <path d="M59 20h4v16h-4Zm40 3 14 5-14 5Z" fill="var(--sun)"/>
+    <path d="M34 23v10m10-21v6m0 20v6" stroke="currentColor" stroke-width="3"/>
+  </svg>`
+  const title = 'Starfall <em>Crew</em>'
+  function cover(g) {
+    return `<section class="sfHero">
+      <h1>${title}</h1>
+      <p>${g.hook[lang]}</p>
+      <div class="sfFacts">
+        <span>${icon('users-round', 17)}${g.min}–20 ${t('players', 'người')}</span>
+        <span>${icon('clock-3', 17)}${g.time} ${t('min', 'phút')}</span>
+        ${button('rules', icon('book-open', 16) + t('How to play', 'Cách chơi'), 'coverRules')}
+      </div>
+    </section>`
+  }
+  function lobbyCover() {
+    return `<div class="sfDock">${shuttle}<b>${title}</b>
+      ${button('rules', icon('book-open', 18), 'navbtn', '', tip(t('How to play', 'Cách chơi')))}
+    </div>`
+  }
   const roles = {
     pilot: [
       'rocket',
@@ -97,7 +127,7 @@ window.StarUI = (() => {
     return `<section class="panel settings stack">
     <div class="between"><h2>${t('Flight plan', 'Kế hoạch bay')}</h2>${button('roles', icon('book-open', 17) + t('Roles', 'Vai trò'), 'textLink')}</div>
     ${S.cancelled ? `<p class="note">${esc(S.cancelled)} ${t('left. The flight was cancelled without scoring.', 'đã rời phòng. Ván đã hủy, không tính điểm.')}</p>` : ''}
-    <div class="sfManifest">${icon('orbit', 30)}<div><b>${S.enemies} ${t('Raiders', 'kẻ phá hoại')}</b><p>${t('Win 3 of 5 missions. Choose your crew carefully.', 'Thắng 3 trên 5 nhiệm vụ. Hãy chọn đồng đội thật kỹ.')}</p></div></div>
+    <div class="sfManifest"><span class="sfRadar" aria-hidden="true"><i></i></span><div><b>${S.enemies} ${t('Raiders', 'kẻ phá hoại')}</b><p>${t('Win 3 of 5 missions. Choose your crew carefully.', 'Thắng 3 trên 5 nhiệm vụ. Hãy chọn đồng đội thật kỹ.')}</p></div></div>
     <label>${t('Time per phase', 'Thời gian mỗi giai đoạn')}<span class="selectWrap">${icon('chevron-down', 18)}<select data-set="timer" class="full" ${host ? '' : 'disabled'}>${[0, 30, 60, 90, 120].map((v) => `<option value="${v}" ${v === S.options.timer ? 'selected' : ''}>${v ? v + t(' sec', ' giây') : t('Off', 'Tắt')}</option>`).join('')}</select></span></label>
     ${S.options.timer ? `<p class="small">${t('Timeouts pick a random team, count missing votes as no, or abort an incomplete flight.', 'Hết giờ sẽ chọn đội ngẫu nhiên, tính phiếu thiếu là không hoặc hủy chuyến bay chưa đủ bài.')}</p>` : ''}
     <div class="switches">${toggle('engineer', roleName('engineer'))}${toggle('scout', roleName('scout'))}${toggle('autoReveal', t('Show roles at game end', 'Hiện vai khi hết ván'))}</div>
@@ -110,9 +140,11 @@ window.StarUI = (() => {
     const info = s.intel?.length
       ? `<b class="sfIntel">${s.role === 'raider' ? t('Allies', 'Đồng đội') : t('Radar', 'Radar')} · ${names(s.intel)}</b>`
       : ''
+    const scan =
+      !revealed && S.phase === 'reveal' ? '<span class="sfRadar" aria-hidden="true"><i></i></span>' : ''
     return `<div class="secret stack sfPrivate ${revealed ? 'opened' : ''}">
-    ${revealed ? `<div class="stack center">${icon(roles[s.role][0], 32)}<h3>${roleName(s.role)}</h3><p>${desc(s.role)}</p>${info}${s.spent ? `<b>${t('Rescue spent', 'Đã dùng Cứu hộ')}</b>` : ''}</div>` : ''}
-    ${button('reveal', icon(revealed ? 'eye-off' : 'eye') + (revealed ? t('Hide card', 'Ẩn thẻ') : t('See my role', 'Xem vai của tôi')), 'full', '', `aria-expanded="${revealed}"`)}
+    ${revealed ? `<div class="stack center sfBadge ${s.role}"><h3>${icon(roles[s.role][0], 25)}${roleName(s.role)}</h3><p>${desc(s.role)}</p>${info}${s.spent ? `<b>${t('Rescue spent', 'Đã dùng Cứu hộ')}</b>` : ''}</div>` : ''}
+    ${button('reveal', scan + '<span class="row">' + icon(revealed ? 'eye-off' : 'eye', 18) + (revealed ? t('Hide card', 'Ẩn thẻ') : t('See my role', 'Xem vai của tôi')) + '</span>', 'full', '', `aria-expanded="${revealed}"`)}
     </div>`
   }
   function chart() {
@@ -121,14 +153,20 @@ window.StarUI = (() => {
         const outcome = S.history.find((h) => h.round === i + 1 && 'success' in h)
         const active = i + 1 === S.round && !outcome
         const kind = outcome ? (outcome.success ? 'won' : 'lost') : active ? 'now' : ''
-        return `<span class="${kind}">${outcome ? icon(outcome.success ? 'check' : 'x', 19) : n}</span>`
+        const state = outcome ? label(outcome) : n + t(' seats', ' chỗ')
+        return `<span class="${kind}" ${tip(t('Mission ', 'Nhiệm vụ ') + (i + 1) + ' · ' + state)}>${outcome ? icon(outcome.success ? 'check' : 'x', 17) : n}</span>`
       })
       .join('')
     return `<div class="sfChart">
       <div class="between"><b>${t('Mission ', 'Nhiệm vụ ')}${S.round}/5</b>
       ${S.deadline ? '<b id="clock" role="timer"></b>' : ''}
-      <b>${icon('rocket', 17)}${S.successes} · ${S.failures}${icon('flame', 17)}</b></div>
-      <div class="sfRoute" aria-hidden="true">${dots}</div>
+      <b ${tip(t('Flights won', 'Bay thành công') + ' · ' + S.successes + ', ' + t('Failed', 'Thất bại') + ' · ' + S.failures)}>${icon('rocket', 17)}${S.successes} · ${S.failures}${icon('flame', 17)}</b></div>
+      <div class="sfRoute">
+        <svg viewBox="0 0 400 52" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 34C45 34 50 17 100 17S155 34 200 34 255 17 300 17 350 34 400 34" fill="none" stroke="currentColor" stroke-dasharray="4 5" stroke-width="1.6"/>
+        </svg>
+        ${dots}
+      </div>
     </div>`
   }
   const next = (label) => (host ? advance(label, 'btn sun full') : waiting())
@@ -194,7 +232,7 @@ window.StarUI = (() => {
                 'pickCrew',
                 face(q.avatar, 32) +
                   `<span>${who(q.id)}</span>` +
-                  (picks.has(q.id) ? icon('check', 16) : ''),
+                  `<i aria-hidden="true">${picks.has(q.id) ? icon('check', 14, 3) : ''}</i>`,
                 'sfPerson',
                 q.id,
                 `aria-pressed="${picks.has(q.id)}"`,
@@ -243,7 +281,7 @@ window.StarUI = (() => {
           ? button('mission', icon('shield-plus') + t('Rescue', 'Cứu hộ'), 'btn plum full', 'rescue')
           : '')
       return (
-        heading(t('Mission underway', 'Đang làm nhiệm vụ')) +
+        `<div class="sfFlight">${shuttle}${heading(t('Mission underway', 'Đang làm nhiệm vụ'))}</div>` +
         chosen() +
         (onTeam && !s.card
           ? revealed
@@ -372,5 +410,5 @@ window.StarUI = (() => {
         return false
     }
   }
-  return { roleName, settings, rules, board, history, act }
+  return { cover, lobbyCover, roleName, settings, rules, board, history, act }
 })()

@@ -1,289 +1,591 @@
-html[data-mode='starfall-crew'] body:before {
-  background:
-    radial-gradient(ellipse at 88% 18%, #51317a, transparent 52%),
-    radial-gradient(ellipse at 40% 105%, #216295 0%, #272162 42%, #0a0d2b 80%);
-}
-html[data-mode='starfall-crew'] .rooftops,
-html[data-mode='starfall-crew'] .wisps {
-  display: none;
-}
-html[data-mode='starfall-crew'] .moon {
-  opacity: 0.42;
-  width: clamp(120px, 20vw, 300px);
-  left: -6%;
-  top: 18%;
-  color: #ffc383;
-  filter: none;
-}
-.sfManifest,
-.sfChart {
-  color: #fef7de;
-  background: radial-gradient(ellipse at top, #394991, #221747);
-  padding: 15px;
-  border-radius: 17px;
-}
-.sfManifest,
-.sfRule {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-.sfRule svg,
-.sfManifest svg {
-  flex: none;
-}
-.sfManifest svg {
-  color: #ffdf66;
-}
-.sfManifest p,
-.sfRule p {
-  margin: 3px 0 0;
-  line-height: 1.35;
-  font-size: 14px;
-}
-.sfChart b {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  line-height: 1.22;
-  font-size: 15px;
-}
-.sfChart b svg:first-child {
-  color: #a0f8db;
-}
-.sfChart b svg:last-child {
-  color: #ff9689;
-}
-.sfRoute {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin: 14px auto 2px;
-  position: relative;
-  isolation: isolate;
-}
-.sfRoute:before {
-  content: '';
-  height: 2px;
-  position: absolute;
-  left: 4%;
-  right: 4%;
-  z-index: -1;
-  background: repeating-linear-gradient(90deg, #ffffff72 0 5px, transparent 5px 10px);
-}
-.sfRoute span {
-  position: relative;
-  display: grid;
-  place-items: center;
-  border: 2px solid #7f76b4;
-  border-radius: 50%;
-  background: #302860;
-  width: 32px;
-  height: 32px;
-  font-weight: 900;
-}
-.sfRoute .now {
-  border: 2px solid #fff5b7;
-  background: #ffcc40;
-  color: #130c32;
-}
-.sfRoute .now:after {
-  content: '';
-  position: absolute;
-  inset: -6px;
-  border-radius: 50%;
-  border: 2px solid #ffdb6682;
-  border-top-color: transparent;
-}
-.sfRoute .won {
-  background: #a0f8db;
-  color: #13473f;
-  border-color: #dffff3;
-}
-.sfRoute .lost {
-  background: #ff9689;
-  color: #621628;
-  border-color: #ffc1b1;
-}
-.sfPrivate .sfIntel {
-  display: block;
-  border-radius: 14px;
-  background: #7848c424;
-  padding: 8px 12px;
-  overflow-wrap: anywhere;
-}
-.sfPrivate .stack {
-  text-align: center;
-  overflow-wrap: anywhere;
-}
-.sfPrivate .stack > svg {
-  color: #ffdb66;
-}
-.sfPicker {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 7px;
-}
-.sfPerson {
-  display: flex;
-  text-align: left;
-  align-items: center;
-  gap: 7px;
-  background: #fffdf6;
-  border: 2px solid var(--line);
-  padding: 9px 8px;
-  font-size: 15px;
-  min-height: 54px;
-  border-radius: 15px;
-}
-.sfPerson > span:not(.avatar) {
-  flex: 1;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-.sfPerson svg {
-  flex: none;
-}
-.sfPerson[aria-pressed='true'] {
-  background: #e3d9ff;
-  color: #352356;
-  border-color: var(--plum);
-}
-.sfChosen {
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-.sfChosen > div {
-  display: grid;
-  justify-items: center;
-  gap: 5px;
-  font-size: 14px;
-  max-width: 95px;
-  overflow-wrap: anywhere;
-  text-align: center;
-}
-.sfTwo {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-}
-.sfDebrief {
-  text-align: center;
-  border-radius: 16px;
-  padding: 16px;
-  overflow: hidden;
-}
-.sfDebrief.won {
-  background: #d1f4d9;
-  color: #15523b;
-}
-.sfDebrief.lost {
-  background: #ffdfcf;
-  color: #681b35;
-}
-.sfDebrief .small {
-  color: inherit;
-}
-html[data-mode='starfall-crew'] .board h3 {
-  overflow-wrap: anywhere;
-  text-align: center;
-  justify-content: center;
-  line-height: 1.25;
-  gap: 6px;
-}
-html[data-mode='starfall-crew'] .board details > summary {
-  min-height: 44px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-decoration: underline;
-}
-html[data-mode='starfall-crew'] .board .btn:disabled {
-  opacity: 0.58;
-}
-html[data-mode='starfall-crew'] .switches .toggle:disabled {
-  opacity: 1;
-  color: var(--ink);
-}
-@media (max-width: 390px) {
-  .sfPicker {
+/* Flight instruments, sealed crew cards and the mission recorder. */
+html[data-mode='starfall-crew']:root {
+  & .sfShuttle {
+    color: var(--plum);
+    width: 84px;
+    filter: drop-shadow(0 3px 4px #0006);
+  }
+  & .sfJets {
+    transform-origin: 42% 50%;
+  }
+  & .sfRule {
+    gap: 14px;
+    align-items: flex-start;
+  }
+  & .sfRule > svg {
+    margin-top: 2px;
+  }
+  & .sfRule p,
+  & .sfManifest p {
+    margin: 3px 0 0;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+  & :is(.sfManifest, .sfChart, .sfPrivate.secret) {
+    background:
+      var(--sf-grid), radial-gradient(ellipse at top left, var(--sf-key), var(--sf-screen) 95%);
+    color: var(--paper);
+    padding: 14px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+  }
+  & .sfManifest {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+  }
+  & .sfManifest b {
+    color: var(--sun);
+    font: 700 18px/1.1 var(--display);
+  }
+  & .sfRadar {
+    --radius: 56px;
+    display: block;
+    width: var(--radius);
+    height: var(--radius);
+    color: var(--plum);
+    flex: none;
+    border-radius: 50%;
+    position: relative;
+    border: 1px solid currentColor;
+    background:
+      linear-gradient(var(--sf-trim), var(--sf-trim)) center / 1px 100% no-repeat,
+      linear-gradient(var(--sf-trim), var(--sf-trim)) center / 100% 1px no-repeat,
+      repeating-radial-gradient(
+        circle closest-side,
+        transparent 0 calc(33% - 1px),
+        var(--line) calc(33% - 1px) 33%
+      ),
+      var(--sf-screen);
+    box-shadow:
+      0 0 0 3px var(--line),
+      0 0 26px #22d4ff2b;
+  }
+  & .sfRadar::before {
+    position: absolute;
+    content: '';
+    inset: 0;
+    border-radius: 50%;
+    background: conic-gradient(transparent 64%, currentColor 99.5%, transparent);
+    transform: rotate(54deg);
+    opacity: 0.45;
+  }
+  & .sfRadar i {
+    position: absolute;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--sun);
+    top: 24%;
+    left: 65%;
+    box-shadow:
+      0 0 6px var(--sun),
+      calc(var(--radius) * -0.43) calc(var(--radius) * 0.36) var(--sun);
+  }
+
+  & .room .board {
+    gap: 14px;
+  }
+  & .board h3 {
+    overflow-wrap: anywhere;
+    text-align: center;
+    gap: 8px;
+    line-height: 1.23;
+  }
+  & .board .note {
+    margin: 0;
+    padding: 10px 12px;
+    color: var(--ink);
+    font-size: 15px;
+  }
+  & .board details > summary {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    gap: 9px;
+    color: var(--plum);
+    font-weight: 700;
+  }
+  & .board details > summary::after {
+    content: '';
+    width: 7px;
+    height: 7px;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    rotate: 45deg;
+    margin-top: -3px;
+  }
+  & .board details[open] > summary::after {
+    rotate: -135deg;
+    margin-top: 3px;
+  }
+  & .sfChart {
+    padding-bottom: 6px;
+    overflow: hidden;
+  }
+  & .sfChart b {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font: 700 16px/1.15 var(--display);
+    font-variant-numeric: tabular-nums;
+  }
+  & .sfChart b svg:first-child {
+    color: var(--plum);
+  }
+  & .sfChart b svg:last-child {
+    color: #ff956c;
+  }
+  & .sfChart #clock {
+    color: var(--sun);
+  }
+  & .sfRoute {
+    --body: clamp(27px, 7.1vw, 33px);
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 4px 0 0;
+    height: 58px;
+  }
+  & .sfRoute > svg {
+    position: absolute;
+    top: 3px;
+    left: calc(var(--body) / 2);
+    width: calc(100% - var(--body));
+    height: 52px;
+    color: var(--sf-trim);
+    z-index: -1;
+  }
+  & .sfRoute span {
+    display: grid;
+    place-items: center;
+    position: relative;
+    top: 8px;
+    width: var(--body);
+    height: var(--body);
+    border-radius: 50%;
+    color: var(--muted);
+    background: var(--night);
+    border: 1px solid var(--sf-trim);
+    font: 700 15px/1 var(--display);
+  }
+  & .sfRoute span:nth-of-type(even) {
+    top: -9px;
+  }
+  & .sfRoute span.now {
+    background: var(--sun);
+    color: var(--sf-screen);
+    border-color: #fff5;
+    box-shadow: 0 0 14px color-mix(in srgb, var(--sun) 40%, transparent);
+  }
+  & .sfRoute .now::after {
+    content: '';
+    position: absolute;
+    inset: -5px;
+    border-radius: 50%;
+    border: 1px solid var(--sun);
+    border-top-color: transparent;
+    border-bottom-color: transparent;
+    transform: rotate(25deg);
+  }
+  & .sfRoute span.won {
+    color: #72f8cd;
+    border-color: #72f8cd;
+    background: #053c40;
+  }
+  & .sfRoute span.lost {
+    color: #ffa38d;
+    border-color: #ffa38d;
+    background: #512138;
+  }
+  & .board .sfPrivate.secret {
+    padding: 0;
+    gap: 0;
+    border-color: var(--sf-trim);
+  }
+  & .sfPrivate .full {
+    gap: 10px;
+    align-items: center;
+    justify-content: center;
+    color: var(--plum);
+    font-size: 16px;
+    border-radius: 7px;
+    flex-direction: row;
+  }
+  & .sfPrivate .full .row {
+    gap: 7px;
+  }
+  & .sfPrivate button:hover:enabled {
+    transform: none;
+    background-color: #88eaff11;
+  }
+  & .phase-reveal .sfPrivate:not(.opened) .full {
+    flex-direction: column;
+    gap: 18px;
+    min-height: 154px;
+    color: var(--ink);
+  }
+  & .phase-reveal .sfRadar {
+    --radius: 76px;
+  }
+  & .sfBadge {
+    padding: 16px 13px;
+    gap: 8px;
+    overflow-wrap: anywhere;
+    border-bottom: 1px dashed var(--sf-trim);
+  }
+  & .sfBadge h3 {
+    display: flex;
+    color: var(--plum);
+    align-items: center;
+    justify-content: center;
+  }
+  & .sfBadge.raider h3 {
+    color: #ffab88;
+  }
+  & .sfBadge p {
+    color: var(--ink);
+    font-size: 15px;
+    text-wrap: pretty;
+  }
+  & .sfIntel {
+    color: var(--sun);
+    font-size: 14px;
+    overflow-wrap: anywhere;
+  }
+  & .sfPicker {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  & .sfPerson {
+    text-align: left;
+    gap: 8px;
+    font-size: 15px;
+    background: var(--sf-screen);
+    min-height: 52px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    padding: 8px 9px;
+  }
+  & .sfPerson > span:not(.avatar) {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  & .sfPerson i {
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--sf-trim);
+    width: 18px;
+    height: 18px;
+    border-radius: 4px;
+    flex: none;
+  }
+  & .sfPerson[aria-pressed='true'] {
+    color: var(--ink);
+    background: var(--sf-key);
+    border-color: var(--plum);
+  }
+  & .sfPerson[aria-pressed='true'] i {
+    color: var(--sf-screen);
+    background: var(--plum);
+  }
+  & .sfChosen {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 14px;
+    padding-top: 5px;
+  }
+  & .sfChosen > div {
+    display: grid;
+    justify-items: center;
+    gap: 9px;
+    width: clamp(74px, 20vw, 110px);
+    text-align: center;
+    overflow-wrap: anywhere;
+    font-size: 14px;
+  }
+  & .sfChosen .avatar {
+    border-color: var(--plum);
+    box-shadow:
+      0 0 0 3px var(--sf-screen),
+      0 0 0 4px var(--sf-trim);
+  }
+  & .sfTwo {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  & .sfFlight {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+  }
+  & .sfFlight .sfShuttle {
+    transform: rotate(-11deg);
+    width: 92px;
+  }
+  & .board .btn[data-v='sabotage']:enabled {
+    --key: #ff8c78;
+  }
+  & .board .btn[data-v='no'] {
+    color: #ffbca5;
+    border-color: #ff957388;
+    background: #321f32;
+  }
+  & .sfDebrief {
+    border-radius: 8px;
+    text-align: center;
+    padding: 16px;
+    overflow: hidden;
+    border: 1px solid;
+  }
+  & .sfDebrief.won {
+    background: var(--sf-grid), #063237;
+    color: #7affda;
+  }
+  & .sfDebrief.lost {
+    background: var(--sf-grid), #361a2a;
+    color: #ffb192;
+  }
+  & .sfDebrief > svg {
+    margin: 0 auto 9px;
+  }
+  & .sfDebrief .small {
+    color: var(--ink);
+    margin-top: 4px;
+  }
+  & .phase-end > h3 {
+    font-size: clamp(22px, 6vw, 30px);
+    color: var(--sun);
+  }
+  & .history.stack {
     gap: 6px;
   }
-  .sfPerson {
-    font-size: 13.5px;
-    gap: 5px;
-    padding: 7px 5px;
+  & .history h3 {
+    margin-bottom: 5px;
   }
-  .sfChart {
-    padding: 12px;
+  & .history details {
+    border-top: 1px solid var(--line);
   }
-  .sfChart b {
-    font-size: 13px;
+  & .history summary {
+    color: var(--plum);
+    min-height: 44px;
+    padding-block: 12px;
+    font-weight: 700;
   }
-  .sfTwo .btn {
-    font-size: 16px;
-    gap: 4px;
+  & .history details p {
+    margin: 0 0 6px;
   }
-  .sfTwo svg {
-    width: 17px;
+  & .history details svg {
+    display: inline-block;
+    color: var(--sun);
   }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .sfRoute .now:after {
-    animation: sfOrbit 3s linear infinite;
-  }
-  .enterPhase .sfChosen > div {
-    animation: sfArrive 0.42s cubic-bezier(0.25, 0.8, 0.25, 1) backwards;
-  }
-  .enterPhase .sfChosen > div:nth-child(2n) {
-    animation-delay: 0.07s;
-  }
-  .enterPhase .sfDebrief.won > svg {
-    animation: sfLaunch 0.7s cubic-bezier(0.17, 0.84, 0.35, 1.18) both;
-  }
-  .enterPhase .sfDebrief.lost > svg {
-    animation: sfBurn 0.55s ease-in-out 2 alternate;
-  }
-  .sfPerson[aria-pressed='true'] svg {
-    animation: sfArrive 0.24s ease-out;
-  }
-  @keyframes sfOrbit {
-    to {
-      transform: rotate(360deg);
-    }
-  }
-  @keyframes sfArrive {
-    from {
-      opacity: 0;
-      transform: translateY(12px) scale(0.93);
-    }
-  }
-  @keyframes sfLaunch {
-    from {
-      opacity: 0;
-      transform: translate(-60px, 60px) rotate(-15deg);
-    }
-  }
-  @keyframes sfBurn {
-    from {
-      transform: rotate(-10deg) scale(0.88);
-    }
-    to {
-      transform: rotate(8deg) scale(1.12);
-    }
-  }
-}
 
-.sfPrivate .sfIntel {
-  background: #fff2;
+  /* The conversation is held around a radar console. */
+  & .felt {
+    border: 1px solid var(--sf-trim);
+    background:
+      var(--sf-grid),
+      repeating-radial-gradient(
+        ellipse closest-side,
+        transparent 0 calc(25% - 1px),
+        var(--line) calc(25% - 1px) 25%
+      ),
+      var(--sf-screen);
+    overflow: hidden;
+    box-shadow:
+      0 0 0 4px var(--sf-screen),
+      0 0 0 5px var(--line);
+  }
+  & .felt::before {
+    inset: 8px;
+    border-color: var(--sf-trim);
+  }
+  & .felt::after {
+    content: '';
+    position: absolute;
+    inset: -100% 0;
+    background: conic-gradient(transparent 70%, var(--plum) 99.9%, transparent);
+    opacity: 0.18;
+  }
+  & .tableMark {
+    text-shadow: 0 2px 4px var(--sf-screen);
+    color: var(--plum);
+    font-size: clamp(13px, 4.1cqw, 20px);
+  }
+  & .seatName {
+    background: var(--sf-screen);
+    border-radius: 4px;
+  }
+  & .seatFace {
+    background: var(--sf-screen);
+    box-shadow: 0 0 0 2px var(--sf-trim);
+  }
+  & .mySeat .seatFace {
+    box-shadow: 0 0 0 2px var(--sun);
+  }
+  & .mySeat .seatName {
+    background: var(--sun);
+    color: var(--sf-screen);
+    box-shadow: none;
+  }
+  & .aimed .seatFace {
+    box-shadow: 0 0 0 3px #ff927d;
+  }
+  & .aimed .seatName {
+    background: #852843;
+  }
+  & .tossItems button:hover,
+  & .quirks button:hover {
+    background: var(--sf-panel);
+  }
+  @media (max-width: 430px) {
+    & .sfPicker {
+      gap: 6px;
+    }
+    & .sfPerson {
+      padding: 6px;
+      font-size: 14px;
+      gap: 5px;
+    }
+    & .sfChart {
+      padding: 11px 11px 4px;
+    }
+    & .sfChart b {
+      font-size: 14px;
+    }
+    & .sfTwo .btn {
+      gap: 4px;
+    }
+    & .sfTwo svg {
+      width: 17px;
+    }
+    & .board .note {
+      font-size: 14px;
+    }
+    & .sfManifest {
+      padding: 12px;
+      gap: 14px;
+    }
+    & .sfManifest .sfRadar {
+      --radius: 48px;
+    }
+  }
+  @media (max-width: 361px) {
+    & .sfChart b {
+      font-size: 13px;
+    }
+    & .sfPerson {
+      font-size: 13px;
+    }
+    & .sfPerson .avatar {
+      max-height: 26px;
+      max-width: 26px;
+    }
+    & .sfManifest p {
+      font-size: 13px;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    & .sfRadar::before,
+    & .felt::after {
+      animation: sfOrbit 4.8s linear infinite;
+    }
+    & .sfRadar i {
+      animation: sfPulse 2.4s ease-in-out infinite alternate;
+    }
+    & .sfRoute .now::after {
+      animation: sfOrbit 3s linear infinite;
+    }
+    & .sfRoute > svg {
+      animation: sfPath 3s linear infinite;
+    }
+    & .enterPhase .sfChosen > div {
+      animation: sfArrive 0.32s ease-out backwards;
+    }
+    & .enterPhase .sfChosen > div:nth-child(2n) {
+      animation-delay: 0.08s;
+    }
+    & .enterPhase .sfDebrief.won > svg {
+      animation: sfLaunch 0.75s cubic-bezier(0.17, 0.84, 0.35, 1.12) both;
+    }
+    & .enterPhase .sfDebrief.lost > svg {
+      animation: sfBurn 0.47s ease-in-out 2 alternate;
+    }
+    & .sfPerson[aria-pressed='true'] svg {
+      animation: sfArrive 0.18s ease-out;
+    }
+    & .sfJets {
+      animation: sfThrust 0.4s ease-in-out infinite alternate;
+    }
+    & .sfFlight .sfShuttle {
+      animation: sfHover 2.5s ease-in-out infinite alternate;
+    }
+    & .enterPhase .sfFlight {
+      animation: sfLaunch 0.55s ease-out both;
+    }
+  }
 }
-.sfPrivate .full {
-  flex-direction: row;
-  gap: 6px;
-  align-items: center;
-  justify-content: center;
+@keyframes sfPath {
+  to {
+    stroke-dashoffset: -36;
+  }
+}
+@keyframes sfPulse {
+  from {
+    opacity: 0.5;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes sfThrust {
+  from {
+    transform: scaleX(0.8);
+  }
+  to {
+    transform: scaleX(1.1);
+  }
+}
+@keyframes sfHover {
+  from {
+    transform: translate(-6px, 2px) rotate(-8deg);
+  }
+  to {
+    transform: translate(5px, -2px) rotate(-15deg);
+  }
+}
+@keyframes sfOrbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes sfArrive {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.9);
+  }
+}
+@keyframes sfLaunch {
+  from {
+    opacity: 0;
+    transform: translate(-48px, 26px) rotate(-10deg);
+  }
+}
+@keyframes sfBurn {
+  from {
+    transform: rotate(-10deg) scale(0.88);
+  }
+  to {
+    transform: rotate(8deg) scale(1.12);
+  }
 }

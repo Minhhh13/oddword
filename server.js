@@ -65,10 +65,42 @@ function makeRoom(code, mode = 'oddword') {
       throw new Error('invalid')
   }
 }
+// A party has one active game. Only the party's seats, messages, scores and
+// per-title preferences cross this boundary. Never copy a deal or private role.
+function switchGame(room, p, request) {
+  check(room.host === p.id, 'host')
+  const from = room.mode || 'oddword'
+  check(!room.active && request?.from === from && request.mode && request.mode !== from)
+  const next = makeRoom(room.code, request.mode)
+  const presets = room.presets || new Map()
+  next.applyDefaults(presets.get(request.mode) || request.defaults)
+  presets.set(from, room.options)
+  next.presets = presets
+  next.host = room.host
+  next.chat = room.chat
+  next.game = room.game
+  next.used = room.used
+  next.players = room.players.map(({ id, token, name, avatar, score, offline, socket }) => ({
+    id,
+    token,
+    name,
+    avatar,
+    score,
+    offline,
+    socket,
+    alive: false,
+  }))
+  rooms.set(next.code, next)
+  for (const seat of next.online) {
+    for (const peer of seat.socket) Object.assign(peer.data, { room: next, p: seat })
+  }
+  send(next)
+}
 app.get('/categories', (_, res) => res.json(categories))
 app.get('/invite.svg', async (req, res) => {
   const { code } = req.query
   if (!rooms.has(code) || !req.headers.host || req.headers.host.length > 180) return res.sendStatus(404)
+  res.set('X-Party-Game', rooms.get(code).mode || 'oddword')
   if (req.method === 'HEAD') return res.set('Cache-Control', 'no-store').type('svg').end()
   const scheme = req.hostname === 'localhost' || req.hostname === '127.0.0.1' ? 'http' : 'https'
   res
@@ -157,7 +189,11 @@ function drop(room, p, reason) {
 io.on('connection', (socket) => {
   let last = Date.now(),
     tokens = 16
-  socket.on('do', (action, d, ack) => {
+  socket.on('do', (action, d, sourceMode, ack) => {
+    if (typeof sourceMode === 'function') {
+      ack = sourceMode
+      sourceMode = null
+    }
     if (typeof ack !== 'function') return
     try {
       const now = Date.now()
@@ -176,23 +212,31 @@ io.on('connection', (socket) => {
           room.applyDefaults(d.defaults)
         } else room = rooms.get(d.code)
         check(room, 'missing')
-        if (action === 'resume') {
-          p = room.players.find((q) => q.token === d.token)
-          check(p, 'expired')
-        } else p = room.join(d.name, d.avatar)
+        // Manual codes and QR scans can reach a saved party from a different game.
+        const saved = action !== 'create' && d.token && room.players.find((q) => q.token === d.token)
+        if (action === 'resume') check(saved, 'expired')
+        p = saved || room.join(d.name, d.avatar)
         // All tabs for this seat share a single vote, score and role.
         p.socket ??= new Set()
         p.socket.add(socket)
         socket.data = { room, p, photos: new Map() }
         if (!room.host) room.host = p.id
         rooms.set(room.code, room)
-        ack({ code: room.code, token: p.token, ...(room.mode && { mode: room.mode }) })
+        ack({
+          code: room.code,
+          token: p.token,
+          ...(saved && action === 'join' && { restored: true }),
+          ...(room.mode && { mode: room.mode }),
+        })
         socket.emit('chat', sendList(socket, room.chat))
         send(room)
         return
       }
       check(p.socket?.has(socket) && rooms.get(room.code) === room)
-      if (action === 'leave') drop(room, p, 'left')
+      // A second host tab may still be displaying controls for the previous title.
+      if (sourceMode && action !== 'leave') check((room.mode || 'oddword') === sourceMode)
+      if (action === 'switchGame') switchGame(room, p, d)
+      else if (action === 'leave') drop(room, p, 'left')
       else if (action === 'quirk' || action === 'toss') {
         check(p.alive && (room.phase === 'clues' || room.phase === 'discuss'))
         let payload

@@ -15,7 +15,7 @@ export function clean(s, n) {
     : ''
 }
 function cleanAvatar(avatar) {
-  if (Number.isInteger(avatar) && avatar >= 0 && avatar < 16) return avatar
+  if (Number.isInteger(avatar) && avatar >= 0 && avatar < 48) return avatar
   const prefix = 'data:image/jpeg;base64,'
   if (typeof avatar !== 'string' || avatar.length > 24000 || !avatar.startsWith(prefix)) return 0
   const data = avatar.slice(prefix.length)

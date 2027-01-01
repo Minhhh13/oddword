@@ -63,6 +63,7 @@ let S = null,
   timer,
   audio
 let session = null
+let restoringSeat = false
 let createFromPortal = false
 function rememberSeat(value) {
   const previous = session
@@ -73,6 +74,11 @@ function rememberSeat(value) {
   } catch {}
   try {
     if (value) {
+      // A switched party has only one current game, even after a tab reload.
+      for (const key of Object.keys(window.partyGames || {})) {
+        const recent = key === 'oddword' ? 'lastRoom' : 'lastRoom.' + key
+        if (key !== gameMode() && preferences[recent] === value.code) preferences.removeItem(recent)
+      }
       preferences['seat.' + value.code] = value.token
       preferences[recentKey()] = value.code
     } else if (previous && preferences['seat.' + previous.code] === previous.token) {
@@ -117,31 +123,11 @@ const button = (a, html, cls = '', value = '', extra = '') =>
   `<button type="button" class="${cls}" data-a="${a}" data-v="${esc(value)}" ${extra}>${html}</button>`
 const tip = (s) => `aria-label="${esc(s)}" title="${esc(s)}"`
 const rays = `<svg class="rays" viewBox="0 0 24 30" fill="currentColor"><path d="M21 11 11 3l4-3 8 10ZM18 17 1 16l1-6 16 4ZM21 21 9 30l-3-5 14-6Z"/></svg>`
-const portraits = [
-  ['Fedora', 'Mũ phớt'],
-  ['Beanie', 'Mũ len'],
-  ['Red cap', 'Mũ đỏ'],
-  ['Cat', 'Mèo'],
-  ['Monocle', 'Kính một mắt'],
-  ['Rabbit', 'Thỏ'],
-  ['Ninja', 'Ninja'],
-  ['Frog', 'Ếch'],
-  ['Pumpkin', 'Bí ngô'],
-  ['Headphones', 'Tai nghe'],
-  ['Witch', 'Phù thủy'],
-  ['Pilot', 'Phi công'],
-  ['Ghost', 'Bóng ma'],
-  ['Jester', 'Hề'],
-  ['Detective', 'Thám tử'],
-  ['King', 'Vua'],
-]
 function face(n, size = 42) {
   if (typeof n === 'string' && n.startsWith('data:image/jpeg;base64,'))
     return `<img class="avatar photo" src="${esc(n)}" alt="" width="${size}" height="${size}">`
-  if (!Number.isInteger(n)) n = 0
-  const x = ((n % 4) * 100) / 3,
-    y = (Math.floor(n / 4) * 100) / 3
-  return `<span aria-hidden="true" class="avatar" style="width:${size}px;height:${size}px;background-position:${x}% ${y}%"></span>`
+  const { sheet, position } = portraitSprite(n)
+  return `<span aria-hidden="true" class="avatar" data-sheet="${sheet}" style="width:${size}px;height:${size}px;background-position:${position}"></span>`
 }
 const maskArt = () =>
   gameMode() !== 'oddword'
@@ -229,20 +215,16 @@ function home() {
   const letters = [...'ODDWORD'].map((c) => `<span>${c}</span>`).join('')
   const g = gameInfo()
   const cover =
-    gameMode() === 'oddword'
-      ? `<section class="hero">
+    gameUI()?.cover(g) ??
+    `<section class="hero">
  <h1 aria-label="Oddword"><span aria-hidden="true">${letters}</span></h1>
  <p>${t('Give a clue. Blend in.', 'Gợi ý thật khéo.')} <strong>${t('Find the spy.', 'Tìm ra gián điệp.')}</strong></p>
  <img class="crew" src="/crew.webp" alt="" width="1610" height="977" fetchpriority="high">
  <div class="facts"><span>${icon('users-round')}3–20 ${t('players', 'người')}</span><i></i><span>${icon('clock-3')}5–15 ${t('min', 'phút')}</span><i></i>${button('browse', icon('layers') + (categories.length || 104) + ' ' + t('categories', 'chủ đề'))}</div>
  </section>`
-      : `<section class="gameCover">
- <img src="/party/${gameMode()}.webp" alt="" fetchpriority="high">
- <div><h1>${g.name}</h1><p>${g.hook[lang]}</p>
- <div class="row"><span>${icon('users-round', 17)} ${g.min}–20</span><span>${icon('clock-3', 17)} ${g.time} ${t('min', 'phút')}</span>${button('rules', icon('book-open', 16) + t('How to play', 'Cách chơi'), 'coverRules')}</div></div>
- </section>`
   main.innerHTML = `<div class="home"><div class="stage">${cover}
  <div class="folder"><section class="panel entry">
+ ${gameMode() === 'werewolf' ? window.WolfUI.moons : ''}
  <h2 class="center">${rays}${title}${rays}</h2>
  <label for="nick" class="field">${name}</label>
  <div class="row identity">${button('avatars', face(avatar, 62) + `<span class="edit">${icon('pencil', 14, 2.8)}</span>`, 'avatarEdit', '', tip(t('Change avatar', 'Đổi ảnh đại diện')))}
@@ -262,7 +244,13 @@ function home() {
 function render() {
   if (shared) return renderShared()
   document.documentElement.lang = lang ? 'vi' : 'en'
-  document.documentElement.dataset.mode = gameMode()
+  if (document.documentElement.dataset.mode !== gameMode()) {
+    document.documentElement.dataset.mode = gameMode()
+    applyTheme(document.documentElement.dataset.theme)
+    const favicon = $('link[rel=icon]')
+    favicon.type = gameMode() === 'oddword' ? 'image/svg+xml' : 'image/png'
+    favicon.href = gameMode() === 'oddword' ? '/mark.svg' : '/worlds/' + gameMode() + '.png'
+  }
   document.documentElement.dataset.phase = S?.phase || 'home'
   document.title =
     gameInfo().name +
@@ -562,7 +550,8 @@ function inviteCode(text) {
     try {
       const url = new URL(value)
       if (
-        (url.pathname !== '/' && !Object.hasOwn(window.partyGames, url.pathname.slice(1))) ||
+        (!['/', '/index.html'].includes(url.pathname) &&
+          !Object.hasOwn(window.partyGames, url.pathname.slice(1).replace(/\/$/, ''))) ||
         url.username ||
         url.password
       )
@@ -603,7 +592,7 @@ async function readQR(file) {
     code = room
     history.replaceState(null, '', '/?room=' + code)
     home()
-    if (nickname.trim()) enter('join')
+    if (nickname.trim() || preferences['seat.' + code]) enter('join')
     else {
       $('#nick').focus()
       toast(t('Enter your nickname to join ' + code + '.', 'Nhập biệt danh để vào phòng ' + code + '.'))
@@ -705,10 +694,10 @@ const settingLabels = {
   reveal: ['Reveal eliminated roles', 'Hiện vai người bị loại'],
   autoReveal: ['Auto-reveal roles at game end', 'Tự động hiện vai khi hết ván'],
 }
-const defaultsKey = () => gameMode() + '.gameDefaults.v1'
-function readGameDefaults() {
+const defaultsKey = (mode = gameMode()) => mode + '.gameDefaults.v1'
+function readGameDefaults(mode = gameMode()) {
   try {
-    const saved = preferences.getItem(defaultsKey())
+    const saved = preferences.getItem(defaultsKey(mode))
     if (saved && saved.length < 2048) return JSON.parse(saved)
   } catch {}
   return null
@@ -840,6 +829,41 @@ function settings() {
  <div class="defaultControls" aria-live="polite">${defaultControls()}</div>
   </section>`
 }
+function switchControl() {
+  if (!host || shared) return ''
+  return button(
+    'switcher',
+    icon('shuffle', 19) + t('Switch game', 'Đổi trò chơi') + icon('chevron-right', 17),
+    'switchGame',
+  )
+}
+
+function partyPicker() {
+  if (!host || isPlaying()) return
+  const options = Object.entries(window.partyGames)
+    .map(([id, g]) => {
+      const here = gameMode() === id
+      return button(
+        'switchGame',
+        `<img src="/party/${id === 'oddword' ? 'hero' : id}.webp" alt="">
+      <span><strong>${g.name}</strong>
+      <small>${g.min}–20 ${t('players', 'người')} · ${g.time} ${t('min', 'phút')}</small></span>` +
+          icon(here ? 'circle-check' : 'arrow-right', 20),
+        'partyTitle',
+        id,
+        here ? 'disabled aria-current="true"' : '',
+      )
+    })
+    .join('')
+  show(
+    'switcher',
+    t('Switch game', 'Đổi trò chơi'),
+    `
+    <p class="partyExplain">${t('Choose a game to bring everyone along. Your room code, chat and scores stay the same.', 'Chọn trò chơi cho cả nhóm. Mã phòng, tin nhắn và điểm số vẫn giữ nguyên.')}</p>
+    <div class="partyChoices">${options}</div>`,
+  )
+}
+
 function room() {
   main.innerHTML = `<div class="room">
  <div class="roomBar between">
@@ -849,12 +873,13 @@ function room() {
  </div>
  ${
    S.phase === 'lobby'
-     ? `<div class="columns lobby ${host ? 'hosting' : 'visiting'}"><div class="stack sidebar">${gameMode() === 'oddword' ? '' : `<div class="roomCover"><img src="/party/${gameMode()}.webp" alt=""><b>${gameInfo().name}</b>${button('rules', icon('book-open', 18), 'navbtn', '', tip(t('How to play', 'Cách chơi')))}</div>`}<section class="panel between invite">
+     ? `<div class="columns lobby ${host ? 'hosting' : 'visiting'}"><div class="stack sidebar">${gameUI()?.lobbyCover(gameInfo()) ?? ''}<section class="panel between invite">
  <div><b>${t('Room code', 'Mã phòng')}</b>${button('copy', S.code + icon('copy', 20), 'codeText', S.code, tip(t('Copy code', 'Sao chép mã')))}</div>
  ${button('invite', icon('qr-code') + t('Invite', 'Mời bạn'), 'btn plum')}</section>
+ ${switchControl()}
  ${host ? '' : `<p class="waitMessage center">${icon('clock-3', 18)}${t('Waiting for the host to start…', 'Đang chờ chủ phòng bắt đầu…')}</p>`}
  ${roster()}</div>${settings()}</div>`
-     : `<div class="columns game"><div class="stack"><section class="panel stack board phase-${S.phase}">${board()}</section>${clueHistory()}</div><div class="stack sidebar">${roster()}${host && isPlaying() ? button('reset', icon('rotate-ccw', 17) + t('End game', 'Kết thúc ván'), 'navbtn') : ''}</div></div>`
+     : `<div class="columns game"><div class="stack"><section class="panel stack board phase-${S.phase}">${board()}</section>${S.phase === 'end' ? switchControl() : ''}${clueHistory()}</div><div class="stack sidebar">${roster()}${host && isPlaying() ? button('reset', icon('rotate-ccw', 17) + t('End game', 'Kết thúc ván'), 'navbtn') : ''}</div></div>`
  }
  </div>`
 }
@@ -873,7 +898,13 @@ function secret() {
   const r = S.secret.role,
     dealing = S.phase === 'reveal'
   const hiddenGraphic = dealing
-    ? `<span class="deck" aria-hidden="true"><span>${maskArt()}</span></span>`
+    ? `<span class="deck" aria-hidden="true"><span>${maskArt()}</span><svg class="oddLens" viewBox="0 0 84 86" aria-hidden="true">
+        <path d="M49 52L75 78" stroke="#160e28" stroke-width="16" stroke-linecap="round"/>
+        <path d="M49 52L75 78" stroke="#ffb331" stroke-width="8" stroke-linecap="round"/>
+        <circle cx="33" cy="33" r="26" stroke="#160e28" stroke-width="10" fill="#b7f8ff2b"/>
+        <circle cx="33" cy="33" r="26" stroke="#ffe883" stroke-width="4" fill="none"/>
+        <path d="M15 31q2-12 14-15" stroke="white" stroke-width="4" stroke-linecap="round" fill="none"/>
+      </svg></span>`
     : ''
   const revealLabel = revealed
     ? t('Hide word', 'Ẩn từ')
@@ -1165,7 +1196,7 @@ function doAction(action, d = null, done) {
     error('offline')
     return
   }
-  socket.timeout(10000).emit('do', action, d, (err, res) => {
+  socket.timeout(10000).emit('do', action, d, gameMode(), (err, res) => {
     if (['join', 'create', 'resume'].includes(action)) {
       pending = false
       $('.entry [aria-busy]')?.removeAttribute('aria-busy')
@@ -1185,6 +1216,7 @@ function doAction(action, d = null, done) {
       return
     }
     if (res.token) {
+      restoringSeat = action === 'resume' || !!res.restored
       currentMode = res.mode || 'oddword'
       rememberSeat(res)
       history.replaceState(null, '', '/?room=' + res.code)
@@ -1207,7 +1239,7 @@ function exitHome() {
 }
 function enter(action) {
   nickname = $('#nick').value.trim()
-  if (!nickname) {
+  if (!nickname && !(action === 'join' && preferences['seat.' + code])) {
     $('#nick').focus()
     return error('name')
   }
@@ -1225,7 +1257,9 @@ function submitEntry(action) {
       name: nickname,
       avatar,
       code,
-      ...(action === 'create' && { mode: gameMode(), defaults: readGameDefaults() }),
+      ...(action === 'create'
+        ? { mode: gameMode(), defaults: readGameDefaults() }
+        : { token: preferences['seat.' + code] }),
     })
   } else if (!socket.connected) error('offline')
 }
@@ -1243,6 +1277,14 @@ async function act(a, v, b) {
   if (shared && sharedClick(a, v)) return
   if (gameUI()?.act?.(a, v, b)) return
   switch (a) {
+    case 'switcher':
+      return partyPicker()
+    case 'switchGame':
+      if (host && modal === 'switcher' && v !== gameMode()) {
+        closeModal()
+        return doAction('switchGame', { from: gameMode(), mode: v, defaults: readGameDefaults(v) })
+      }
+      return
     case 'brand':
       if (S) return invite()
       return location.assign('/')
@@ -1623,11 +1665,25 @@ if (!shared) {
     for (const list of [state.players, state.clues, state.history]) unpackPhotos(list)
     S = state
     currentMode = state.mode || 'oddword'
+    const switched = prev && (prev.mode || 'oddword') !== currentMode
+    if (switched) {
+      rememberSeat({ code: state.code, token: session.token, mode: currentMode })
+      selected = []
+      target = ''
+    }
     host = S.host === S.me
     me = player(S.me)
-    if (!prev || me.name !== nickname || me.avatar !== avatar) saveIdentity(me.name, me.avatar)
+    // Returning to an existing seat must not overwrite newer profile choices made in the hub.
+    const previousProfile = prev?.players.find((p) => p.id === prev.me)
+    if (
+      !restoringSeat &&
+      (!previousProfile || me.name !== previousProfile.name || me.avatar !== previousProfile.avatar)
+    )
+      saveIdentity(me.name, me.avatar)
+    restoringSeat = false
     clock = S.now - Date.now()
     const phaseChanged =
+      switched ||
       prev?.phase !== S.phase ||
       prev?.round !== S.round ||
       prev?.game !== S.game ||
@@ -1646,7 +1702,8 @@ if (!shared) {
       (modal === 'browse' && S.options.hideCategories) ||
       (modal === 'confirm' && prev?.turn !== S.turn) ||
       (prev?.host !== S.host &&
-        (modal === 'manage' ||
+        (modal === 'switcher' ||
+          modal === 'manage' ||
           modal === 'cats' ||
           (modal === 'confirm' && $('[data-action]')?.dataset.action !== 'leave')))
     )
@@ -1655,6 +1712,17 @@ if (!shared) {
     if (myTurn && modal === 'chat') closeModal()
     if (myTurn || (phaseChanged && S.phase !== 'lobby')) beep(true)
     render()
+    if (switched) {
+      toast(t('Now playing ', 'Đã chuyển sang ') + gameInfo().name)
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+        main.animate(
+          [
+            { opacity: 0.4, transform: 'translateY(8px)' },
+            { opacity: 1, transform: 'none' },
+          ],
+          { duration: 280, easing: 'cubic-bezier(.22,.75,.25,1)' },
+        )
+    }
     animateRound(prev)
     gameUI()?.after?.(prev)
     if (S.rolesRevealed && prev?.phase === 'end' && !prev.rolesRevealed && !dialog.open) showAwards()

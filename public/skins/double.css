@@ -1,0 +1,1881 @@
+/* Double Trouble. Printed covers, screen dots, ink outlines and spot colors. */
+html[data-mode='double-trouble'] {
+  --dt-type: 'Barlow Condensed', Impact, sans-serif;
+  --dt-copy: 'Be Vietnam Pro', sans-serif;
+  --display: var(--dt-type);
+  --dt-black: #170e15;
+  --dt-cream: #fff5da;
+
+  --dt-pink: #f42b68;
+  --dt-gold: #ffcd3a;
+  --dt-paper: #fff8e6;
+  --dt-cover: url('/worlds/double-trouble.webp');
+  --dt-halftone: radial-gradient(circle, #14071430 1px, transparent 1.25px) 0 0/5px 5px;
+  --dt-bars: repeating-linear-gradient(
+    115deg,
+    currentColor 0 3px,
+    transparent 3px 6px,
+    currentColor 6px 8px,
+    transparent 8px 11px,
+    currentColor 11px 18px,
+    transparent 18px 20px
+  );
+  --dt-border: 3px solid var(--dt-black);
+  --dt-shadow: 5px 5px var(--dt-black);
+  --dt-type-shadow: 0.03em 0.035em 0 var(--dt-black), 0.06em 0.065em 0 var(--dt-black);
+  --dt-pad: clamp(16px, 2.3vw, 26px);
+  --dt-gap: 19px;
+  --ink: var(--dt-black);
+  --paper: var(--dt-paper);
+  --muted: #5e4b4c;
+  --line: #bca99a;
+  color: var(--ink);
+  font: 600 15px/1.44 var(--dt-copy);
+  background: var(--dt-black);
+  &[data-theme='midnight'] {
+    --theme-accent: #ab003b;
+    --theme-soft: #ffdee0;
+    --sun: var(--dt-gold);
+    --plum: #c70a49;
+  }
+  &:not([data-theme='midnight']) {
+    --dt-pink: var(--plum);
+    --dt-gold: var(--sun);
+  }
+  & body::before {
+    background:
+      var(--dt-cover) 26% center/cover no-repeat,
+      var(--dt-pink);
+    background-blend-mode: normal;
+  }
+  & .nightScene {
+    display: none;
+  }
+  & body:has(.room)::before {
+    background:
+      linear-gradient(#1405155c, #1d081ebe),
+      var(--dt-cover) center/cover no-repeat,
+      var(--dt-pink);
+  }
+  & .worldFX {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  & .worldFX i {
+    position: absolute;
+    height: 2px;
+    width: clamp(58px, 9vw, 160px);
+    opacity: 0;
+    background: var(--dt-cream);
+    transform-origin: left;
+    box-shadow: 24px 5px 0 -0.5px var(--dt-cream);
+  }
+  & .worldFX i:nth-child(1) {
+    left: 2%;
+    top: 25%;
+    --delay: -2s;
+  }
+  & .worldFX i:nth-child(2) {
+    left: 84%;
+    top: 88%;
+    --delay: -5s;
+  }
+  & .worldFX i:nth-child(3) {
+    left: 90%;
+    top: 19%;
+    --delay: -4.2s;
+  }
+  & .worldFX i:nth-child(4) {
+    left: 47%;
+    top: 52%;
+    --delay: -1.2s;
+  }
+  & .worldFX i:nth-child(5) {
+    left: 8%;
+    top: 87%;
+    --delay: -3.7s;
+  }
+  & .worldFX i:nth-child(6) {
+    left: 52%;
+    top: 14%;
+    --delay: -2.8s;
+  }
+  & .worldFX i:nth-child(7) {
+    left: 26%;
+    top: 38%;
+    --delay: -0.35s;
+  }
+  & .worldFX i:nth-child(8) {
+    left: 94%;
+    top: 68%;
+    --delay: -2.9s;
+  }
+  & :is(h2, h3, .heavy, .dtLabel, .btn, .dtSignal b, .speaker, .codeText) {
+    font-family: var(--dt-type);
+    font-style: italic;
+    font-weight: 900;
+    letter-spacing: 0.005em;
+    text-transform: uppercase;
+    line-height: 1.07;
+  }
+  & :is(b, strong, label) {
+    font-weight: 800;
+  }
+  & :is(small, .small) {
+    font-size: 0.9rem;
+  }
+  & .loading,
+  & .loading strong {
+    color: var(--dt-cream);
+    font: italic 900 44px/1 var(--dt-type);
+    text-transform: uppercase;
+    text-shadow: var(--dt-type-shadow);
+  }
+  & .loading img {
+    display: none;
+  }
+  & .loading .spyOrbit {
+    background: var(--dt-black) var(--dt-halftone);
+    border: 4px solid var(--dt-cream);
+  }
+  & .loading .spyOrbit:after {
+    content: '';
+    inset: 16%;
+    border: 0;
+    background: var(--dt-gold);
+    clip-path: polygon(0 68%, 100% 18%, 84% 59%, 62% 42%, 54% 85%, 46% 73%, 34% 96%, 24% 65%);
+  }
+
+  /* Masthead and toolbar */
+  & #shell {
+    max-width: none;
+    min-height: 100svh;
+  }
+  & #shell header,
+  & #shell:has(.room) header {
+    max-width: 1490px;
+    width: 100%;
+    margin: auto;
+    padding: max(env(safe-area-inset-top), 20px) max(env(safe-area-inset-left), 4vw) 12px;
+    gap: 8px;
+  }
+  & #shell:has(.room) header {
+    max-width: 1120px;
+    padding-inline: 0;
+    width: calc(100% - 48px);
+  }
+  & .gameHeading .brand {
+    display: none;
+  }
+  & .hubLink,
+  & header nav,
+  & .sidebar > .navbtn,
+  & .waitMessage {
+    background: var(--dt-black);
+    color: var(--dt-cream);
+    border: none;
+    border-radius: 2px;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+  & .hubLink {
+    font: italic 800 18px/1 var(--dt-type);
+    text-transform: uppercase;
+    padding: 0 16px 0 10px;
+    gap: 7px;
+  }
+  & .hubLink img {
+    display: none;
+  }
+  & .hubLink::before,
+  & header nav::before,
+  & .folder::before,
+  & .folder::after,
+  & .entry .rays,
+  & .entryLinks::after {
+    display: none;
+  }
+  & header nav .navbtn {
+    padding: 0 14px;
+    border-radius: 0;
+    font: 700 13px/1 var(--dt-copy);
+  }
+  & header nav .navbtn:enabled:hover,
+  & .hubLink:hover {
+    color: var(--dt-gold);
+  }
+  & .hubLink,
+  & header nav {
+    outline: 1.5px solid #fff5da38;
+    outline-offset: -2px;
+  }
+
+  /* Full-bleed poster and entry slip */
+  & #shell .home {
+    display: grid;
+    place-items: stretch;
+    width: 100%;
+    max-width: 1460px;
+    margin-inline: auto;
+    padding: 0 6vw max(6svh, 38px);
+  }
+  & #shell .stage {
+    display: grid;
+    max-width: none;
+    align-items: center;
+    grid-template-columns: minmax(0, 1fr) clamp(375px, 36vw, 460px);
+    column-gap: 5vw;
+    padding: 0;
+  }
+  & .dtCover {
+    container-type: inline-size;
+    color: var(--dt-cream);
+    display: grid;
+    align-self: end;
+    justify-items: start;
+    margin-bottom: clamp(0px, 2svh, 25px);
+    min-width: 0;
+  }
+  & .dtCover h1,
+  & .dtMast h2 {
+    display: block;
+    color: var(--dt-cream);
+    margin: 0 0 0.16em;
+    font: italic 900 min(25cqw, 16svh)/0.8 var(--dt-type);
+    letter-spacing: -0.028em;
+    text-transform: uppercase;
+    transform: rotate(-6deg);
+    transform-origin: 30% 80%;
+    -webkit-text-stroke: 0.071em var(--dt-black);
+    paint-order: stroke fill;
+    text-shadow: var(--dt-type-shadow);
+    filter: drop-shadow(1px 2px 0 var(--dt-black));
+  }
+  & .dtCover h1 span {
+    display: block;
+    position: relative;
+  }
+  & .dtCover h1 span + span {
+    margin-left: 0.2em;
+    color: var(--dt-gold);
+  }
+  & .dtCover h1 span:first-child::after {
+    content: '';
+    position: absolute;
+    width: 0.47em;
+    height: 0.6em;
+    top: 0.05em;
+    right: -0.14em;
+    background: var(--dt-cream);
+    clip-path: polygon(
+      4% 46%,
+      42% 2%,
+      60% 13%,
+      9% 55%,
+      100% 34%,
+      93% 54%,
+      12% 66%,
+      88% 86%,
+      72% 100%,
+      0% 73%
+    );
+  }
+  & .dtCover p {
+    padding: 8px 14px;
+    font-size: clamp(14px, 3.3cqw, 18px);
+    font-weight: 800;
+    line-height: 1.4;
+    color: var(--dt-black);
+    background: var(--dt-cream);
+    border: var(--dt-border);
+    box-shadow: 3px 3px var(--dt-black);
+    max-width: 100%;
+    transform: rotate(-1.5deg);
+    text-wrap: balance;
+  }
+  & .dtFacts {
+    padding: 2px 17px;
+    display: flex;
+    align-items: center;
+    gap: clamp(12px, 4cqw, 26px);
+    background: var(--dt-black);
+    font-size: clamp(12px, 3.6cqw, 15px);
+    font-weight: 700;
+    transform: translate(7px, 3px) rotate(-1.5deg);
+  }
+  & .dtFacts span,
+  & .dtFacts button {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+  & .dtFacts button {
+    min-height: 44px;
+    font-size: inherit;
+    color: var(--dt-gold);
+  }
+  & .folder {
+    width: 100%;
+  }
+  & .panel,
+  & .columns .panel,
+  & .room .panel:not(.invite) {
+    position: relative;
+    background: var(--dt-paper);
+    border: var(--dt-border);
+    border-radius: 3px;
+    box-shadow: var(--dt-shadow);
+    padding: var(--dt-pad);
+    overflow-wrap: anywhere;
+  }
+  & .panel.entry {
+    padding: 0 var(--dt-pad) 8px;
+    box-shadow: 7px 7px var(--dt-black);
+  }
+  & .entry h2,
+  & .modalTitle,
+  & .dtHeadline,
+  & .dtSettings > .between:first-child,
+  & .roster > .between,
+  & .history > h3 {
+    margin: calc(-1 * var(--dt-pad)) calc(-1 * var(--dt-pad)) 0;
+    padding: 12px var(--dt-pad);
+    background: var(--dt-black);
+    color: var(--dt-cream);
+  }
+  & .entry h2 {
+    margin-top: 0;
+    margin-bottom: 20px;
+    font-size: clamp(31px, 3.1vw, 44px);
+    padding-block: 14px 17px;
+    text-align: left;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  & .entry h2::after,
+  & .dtMast::after {
+    content: '';
+    display: block;
+    width: 17%;
+    height: 22px;
+    background: var(--dt-bars);
+    color: var(--dt-gold);
+    flex-shrink: 0;
+  }
+  & .field,
+  & .dtSettings label,
+  & .invite > div > b {
+    font: 800 13px/1.25 var(--dt-copy);
+    text-transform: uppercase;
+    letter-spacing: 0.045em;
+  }
+  & .entry .field {
+    margin-bottom: 8px;
+  }
+  & .entry .control button {
+    color: var(--plum);
+  }
+  & .entry .identity {
+    gap: 14px;
+    margin-bottom: 19px;
+  }
+  & .entry .avatarEdit .avatar {
+    max-width: 54px;
+    max-height: 54px;
+  }
+  & .avatarEdit .edit {
+    background: var(--dt-gold);
+    border-radius: 0;
+  }
+  & :is(.control, input, select, .dtSettings select) {
+    border-radius: 2px;
+    border: 2px solid var(--dt-black);
+    box-shadow: none;
+    background: #fffef6;
+    font-weight: 600;
+    height: 52px;
+    font-size: 16px;
+    padding-inline: 12px;
+  }
+  & .control input {
+    border: 0;
+    height: 100%;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+  }
+  & .control input::placeholder,
+  & #code::placeholder {
+    font-weight: 600;
+    color: var(--muted);
+  }
+  & :is(.control:focus-within, input:focus:not(.control input)) {
+    border-color: var(--plum);
+    outline: 3px solid var(--theme-soft);
+  }
+  & :is(.entry .btn, .room .btn, .modal .btn, .btn, .room .board .btn) {
+    color: var(--dt-black);
+    border: var(--dt-border);
+    border-radius: 2px;
+    background: var(--dt-cream);
+    box-shadow: 3px 3px var(--dt-black);
+    font-size: 22px;
+    min-height: 50px;
+    padding: 8px 13px;
+    font-weight: 900;
+  }
+  & .btn.sun,
+  & .entry .btn.sun,
+  & .room .btn.sun,
+  & .modal .btn.sun,
+  & .room .board .btn.sun {
+    background: var(--dt-gold);
+    color: var(--dt-black);
+  }
+  & .btn.plum,
+  & .room .btn.plum,
+  & .entry .btn.plum,
+  & .room .board .btn.plum {
+    background: var(--plum);
+    color: white;
+  }
+  & .entry .btn.full {
+    font-size: 26px;
+    min-height: 56px;
+  }
+  & .entry .btn.full > svg {
+    stroke-width: 3;
+  }
+  & .btn:enabled:active {
+    box-shadow: none !important;
+    transform: translate(2px, 2px);
+  }
+  & .divider {
+    margin: 19px 0 15px;
+    font-weight: 800;
+    color: var(--ink);
+  }
+  & .divider::before,
+  & .divider::after {
+    background: repeating-linear-gradient(90deg, var(--dt-black) 0 4px, transparent 4px 7px);
+    height: 1.5px;
+  }
+  & .entryLinks {
+    justify-content: space-between;
+    gap: 7px;
+  }
+  & .entryLinks .passLink {
+    font: 700 14px/1.25 var(--dt-copy);
+    color: var(--ink);
+    min-height: 44px;
+    margin-top: 13px;
+  }
+  & .entryLinks .passLink svg {
+    color: var(--plum);
+  }
+}
+
+/* Entry composition for a vertical screen. Keep the spies above the title. */
+@media (max-width: 870px), (orientation: portrait) and (min-width: 871px) {
+  html[data-mode='double-trouble'] {
+    --dt-pad: 16px;
+    --dt-gap: 15px;
+    --dt-shadow: 4px 4px var(--dt-black);
+    &[data-phase='home'] {
+      --dt-poster-height: max(48svh, 92vw);
+    }
+    &[data-phase='home'] body::before {
+      background:
+        var(--dt-cover) left top / auto var(--dt-poster-height) no-repeat,
+        var(--dt-halftone),
+        var(--dt-pink);
+    }
+    & #shell:not(:has(.room)) header {
+      width: min(560px, 100%);
+      padding: max(8px, env(safe-area-inset-top)) 13px 0;
+    }
+    & .hubLink {
+      min-height: 40px;
+      padding-inline: 6px 11px;
+      gap: 3px;
+      font-size: 17px;
+    }
+    & header nav .navbtn {
+      width: 44px;
+      min-height: 44px;
+      padding: 0;
+      gap: 2px;
+    }
+    & header nav .navbtn.help span,
+    & header nav [data-a='language'] svg {
+      display: none;
+    }
+    & #shell .home {
+      display: block;
+      width: min(100%, 520px);
+      padding: 0 17px max(24px, env(safe-area-inset-bottom));
+    }
+    & #shell .stage {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    & .dtCover {
+      width: 100%;
+      margin-bottom: 0;
+      padding-top: max(18svh, calc(var(--dt-poster-height) * 0.49 - 49px));
+      justify-items: center;
+      align-content: end;
+    }
+    & .dtCover h1 {
+      font-size: 14.7cqw;
+      line-height: 1;
+      white-space: nowrap;
+      margin-bottom: 0.1em;
+      transform: rotate(-5deg);
+      transform-origin: 50% 80%;
+    }
+    & .dtCover h1 span {
+      display: inline;
+    }
+    & .dtCover h1 span + span {
+      margin: 0;
+    }
+    & .dtCover h1 span:first-child::after {
+      display: none;
+    }
+    & .dtCover p {
+      font-size: clamp(12px, 3.55cqw, 15px);
+      padding: 6px 10px;
+      text-align: center;
+      letter-spacing: -0.015em;
+    }
+    & .dtFacts {
+      gap: clamp(13px, 5cqw, 23px);
+      transform: rotate(-1.5deg);
+      padding: 0 12px;
+    }
+    & .dtFacts span,
+    & .dtFacts button {
+      gap: 5px;
+    }
+    & .entry h2 {
+      font-size: clamp(28px, 7.9vw, 34px);
+      padding-block: 9px 13px;
+      margin-bottom: 14px;
+    }
+    & .entry .btn.full {
+      min-height: 51px;
+      font-size: 23px;
+    }
+    & .entry .identity {
+      margin-bottom: 14px;
+    }
+    & .entry .avatarEdit .avatar {
+      max-width: 48px;
+      max-height: 48px;
+    }
+    & .entry .control,
+    & .entry .btn {
+      height: 48px;
+      min-height: 48px;
+    }
+    & .divider {
+      margin: 14px 0 10px;
+    }
+    & .entryLinks .passLink {
+      margin-top: 8px;
+      font-size: 13px;
+    }
+    & .entry .field {
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+    & .entry .join {
+      gap: 11px;
+    }
+    & .entry .join .btn {
+      gap: 5px;
+      padding-inline: 12px;
+    }
+  }
+}
+@media (max-width: 370px), (max-height: 690px) and (max-width: 870px) {
+  html[data-mode='double-trouble'] {
+    --dt-pad: 12px;
+    & .dtCover {
+      padding-top: max(74px, calc(var(--dt-poster-height) * 0.46 - 49px));
+    }
+    & #shell .home {
+      padding-inline: 12px 15px;
+    }
+    & #shell .stage {
+      gap: 13px;
+    }
+    & .panel.entry {
+      padding-bottom: 3px;
+      box-shadow: 4px 4px var(--dt-black);
+    }
+    & .entry h2 {
+      font-size: 26px;
+      margin-bottom: 10px;
+      padding-block: 6px 10px;
+    }
+    & .entry .field {
+      margin-bottom: 4px;
+      font-size: 11px;
+    }
+    & .entry .identity {
+      margin-bottom: 11px;
+    }
+    & .entry .control,
+    & .entry .btn {
+      height: 44px;
+      min-height: 44px;
+    }
+    & .entry .btn.full {
+      min-height: 45px;
+      font-size: 21px;
+    }
+    & .divider {
+      margin: 11px 0 9px;
+      font-size: 11px;
+    }
+    & .entry .avatarEdit .avatar {
+      max-width: 44px;
+      max-height: 44px;
+    }
+    & .entryLinks .passLink {
+      font-size: 12px;
+      margin-top: 4px;
+      gap: 4px;
+    }
+    & #shell header,
+    & #shell:has(.room) header {
+      padding-inline: 9px;
+    }
+    & .hubLink {
+      font-size: 15px;
+      padding-inline: 4px 8px;
+    }
+    & .dtFacts {
+      font-size: 11px;
+      gap: 12px;
+    }
+    & .dtFacts svg {
+      height: 15px;
+      width: 15px;
+    }
+    & .dtCover p {
+      font-size: 11px;
+      padding: 5px 8px;
+    }
+  }
+}
+
+html[data-mode='double-trouble'] {
+  /* Lobby, ticket stub, player list and overlays */
+  & .room {
+    width: min(1120px, 100% - 48px);
+  }
+  & .columns,
+  & .sidebar,
+  & .game > .stack {
+    gap: var(--dt-gap);
+  }
+  & .room > .roomBar {
+    padding: 0 6px;
+    margin: 0 auto var(--dt-gap);
+    color: var(--dt-cream);
+    background: var(--dt-black);
+    border-radius: 2px;
+    text-shadow: none;
+  }
+  & .room .roomBar h2 {
+    font-size: clamp(24px, 4.5vw, 34px);
+    line-height: 1.32;
+    color: var(--dt-gold);
+  }
+  & .room > .roomBar .navbtn {
+    border-radius: 1px;
+    font: 700 14px/1 var(--dt-copy);
+    color: var(--dt-cream);
+  }
+  & .room > .roomBar .codeSmall {
+    font: 800 23px/1 var(--dt-type);
+    padding-inline: 14px;
+    background: var(--dt-gold);
+    color: var(--dt-black);
+    border: none;
+    border-radius: 0;
+    letter-spacing: 0.07em;
+  }
+  & .room > .roomBar .codeSmall::before {
+    display: none;
+  }
+  & .dtMast {
+    display: flex;
+    position: relative;
+    align-items: center;
+    padding: 0 18px;
+    justify-content: space-between;
+    background:
+      linear-gradient(115deg, #110412 11%, #1206185c 50%, transparent 51%),
+      url('/party/double-trouble.webp') center 44% / cover;
+    min-height: 128px;
+    border: var(--dt-border);
+    margin-bottom: calc(0px - var(--dt-gap));
+    box-shadow: var(--dt-shadow);
+    overflow: hidden;
+  }
+  & .dtMast .navbtn {
+    width: 44px;
+    background: var(--dt-cream);
+    border: var(--dt-border);
+    border-radius: 2px;
+    color: var(--dt-black);
+    box-shadow: 2px 2px var(--dt-black);
+  }
+  & .dtMast::after {
+    display: none;
+  }
+  & .dtMast h2 {
+    font-size: clamp(32px, 4.5vw, 47px);
+    margin: 0;
+  }
+  & .dtMast h2 em {
+    display: block;
+    color: var(--dt-gold);
+    margin-left: 10px;
+  }
+  & .room .panel.invite {
+    background: var(--dt-halftone), var(--dt-gold);
+    border-top: 2px dashed var(--ink);
+    padding: 14px var(--dt-pad);
+    border-radius: 0 0 2px 2px;
+  }
+  & .invite > div {
+    border-right: 2px dashed var(--ink);
+  }
+  & .invite .codeText,
+  & .modal .codeText {
+    margin-top: 0;
+    letter-spacing: 0.065em;
+    font-size: clamp(32px, 5vw, 43px);
+    line-height: 1.18;
+  }
+  & .invite > div > b {
+    font-size: 12px;
+  }
+  & .room .invite .btn.plum {
+    background: var(--dt-cream);
+    color: var(--ink);
+    padding-inline: 14px;
+  }
+  & .room :is(.settings, .roster, .history) {
+    gap: 15px;
+  }
+  & .dtSettings > .between h2,
+  & .roster h3,
+  & .history h3 {
+    font-size: 28px;
+  }
+  & :is(.dtSettings > .between, .roster > .between) :is(.textLink, h3 svg, h2 svg) {
+    color: var(--dt-gold);
+  }
+  & .dtBrief {
+    padding: 0 0 13px;
+    border-radius: 0;
+    border-bottom: 2px solid var(--ink);
+    background: none;
+    font-size: 14px;
+    gap: 15px;
+  }
+  & .dtAgents {
+    padding: 8px;
+    transform: rotate(-5deg);
+    background: var(--dt-gold);
+    border: 2px solid var(--ink);
+  }
+  & .dtSettings select {
+    margin-top: 7px;
+    height: 46px;
+    padding: 0 32px 0 11px;
+    font: 700 16px/1.2 var(--dt-copy);
+  }
+  & .room .choice,
+  & .visibilityBtn,
+  & dialog .choice {
+    border-radius: 2px;
+    border: 2px solid var(--ink);
+    background: #fffef6;
+    box-shadow: none;
+    font-weight: 700;
+  }
+  & .dtSettings .deckChoice .choice {
+    color: var(--ink);
+    min-height: 48px;
+    background: var(--theme-soft);
+  }
+  & .room .deckChoice .visibilityBtn {
+    height: 48px;
+    color: var(--plum);
+  }
+  & .revealOptions {
+    border-block: 2px solid var(--ink);
+  }
+  & .revealOptions summary {
+    font-size: 14px;
+  }
+  & .toggle {
+    font-weight: 600;
+    font-size: 14px;
+  }
+  & .switch,
+  & .switch::before,
+  & .room .profileBtn,
+  & .dots {
+    border-radius: 2px;
+  }
+  & .toggle[aria-checked='true'] .switch {
+    background: var(--plum);
+  }
+  & .room .starter .btn:disabled {
+    background: #ded5c9;
+    color: #594750;
+    border-color: var(--ink);
+    box-shadow: none;
+    font-size: 19px;
+  }
+  & .room .defaultControls {
+    margin-bottom: -6px;
+  }
+  & .person {
+    border-bottom: 1px solid var(--line);
+  }
+  & .room .person {
+    padding: 9px 0;
+  }
+  & .room .person.highlight {
+    background: var(--theme-soft);
+    color: var(--ink);
+    padding-inline: 6px;
+    border-radius: 1px;
+  }
+  & .person .name {
+    font-weight: 700;
+    font-size: 15px;
+  }
+  & .person small {
+    font-size: 12px;
+  }
+  & .room .person :is(.points, .gain, .award, .hint),
+  & .capacity,
+  & .chip {
+    border-radius: 2px;
+    font: 700 13px/1.3 var(--dt-copy);
+    letter-spacing: 0;
+  }
+  & .room .person .points,
+  & .capacity {
+    background: var(--dt-gold);
+    color: var(--ink);
+  }
+  & .textLink,
+  & .passLink,
+  & .room .history summary,
+  & .dtLog summary {
+    font-weight: 700;
+    color: var(--theme-accent);
+  }
+  & .room .person .hint,
+  & .room .chip {
+    background: var(--theme-soft);
+    color: var(--theme-accent);
+  }
+  & .panel.modal {
+    padding: var(--dt-pad);
+  }
+  & dialog {
+    overflow: visible;
+    max-width: min(510px, calc(100vw - 26px));
+  }
+  & dialog::backdrop {
+    background: #190817b8;
+    backdrop-filter: blur(2px);
+  }
+  & .modal .modalTitle {
+    padding: 11px var(--dt-pad);
+    margin-bottom: 16px;
+    gap: 9px;
+  }
+  & .modal .modalTitle {
+    position: sticky;
+    top: calc(-1 * var(--dt-pad));
+    z-index: 3;
+  }
+  & .modalTitle h2 {
+    font-size: clamp(26px, 7vw, 36px);
+  }
+  & .modal .partyChoices :is(.partyTitle, img) {
+    border-radius: 1px;
+  }
+  & .modal .partyChoices .partyTitle {
+    border: 2px solid var(--ink);
+  }
+  & .modalTitle .close {
+    width: 40px;
+    height: 40px;
+    color: var(--dt-black);
+    background: var(--dt-cream);
+    border-radius: 1px;
+  }
+  & .modal:has(.qr) .qr {
+    border: var(--dt-border);
+    padding: 4px;
+    box-shadow: var(--dt-shadow);
+    border-radius: 1px;
+    margin-top: 5px;
+  }
+  &
+    :is(
+      .cat,
+      .badgeIcon,
+      .palette,
+      .dialog,
+      .reactions button,
+      #messages .role p:not(.small),
+      .finder,
+      #toast,
+      .note,
+      .summary,
+      .resultLine,
+      .spotGame,
+      .spotHead span,
+      .roleStatus,
+      .onlineLink,
+      .dtHint,
+      .dtReport,
+      .dtEcho,
+      .revealGrid > div
+    ) {
+    border-radius: 2px;
+  }
+  & #toast {
+    font: 700 14px/1.4 var(--dt-copy);
+    background: var(--dt-black);
+    color: var(--dt-cream);
+  }
+  & .guide .role b {
+    font: italic 800 22px/1 var(--dt-type);
+    text-transform: uppercase;
+  }
+  & .guide .badgeIcon {
+    background: var(--dt-gold);
+    border: 2px solid var(--ink);
+    box-shadow: 2px 2px var(--ink);
+  }
+}
+
+html[data-mode='double-trouble'] {
+  & .room .revealOptions summary svg {
+    color: var(--plum);
+  }
+  & .dtSettings label {
+    text-wrap: balance;
+  }
+  & .room .codeText,
+  & .room .invite .btn.plum {
+    white-space: nowrap;
+  }
+  & .room .invite .btn.plum {
+    gap: 7px;
+  }
+  & .room .invite > div {
+    flex: 1;
+    min-width: auto;
+    padding: 0 6px 0 0;
+  }
+  & .game .board {
+    gap: 17px;
+  }
+  & .game .board:is(.phase-clues, .phase-discuss, .phase-vote) {
+    gap: 13px;
+  }
+  & .dtHeadline,
+  & .dtLabel,
+  & .dtHand,
+  & .dtCategory {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  & .dtHeadline,
+  & .dtHand {
+    justify-content: space-between;
+  }
+  & .dtLabel b {
+    font-size: clamp(25px, 4.7vw, 33px);
+    font-weight: 900;
+  }
+  & .dtHeadline .dtLabel svg {
+    color: var(--dt-gold);
+  }
+  & .dtHeadline > span {
+    background: var(--dt-cream);
+    color: var(--dt-black);
+    padding: 5px 9px;
+    font: 800 13px/1.3 var(--dt-copy);
+    transform: rotate(-2deg);
+    white-space: nowrap;
+  }
+  & .dtCategory {
+    font-size: 14px;
+    line-height: 1.3;
+    font-weight: 700;
+    gap: 7px;
+  }
+  & .dtCategory svg {
+    color: var(--plum);
+  }
+  & .dtHand {
+    padding-bottom: 11px;
+    border-bottom: 2px solid;
+  }
+  & .dtHand .dtSecret {
+    padding: 0;
+    margin-left: auto;
+    flex-shrink: 0;
+  }
+  & .dtHand .dtSecret button {
+    padding: 0 13px;
+    min-height: 44px;
+  }
+  & .secret.dtSecret {
+    background: var(--ink);
+    border-radius: 2px;
+    color: var(--dt-cream);
+    padding: 0;
+  }
+  & .dtSecret button {
+    border-radius: 1px;
+    color: var(--dt-gold);
+  }
+  & .dtSecret button .row {
+    font-weight: 700;
+    font-size: 14px;
+    gap: 7px;
+  }
+  & .dtSecret.deal:not(.opened) {
+    border: var(--dt-border);
+    background:
+      linear-gradient(0deg, #170b1673, transparent 42%),
+      url('/party/double-trouble.webp') 45% 45% / cover;
+  }
+  & .dtSecret.deal:not(.opened) button {
+    min-height: clamp(175px, 53vw, 270px);
+  }
+  & .dtSecret.deal:not(.opened) button .row {
+    background: var(--dt-gold);
+    color: var(--ink);
+    border: var(--dt-border);
+    border-radius: 1px;
+    padding: 10px 19px;
+    box-shadow: 3px 3px var(--dt-black);
+    transform: rotate(-3deg);
+    font: italic 900 clamp(21px, 5.4vw, 26px)/1.1 var(--dt-type);
+    text-transform: uppercase;
+  }
+  & .dtSecret.deal:not(.opened) button .row svg {
+    color: var(--ink);
+  }
+  & .dtSecret.opened {
+    --stamp: var(--dt-gold);
+    border: var(--dt-border);
+    background: var(--dt-black);
+    padding: 18px 13px 8px;
+    isolation: isolate;
+  }
+  & .dtSecret.opened.spy {
+    --stamp: var(--dt-pink);
+  }
+  & .dtSecret.opened::before,
+  & .dtSecret.opened::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--dt-halftone), var(--stamp);
+    z-index: -1;
+    mask-image: none;
+    clip-path: polygon(0 0, 18% 0, 0 32%);
+  }
+  & .dtSecret.opened::after {
+    clip-path: polygon(82% 100%, 100% 68%, 100% 100%);
+  }
+  & .dtSecret.opened .secretRole {
+    font: italic 800 23px/1.1 var(--dt-type);
+    text-transform: uppercase;
+    color: var(--dt-black);
+    padding: 5px 15px;
+    background: var(--dt-gold);
+    transform: rotate(-3deg);
+    align-self: center;
+  }
+  & .dtSecret.opened.spy .secretRole {
+    background: var(--plum);
+    color: white;
+  }
+  & .dtSecret.opened h2,
+  & .room .revealGrid h3 {
+    text-transform: none;
+    font: 800 clamp(26px, 5vw, 42px)/1.17 var(--dt-copy);
+    letter-spacing: -0.03em;
+    margin-block: 9px;
+    text-wrap: balance;
+  }
+  & .dtSecret.opened .center {
+    margin: auto;
+    max-width: 88%;
+    gap: 5px;
+  }
+  & .secret.dtSecret.opened p {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.45;
+    text-wrap: balance;
+    color: var(--dt-cream);
+  }
+  & .dtSecret.opened button {
+    background: none;
+    color: var(--dt-gold);
+  }
+  & .dtSecret .translation,
+  & .room .revealGrid .translation {
+    font: 600 0.65em/1.25 var(--dt-copy);
+    letter-spacing: 0;
+    margin-top: 4px;
+  }
+  & .dtSecret .translation {
+    color: var(--dt-cream);
+  }
+  & .dtSecret .dtEcho {
+    max-width: 100%;
+    font-size: 13px;
+    color: var(--dt-gold);
+    background: #ffffff17;
+  }
+
+  /* The line between the two spies */
+  & .dtRound {
+    color: var(--ink);
+    margin-bottom: -5px;
+  }
+  & .dtRound span {
+    transform: skew(-18deg);
+  }
+  & .dtRound i {
+    border-radius: 0;
+    background: var(--line);
+  }
+  & .dtRound .on {
+    background: var(--plum);
+  }
+  & .dtSignal {
+    background:
+      linear-gradient(115deg, var(--dt-black) 79%, transparent 79.3%), var(--dt-halftone), var(--plum);
+    color: var(--dt-cream);
+    border-radius: 1px;
+    box-shadow: none;
+    padding: 11px 12px;
+  }
+  & .dtSignal b {
+    font-size: clamp(22px, 4vw, 27px);
+    font-weight: 900;
+  }
+  & .dtSignal small {
+    font-size: 13px;
+    color: var(--dt-gold);
+    opacity: 1;
+  }
+  & .dtSignal.sent {
+    background: var(--theme-soft);
+    color: var(--ink);
+    border: 2px solid;
+    padding-block: 8px;
+  }
+  & .dtSignal.sent small {
+    color: inherit;
+  }
+  & .dtSignal > svg {
+    stroke-width: 3;
+    flex-shrink: 0;
+  }
+  & .dtHint {
+    border: 2px solid;
+    padding: 14px;
+    background: var(--dt-black);
+    border-color: var(--dt-black);
+    color: var(--dt-cream);
+    font: 600 14px/1.45 var(--dt-copy);
+  }
+  & .dtHint h3 {
+    font-size: clamp(25px, 6vw, 30px);
+    color: var(--dt-gold);
+  }
+  & .dtHint .dtEcho {
+    background: #fff2;
+    color: var(--dt-gold);
+  }
+  & .dtScope {
+    position: relative;
+    float: right;
+    width: clamp(55px, 15vw, 80px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 71% 31%, var(--dt-gold) 3px, transparent 4px),
+      radial-gradient(circle at 27% 66%, var(--dt-cream) 2px, transparent 3px),
+      linear-gradient(90deg, transparent 49%, #fff7 49% 51%, transparent 51%),
+      linear-gradient(transparent 49%, #fff7 49% 51%, transparent 51%),
+      repeating-radial-gradient(circle closest-side, #fff0 0 29%, #fff7 30% 33%);
+    border: 1px solid var(--dt-cream);
+    margin: 3px 0 6px 12px;
+    shape-outside: circle();
+  }
+  & .dtScope i {
+    position: absolute;
+    inset: 0;
+    background: conic-gradient(from 45deg, transparent 76%, var(--dt-pink) 99%, var(--dt-cream));
+    border-radius: 50%;
+  }
+  & .dtPicker {
+    gap: 14px;
+  }
+  & .dtPicker .voteGrid,
+  & .dtBallots {
+    gap: 12px;
+  }
+  & .dtPicker .choice,
+  & .dtBallots .choice {
+    position: relative;
+    min-height: 58px;
+    gap: 10px;
+    text-align: left;
+    justify-content: flex-start;
+    padding: 9px;
+    border: 2px solid var(--ink);
+    box-shadow: 2px 2px var(--ink);
+    font: 700 15px/1.25 var(--dt-copy);
+  }
+  & .voteGrid .choice .avatar {
+    flex-shrink: 0;
+  }
+  & :is(.dtPicker, .dtBallots) .choice:is(.on, :focus-visible) {
+    background: var(--dt-gold);
+  }
+  & .dtPicker .choice.on::after {
+    content: '✓';
+    position: absolute;
+    right: -6px;
+    top: -8px;
+    border: 2px solid var(--ink);
+    background: var(--plum);
+    padding: 0 5px;
+    font-weight: 900;
+    color: #fff;
+    transform: rotate(7deg);
+  }
+  & .dtPicker .textLink {
+    border-bottom: 1px dashed var(--line);
+    padding-bottom: 6px;
+  }
+  & .dtBallot h2 {
+    font-size: clamp(30px, 4vw, 40px);
+  }
+  & .room .board .abstain {
+    min-height: 45px;
+    font-size: 21px;
+    background: var(--theme-soft);
+  }
+  & .voteTools {
+    border-top: 1px dashed var(--ink);
+  }
+  & .voteTools .textLink {
+    font-size: 14px;
+    line-height: 1.2;
+  }
+  & .note {
+    background: var(--theme-soft);
+    color: var(--ink);
+  }
+  & .room .board .spoken {
+    min-height: 62px;
+    font-size: 27px;
+  }
+
+  /* Meeting table. Split-screen ink and a crosshair for the speaker. */
+  & .tableStage {
+    border: 2px solid;
+    padding: 10px 7px 9px;
+    border-radius: 1px;
+    background: var(--dt-halftone), #fff0c7;
+  }
+  & .meetingTable {
+    height: max(min(75cqw, 242px), calc(var(--rows) * var(--step) + 14px));
+  }
+  & .meetingTable .felt {
+    background:
+      var(--dt-halftone),
+      linear-gradient(116deg, var(--dt-pink) 49.2%, var(--ink) 49.45% 50.55%, var(--dt-gold) 50.8%);
+    box-shadow:
+      inset 0 0 0 4px var(--dt-cream),
+      inset 0 0 0 7px var(--ink);
+    border-radius: 36px;
+    transform: skew(-7deg);
+    overflow: hidden;
+  }
+  & .meetingTable .felt::before {
+    border: none;
+    background:
+      linear-gradient(90deg, transparent 49.6%, #18081099 49.6% 50.4%, transparent 50.4%),
+      linear-gradient(transparent 49.4%, #18081099 49.4% 50.6%, transparent 50.6%),
+      repeating-radial-gradient(
+        circle closest-side,
+        transparent 0 25%,
+        #18081066 26% 27%,
+        transparent 28% 40%
+      );
+    border-radius: 0;
+    inset: 10px;
+  }
+  & .tableMark {
+    font: italic 900 clamp(18px, 5.6cqw, 25px)/1 var(--dt-type);
+    text-transform: uppercase;
+    text-shadow: var(--dt-type-shadow);
+    background: var(--ink);
+    padding: 7px 12px;
+    transform: rotate(-6deg);
+  }
+  & .tableMark .maskArt {
+    display: none;
+  }
+  & .seat .seatName {
+    border-radius: 1px;
+    font-family: var(--dt-copy);
+    font-size: clamp(11px, 3.2cqw, 13px);
+    font-weight: 700;
+    padding-block: 3px;
+    transform: rotate(-4deg);
+  }
+  & .centerSeat .seatFace::before {
+    border-style: dashed;
+    border-color: var(--ink);
+  }
+  & .tossTools {
+    margin-top: 11px;
+  }
+  & .tossTip {
+    color: var(--ink);
+    font: 700 13px/1.3 var(--dt-copy);
+  }
+  & .tossChoice {
+    background: var(--dt-cream);
+    border: 2px solid var(--ink);
+    border-radius: 1px;
+  }
+  & .board .turnTitle {
+    border-radius: 0;
+    padding: 0;
+    margin-bottom: -2px;
+    min-height: 0;
+  }
+  & .turnTitle h3 {
+    font-size: clamp(24px, 5vw, 32px);
+  }
+  & .quirks,
+  & .quirks button {
+    border-radius: 2px;
+  }
+  & .quirks {
+    background: #fffdf5;
+    border: 2px solid var(--ink);
+  }
+  & .quirks .quirkPager {
+    color: var(--plum);
+  }
+  & .spotGame {
+    background: var(--theme-soft);
+    border: 2px solid var(--ink);
+  }
+  & .board .timeBar {
+    border-radius: 0;
+  }
+  & .board .timeBar i {
+    background: var(--plum);
+  }
+
+  /* Results */
+  & .victory.dtVictory {
+    margin: calc(-1 * var(--dt-pad)) calc(-1 * var(--dt-pad)) 0;
+    padding: 18px var(--dt-pad) 24px;
+    border: none;
+    border-bottom: var(--dt-border);
+    border-radius: 0;
+    background: var(--dt-halftone), var(--dt-gold);
+  }
+  & .victory.dtVictory.linked {
+    background:
+      var(--dt-halftone),
+      linear-gradient(112deg, var(--dt-pink) 49.4%, var(--ink) 49.5% 50.5%, var(--dt-gold) 50.6%);
+  }
+  & .phase-end .summary {
+    font: italic 800 20px/1.2 var(--dt-type);
+  }
+  & .dtVictory .dtNetwork {
+    display: inline-flex;
+    padding: 6px 13px;
+    border: 2px solid;
+    background: var(--dt-cream);
+    transform: rotate(-3deg);
+  }
+  & .dtVictory h2 {
+    transform: rotate(-4deg);
+    font-size: clamp(44px, 8vw, 67px);
+    line-height: 0.99;
+    color: var(--dt-cream);
+    text-shadow: var(--dt-type-shadow);
+    paint-order: stroke fill;
+    -webkit-text-stroke: 0.1em var(--dt-black);
+    margin-block: 4px 17px;
+  }
+  & .dtVictory p {
+    font-size: 14px;
+    background: var(--dt-black);
+    padding: 7px 12px;
+    color: var(--dt-cream);
+    transform: rotate(-1deg);
+    text-wrap: balance;
+  }
+  & .room .revealGrid > div {
+    background: var(--dt-gold);
+    border: 2px solid var(--ink);
+    padding: 12px;
+  }
+  & .room .revealGrid > div + div {
+    background: var(--theme-soft);
+  }
+  & .room .revealGrid h3 {
+    font-size: clamp(20px, 4vw, 27px);
+    margin: 9px 0 0;
+  }
+  & .room .revealGrid small {
+    font: italic 800 20px/1 var(--dt-type);
+    text-transform: uppercase;
+  }
+  & .room .revealGrid .translation {
+    color: var(--muted);
+    font-size: 15px;
+  }
+  & .room .resultLine,
+  & .dtReport {
+    background: var(--theme-soft);
+  }
+  & .room .resultLine {
+    color: var(--ink);
+    font-size: 15px;
+  }
+  & .dtReport h3 {
+    font-size: 25px;
+  }
+  & .dtReport svg {
+    color: var(--plum);
+  }
+  & .dtLog {
+    border-block: 1px dashed var(--ink);
+  }
+  & .dtLog summary {
+    padding-block: 10px;
+  }
+}
+
+@media (hover: hover) {
+  html[data-mode='double-trouble'] {
+    & :is(.dtPicker, .dtBallots) .choice:hover {
+      background: var(--dt-gold);
+    }
+    & .dtSignal:not(.sent):hover {
+      color: var(--dt-gold);
+    }
+  }
+}
+@media (max-width: 790px) {
+  html[data-mode='double-trouble'] {
+    & #shell:has(.room) header {
+      width: min(560px, 100%);
+      padding: max(8px, env(safe-area-inset-top)) clamp(9px, 3.4vw, 20px) 9px;
+    }
+    & .room {
+      width: min(520px, 100% - 29px);
+    }
+    & .dtMast {
+      min-height: 91px;
+      padding-inline: 12px;
+    }
+    & .dtMast h2 {
+      font-size: 34px;
+    }
+    & .room .panel.invite {
+      padding: 10px var(--dt-pad);
+      gap: 10px;
+    }
+    & .room .invite .btn.plum {
+      font-size: 21px;
+      padding-inline: 10px;
+      min-height: 47px;
+    }
+    & .invite .codeText {
+      font-size: 34px;
+      gap: 8px;
+    }
+    & .room .panel:not(.invite).dtSettings,
+    & .room .panel.roster {
+      gap: 13px;
+    }
+    & .dtBrief {
+      font-size: 13px;
+      gap: 12px;
+    }
+    & .dtAgents {
+      padding: 6px;
+    }
+    & .dtAgents svg {
+      width: 26px;
+      height: 26px;
+    }
+    & .dtSettings label {
+      font-size: 12px;
+    }
+    & .dtSettings .deckChoice .choice {
+      font-size: 14px;
+      gap: 8px;
+    }
+    & .room > .roomBar {
+      margin-bottom: 12px;
+    }
+    & .room .roomBar .navbtn {
+      font-size: 13px;
+    }
+    & .room > .roomBar .codeSmall {
+      font-size: 20px;
+    }
+    & .dtSettings > .between h2,
+    & .roster h3,
+    & .history h3 {
+      font-size: 25px;
+    }
+    & .dtHeadline,
+    & .dtSettings > .between:first-child,
+    & .roster > .between,
+    & .history > h3 {
+      padding-block: 10px;
+    }
+    & .dtPicker .choice,
+    & .dtBallots .choice {
+      gap: 8px;
+      padding: 7px;
+      font-size: 14px;
+      min-height: 51px;
+    }
+    & .voteGrid .choice .avatar {
+      max-width: 34px;
+      max-height: 34px;
+    }
+    & .dtRound {
+      font-size: 13px;
+    }
+    & .dtSignal {
+      padding: 10px;
+      gap: 11px;
+    }
+    & .dtSignal b {
+      font-size: 22px;
+    }
+    & .dtSignal small {
+      font-size: 12px;
+    }
+    & .dtCategory {
+      font-size: 13px;
+    }
+    & .dtVictory h2 {
+      font-size: clamp(37px, 10vw, 47px);
+    }
+  }
+}
+@media (max-width: 370px) {
+  html[data-mode='double-trouble'] {
+    & .room {
+      width: calc(100% - 21px);
+    }
+    & .invite .codeText {
+      font-size: 29px;
+      letter-spacing: 0.04em;
+      gap: 6px;
+    }
+    & .invite .codeText svg {
+      width: 16px;
+    }
+    & .room .invite .btn.plum {
+      padding-inline: 8px;
+      gap: 4px;
+      font-size: 19px;
+    }
+    & .room .invite .btn.plum svg {
+      width: 19px;
+    }
+    & .dtSettings label {
+      font-size: 11px;
+      letter-spacing: 0;
+    }
+    & .dtSettings .deckChoice .choice {
+      padding-inline: 8px;
+      gap: 5px;
+    }
+    & .dtAgents {
+      display: none;
+    }
+    & .dtLabel {
+      gap: 6px;
+    }
+    & .dtLabel b {
+      font-size: 23px;
+    }
+    & .dtHeadline > span {
+      font-size: 12px;
+      padding-inline: 6px;
+    }
+    & .dtSignal {
+      gap: 8px;
+      padding: 8px;
+    }
+    & .dtSignal b {
+      font-size: 20px;
+    }
+    & .dtSignal small {
+      font-size: 11px;
+    }
+    & .dtRadio {
+      width: 35px;
+      height: 35px;
+    }
+    & .dtPicker .voteGrid,
+    & .dtBallots {
+      gap: 9px;
+    }
+    & .dtPicker .choice,
+    & .dtBallots .choice {
+      font-size: 13px;
+      gap: 6px;
+      padding: 6px;
+    }
+    & .voteGrid .choice .avatar {
+      max-width: 29px;
+      max-height: 29px;
+    }
+    & .dtHint {
+      padding: 10px;
+      font-size: 13px;
+    }
+    & .dtHint h3 {
+      font-size: 22px;
+    }
+    & .dtHand .dtSecret button {
+      padding-inline: 8px;
+    }
+    & .dtHand .dtSecret button .row {
+      font-size: 13px;
+      gap: 5px;
+    }
+    & .dtCategory svg {
+      display: none;
+    }
+    & .dtRound i {
+      width: 12px;
+    }
+    & .room .board .discussActions .btn {
+      padding-inline: 8px;
+      font-size: 20px;
+    }
+    & .room .revealGrid > div {
+      padding: 9px;
+    }
+    & .room .revealGrid small {
+      font-size: 18px;
+      gap: 4px;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-mode='double-trouble'] {
+    & .worldFX i {
+      animation: dtStreak 7s var(--delay) infinite ease-in;
+    }
+    & .dtCover h1 {
+      animation: dtStamp 0.42s cubic-bezier(0.18, 0.94, 0.27, 1.38) both;
+    }
+    & .dtCover h1 span:first-child::after {
+      animation: dtBurst 4s 1s ease-in-out infinite;
+      transform-origin: left center;
+    }
+    & .dtScope i {
+      animation: dtSweep 2.4s linear infinite;
+    }
+    & .board.enterPhase .dtVictory h2 {
+      animation: dtStamp 0.38s cubic-bezier(0.18, 0.94, 0.27, 1.38) both;
+    }
+    & .centerSeat .seatFace::before {
+      animation: dtSweep 24s linear infinite;
+    }
+    & .dtPicker .choice {
+      animation: dtStamp 0.21s ease-out both;
+    }
+  }
+  @keyframes dtStreak {
+    0% {
+      opacity: 0;
+      transform: rotate(-21deg) translateX(-145%) scaleX(0.4);
+    }
+    3% {
+      opacity: 0.78;
+    }
+    9%,
+    100% {
+      opacity: 0;
+      transform: rotate(-21deg) translateX(75%) scaleX(1.2);
+    }
+  }
+  @keyframes dtStamp {
+    0% {
+      scale: 1.18;
+      opacity: 0.25;
+      rotate: -2deg;
+    }
+    100% {
+      scale: 1;
+      opacity: 1;
+      rotate: 0deg;
+    }
+  }
+  @keyframes dtBurst {
+    0%,
+    12%,
+    100% {
+      scale: 1;
+    }
+    5% {
+      scale: 1.24;
+    }
+  }
+  @keyframes dtSweep {
+    to {
+      rotate: 360deg;
+    }
+  }
+}
+
+/* Wide phone screens have room for the form next to the cover. */
+@media (orientation: landscape) and (min-width: 640px) and (max-height: 560px) {
+  html[data-mode='double-trouble'][data-phase='home'] {
+    --dt-pad: 12px;
+    & body::before {
+      background:
+        var(--dt-cover) 16% 25% / cover no-repeat,
+        var(--dt-pink);
+    }
+    & #shell:not(:has(.room)) header {
+      width: 100%;
+      padding: max(5px, env(safe-area-inset-top)) max(3vw, env(safe-area-inset-right)) 6px
+        max(3vw, env(safe-area-inset-left));
+    }
+    & #shell .home {
+      display: grid;
+      padding: 0 max(4vw, env(safe-area-inset-right)) 12px max(3vw, env(safe-area-inset-left));
+      width: 100%;
+    }
+    & #shell .stage {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) clamp(294px, 44vw, 390px);
+      column-gap: 3vw;
+    }
+    & .dtCover {
+      padding: 0 0 2svh;
+      justify-items: start;
+    }
+    & .dtCover h1 {
+      transform-origin: 50% 80%;
+      font-size: 15cqw;
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+    & .dtCover h1 span {
+      display: inline;
+    }
+    & .dtCover h1 span + span {
+      margin-left: 0;
+    }
+    & .dtCover h1 span:first-child::after {
+      display: none;
+    }
+    & .dtCover p {
+      font-size: clamp(11px, 3.4cqw, 14px);
+      padding: 4px 7px;
+    }
+    & .dtFacts {
+      font-size: clamp(11px, 3.8cqw, 14px);
+      gap: 11px;
+      padding: 0 8px;
+    }
+    & .dtFacts span,
+    & .dtFacts button {
+      gap: 3px;
+    }
+    & .entry .field {
+      font-size: 11px;
+      margin-bottom: 4px;
+    }
+    & .entry .identity {
+      margin-bottom: 10px;
+      gap: 9px;
+    }
+    & .entry h2 {
+      font-size: 26px;
+      margin-bottom: 9px;
+      padding-block: 4px 7px;
+    }
+    & .entry .control,
+    & .entry .btn,
+    & .entry .btn.full {
+      height: 44px;
+      min-height: 44px;
+      font-size: 21px;
+    }
+    & .entry .avatarEdit .avatar {
+      max-width: 42px;
+      max-height: 42px;
+    }
+    & .divider {
+      margin: 10px 0 7px;
+      font-size: 11px;
+    }
+    & .panel.entry {
+      padding-bottom: 1px;
+    }
+    & .entryLinks .passLink {
+      font-size: 12px;
+      margin-top: 3px;
+    }
+  }
+}

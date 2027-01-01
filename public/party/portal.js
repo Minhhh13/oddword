@@ -86,16 +86,16 @@ const translate = [...document.querySelectorAll('[data-vi]')].map((el) => [el, e
 // Only offer this tab’s last seat. The token never goes in the link or availability request.
 async function showSeat() {
   const link = $('#resume')
-  link.hidden = true
   try {
     const data = sessionStorage.getItem('oddword')
-    if (!data) return
+    if (!data) return (link.hidden = true)
     const { code, mode = 'oddword', token } = JSON.parse(data)
     if (!token || !/^[A-HJ-NP-Z2-9]{5}$/.test(code) || !Object.hasOwn(window.partyGames, mode)) return
-    if (saved('seat.' + code, token) !== token) return
+    if (saved('seat.' + code, token) !== token) return (link.hidden = true)
     const check = await fetch('/invite.svg?code=' + code, { method: 'HEAD', cache: 'no-store' })
-    if (!check.ok || data !== sessionStorage.getItem('oddword')) return
-    const name = window.partyGames[mode].name
+    if (data !== sessionStorage.getItem('oddword')) return
+    if (!check.ok) return (link.hidden = true)
+    const name = (window.partyGames[check.headers.get('X-Party-Game')] || window.partyGames[mode]).name
     link.querySelector('span').textContent = t('Return to ', 'Trở lại ') + name
     link.querySelector('b').textContent = code
     link.href = '/?room=' + code
@@ -145,8 +145,9 @@ function avatar(value) {
     el.src = value
     el.alt = ''
   } else {
-    const n = Number(value)
-    el.style.backgroundPosition = `${((n % 4) * 100) / 3}% ${(Math.floor(n / 4) * 100) / 3}%`
+    const { sheet, position } = portraitSprite(Number(value))
+    el.dataset.sheet = sheet
+    el.style.backgroundPosition = position
   }
   return el
 }
@@ -183,7 +184,15 @@ window.addEventListener('pageshow', (e) => {
     render()
   }
 })
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) showSeat()
+})
+// The host can switch while a friend is browsing the hub.
+setInterval(() => {
+  if (!document.hidden && !$('#resume').hidden) showSeat()
+}, 15000)
 window.addEventListener('storage', (e) => {
+  if (e.key?.startsWith('seat.')) showSeat()
   if (['lang', 'avatar'].includes(e.key)) {
     vi = saved('lang') === 'vi'
     render()
@@ -417,12 +426,13 @@ function identitySheet(creating) {
     <form>
     ${
       creating
-        ? `<label for="gameChoice">${t('Game', 'Trò chơi')}</label>
+        ? `<label for="gameChoice">${t('First game', 'Trò chơi đầu tiên')}</label>
       <div class="gamePick"><img alt="" id="choiceArt"><select id="gameChoice">
         ${Object.entries(window.partyGames)
           .map(([id, game]) => `<option value="${id}">${game.name} · ${game.min}–20</option>`)
           .join('')}
-      </select>${icon('chevron-down')}</div>`
+      </select>${icon('chevron-down')}</div>
+       <p class="partyHint">${t('Switch games anytime in the lobby. Everyone stays in the same room.', 'Đổi trò chơi ở phòng chờ. Cả nhóm vẫn ở cùng một phòng.')}</p>`
         : ''
     }
     <label for="nickname">${t('Nickname', 'Biệt danh')}</label>
@@ -442,27 +452,28 @@ function identitySheet(creating) {
   field.oninput = () => {
     $('#error').textContent = ''
   }
-  const values = Array.from({ length: 16 }, (_, i) => String(i))
-  if (choice.startsWith('data:image/jpeg;base64,')) values.unshift(choice)
-  for (const value of values) {
-    const btn = document.createElement('button')
-    btn.type = 'button'
-    btn.dataset.avatar = value.length > 2 ? 'photo' : value
-    btn.setAttribute(
-      'aria-label',
-      value.length > 2
-        ? t('Your photo', 'Ảnh của bạn')
-        : t('Avatar ', 'Ảnh đại diện ') + (Number(value) + 1),
-    )
-    btn.setAttribute('aria-pressed', String(value === choice))
-    btn.append(avatar(value))
-    btn.onclick = () => {
-      choice = value
-      $('.portraits [aria-pressed=true]')?.setAttribute('aria-pressed', 'false')
-      btn.setAttribute('aria-pressed', 'true')
+  const photo = choice.startsWith('data:image/jpeg;base64,') ? choice : null
+  portraitPicker($('.portraits'), choice, (ids) => {
+    const values = ids.map(String)
+    if (photo) values.unshift(photo)
+    for (const value of values) {
+      const btn = document.createElement('button')
+      btn.type = 'button'
+      btn.dataset.avatar = value.length > 2 ? 'photo' : value
+      btn.setAttribute(
+        'aria-label',
+        value.length > 2 ? t('Your photo', 'Ảnh của bạn') : t(...portraits[Number(value)]),
+      )
+      btn.setAttribute('aria-pressed', String(value === choice))
+      btn.append(avatar(value))
+      btn.onclick = () => {
+        choice = value
+        $('.portraits [aria-pressed=true]')?.setAttribute('aria-pressed', 'false')
+        btn.setAttribute('aria-pressed', 'true')
+      }
+      $('.portraits').append(btn)
     }
-    $('.portraits').append(btn)
-  }
+  })
   $('form').onsubmit = (e) => {
     e.preventDefault()
     if (creating && !field.value.trim()) {

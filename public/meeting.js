@@ -104,7 +104,7 @@ function meetingTable() {
     ${
       speaking
         ? seat(speaking, [50, 0.5], true)
-        : `<div class="tableMark">${maskArt()}<b>${t('Discuss', 'Thảo luận')}</b></div>`
+        : `<div class="tableMark">${gameMode() === 'werewolf' ? window.WolfUI.fire : maskArt()}<b>${t('Discuss', 'Thảo luận')}</b></div>`
     }
     </div>
     ${canToss ? '<div class="tossTools">' + tossTools() + '</div>' : ''}

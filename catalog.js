@@ -2,6 +2,8 @@
 export const games = {
   oddword: {
     name: 'Oddword',
+    color: '#24104c',
+    displayFont: 'lilita',
     min: 3,
     time: '5–15',
     icon: 'venetian-mask',
@@ -10,6 +12,8 @@ export const games = {
   },
   'midnight-manor': {
     name: 'Midnight Manor',
+    color: '#280d17',
+    displayFont: 'playfair-display-latin-wght-normal',
     min: 4,
     time: '15–30',
     icon: 'castle',
@@ -20,6 +24,8 @@ export const games = {
   },
   'double-trouble': {
     name: 'Double Trouble',
+    color: '#170e15',
+    displayFont: 'barlow-condensed-latin-900-italic',
     min: 5,
     time: '10–20',
     icon: 'theater',
@@ -31,6 +37,8 @@ export const games = {
   },
   werewolf: {
     name: 'Werewolf',
+    color: '#051417',
+    displayFont: 'metal-mania-latin-400-normal',
     min: 4,
     time: '15–30',
     icon: 'paw-print',
@@ -41,6 +49,8 @@ export const games = {
   },
   'starfall-crew': {
     name: 'Starfall Crew',
+    color: '#061226',
+    displayFont: 'chakra-petch-latin-700-normal',
     min: 5,
     time: '15–25',
     icon: 'rocket',

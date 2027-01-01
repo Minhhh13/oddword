@@ -1,5 +1,50 @@
 // Shared room controls handle invites, scores, clue turns, voting, chat and reactions.
 window.DoubleUI = (() => {
+  function cover(g) {
+    return `<section class="dtCover" aria-label="Double Trouble">
+      <h1 aria-label="Double Trouble"><span>Double</span> <span>Trouble</span></h1>
+      <p>${g.hook[lang]}</p>
+      <div class="dtFacts">
+        <span>${icon('users-round', 18)} ${g.min}–20</span>
+        <span>${icon('clock-3', 17)} ${g.time} ${t('min', 'phút')}</span>
+        ${button('rules', icon('book-open', 17) + t('How to play', 'Cách chơi'), 'coverRules')}
+      </div>
+    </section>`
+  }
+
+  function lobbyCover() {
+    return `<div class="dtMast"><h2>Double <em>Trouble</em></h2>
+      ${button('rules', icon('book-open', 20), 'navbtn', '', tip(t('How to play', 'Cách chơi')))}</div>`
+  }
+
+  function board() {
+    if (S.phase === 'end') return results()
+    const [label, symbol] = {
+      reveal: [t('Your brief', 'Nhiệm vụ'), 'hat-glasses'],
+      clues: [t('Clues', 'Gợi ý'), 'mic'],
+      discuss: [t('Discussion', 'Thảo luận'), 'messages-square'],
+      vote: [t('Ballot', 'Bỏ phiếu'), 'vote'],
+      recap: [t('Report', 'Kết quả'), 'file-search'],
+    }[S.phase]
+    const chapter = S.round
+      ? t('Round ', 'Vòng ') + S.round + ' / ' + S.options.rounds
+      : t('Game ', 'Ván ') + S.game
+    const category = categories[S.cat]?.name[lang]
+    const bar = `<div class="dtHeadline">
+      <div class="dtLabel">${icon(symbol, 21)}<b>${label}</b></div>
+      <span>${chapter}</span></div>`
+    const info = category
+      ? `<div class="dtCategory">${icon('layers', 16)}<span>${esc(category)}</span></div>`
+      : ''
+    const card = S.secret
+      ? secret()
+      : `<p class="note">${t('Watching this game. You’ll play next game.', 'Bạn đang xem và sẽ chơi ở ván sau.')}</p>`
+    const compact = S.secret && !revealed && S.phase !== 'reveal'
+    const signal = S.phase === 'vote' && !S.runoff && !me.voted && me.alive ? signalButton() : ''
+    return `${bar}${compact ? `<div class="dtHand">${info}${card}</div>` : info + card}
+      ${!me.alive && S.secret ? `<p class="small">${t('You’re out. Stay for the results!', 'Bạn đã bị loại. Hãy ở lại xem kết quả!')}</p>` : ''}
+      ${signal}${phaseView()}`
+  }
   const objective = () =>
     t(
       'Two spies must signal each other in the same round and survive the vote. Catch either one to win for the civilians.',
@@ -118,7 +163,7 @@ window.DoubleUI = (() => {
     return `<section class="panel settings stack dtSettings">
       <div class="between"><h2 class="row">${icon('settings-2', 24)}${t('Game settings', 'Cài đặt')}</h2>
       ${button('rules', icon('circle-question-mark', 17) + t('Rules', 'Luật chơi'), 'textLink')}</div>
-      <div class="dtBrief"><div class="dtAgents" aria-hidden="true">${face(0, 40)}${face(1, 40)}</div><p>${objective()}</p></div>
+      <div class="dtBrief"><div class="dtAgents" aria-hidden="true">${icon('hat-glasses', 32)}</div><p>${objective()}</p></div>
       <div class="row deckChoice">${deckButton}${host ? button('toggle', icon(o.hideCategories ? 'eye-off' : 'eye', 20), 'visibilityBtn', 'hideCategories', `aria-pressed="${o.hideCategories}" ` + tip(hide)) : ''}</div>
       <div class="row">${select('rounds', t('Round limit', 'Số vòng'), [2, 3, 4, 5])}${select('timer', t('Clue timer', 'Thời gian gợi ý'), [0, 20, 40, 60, 90, 120])}</div>
       <details class="revealOptions" data-keep="doubleOptions">
@@ -155,13 +200,13 @@ window.DoubleUI = (() => {
         ? t('Reveal my word', 'Xem từ bí mật')
         : t('My word', 'Từ của tôi')
     const card = revealed
-      ? `<div class="center stack"><small class="secretRole row">${face(rolePortrait[role], 32)} ${roleName(role)}</small>
+      ? `<div class="center stack"><small class="secretRole row">${icon(role === 'spy' ? 'hat-glasses' : 'user-round', 23)} ${roleName(role)}</small>
      <h2>${pair(S.secret.word)}</h2><p>${mission(role)}</p>${feedback()}</div>`
       : ''
-    return `<div class="secret dtSecret stack ${deal ? 'deal' : ''} ${revealed ? 'opened' : ''}">
+    return `<div class="secret dtSecret stack ${revealed ? role : ''} ${deal ? 'deal' : ''} ${revealed ? 'opened' : ''}">
       ${card}
       ${button('reveal', `<span class="row">${icon(revealed ? 'eye-off' : 'eye')} ${label}</span>`, 'full', '', `aria-expanded="${revealed}"`)}
-     </div>${S.phase === 'vote' && !S.runoff && !me.voted ? signalButton() : ''}`
+     </div>`
   }
   function signalButton() {
     if (!me.alive) return ''
@@ -196,7 +241,7 @@ window.DoubleUI = (() => {
       .map((p) =>
         button(
           'signal',
-          face(p.avatar, 34) + `<span class="grow">${esc(p.name)}</span>`,
+          face(p.avatar, 42) + `<span class="grow">${esc(p.name)}</span>`,
           'choice' + (p.id === signal ? ' on' : ''),
           p.id,
           `aria-pressed="${p.id === signal}"`,
@@ -207,7 +252,7 @@ window.DoubleUI = (() => {
       'doubleSignal',
       t('Private signal', 'Tín hiệu bí mật'),
       `<div class="stack dtPicker">
-       <div class="dtHint"><h3>${hint}</h3><p>${mission(role)}</p>${feedback()}</div>
+       <div class="dtHint"><div class="dtScope" aria-hidden="true"><i></i></div><h3>${hint}</h3><p>${mission(role)}</p>${feedback()}</div>
        ${selected ? `<b class="row">${icon('check-check', 18)} ${t('Current pick', 'Đang chọn')} · ${esc(selected.name)}</b>` : ''}
        <div class="voteGrid">${choices}</div>
        ${button('signal', icon('skip-forward', 17) + t('Skip this signal', 'Bỏ qua tín hiệu'), 'textLink', 'pass')}
@@ -222,7 +267,24 @@ window.DoubleUI = (() => {
     return `<div class="between dtRound"><b>${left === 1 ? t('Last chance to link', 'Cơ hội kết nối cuối') : t(left + ' chances to link', 'Còn ' + left + ' cơ hội kết nối')}</b>
       <span aria-hidden="true">${Array.from({ length: total }, (_, i) => `<i class="${i < S.round ? 'on' : ''}"></i>`).join('')}</span></div>`
   }
-  function phaseView() {
+  function ownPhase() {
+    if (S.phase === 'vote') {
+      const alive = S.players.filter((p) => p.alive)
+      const voters = alive.filter((p) => p.voted).length
+      const candidates = alive.filter((p) => p.id !== S.me && (!S.runoff || S.runoff.includes(p.id)))
+      const choice = (p) =>
+        button('vote', face(p.avatar, 44) + `<span>${esc(p.name)}</span>`, 'choice', p.id)
+      return `<div class="between dtBallot"><h2>${S.runoff ? t('Tied! Vote again', 'Hòa! Bầu lại') : t('Who’s the spy?', 'Ai là gián điệp?')}</h2><span class="chip">${voters}/${alive.length}</span></div>
+      ${
+        me.alive
+          ? me.voted
+            ? `<p class="note row">${icon('check-check')} ${S.secret.vote === 'abstain' ? t('You voted to skip', 'Bạn đã bầu không loại ai') : t('Your vote', 'Phiếu của bạn') + ' · ' + esc(player(S.secret.vote)?.name)}</p>`
+            : `<p class="small">${t('Pick a player to vote out. If Skip gets the most votes, everyone stays in.', 'Chọn người để loại. Nếu “Không loại ai” được nhiều phiếu nhất, mọi người đều ở lại.')}</p>
+         ${abstainButton()}<div class="voteGrid dtBallots">${candidates.map(choice).join('')}</div>`
+          : ''
+      }
+      ${voteTools()}${me.voted || !me.alive ? waitGame() : ''}`
+    }
     if (S.phase === 'discuss') {
       const waitingFor = S.players.filter((p) => p.alive && !p.ready).length
       const ready =
@@ -294,7 +356,7 @@ window.DoubleUI = (() => {
     const bonus =
       S.secret?.role === 'civil' && S.reason === 'caught' && S.secret.signal === S.history.at(-1)?.id
     return `<div class="victory dtVictory ${linked ? 'linked' : ''}"><div class="dtNetwork" aria-hidden="true"><i></i>${icon(linked ? 'link' : 'shield-check', 30)}<i></i></div><h2>${title}</h2><p>${reason}</p></div>
-      <div class="revealGrid">${['common', 'odd'].map((key, i) => `<div><small>${face(i ? 0 : 1, 30)} ${roleName(i ? 'spy' : 'civil')}</small><h3>${pair(S.words[key])}</h3></div>`).join('')}</div>
+      <div class="revealGrid">${['common', 'odd'].map((key, i) => `<div><small>${icon(i ? 'hat-glasses' : 'user-round', 21)} ${roleName(i ? 'spy' : 'civil')}</small><h3>${pair(S.words[key])}</h3></div>`).join('')}</div>
       ${bonus ? `<p class="dtBonus row">${icon('star', 18)}${t('Your signal caught the spy. +1 bonus!', 'Bạn đã chọn đúng gián điệp. Thưởng 1 điểm!')}</p>` : ''}
       ${S.history.at(-1)?.round === S.round ? resultLine() : ''}
       ${log()}<div class="stack resultActions">${controls}</div>`
@@ -342,7 +404,10 @@ window.DoubleUI = (() => {
     settings,
     rules,
     secret,
-    phaseView,
+    phaseView: ownPhase,
+    board,
+    cover,
+    lobbyCover,
     results,
     act,
     after,

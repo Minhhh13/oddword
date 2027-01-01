@@ -1,6 +1,10 @@
 # Party Games
 
-Go to [Party Games](https://partygames.us.com) and tap **Create a room**. Pick a game, a nickname and an avatar. Invite friends by QR code, link or five-character code. Each phone can select English or Vietnamese independently. Use **Back to Party Games** in the top left to switch games. In the same tab, **Return to** reopens the last active room. Use **Leave** to give up your seat. Profiles are shared, while saved settings and recent rooms are specific to each game.
+On [Party Games](https://partygames.us.com), tap **Create a room**. Pick the first game, a nickname and an avatar. Invite friends by QR code, link or five-character code. Each phone can select English or Vietnamese independently. Tap **Edit** in the lobby to pick one of 48 portraits from Classic, Games and Party, or upload a photo.
+
+**One party, five games.** In the lobby or on the results screen, the host can tap **Switch game** (Đổi trò chơi) and choose the next title. Everyone moves together. Your code, invitations, profiles, scores and current chat carry over. Each game remembers its room settings. Roles, votes and secret information stay in the previous match. To switch during a match, the host must first end that game. The normal new-round chat reset still applies.
+
+**Back to Party Games** opens the hub. **Return to** takes you back to the current game in the same tab. Choose **Leave** to give up your seat.
 
 | Game | Players | How to win |
 | --- | --- | --- |
@@ -90,4 +94,4 @@ The server keeps rooms, messages and scores in memory. Deployments, restarts and
 
 Files in data/ contain category lines starting with `#English|Tiếng Việt`, followed by one related pair per line as `English A|Vietnamese A|English B|Vietnamese B`. Restart the server and rebuild pass.html after edits. Room deals randomly choose which side belongs to civilians. Pairs do not repeat until the selected pool runs out.
 
-Fonts are Lilita One, Baloo 2 and Nunito via Fontsource. Icons use Lucide. Their licenses are included in the installed packages and in the generated single-file game.
+The hub uses Plus Jakarta Sans. Oddword uses Lilita One, Baloo 2 and Nunito. Game-specific typefaces are served from `public/type` with their licenses. Icons use Lucide. Licenses for assets in the single-device edition are embedded in the generated game.

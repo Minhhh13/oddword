@@ -10,7 +10,7 @@ const logo = inline('public/mark.svg', 'image/svg+xml')
 const nightScene = text('public/index.html').match(
   /<div class="nightScene"[\s\S]*?(?=<div id="shell">)/,
 )[0]
-const css = ['style', 'themes', 'motion', 'city', 'waitgame', 'meeting']
+const css = ['style', 'themes', 'motion', 'city', 'waitgame', 'meeting', 'portraits', 'skins/odd']
   .map((name) => text('public/' + name + '.css'))
   .join('\n')
   .replace(/url\((['"]?)\/([a-z0-9.-]+)\1\)/gi, (_, quote, file) => {
@@ -71,6 +71,7 @@ const engine = await build({
 })
 const code = [
   engine.outputFiles[0].text,
+  text('public/portraits.js'),
   text('scripts/local.js'),
   text('public/extras.js'),
   text('public/waitgame.js'),
