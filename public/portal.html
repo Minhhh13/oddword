@@ -29,8 +29,8 @@
   <body>
     <header>
       <nav class="wrap">
-        <a href="/" class="brand"
-          ><img src="/party/logo.png" alt="" width="46" height="46" />Party Games</a
+        <a href="/" class="brand" aria-label="Party Games"
+          ><img src="/party/logo.png" alt="" width="46" height="46" /><span>Party Games</span></a
         >
         <div class="controls">
           <div class="language">
@@ -47,11 +47,14 @@
               </button>
             </div>
           </div>
-          <button id="join" class="pill glass">
-            <svg><use href="/icons.svg#scan-qr-code" /></svg><span data-vi="Vào phòng">Join room</span>
-          </button>
           <button id="profile" class="round" aria-label="Your profile">
             <span class="avatar"></span>
+          </button>
+          <button id="join" class="pill glass" aria-haspopup="dialog">
+            <svg><use href="/icons.svg#scan-qr-code" /></svg><span data-vi="Vào phòng">Join room</span>
+          </button>
+          <button id="create" class="pill lime" aria-haspopup="dialog">
+            <svg><use href="/icons.svg#plus" /></svg><span data-vi="Tạo phòng">Create a room</span>
           </button>
         </div>
       </nav>

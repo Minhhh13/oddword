@@ -382,16 +382,25 @@ $('#join').onclick = () => {
   }
 }
 
-$('#profile').onclick = () => {
+$('#profile').onclick = () => identitySheet(false)
+$('#create').onclick = () => identitySheet(true)
+function identitySheet(creating) {
   let choice = saved('avatar', '10')
-  show(`<h2 id="sheetTitle">${t('Your profile', 'Hồ sơ của bạn')}</h2><form>
+  const title = creating ? t('Create a room', 'Tạo phòng') : t('Your profile', 'Hồ sơ của bạn')
+  const submit = creating ? t('Create room', 'Tạo phòng') : t('Save profile', 'Lưu hồ sơ')
+  show(`<h2 id="sheetTitle">${title}</h2>
+    ${creating ? `<p class="game-summary">Oddword · ${t('3–20 players', '3–20 người')}</p>` : ''}
+    <form>
     <label for="nickname">${t('Nickname', 'Biệt danh')}</label>
-    <input id="nickname" maxlength="18" autocomplete="nickname" placeholder="${t('Enter your name', 'Nhập tên của bạn')}">
+    <input id="nickname" maxlength="18" autocomplete="nickname" aria-describedby="error" placeholder="${t('Enter your name', 'Nhập tên của bạn')}">
     <div class="portraits"></div>
     <p class="error" id="error" role="alert"></p>
-    <button type="submit" class="pill lime">${t('Save profile', 'Lưu hồ sơ')}</button></form>`)
+    <button type="submit" class="pill lime">${submit}${creating ? icon('arrow-right') : ''}</button></form>`)
   const field = $('#nickname')
   field.value = saved('nickname')
+  field.oninput = () => {
+    $('#error').textContent = ''
+  }
   const values = Array.from({ length: 16 }, (_, i) => String(i))
   if (choice.startsWith('data:image/jpeg;base64,')) values.unshift(choice)
   for (const value of values) {
@@ -415,6 +424,28 @@ $('#profile').onclick = () => {
   }
   $('form').onsubmit = (e) => {
     e.preventDefault()
+    if (creating && !field.value.trim()) {
+      $('#error').textContent = t('Enter your nickname.', 'Nhập biệt danh của bạn.')
+      field.focus()
+      return
+    }
+    if (creating) {
+      // Keep the request in this tab. Save the new profile only after the room opens.
+      try {
+        sessionStorage.setItem(
+          'oddword.create',
+          JSON.stringify({
+            name: field.value.trim(),
+            avatar: choice.startsWith('data:') ? choice : Number(choice),
+          }),
+        )
+      } catch {
+        return location.assign('/oddword')
+      }
+      dialog.close()
+      location.assign('/oddword?create=1')
+      return
+    }
     if (!save('nickname', field.value.trim()) || !save('avatar', choice)) {
       $('#error').textContent = t(
         'Allow browser storage to save your profile.',

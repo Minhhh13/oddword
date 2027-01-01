@@ -246,7 +246,7 @@ nav {
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
 }
-#join {
+.controls .pill {
   height: 44px;
   gap: 9px;
   padding: 0 19px;
@@ -756,6 +756,14 @@ input:focus {
     background: linear-gradient(90deg, #201332, #201332aa 44%, transparent 70%);
   }
 }
+@media (min-width: 701px) and (max-width: 760px) {
+  .controls {
+    gap: 10px;
+  }
+  .controls .pill {
+    padding: 0 13px;
+  }
+}
 @media (max-width: 700px) {
   :root {
     --inset: 18px;
@@ -798,21 +806,23 @@ input:focus {
     display: none;
   }
   #languages {
-    right: -36px;
+    left: -24px;
+    right: auto;
+    transform-origin: 24px top;
   }
-  #join {
+  .controls .pill {
     font-size: 13px;
     gap: 6px;
     padding: 0 13px;
     height: 38px;
     position: relative;
   }
-  #join:before {
+  .controls .pill:before {
     content: '';
     position: absolute;
     inset: -3px 0;
   }
-  #join svg {
+  .controls .pill svg {
     height: 16px;
     width: 16px;
   }
@@ -969,17 +979,25 @@ input:focus {
     height: 34px;
   }
 }
+@media (max-width: 560px) {
+  .brand span {
+    display: none;
+  }
+  .controls {
+    gap: 12px;
+  }
+  .brand img {
+    width: 42px;
+    height: 42px;
+  }
+}
 @media (max-width: 460px) {
   :root {
     --inset: 15px;
   }
-  .brand {
-    font-size: 18px;
-    gap: 5px;
-  }
   .brand img {
-    width: 33px;
-    height: 33px;
+    width: 38px;
+    height: 38px;
   }
   #language {
     padding: 0 3px;
@@ -987,7 +1005,7 @@ input:focus {
   .controls {
     gap: 8px;
   }
-  #join {
+  .controls .pill {
     padding: 0 11px;
     font-size: 12px;
   }
@@ -1006,13 +1024,9 @@ input:focus {
     grid-template-columns: repeat(4, 1fr);
   }
 }
-@media (max-width: 390px) {
-  .brand {
-    font-size: 17px;
-  }
-  .brand img {
-    width: 30px;
-    height: 30px;
+@media (max-width: 405px) {
+  #create svg {
+    display: none;
   }
   #language svg:first-child {
     display: none;
@@ -1026,7 +1040,7 @@ input:focus {
     min-width: 44px;
     justify-content: center;
   }
-  #join {
+  .controls .pill {
     padding: 0 10px;
   }
   .actions .pill {
@@ -1036,23 +1050,28 @@ input:focus {
     padding-inline: 20px;
   }
 }
-@media (max-width: 355px) {
+@media (max-width: 372px) {
   :root {
     --inset: 12px;
   }
-  .brand {
-    font-size: 15px;
-    gap: 4px;
+  .brand img {
+    width: 32px;
+    height: 32px;
+  }
+  .controls .pill {
+    padding: 0 7px;
   }
   .controls {
     gap: 6px;
   }
-  #join svg {
+  .controls .pill svg {
     display: none;
   }
   #language .chevron {
     display: none;
   }
+}
+@media (max-width: 355px) {
   .hero-body {
     padding: 173px 16px 21px;
   }

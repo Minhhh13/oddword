@@ -42,6 +42,7 @@ let S = null,
   timer,
   audio
 let session = null
+let createFromPortal = false
 function rememberSeat(value) {
   const previous = session
   session = value
@@ -61,12 +62,29 @@ function rememberSeat(value) {
 }
 if (!shared) {
   let saved
+  // Only a submitted portal form can create a room. A copied link or refresh cannot.
+  if (
+    !code &&
+    location.pathname === '/oddword' &&
+    new URLSearchParams(location.search).get('create') === '1'
+  ) {
+    history.replaceState(null, '', '/oddword')
+    try {
+      const request = JSON.parse(sessionStorage.getItem('oddword.create'))
+      sessionStorage.removeItem('oddword.create')
+      if (request?.name) {
+        nickname = request.name
+        avatar = request.avatar
+        createFromPortal = true
+      }
+    } catch {}
+  }
   try {
     saved = JSON.parse(sessionStorage.oddword || 'null')
   } catch {}
   const roomCode = code || saved?.code || preferences.lastRoom
   const token = preferences['seat.' + roomCode] || (saved?.code === roomCode && saved?.token)
-  if (roomCode && token) session = { code: roomCode, token }
+  if (!createFromPortal && roomCode && token) session = { code: roomCode, token }
 }
 const t = (en, vi) => (lang ? vi : en)
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';')
@@ -1079,6 +1097,7 @@ function doAction(action, d = null, done) {
     if (['join', 'create', 'resume'].includes(action)) {
       pending = false
       $('.entry [aria-busy]')?.removeAttribute('aria-busy')
+      if ((err || res.error) && $('.loading')) render()
     }
     if (err) {
       error('offline')
@@ -1123,6 +1142,9 @@ function enter(action) {
     $('#code').focus()
     return toast(t('Enter a 5-character room code.', 'Nhập mã phòng gồm 5 ký tự.'))
   }
+  submitEntry(action)
+}
+function submitEntry(action) {
   if (!pending && socket.connected) {
     pending = true
     $('.entry [data-a=' + action + ']')?.setAttribute('aria-busy', 'true')
@@ -1483,7 +1505,10 @@ document.addEventListener('visibilitychange', () => {
 if (!shared) {
   socket.on('connect', () => {
     $('#offline').hidden = true
-    if (session) {
+    if (createFromPortal) {
+      createFromPortal = false
+      submitEntry('create')
+    } else if (session) {
       pending = true
       doAction('resume', session)
     } else if (scanRequested()) {
@@ -1566,7 +1591,8 @@ if (!shared) {
         $('.speaker').scrollIntoView({ block: 'center' })
     }
   })
-  render()
+  // Keep the loading screen until the lobby arrives instead of flashing the entry form.
+  if (!createFromPortal) render()
   fetch('/categories')
     .then((r) => r.json())
     .then((c) => {

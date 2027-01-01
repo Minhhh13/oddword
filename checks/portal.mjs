@@ -25,6 +25,13 @@ async function open(width, height, reducedMotion = 'no-preference') {
 }
 
 async function layout(page) {
+  const create = page.locator('header #create')
+  assert.ok(await create.isVisible(), 'Create room must be visible in the header')
+  const lang = await page.locator('html').getAttribute('lang')
+  assert.equal(
+    (await create.innerText()).trim().replace(/\s+/g, ' ').toLowerCase(),
+    lang === 'vi' ? 'tạo phòng' : 'create a room',
+  )
   const problems = await page.evaluate(async () => {
     await document.fonts.ready
     const out = []
@@ -37,6 +44,19 @@ async function layout(page) {
     )) {
       const r = el.getBoundingClientRect()
       if (r.width && (r.left < -1 || r.right > innerWidth + 1)) out.push(el.id || el.textContent)
+    }
+    if (!sheet) {
+      const create = document.querySelector('header #create').getBoundingClientRect()
+      for (const el of document.querySelectorAll('header .brand, #language, #join, #profile')) {
+        const r = el.getBoundingClientRect()
+        if (
+          r.left < create.right - 1 &&
+          r.right > create.left + 1 &&
+          r.top < create.bottom - 1 &&
+          r.bottom > create.top + 1
+        )
+          out.push('Create room overlaps ' + (el.id || el.className))
+      }
     }
     return out
   })
@@ -92,6 +112,12 @@ try {
   }
   await language(desktop, 'vi')
   await language(desktop, 'en')
+  await desktop.click('#play')
+  await desktop.waitForURL(base + '/oddword')
+  await desktop.locator('html[lang=en] #nick').waitFor()
+  await desktop.goto(base + '/oddword?create=1')
+  await desktop.waitForFunction(() => socket.connected)
+  assert.equal(await desktop.evaluate(() => S), null, 'A link alone cannot create a room')
 
   const host = await open(390, 844)
   await language(host, 'vi')
@@ -103,16 +129,25 @@ try {
   await host.click('[data-avatar="5"]')
   await host.click('dialog form button[type=submit]')
   await host.locator('dialog[open]').waitFor({ state: 'hidden' })
-  await host.click('#play')
-  await host.waitForURL(base + '/oddword')
-  await host.locator('html[lang=vi] #nick').waitFor()
-  assert.equal(await host.inputValue('#nick'), 'Hà Minh')
-  await host.waitForFunction(() => socket.connected)
-  await host.click('[data-a=create]')
-  await host.waitForFunction(() => S?.phase === 'lobby')
-  assert.equal(await host.evaluate(() => S.players[0].avatar), 5)
+  await sheet(host, host.locator('header #create'))
+  assert.equal(await host.inputValue('#nickname'), 'Hà Minh')
+  assert.equal(await host.getAttribute('[data-avatar="5"]', 'aria-pressed'), 'true')
+  await host.click('[data-avatar="3"]')
+  await host.click('dialog form button[type=submit]')
+  await host.locator('html[lang=vi] .invite').waitFor()
+  await host.waitForFunction(
+    () => S?.phase === 'lobby' && new URL(location.href).searchParams.get('room') === S.code,
+  )
+  assert.deepEqual(
+    await host.evaluate(() => [S.host === S.me, S.players[0].name, S.players[0].avatar]),
+    [true, 'Hà Minh', 3],
+  )
   const code = new URL(host.url()).searchParams.get('room')
   assert.match(code, /^[A-HJ-NP-Z2-9]{5}$/)
+  const seat = await host.evaluate(() => S.me)
+  await host.reload()
+  await host.locator('.invite').waitFor()
+  assert.deepEqual(await host.evaluate(() => [S.code, S.host, S.me]), [code, seat, seat])
 
   // Join only the temporary room created by this run, in an independent browser profile.
   const guest = await open(320, 568, 'reduce')
@@ -120,6 +155,11 @@ try {
   await sheet(guest, guest.locator('#rail button').first())
   await close(guest)
   await language(guest, 'en')
+  await sheet(guest, guest.locator('header #create'))
+  assert.equal(await guest.inputValue('#nickname'), '')
+  await guest.click('dialog form button[type=submit]')
+  assert.ok((await guest.innerText('#error')).length)
+  await close(guest)
   await sheet(guest, guest.locator('#join'))
   await guest.fill('#roomCode', code)
   await guest.click('dialog form button[type=submit]')
@@ -134,7 +174,7 @@ try {
   await host.waitForFunction(() => S.players.length === 2)
   assert.deepEqual(errors, [])
   console.log(
-    'Portal passed at 320, 390 and 1350px including previews, rules, profiles, languages and a live room invitation',
+    'Portal passed at 320, 390 and 1350px including previews, rules, profiles, languages, header room creation and joining',
   )
 } finally {
   await Promise.allSettled(
