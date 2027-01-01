@@ -238,8 +238,11 @@ window.StarUI = (() => {
     if (!s)
       return `<p class="note center">${t('Watching this flight. Join the next game.', 'Bạn đang xem. Hãy tham gia ván sau.')}</p>`
     const hasTurn = S.phase === 'mission' && S.team.includes(S.me) && !s.card
+    // The action below explains the power. Keep the role and team in view
+    // without repeating the entire guide above a time-sensitive decision.
+    const compact = hasTurn || (S.phase === 'ballot' && !s.vote && !s.spent && powers[s.role])
     const intel = s.intel?.length
-      ? `<div class="sfIntel">${s.raider ? t('Other Raiders', 'Đồng đội phá hoại') : t('One is a Raider', 'Có một kẻ phá hoại')}${hasTurn ? ' · ' + names(s.intel) : chosen(s.intel)}</div>`
+      ? `<div class="sfIntel">${s.raider ? t('Other Raiders', 'Đồng đội phá hoại') : t('One is a Raider', 'Có một kẻ phá hoại')}${compact ? ' · ' + names(s.intel) : chosen(s.intel)}</div>`
       : ''
     const first = !revealed && S.phase === 'reveal' && !me.ready
     const ballotPowers =
@@ -251,7 +254,7 @@ window.StarUI = (() => {
         : ballotPowers
           ? t('Role & voting powers', 'Vai và quyền bỏ phiếu')
           : t('See my role', 'Xem vai của tôi')
-    const detail = hasTurn ? intel : `<p>${desc(s.role)}</p>${intel}`
+    const detail = compact ? intel : `<p>${desc(s.role)}</p>${intel}`
     const used = s.spent
       ? `<b class="sfUsed">${icon('circle-check', 15)}${s.role === 'engineer' ? t('Rescue spent', 'Đã dùng Cứu hộ') : t('Power used', 'Đã dùng năng lực')}</b>`
       : ''
@@ -345,9 +348,9 @@ window.StarUI = (() => {
     return `<p class="sfAdjustment ${positive ? '' : 'hostile'}">${icon(positive ? 'radio' : 'radio-tower', 17)}
     ${signal} · ${yes} ${positive ? '+ 1' : '− 1'} → ${yes + h.shift} ${t('yes', 'đồng ý')}</p>`
   }
-  function tally(h) {
+  function tally(h, includeTeam = false) {
     const yes = h.votes.filter((v) => v.yes).length
-    return `<div class="sfDecision">${adjustment(h)}<details class="sfTally" data-keep="votes-${S.history.length}"><summary>${icon('vote', 17)}${t('Votes', 'Phiếu bầu')} · ${yes} ${t('yes', 'đồng ý')} · ${h.votes.length - yes} ${t('no', 'từ chối')}</summary>${votes(h)}</details></div>`
+    return `<div class="sfDecision">${adjustment(h)}<details class="sfTally" data-keep="votes-${S.history.length}"><summary>${icon('vote', 17)}${includeTeam ? t('Crew & votes', 'Đội và phiếu') : t('Votes', 'Phiếu bầu')} · ${yes} ${t('yes', 'đồng ý')} · ${h.votes.length - yes} ${t('no', 'từ chối')}</summary>${includeTeam ? chosen() : ''}${votes(h)}</details></div>`
   }
   function history() {
     if (!S.history.length) return ''
@@ -452,12 +455,13 @@ window.StarUI = (() => {
       .map((q) => {
         const on = picks.has(q.id)
         const you = q.id === S.me
+        const wide = q.name.length > 12 || /\S{10}/u.test(q.name)
         return button(
           'pickCrew',
           face(q.avatar, 32) +
             `<span>${who(q.id)}${!q.online ? `<small>${t('Offline', 'Mất kết nối')}</small>` : you ? `<small>${t('You', 'Bạn')}</small>` : ''}</span>
         <i aria-hidden="true">${on ? icon('check', 14, 3) : ''}</i>`,
-          'sfPerson' + (!q.online ? ' offline' : ''),
+          'sfPerson' + (!q.online ? ' offline' : '') + (wide ? ' sfLongName' : ''),
           q.id,
           `aria-pressed="${on}"`,
         )
@@ -482,8 +486,10 @@ window.StarUI = (() => {
     const start = b.querySelector('.avatar').getBoundingClientRect()
     // Only replace the draft, leaving the rest of the board and its animations intact.
     const draftPanel = b.closest('.sfDraft')
+    const scroll = draftPanel.querySelector('.sfPicker').scrollTop
     draftPanel.outerHTML = picker(S.route[S.round - 1])
     const next = document.querySelector(`.sfDraft [data-v="${id}"]`)
+    next.closest('.sfPicker').scrollTop = scroll
     if (keyboard) next?.focus({ preventScroll: true })
     const dest = document.querySelector(`.sfSlots [data-seat="${id}"]`)
     if (!dest || matchMedia('(prefers-reduced-motion: reduce)').matches) return
@@ -640,9 +646,9 @@ window.StarUI = (() => {
           )
         : '') +
       progress(S.submitted, n, t('cards in', 'thẻ đã nộp')) +
-      chosen() +
+      (move && revealed ? '' : chosen()) +
       (S.abortable ? advance(t('Abort flight', 'Hủy chuyến bay')) : '') +
-      tally(S.history.at(-1)) +
+      tally(S.history.at(-1), move && revealed) +
       (!move ? starMap() : '')
     )
   }

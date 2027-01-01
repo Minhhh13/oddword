@@ -717,38 +717,139 @@ html[data-mode] {
   & .botCast .avatar:last-child {
     rotate: 12deg;
   }
-  & dialog .botSetup .row {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 72px auto;
-    align-items: center;
-    gap: 7px;
-    & .btn {
-      padding-inline: 10px;
-      white-space: nowrap;
+  & dialog[data-view='bots'] {
+    max-width: min(414px, calc(100vw - 28px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+    & .modal {
+      overscroll-behavior: contain;
+      max-height: min(
+        92svh,
+        calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom))
+      );
     }
-    & label {
-      font-size: 14px;
-      margin: 0;
-      overflow-wrap: normal;
+    & .modalTitle {
+      align-items: center;
+      margin-bottom: 12px;
     }
-  }
-  & #botCount {
-    width: 72px;
-    height: 44px;
-    border: 1px solid currentColor;
-    background: transparent;
-    color: inherit;
-    appearance: auto;
-    padding: 0 9px;
-    border-radius: 10px;
-    font-size: 16px;
-  }
-  & #botCount option {
-    color: #191521;
-    background: #fff;
-  }
-  & .botSetup .row {
-    gap: 9px;
+    & .botSetup {
+      gap: 14px;
+      min-width: 0;
+    }
+    & .botSetup[aria-busy] {
+      pointer-events: none;
+      opacity: 0.75;
+    }
+    & .botStats {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+      font:
+        800 14px/1.35 nunito,
+        sans-serif;
+      font-variant-numeric: tabular-nums;
+      & i {
+        width: 3px;
+        height: 3px;
+        border-radius: 50%;
+        background: currentColor;
+        opacity: 0.55;
+        margin-inline: 4px;
+      }
+    }
+    & .botSetup .small {
+      font:
+        600 14px/1.45 nunito,
+        sans-serif;
+      text-wrap: balance;
+      margin: -6px auto 4px;
+    }
+    & .botAdjust {
+      display: grid;
+      grid-template-columns: minmax(132px, 1fr) minmax(0, 1.22fr);
+      gap: 10px;
+      align-items: stretch;
+      & .btn {
+        font-size: clamp(15px, 4.2vw, 17px);
+        min-width: 0;
+        min-height: 48px;
+        padding: 6px;
+        white-space: nowrap;
+      }
+    }
+    & .botAmount {
+      min-width: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      align-items: stretch;
+      background: color-mix(in srgb, currentColor 7%, transparent);
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 20%, transparent);
+      border-radius: 5px;
+    }
+    & .botStep {
+      width: 100%;
+      min-width: 0;
+      padding: 0;
+      color: inherit;
+      border-radius: inherit;
+      &:disabled {
+        opacity: 0.35;
+      }
+      &:enabled:is(:hover, :active) {
+        background: color-mix(in srgb, currentColor 9%, transparent);
+      }
+    }
+    & .botAmount #botCount {
+      display: block;
+      width: 100%;
+      min-width: 0;
+      height: 100%;
+      min-height: 46px;
+      padding: 0;
+      font:
+        800 18px/1 nunito,
+        sans-serif;
+      font-variant-numeric: tabular-nums;
+      background: none;
+      appearance: none;
+      text-align: center;
+      text-align-last: center;
+      color: inherit;
+      box-shadow: none;
+      border: none;
+      border-radius: 0;
+      cursor: pointer;
+      & option {
+        color: #191521;
+        background: white;
+      }
+    }
+    @media (max-width: 374px) {
+      & .modal {
+        padding-inline: 15px;
+      }
+      & .botAdjust {
+        gap: 7px;
+      }
+      & .botAdjust .btn {
+        font-size: 14px;
+        padding: 4px 2px;
+      }
+      & .botSetup {
+        gap: 12px;
+      }
+    }
+    @media (max-height: 500px) {
+      & .botCast {
+        display: none;
+      }
+      & .botSetup {
+        gap: 10px;
+      }
+      & .modal {
+        padding-block: 14px;
+      }
+    }
   }
   & .botSetup .btn,
   & .memberCard .btn {
@@ -843,6 +944,44 @@ html[data-mode] {
   }
 }
 html[data-mode='hub'] {
+  & dialog {
+    font-family: var(--display);
+  }
+  & dialog .modalTitle,
+  & dialog .modalTitle .close {
+    align-items: center;
+  }
+  & dialog .modalTitle .close {
+    min-width: 44px;
+    height: 44px;
+  }
+  & dialog .modal {
+    overscroll-behavior: contain;
+    max-height: min(90svh, calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+  }
+  & dialog .btn {
+    font-size: 16px;
+    font-weight: 750;
+  }
+  & dialog[data-view='bots'] .botStats {
+    font-family: var(--display);
+    font-size: 13px;
+  }
+  & dialog[data-view='bots'] .botStats svg {
+    color: var(--accent);
+  }
+  & dialog[data-view='bots'] .botAmount {
+    border-radius: 14px;
+  }
+  & dialog[data-view='bots'] .botAmount #botCount {
+    font-family: var(--display);
+  }
+  & dialog[data-view='bots'] .botSetup .small {
+    font: 550 14px/1.5 var(--display);
+  }
+  & dialog[data-view='bots'] .botSetup .btn {
+    min-height: 48px;
+  }
   & dialog .memberCard .removeSeat {
     color: #ffabae;
     background: #ec5c6616;
@@ -1003,4 +1142,141 @@ html[data-mode] {
       rotate: -12deg;
     }
   }
+}
+
+html[data-mode='hub'] {
+  & #shell header nav {
+    flex: none;
+  }
+  & #shell header .pgLogo.hasName {
+    min-width: 0;
+    min-height: 42px;
+    justify-content: flex-start;
+    padding: 0;
+    overflow: hidden;
+    & img {
+      flex: none;
+    }
+    & bdi {
+      font-size: clamp(16px, 1.7vw, 21px);
+      line-height: 1.35;
+      padding-inline-start: 17px;
+      margin-inline-start: 9px;
+      border-inline-start: 1px solid #ffffff30;
+      color: var(--accent);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      letter-spacing: -0.025em;
+      white-space: nowrap;
+    }
+    @media (max-width: 730px) {
+      & span {
+        display: none;
+      }
+      & bdi {
+        color: inherit;
+        margin: 0;
+        padding: 0;
+        border: none;
+      }
+    }
+  }
+  & dialog .partyNameAction {
+    margin: -10px 0 16px;
+    min-height: 36px;
+  }
+  & dialog .inviteName,
+  & dialog[data-view='partyPlayers'] h2 {
+    letter-spacing: -0.025em;
+  }
+  & .partyRename .small {
+    color: var(--muted);
+  }
+}
+html[data-mode] {
+  & .identityLabel {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 2px;
+    margin-bottom: 6px;
+    & label.field {
+      margin: 0;
+    }
+  }
+  & .partyFieldToggle {
+    display: flex;
+    min-height: 32px;
+    gap: 3px;
+    padding-inline: 3px;
+    font:
+      800 14px/1.3 nunito,
+      sans-serif;
+    color: inherit;
+    text-transform: none;
+    letter-spacing: 0;
+    & svg {
+      transition: rotate 0.18s;
+    }
+    &[aria-expanded='true'] svg {
+      rotate: 45deg;
+    }
+  }
+  & .entry #partyField:not([hidden]) {
+    margin-bottom: 14px;
+  }
+  & .entry #partyField input {
+    display: block;
+    height: 46px;
+    padding: 0 12px;
+    font:
+      700 16px/1.25 nunito,
+      sans-serif;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  & .inviteName {
+    display: block;
+    overflow-wrap: anywhere;
+    font-weight: 800;
+    font-size: 19px;
+    line-height: 1.35;
+  }
+  & #shell .room > .roomBar:has(.namedParty) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+  & #shell .room > .roomBar h2.namedParty {
+    overflow: hidden;
+    text-align: center;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: clamp(17px, 4.6vw, 25px);
+    line-height: 1.4;
+    min-width: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    & #partyField:not([hidden]),
+    & .partyRename {
+      animation: seatPop 180ms ease-out both;
+    }
+    & dialog[open] .botAdjust {
+      animation: seatPop 240ms 45ms ease-out backwards;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    & .partyFieldToggle svg {
+      transition: none;
+    }
+  }
+}
+html[data-mode='oddword'] dialog[data-view='bots'] .botAmount {
+  border-radius: 14px;
+}
+html[data-mode='double-trouble'] dialog[data-view='bots'] .botAmount {
+  border-radius: 0;
 }

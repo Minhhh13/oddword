@@ -1,10 +1,14 @@
 # Party Games
 
-On [Party Games](https://partygames.us.com), tap **Create a room**. Enter a nickname, pick an avatar and invite friends by QR code, link or five-character code. Each phone can select English or Vietnamese independently. Tap a portrait to open a profile, or use the player count to see the whole group. The host can edit a room nickname, pass the crown to another connected person or remove someone. A room nickname lasts only for that party. Use **Edit** to pick one of 48 portraits or upload a photo.
+On [Party Games](https://partygames.us.com), tap **Create a room**. Enter a nickname, optionally name the party (up to 32 characters), pick an avatar and invite friends by QR code, link or five-character code. Each phone can select English or Vietnamese independently. Tap a portrait to open a profile, or use the player count to see the whole group. The host can edit a room nickname, pass the crown to another connected person or remove someone. A room nickname lasts only for that party. Use **Edit** to pick one of 48 portraits or upload a photo.
+
+Tap the **ⓘ** next to any game for its goal, turns and win conditions. Guests can read the guide without changing games. In the hub, hosts can tap the party name or player count to edit the name. The code still works when the party is renamed.
 
 **One party, five games.** The host picks a game on the home screen. Everyone goes to that game's lobby. Choose settings and start when enough people have joined. The host can tap **Switch game** in the lobby or **Choose the next game** after a match. The code, seats, profiles, scores and current chat carry over. Each game remembers its room settings. Secret information and votes stay in the previous match. Starting a new round clears chat.
 
 **Play solo or fill a table.** Create an online room and tap the robot next to **Invite**. **Fill to 5 players** gives a solo host four bots, enough for every Classic lineup. In a game lobby, **Add bots** can fill the minimum required for the chosen roles. You can add a specific number or remove the bots between matches. They follow the group between titles, take their own turns and vote. You still choose when to start and advance after a round. Each bot uses its seat’s own information plus public clues and results. Their decisions use game rules and built-in bilingual hints, with no external AI service.
+
+**During play** the main controls stay with the table. On a phone, tap the players icon beside the room code to see players, clues, votes and results. Tap the × to return. On a larger screen these appear alongside the game. Tap **My word** to peek at your private card. Longer lists and reports can scroll within their panels.
 
 **Back to Party Games** brings the whole party home when the host uses it from a lobby or results screen. During a game, or for a guest, it opens a personal view of the hub. Tap **Back to** followed by the game's name to resume. The host can end a match before switching. **Leave** gives up your seat.
 

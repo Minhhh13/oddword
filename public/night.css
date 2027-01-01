@@ -890,9 +890,998 @@ html:is([data-mode='midnight-manor'], [data-mode='werewolf']) {
     line-height: 1.35;
     gap: 6px;
   }
-  & .phase-night .nv-allies .row.nv-allyChoice {
+}
+
+/* Keep the guide filters in reach throughout the long list of roles. */
+html:is([data-mode='midnight-manor'], [data-mode='werewolf']) {
+  & dialog .nv-guide .wolf-filters {
+    position: sticky;
+    z-index: 2;
+    top: -16px;
+    padding-block: 18px 10px;
+    margin-block: -16px -8px;
+    background: var(--m-stock, var(--fir));
+  }
+  & .board .nv-private .nv-identity {
+    justify-content: flex-start;
+    gap: 10px;
+  }
+  & .board .nv-private .nv-identity .nv-hide {
+    margin-inline-start: auto;
+    flex: none;
+    min-width: 44px;
+    min-height: 44px;
+  }
+  & .nv-identity small {
+    display: block;
+    line-height: 1.3;
+  }
+  & .nv-identity h3 {
+    text-wrap: balance;
+    overflow-wrap: normal;
+  }
+  & .phase-night .nv-allyChoice {
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+    line-height: 1.45;
+  }
+  & .phase-night .nv-allyChoice b {
+    display: inline-flex;
+    gap: 3px;
+    max-width: 100%;
+  }
+  & .phase-night .nv-allyChoice svg {
+    margin-top: 3px;
+    flex: none;
+  }
+  & .nv-pick {
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+  }
+
+  /* Prefer two equal targets. A long handle needs its own row instead
+     of splitting into several lines beside the avatar and ally badge. */
+  & #shell .board .voteGrid.nv-targets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px 8px;
+  }
+  & #shell .board .nv-targets .choice {
+    flex: 1 0 min-content;
+    min-width: calc(50% - 4px);
+    max-width: 100%;
+    text-align: start;
+  }
+  & #shell .board .nv-targets .choice .grow {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-wrap: break-word;
+    word-break: normal;
+    line-height: 1.3;
+  }
+  & #shell .board .nv-targets .choice.nv-backed {
+    padding-top: 13px;
+  }
+  & .nv-settings.guest .nv-options .roleOption {
+    text-align: center;
+    cursor: default;
+  }
+  @media (max-width: 400px) {
+    & #shell .board .nv-private .nv-identity .nv-hide {
+      padding: 6px;
+    }
+    & #shell .board .nv-private .nv-identity .nv-hide > span {
+      display: none;
+    }
+    & #shell .board .nv-private .nv-identity {
+      gap: 7px;
+    }
+  }
+}
+
+/* Keep night and day actions on screen. Only a crowded set of targets
+   or a long notebook should need its own scroll area. */
+html:is([data-mode='midnight-manor'], [data-mode='werewolf']) #shell .room .columns.game .panel.board {
+  container: nv-round / size;
+  display: flex;
+  flex-direction: column;
+  height: var(--boardH);
+  width: 100%;
+  min-width: 0;
+  padding: clamp(12px, calc(var(--boardH) * 0.029), 24px);
+  gap: clamp(5px, calc(var(--boardH) * 0.029 - 8px), 16px);
+  justify-content: space-between;
+  & > * {
+    flex: none;
+    min-width: 0;
+  }
+  & > .small,
+  & .nv-pick small,
+  & .nv-nightScene p {
+    line-height: 1.28;
+    text-wrap: pretty;
+  }
+  & > .note {
+    margin: 0;
+    padding: 4px 6px;
+  }
+  & .nv-private.opened,
+  & .nv-summary,
+  & .nv-dawn,
+  & .voteGrid.nv-targets,
+  & .manor-dossier.expanded {
+    flex-shrink: 1;
+    min-height: 0;
+    overflow: auto;
+    scrollbar-width: thin;
+    overscroll-behavior: contain;
+  }
+  & .nv-private.opened {
+    display: block;
+    padding: clamp(9px, 2cqh, 20px);
+  }
+  & .nv-private.secret.opened .nv-identity {
+    justify-content: flex-start;
+  }
+  & .nv-targets {
+    align-content: start;
+    gap: 7px 8px;
+  }
+  & .nv-targets:has(.nv-backed) {
+    padding-top: 7px;
+    row-gap: 9px;
+  }
+  & .nv-pick {
+    flex-shrink: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    & > :not(.nv-targets) {
+      flex: none;
+    }
+  }
+  & .nv-pick .nv-targets {
+    min-height: min(18cqh, 110px);
+  }
+  & .nv-nightScene {
+    align-content: center;
+    flex: 1 0 auto;
+  }
+  & .nv-nightScene .btn {
+    width: min(100%, 390px);
+  }
+  & .nv-nightScene:has(~ .nv-solo[open]) {
+    & > svg {
+      display: none;
+    }
+  }
+  & .nv-solo[open] {
+    flex-shrink: 1;
+    overflow: auto;
+  }
+  & .tableStage {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: safe center;
+    overflow: auto;
+    scrollbar-width: thin;
+    container-type: size;
+  }
+  & .meetingTable {
+    --size: clamp(26px, min(17cqh, 12cqw), 50px);
+    --step: calc(var(--size) + 22px);
+    flex: 1 0 calc(var(--rows) * var(--step));
+    min-height: 0;
+    max-height: max(340px, calc(var(--rows) * var(--step)));
+  }
+  & .tableStage:has(.tossChoice) .meetingTable {
+    --size: clamp(26px, min(13cqh, 12cqw), 48px);
+  }
+  & .tableStage:not(.largeTable) .meetingTable {
+    flex-basis: calc(2.72 * var(--step));
+  }
+  & .tossTools {
+    margin-top: 2px;
+    flex: none;
+  }
+  & .largeTable .tossTools:has(.tossChoice) {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    background: var(--fir, #30121b);
+  }
+  & .nv-briefing {
+    display: contents;
+  }
+  & .botLine {
+    font-size: 14px;
+    line-height: 1.27;
+    padding: 5px 8px;
+    gap: 6px;
+  }
+  & .botLine b,
+  & .botLine span {
+    display: inline;
+  }
+  & .botLine svg {
+    display: inline-block;
+    vertical-align: -2px;
+    margin-inline: 2px 5px;
+  }
+  & .tableStage:has(.tossChoice) ~ .botLine {
+    display: none;
+  }
+  & .nv-briefing:has(.opened) ~ .botLine {
+    display: none;
+  }
+  &.phase-night > .nv-private.opened:has(+ .nv-pick .choice) {
+    flex: none;
+    max-height: 35cqh;
+  }
+  & .nv-pick .nv-targets:empty {
+    display: none;
+  }
+  & .nv-pick .nv-targets:not(:empty) {
+    flex-shrink: 1;
+  }
+  & .nv-identity {
+    min-width: 0;
+  }
+  & .nv-private .nv-revealed {
+    min-width: 0;
+  }
+  &.phase-night > .nv-private.opened:not(:has(+ .nv-pick)) {
+    margin-block: auto;
+  }
+  @container nv-round (min-height:641px) {
+    & .nv-private.opened {
+      padding-block: 3.5cqh;
+    }
+    & .nv-targets .choice {
+      min-height: clamp(56px, 9cqh, 72px);
+    }
+    & .nv-targets {
+      row-gap: 10px;
+    }
+    & .nv-pick {
+      gap: 15px;
+    }
+  }
+  &.phase-reveal .nv-private {
+    margin-block: auto;
+  }
+  &.phase-reveal .nv-reminder {
+    margin-bottom: auto;
+  }
+  &.phase-vote > .between {
+    margin-top: auto;
+  }
+  &.phase-vote > .nv-targets {
+    margin-bottom: auto;
+  }
+  & .tableStage:has(.tossChoice) + .quirks {
+    display: none;
+  }
+  & .tossChoice {
+    padding: 0 4px;
+  }
+  & .tossChoice .row {
+    height: 31px;
+  }
+  & .tossChoice .row b {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  & .quirks {
+    margin: 0;
+  }
+  & .discussActions {
+    margin: 0;
+    gap: 7px;
+  }
+  & .voteTools {
     display: grid;
-    grid-template-columns: 1fr auto 1fr;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    padding-top: 3px;
+    gap: 6px;
+    & .textLink {
+      font-size: 14px;
+      line-height: 1.14;
+      min-height: 40px;
+      padding: 0 2px;
+      text-wrap: balance;
+    }
+  }
+  & .nv-dawn {
     gap: 5px;
+  }
+  & .nv-dawn .nv-summary {
+    overflow: visible;
+  }
+  & .nv-summary {
+    line-height: 1.25;
+  }
+  & .nv-summary > .row {
+    gap: 6px;
+  }
+  & .nv-summary .grow {
+    overflow-wrap: anywhere;
+  }
+  & .nv-dawn .nv-summary .avatar {
+    width: 25px !important;
+    height: 25px !important;
+  }
+  & .nv-dawn .nv-summary svg {
+    width: 18px;
+    height: 18px;
+  }
+  & .manor-dossier:not(.expanded) .nv-private,
+  & .nv-private:not(.deal, .opened) {
+    padding: 0;
+    min-height: 0;
+    & button {
+      padding: 4px;
+      min-height: 42px;
+      font-size: 15px;
+      gap: 3px;
+    }
+    & button .row {
+      gap: 5px;
+    }
+  }
+  & .manor-openbook {
+    min-height: 42px;
+  }
+  &.phase-discuss:has(.nv-private.opened) > :is(.tableStage, .quirks),
+  &.phase-vote:has(.nv-private.opened) > :is(.nv-targets, .abstain, .small, .spotGame),
+  &.phase-end:has(.nv-private.opened) > :is(.nv-summary, .nv-endNote) {
+    display: none;
+  }
+  & .resultActions {
+    gap: 7px;
+  }
+  @container nv-round (max-height:640px) {
+    & :is(.manor-chapter, .nv-scenery) {
+      padding: 0 0 4px;
+      min-height: 0;
+      gap: 7px;
+      height: clamp(38px, 9cqh, 55px);
+    }
+    & .manor-chapter small {
+      display: none;
+    }
+    & .manor-watch {
+      height: 90%;
+      width: auto;
+      aspect-ratio: 1;
+    }
+    & .nv-scenery .nv-sky {
+      opacity: 0.45;
+    }
+    & .nv-scenery .nv-skyText {
+      display: flex;
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      padding: 0 9px;
+      gap: 3px;
+    }
+    & .manor-chapter h2,
+    & .nv-skyText h2 {
+      font-size: clamp(18px, 4cqh, 23px);
+    }
+    & .manor-count,
+    & .nv-digits,
+    & .nv-clock {
+      font-size: 13px;
+      line-height: 1.1;
+    }
+    & .nv-private.secret.opened .nv-identity .nv-seal {
+      width: 42px;
+    }
+    & .nv-private.secret.opened .nv-identity h3 {
+      font-size: clamp(18px, 4.2cqh, 24px);
+    }
+    & .nv-private.secret.opened .nv-revealed {
+      gap: 6px;
+    }
+    & .nv-private .nv-revealed p {
+      font-size: 15px;
+      line-height: 1.28;
+    }
+    & .nv-private .nv-allies,
+    & .nv-report,
+    & .nv-facts {
+      padding: 5px 7px;
+      font-size: 14px;
+    }
+    & .btn {
+      min-height: 44px;
+      padding-block: 6px;
+      font-size: 17px;
+      margin: 0;
+    }
+    & .textLink {
+      min-height: 38px;
+      padding-block: 4px;
+      font-size: 15px;
+    }
+    & .nv-targets .choice {
+      min-height: 44px;
+      padding-block: 4px;
+    }
+    & .nv-targets .choice .avatar {
+      width: 28px !important;
+      height: 28px !important;
+    }
+    & .nv-pick {
+      gap: 6px;
+    }
+    & .nv-pick h3 {
+      font-size: 18px;
+    }
+    & .nv-dawn {
+      padding: 5px 9px;
+      line-height: 1.16;
+    }
+    & .nv-dawn .nv-summary,
+    & .nv-dawn strong {
+      font-size: 14px;
+    }
+    & .nv-dawn .nv-summary {
+      gap: 2px;
+    }
+    & .nv-nightScene {
+      gap: 8px;
+      padding: 9px;
+    }
+    & .nv-nightScene .nv-nocturne {
+      max-height: 18cqh;
+    }
+    & .nv-nightScene h3 {
+      font-size: 22px;
+    }
+    & .discussActions .btn {
+      font-size: 16px;
+      padding-inline: 8px;
+      line-height: 1.2;
+      gap: 6px;
+    }
+    & .manor-verdict,
+    & .wolfVictory {
+      padding: 7px;
+      gap: 4px;
+    }
+    & .manor-verdict h2,
+    & .wolfVictory h2 {
+      font-size: clamp(21px, 5cqh, 27px);
+    }
+    & .wolfVictory .nv-seal {
+      width: clamp(44px, 12cqh, 76px);
+    }
+    & .wolfVictory .wolfMoons,
+    & .manor-verdict .manor-flourish {
+      height: 17px;
+    }
+    & .manor-verdict > span {
+      font-size: 13px;
+    }
+    & .spotGame {
+      padding: 6px;
+      gap: 4px;
+    }
+    & .spotFaces button {
+      min-height: 44px;
+      padding: 2px;
+    }
+  }
+  @container nv-round (max-height:570px) {
+    & .nv-dawn strong {
+      display: none;
+    }
+    & .nv-dawn .row {
+      font-size: 14px;
+    }
+    & .nv-briefing:has(.opened) .nv-dawn {
+      display: none;
+    }
+    & .nv-briefing:not(:has(.opened)) {
+      display: flex;
+      gap: 5px;
+      & .nv-dawn {
+        flex: 1;
+        align-content: center;
+      }
+      & .manor-dossier {
+        grid-template-columns: auto auto;
+        gap: 5px;
+      }
+      & .manor-openbook,
+      & .nv-private.secret button.full {
+        width: 42px;
+        min-height: 42px;
+        padding: 0;
+      }
+      & .manor-openbook span,
+      & .nv-private.secret button.full .row span {
+        display: none;
+      }
+    }
+    & .botLine {
+      padding: 3px 5px;
+      font-size: 13px;
+    }
+    & .botLine .avatar {
+      display: none;
+    }
+    & .tableStage:not(.largeTable):has(~ .botLine) .meetingTable {
+      --size: 26px;
+    }
+    & .tableStage:has(~ .botLine) .tossTip {
+      font-size: 12px;
+    }
+    & .nv-warning ~ .tableStage .tossTip {
+      display: none;
+    }
+    & .nv-warning ~ .tableStage .meetingTable {
+      --size: 26px;
+    }
+    & .nv-warning {
+      font-size: 13px;
+      line-height: 1.17;
+    }
+    & .nv-dawn {
+      padding: 4px 7px;
+    }
+    & .nv-summary {
+      gap: 5px;
+      font-size: 15px;
+    }
+    & .nv-nightScene .nv-nocturne {
+      max-height: 14cqh;
+    }
+    & .nv-nightScene p,
+    & .nv-private .nv-revealed p,
+    & .small,
+    & .nv-pick small {
+      font-size: 14px;
+    }
+    & .tableMark b {
+      display: none;
+    }
+    & .tableMark svg {
+      width: 27px;
+    }
+    & .nv-locked:has(~ .nv-solo[open]) p {
+      display: none;
+    }
+    & .quirks {
+      padding: 0;
+      gap: 1px;
+    }
+    & .quirks button,
+    & .tossItems button {
+      min-height: 36px;
+      font-size: 21px;
+      padding: 0;
+    }
+    & .voteTools button.textLink {
+      font-size: 13px;
+      min-height: 34px;
+    }
+    & .nv-trail {
+      font-size: 13px;
+    }
+    & .nv-targets .choice {
+      font-size: 14px;
+    }
+    & .nv-private.deal:not(.opened) button.full {
+      min-height: 135px;
+      gap: 9px;
+      padding-block: 12px;
+    }
+    & .manor-wax {
+      width: 68px;
+      height: 68px;
+    }
+    & .wolfVictory,
+    & .manor-verdict {
+      padding-block: 4px;
+    }
+    & .wolfVictory .nv-seal {
+      width: 40px;
+    }
+  }
+}
+
+/* The puzzle inherits light text in the lodge. Use a matching dark surface. */
+html[data-mode='werewolf'] #shell .board .spotGame {
+  background: var(--wood);
+  & .spotScore {
+    background: var(--night);
+  }
+  & .spotBest {
+    color: var(--night);
+  }
+  &.spotMiss .spotPrompt {
+    color: #ffa69c;
+  }
+}
+
+/* In landscape, the clock and controls stay on the left. The entire
+   right column is available for the current hand, table or targets. */
+@media (orientation: landscape) and (max-height: 520px) and (min-width: 520px) {
+  html:is([data-mode='midnight-manor'], [data-mode='werewolf']) #shell .room .columns.game .panel.board {
+    display: grid;
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    gap: 5px clamp(10px, 2vw, 22px);
+    align-content: stretch;
+    padding: 12px 14px;
+    & > * {
+      min-height: 0;
+      grid-column: 1;
+    }
+    & > :is(.manor-chapter, .nv-scenery) {
+      grid-row: 1;
+    }
+    & .manor-chapter {
+      padding-block: 0 4px;
+    }
+    & .nv-scenery .nv-skyText {
+      padding-inline: 6px;
+    }
+    & .nv-scenery:has(.nv-clock) {
+      height: 42px;
+    }
+    & .nv-digits {
+      display: grid;
+      justify-items: end;
+      gap: 1px;
+      white-space: nowrap;
+      padding-block: 2px;
+      line-height: 1.18;
+    }
+    & .nv-clock::after {
+      display: none;
+    }
+    & .nv-clock {
+      white-space: nowrap;
+    }
+    & .manor-count {
+      font-size: 13px;
+    }
+    & .nv-skyText h2,
+    & .manor-chapter h2 {
+      font-size: clamp(17px, 3.2vw, 21px);
+    }
+    & .nv-private.opened {
+      overflow: auto;
+      align-self: safe center;
+      max-height: 100%;
+    }
+    & .nv-private.opened .nv-identity .nv-hide {
+      padding: 5px;
+      min-height: 44px;
+      min-width: 44px;
+    }
+    & .nv-hide span {
+      display: none;
+    }
+    & .nv-private.secret.opened .nv-identity {
+      gap: 6px;
+    }
+    & .nv-identity .nv-seal {
+      max-width: 38px;
+    }
+    & .nv-private .nv-revealed p {
+      line-height: 1.23;
+    }
+    & .nv-nightScene .nv-nocturne {
+      max-height: clamp(43px, 22cqh, 93px);
+    }
+    & .nv-nightScene {
+      padding: 8px;
+    }
+    & .nv-identity h3 {
+      overflow-wrap: anywhere;
+    }
+    & .btn {
+      padding-inline: 9px;
+      gap: 6px;
+      font-size: 16px;
+    }
+    & .spotGame {
+      max-width: 100%;
+      overflow: auto;
+      min-width: 0;
+    }
+    & .spotHead > b {
+      font-size: 15px;
+    }
+    & .spotHead span {
+      padding: 2px 4px;
+    }
+    & .nv-targets .choice {
+      gap: 5px;
+      padding-inline: 5px;
+      line-height: 1.2;
+      min-height: 42px;
+    }
+    & .nv-targets .choice .avatar {
+      width: 25px !important;
+      height: 25px !important;
+    }
+    &.phase-reveal {
+      & > .nv-private {
+        grid-column: 2;
+        grid-row: 1/-1;
+        align-self: safe center;
+      }
+      & > .nv-reminder {
+        margin: 0;
+        align-self: center;
+      }
+      & > :is([data-a='ready'], [role='status']) {
+        grid-row: 3;
+      }
+      & > [data-a='advance'] {
+        grid-row: 4;
+      }
+      & > .spotGame {
+        grid-column: 2;
+        grid-row: 1/-1;
+        align-self: safe center;
+      }
+      &:has(.spotGame) > .nv-private {
+        grid-column: 1;
+        grid-row: 2;
+        margin: 0;
+      }
+      &:has(.spotGame) .nv-reminder {
+        display: none;
+      }
+      &:has(.spotGame) .nv-private.deal:not(.opened) button.full {
+        min-height: 0;
+        padding: 6px;
+        flex-direction: row;
+        gap: 6px;
+        height: 100%;
+        & :is(.wolfBack, .manor-wax) {
+          display: none;
+        }
+      }
+      &:has(.spotGame) .nv-private.deal:not(.opened) {
+        background: var(--m-stock, var(--fir));
+        min-height: 0;
+      }
+    }
+    &.phase-night {
+      & > :is(.nv-nightScene, .nv-pick),
+      & > .nv-private.opened:not(:has(+ .nv-pick)) {
+        grid-row: 1/-1;
+        grid-column: 2;
+      }
+      & > .nv-pick {
+        justify-content: safe center;
+      }
+      & > .nv-private.opened:has(+ .nv-pick, + .nv-pick .choice) {
+        max-height: 100%;
+        grid-row: 2/4;
+      }
+      & > .nv-trail,
+      & > .note {
+        align-self: center;
+        grid-row: 2;
+      }
+      &:has(.nv-pick) .nv-trail,
+      &:has(.nv-solo[open]) :is(.nv-trail, .note) {
+        display: none;
+      }
+      & > .textLink {
+        grid-row: 4;
+      }
+      & > .nv-solo {
+        grid-row: 3;
+      }
+      & > .nv-solo[open] {
+        grid-row: 2/4;
+      }
+      & > .nv-solo summary {
+        min-height: 32px;
+      }
+      & > .nv-solo .spotPrompt {
+        margin: 2px 0;
+        font-size: 12px;
+      }
+      & .nv-solo .spotGame {
+        padding: 5px 6px;
+      }
+      &:has(.nv-solo[open]) .nv-locked > svg {
+        display: block;
+      }
+      &:has(.nv-solo[open]) .nv-locked p {
+        display: block;
+      }
+    }
+    &.phase-discuss {
+      grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+      & > .tableStage {
+        grid-column: 2;
+        grid-row: 1/5;
+      }
+      & > .tableStage:has(.tossChoice),
+      & > .tableStage:not(:has(+ .quirks)) {
+        grid-row-end: -1;
+      }
+      & > .quirks {
+        grid-column: 2;
+        grid-row: 5;
+      }
+      & > .nv-briefing {
+        grid-row: 2;
+        max-height: 21cqh;
+        overflow: auto;
+      }
+      & .nv-briefing:has(.opened) ~ .botLine {
+        display: flex;
+      }
+      &:has(.tossChoice) > .botLine {
+        display: none;
+      }
+      & > .nv-briefing:has(.opened) {
+        display: contents;
+        & .nv-dawn {
+          display: grid;
+          grid-column: 1;
+          grid-row: 2;
+        }
+        & > :is(.nv-private, .manor-dossier) {
+          grid-column: 2;
+          grid-row: 1/-1;
+          align-self: safe center;
+          max-height: 100%;
+        }
+      }
+      & .manor-dossier.expanded {
+        grid-template-rows: minmax(0, 1fr) auto;
+      }
+      & > .discussActions {
+        grid-row: 4;
+      }
+      & > .voteTools {
+        grid-row: 5;
+      }
+      & .discussActions .btn {
+        font-size: 15px;
+        padding-inline: 5px;
+      }
+      & > :is(.botLine, .nv-warning, .note) {
+        max-height: 100%;
+        grid-row: 3;
+        align-self: safe center;
+        overflow: auto;
+      }
+      &:has(.nv-warning, .note) > .botLine {
+        display: none;
+      }
+      &:has(.note) > .nv-warning {
+        grid-column: 2;
+        grid-row: 5;
+      }
+      &:has(.note, .nv-warning) .tableStage {
+        grid-row-end: 5;
+      }
+    }
+    &.phase-vote {
+      grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+      & > .between {
+        grid-row: 2;
+        margin: 0;
+      }
+      & > .between h3 {
+        font-size: 18px;
+      }
+      & > :is(.small, .note) {
+        grid-row: 3;
+        align-self: safe center;
+        overflow: auto;
+      }
+      & > :is(.manor-dossier, .nv-private) {
+        grid-row: 4;
+      }
+      & > .voteTools {
+        grid-row: 5;
+      }
+      & > .abstain {
+        grid-column: 2;
+        grid-row: 5;
+      }
+      & > .nv-targets {
+        grid-column: 2;
+        grid-row: 1/5;
+        align-self: safe center;
+        margin: 0;
+        max-height: 100%;
+      }
+      & > :is(.manor-dossier.expanded, .nv-private.opened, .spotGame) {
+        grid-column: 2;
+        grid-row: 1/-1;
+        align-self: safe center;
+        max-height: 100%;
+      }
+      &:has(.opened) > .note {
+        display: flex;
+      }
+      & > .nv-private:not(.opened) {
+        align-self: center;
+      }
+      &:has(.nv-private.opened) > .small {
+        display: block;
+      }
+      & .manor-dossier.expanded {
+        grid-template-rows: minmax(0, 1fr) auto;
+      }
+    }
+    &.phase-end {
+      grid-template-rows: minmax(0, 1fr) auto;
+      & > .nv-summary {
+        align-self: safe center;
+        grid-row: 1;
+        grid-column: 2;
+      }
+      & > .nv-private {
+        grid-row: 2;
+        grid-column: 2;
+        align-self: center;
+      }
+      & > .nv-private.opened {
+        grid-row: 1/-1;
+      }
+      & > .nv-endNote {
+        display: none;
+      }
+      @media (min-height: 370px) {
+        grid-template-rows: minmax(0, 1fr) auto auto;
+        & > .nv-endNote {
+          display: block;
+          grid-row: 2;
+        }
+        & > .nv-summary {
+          grid-row: 1/3;
+        }
+        & > .nv-private {
+          grid-row: 3;
+        }
+        & > .resultActions {
+          grid-row: 3;
+        }
+      }
+      & > :is(.wolfVictory, .manor-verdict) {
+        grid-row: 1;
+        align-self: safe center;
+      }
+      & > .resultActions {
+        grid-row: -2;
+      }
+    }
+    &.phase-recap {
+      & > .nv-summary {
+        grid-row: 1/-1;
+        grid-column: 2;
+        align-self: safe center;
+      }
+      & > .small {
+        align-self: safe center;
+      }
+      & > .btn {
+        grid-row: 4;
+      }
+    }
   }
 }

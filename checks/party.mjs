@@ -97,7 +97,8 @@ try {
     0,
   )
   assert.equal(await guest.evaluate(() => chat.length), 0)
-  await host.waitForSelector('.portrait[data-kind=eyes]')
+  await host.waitForSelector('.seatFace[data-kind=eyes]')
+  await host.waitForSelector('.portrait[data-kind=eyes]', { state: 'attached' })
   await click(host, 'skipVote')
   await click(host, 'confirm')
   await phase(host, 'recap')

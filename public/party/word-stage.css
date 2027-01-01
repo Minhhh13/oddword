@@ -1,0 +1,874 @@
+/* The meeting takes whatever space remains between the deal and the controls.
+   Keep taps in place as secret cards, tosses and private tools open. */
+html[data-mode] #shell .room .columns.game .board:has(> .wordHand) {
+  --gap: clamp(6px, calc(0.032 * var(--boardH) - 9px), 15px);
+  --edge: clamp(10px, calc(2 * var(--gap)), 22px);
+  --tap: clamp(40px, calc(var(--boardH) * 0.078), 54px);
+  height: var(--boardH);
+  flex: none;
+  position: relative;
+  padding: var(--edge);
+  gap: var(--gap);
+  display: flex;
+  flex-direction: column;
+  & > * {
+    flex: none;
+    min-width: 0;
+  }
+  & .wordHand {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px;
+    align-items: center;
+    position: relative;
+    z-index: 3;
+    line-height: 1.18;
+  }
+  & .wordDeck {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  & .deckIcon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    font-size: clamp(24px, 4.6dvh, 39px);
+    line-height: 1;
+  }
+  & .wordDeck b {
+    display: block;
+    font-size: clamp(14px, 2dvh, 17px);
+    font-weight: 900;
+  }
+  & .wordDeck small {
+    display: block;
+    font-size: 12px;
+    color: var(--plum);
+    font-weight: 900;
+    margin-bottom: 2px;
+  }
+  & .wordHand .dtTrack,
+  & .caseProgress {
+    grid-column: 1/-1;
+    position: static;
+    margin: 0;
+  }
+  & .dtTrack i {
+    background: var(--line);
+  }
+  & .dtTrack i.done {
+    background: var(--plum);
+  }
+  & .caseProgress small {
+    font-size: 12px;
+  }
+  & .wordHand .secret {
+    margin: 0;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    gap: 0;
+    position: static;
+    box-shadow: none;
+  }
+  & .wordHand .secret > button {
+    min-height: var(--tap);
+    padding: 0 11px;
+    width: 100%;
+    font-size: 14px;
+  }
+  & .wordHand .secret button .row {
+    gap: 6px;
+    font-size: 14px;
+  }
+  & .wordHand .secret button svg {
+    width: 18px;
+  }
+  & .wordHand .secret.opened > .center {
+    position: absolute;
+    inset: 100% 0 auto;
+    margin-top: 4px;
+    padding: 14px;
+    background: var(--dt-black, #271247);
+    border-radius: 12px;
+    box-shadow: 0 5px 15px #13083455;
+    max-height: calc(var(--boardH) * 0.59);
+    overflow: auto;
+    justify-content: flex-start;
+    overscroll-behavior: contain;
+  }
+  & .wordHand .secret.opened h2 {
+    font-size: 24px;
+    margin: 0;
+  }
+  & .wordHand .secret.opened p {
+    font-size: 14px;
+    line-height: 1.3;
+  }
+  & .turnTitle {
+    margin: 0;
+    min-height: 0;
+  }
+  & .turnTitle h3,
+  & .discussIntro h2 {
+    font-size: clamp(18px, 3dvh, 26px);
+    line-height: 1.12;
+  }
+  & .turnTitle .chip {
+    padding: 4px 8px;
+    font-size: 14px;
+  }
+  & .timeBar {
+    margin-block: 0;
+    height: 4px;
+  }
+  & .tableStage {
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 132px;
+    padding: 6px 3px;
+    gap: 4px;
+    container-type: size;
+  }
+  & .meetingTable {
+    flex: 1;
+    height: auto;
+    min-height: 0;
+    --size: clamp(24px, min(15cqw, calc((100cqh - 30px) / var(--rows) - 22px)), 60px);
+    --step: calc(var(--size) + 23px);
+  }
+
+  & .tossTools {
+    margin-top: 0;
+  }
+  & .tossChoice {
+    position: absolute;
+    z-index: 3;
+    bottom: 0;
+    inset-inline: 0;
+    color: var(--ink);
+    background: var(--paper);
+    border: 2px solid;
+    box-shadow: 0 4px 9px #14082133;
+  }
+  & .tossChoice .close {
+    min-height: 32px;
+  }
+
+  & .clueSlip {
+    font-size: 14px;
+    padding: 4px 7px;
+    gap: 6px;
+  }
+  & .clueSlip span:last-child {
+    max-width: 70%;
+  }
+  & .clueActions {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: calc(var(--gap) + 2px);
+  }
+  & .clueActions .textLink {
+    grid-area: 1/2;
+    margin: 0;
+    min-height: var(--tap);
+    padding-inline: 9px;
+  }
+  & .clueActions .spoken {
+    min-height: calc(var(--tap) + 6px);
+    font-size: 22px;
+    padding: 5px;
+  }
+  & .clueActions .row {
+    grid-column: 1/-1;
+    gap: 8px;
+  }
+  & .clueActions .row > * {
+    min-height: var(--tap);
+    height: var(--tap);
+    padding: 0 13px;
+  }
+  & #clue {
+    width: 0;
+    min-width: 0;
+    font-size: 16px;
+  }
+  & .quirks {
+    padding: 2px;
+    gap: 0;
+  }
+  & .quirks button {
+    min-height: var(--tap);
+    font-size: clamp(20px, 3.5dvh, 26px);
+  }
+  & .wordWait,
+  & .wordWait summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-evenly;
+  }
+  & .wordWait summary {
+    min-height: 40px;
+    gap: 7px;
+    cursor: pointer;
+    font-size: 14px;
+    color: var(--plum);
+    font-weight: 900;
+  }
+  & .wordWait summary::-webkit-details-marker {
+    display: none;
+  }
+  & .wordWait details[open] summary svg:last-child {
+    transform: rotate(180deg);
+  }
+  & .wordWait .spotGame,
+  & .powerMenu[open] {
+    position: absolute;
+    inset: auto var(--edge) calc(52px + var(--edge));
+    z-index: 4;
+    box-shadow: 0 5px 15px #13083444;
+  }
+  & .powerMenu[open] {
+    bottom: var(--edge);
+    max-height: 75%;
+    overflow: auto;
+  }
+  & .powerMenu[open] summary {
+    position: sticky;
+    top: 0;
+    background: inherit;
+    z-index: 2;
+  }
+  & .powerMenu summary {
+    min-height: var(--tap);
+  }
+  & .discussActions {
+    margin: 0;
+    gap: 8px;
+  }
+  & .discussActions .btn {
+    min-height: var(--tap);
+    padding: 5px 9px;
+    font-size: 16px;
+  }
+  & .dtSignal {
+    padding: 7px 11px;
+    gap: 9px;
+  }
+  & .dtSignal b {
+    font-size: 20px;
+  }
+  & .dtRound {
+    font-size: 14px;
+  }
+  & .voteTools {
+    flex-wrap: nowrap;
+    padding-top: 4px;
+    gap: 4px;
+  }
+  & .voteTools button {
+    min-height: 36px;
+    font-size: 13px;
+    line-height: 1.2;
+  }
+  & .botLine {
+    padding: 6px 10px;
+    font-size: 14px;
+    line-height: 1.25;
+  }
+  & .botLine b {
+    display: inline;
+    margin-right: 4px;
+  }
+  & .botLine svg {
+    display: inline;
+    vertical-align: -2px;
+    margin-right: 5px;
+  }
+  & .viewing {
+    text-align: center;
+  }
+  @container (max-height: 232px) {
+    & .meetingTable {
+      --step: calc(var(--size) + 18px);
+    }
+    & .seat .seatName {
+      font-size: 11px;
+      padding: 1px 4px;
+    }
+    & .tossTip {
+      font-size: 12px;
+    }
+    & .tableMark .maskArt {
+      width: 30px;
+    }
+  }
+  @media (max-height: 720px) {
+    & .dtRound,
+    & .discussIntro {
+      display: none;
+    }
+
+    & .dtSignal .dtRadio {
+      width: 27px;
+      height: 27px;
+    }
+    & .dtSignal b {
+      font-size: 18px;
+    }
+    & .dtSignal small {
+      font-size: 12px;
+    }
+    & .discussActions .dtWaiting {
+      min-height: 38px;
+      padding: 3px 6px;
+      font-size: 13px;
+    }
+    & .voteTools button {
+      min-height: 30px;
+    }
+    & .wordWait > .textLink,
+    & .wordWait summary {
+      min-height: 34px;
+    }
+    & .powerStatus {
+      font-size: 13px;
+      padding-block: 4px;
+    }
+  }
+  @media (max-width: 370px) {
+    & .wordHand .secret button .row {
+      font-size: 13px;
+    }
+    & .wordHand .secret button {
+      padding: 0 8px;
+    }
+    & .deckIcon {
+      font-size: 23px;
+    }
+    & .wordDeck {
+      gap: 5px;
+    }
+    & .wordDeck b {
+      font-size: 13px;
+    }
+    & .wordDeck small {
+      font-size: 11px;
+    }
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wordHand .deckIcon {
+    animation: deckWiggle 4.8s ease-in-out infinite;
+  }
+  @keyframes deckWiggle {
+    0%,
+    78%,
+    100% {
+      transform: none;
+    }
+    86% {
+      transform: translateY(-3px) rotate(-9deg);
+    }
+    93% {
+      transform: rotate(7deg);
+    }
+  }
+}
+html[data-mode] #shell .room .columns.game .board:has(> .wordHand) {
+  & .dtSecret.opened::before,
+  & .dtSecret.opened::after {
+    content: none;
+  }
+  & .turnTitle h3 {
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  & .botLine span {
+    display: inline;
+  }
+  & .centerSeat {
+    --size: clamp(30px, min(18cqw, calc(30cqh - 16px)), 72px);
+  }
+  & .tableStage:has(.tossChoice) {
+    padding-bottom: 26px;
+  }
+
+  &.phase-discuss {
+    --gap: clamp(5px, calc(2.7dvh - 10px), 13px);
+    --edge: clamp(9px, calc(1.4 * var(--gap)), 18px);
+  }
+  @container (max-height:195px) {
+    & .tableMark .maskArt {
+      display: none;
+    }
+    & .tossTip {
+      font-size: 11px;
+    }
+    & .tableMark {
+      font-size: 15px;
+      padding: 4px 6px;
+    }
+  }
+  @media (max-height: 700px) {
+    & .botLine {
+      padding: 4px 7px;
+      line-height: 1.18;
+      font-size: 13px;
+      gap: 6px;
+    }
+    & .botLine .avatar {
+      max-width: 26px;
+      max-height: 26px;
+    }
+    & .powerMenu summary {
+      min-height: 36px;
+      font-size: 14px;
+    }
+    & .discussActions .btn {
+      font-size: 14px;
+      padding: 4px 8px;
+      gap: 5px;
+    }
+    & .discussActions button:first-child {
+      font-size: 0;
+      gap: 0;
+      width: 41px;
+    }
+    & .wordHand .caseProgress small {
+      font-size: 11px;
+    }
+    & .dtSignal {
+      padding-block: 4px;
+    }
+    & .dtSignal b {
+      font-size: 17px;
+    }
+    & .dtSignal small {
+      font-size: 11px;
+    }
+    & .quirks button {
+      min-height: 34px;
+    }
+    & .voteTools {
+      padding: 0;
+      border: none;
+    }
+    &.phase-discuss .tossTip {
+      display: none;
+    }
+    & .voteTools button {
+      min-height: 32px;
+      gap: 3px;
+      font-size: 12px;
+    }
+
+    & .clueSlip {
+      font-size: 13px;
+      padding-block: 2px;
+    }
+    & .clueSlip span:last-child {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      overflow: hidden;
+    }
+  }
+}
+html[data-mode] #shell .room .columns.game .board:has(> .wordHand) {
+  & .largeTable .meetingTable {
+    --size: clamp(20px, min(12cqw, calc((100cqh - 35px) / 4 - 22px)), 54px);
+    --step: calc(var(--size) + 22px);
+  }
+  & .largeTable .seat:not(.centerSeat) {
+    width: 16%;
+  }
+  & .largeTable .centerSeat {
+    width: 31%;
+  }
+  & .tableMark > svg {
+    width: 28px;
+    height: auto;
+  }
+  & .largeTable .tableMark {
+    font-size: clamp(13px, 4cqw, 19px);
+    padding: 4px;
+  }
+  & .largeTable .centerSeat {
+    --size: clamp(27px, min(16cqw, calc(28cqh - 10px)), 65px);
+  }
+  @container (max-height:185px) {
+    & .largeTable .meetingTable .centerSeat {
+      --size: 28px;
+    }
+    & .tableStage:not(.largeTable) .meetingTable .centerSeat {
+      --size: 30px;
+    }
+  }
+  @container (max-height:260px) {
+    & .tableMark > svg {
+      display: none;
+    }
+    & .largeTable .meetingTable {
+      --step: calc(var(--size) + 17px);
+    }
+    & .largeTable .seatName {
+      font-size: 11px;
+      padding: 1px 4px;
+    }
+  }
+  @container (max-height:205px) {
+    & .largeTable .seat:not(.centerSeat) .seatName {
+      position: absolute;
+      clip-path: inset(50%);
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+    }
+    & .largeTable .meetingTable {
+      --size: clamp(22px, calc((100cqh - 28px) / 4 - 5px), 32px);
+      --step: calc(var(--size) + 4px);
+    }
+    & .largeTable .seat:not(.centerSeat) {
+      height: var(--step);
+    }
+    & .largeTable .centerSeat .seatName {
+      font-size: 11px;
+    }
+    & .largeTable .seatTick {
+      width: 12px;
+      height: 12px;
+    }
+    & .tableMark {
+      font-size: 14px;
+    }
+  }
+}
+
+/* Landscape phones keep the private card and meeting on the left. On the
+   right, speaker controls, reactions and ballots vary independently by role. */
+@media (orientation: landscape) and (min-width: 520px) and (max-height: 520px) {
+  html[data-mode] #shell .room .columns.game .board:has(> .wordHand) {
+    --meeting-width: 47%;
+    --card-height: clamp(64px, 19dvh, 80px);
+    --gutter: clamp(12px, 2.5dvw, 24px);
+    --control-gap: clamp(5px, calc(7dvh - 17px), 16px);
+    --pad: clamp(8px, calc(6dvh - 11px), 18px);
+    --tap: clamp(39px, 11dvh, 49px);
+    padding: var(--pad) var(--gutter) var(--pad) calc(var(--meeting-width) + var(--gutter));
+    gap: var(--control-gap);
+    justify-content: safe center;
+    & .wordHand,
+    & .tableStage,
+    &.phase-discuss .voteTools {
+      position: absolute;
+      left: var(--pad);
+      width: calc(var(--meeting-width) - var(--pad));
+    }
+    & .wordHand {
+      top: var(--pad);
+      gap: 4px 6px;
+      min-height: calc(var(--card-height) - 7px);
+      align-content: center;
+    }
+    & .tableStage {
+      inset-block: calc(var(--pad) + var(--card-height)) var(--pad);
+      min-height: 0;
+    }
+    &.phase-discuss:has(.voteTools) .tableStage {
+      bottom: calc(var(--pad) + 37px);
+    }
+    &.phase-discuss .voteTools {
+      bottom: calc(var(--pad) - 2px);
+      justify-content: space-around;
+      gap: 6px;
+    }
+    &.phase-discuss .voteTools .textLink {
+      padding-inline: 0;
+      min-width: 0;
+    }
+    & .wordDeck {
+      gap: 6px;
+    }
+    & .wordDeck b {
+      font-size: clamp(13px, 1.9dvw, 16px);
+    }
+    & .wordDeck small {
+      font-size: clamp(11px, 1.6dvw, 13px);
+    }
+    & .deckIcon {
+      font-size: clamp(23px, 3.9dvw, 31px);
+    }
+    & .wordHand .caseProgress {
+      gap: 7px;
+    }
+    & .wordHand .secret > button {
+      padding-inline: 9px;
+    }
+    & .wordHand .secret button .row {
+      font-size: 13px;
+      gap: 5px;
+    }
+    & .wordHand .secret.opened > .center {
+      max-height: calc(var(--boardH) - var(--card-height) - var(--pad) * 2 - 6px);
+      padding: 9px;
+      gap: 5px;
+      margin-inline: 0;
+      max-width: 100%;
+      scrollbar-width: thin;
+    }
+    & .wordHand .secret.opened h2 {
+      font-size: 21px;
+    }
+    & .wordHand .secret.opened p {
+      font-size: 13px;
+    }
+    & .wordHand .dtSecret .secretRole {
+      font-size: 17px;
+      padding: 3px 10px;
+    }
+    & .wordHand .dtSecret .secretRole svg {
+      width: 18px;
+      height: 18px;
+    }
+    & .wordHand .secret.opened > .center > * {
+      flex: none;
+    }
+    & .turnTitle h3 {
+      font-size: clamp(18px, 2.6dvw, 24px);
+    }
+    & .turnTitle .chip {
+      flex: none;
+      white-space: nowrap;
+    }
+    & .clueActions {
+      gap: calc(var(--control-gap) + 3px);
+    }
+    & .wordWait {
+      justify-content: space-around;
+    }
+    /* Keep the puzzle toggle available even when it covers the reaction row. */
+    & .wordWait:has(details[open]) {
+      margin-top: auto;
+    }
+    &:has(.wordWait details[open]) .quirks {
+      display: none;
+    }
+    @media (max-height: 369px) {
+      &:has(.wordWait details[open]) .clueSlip {
+        display: none;
+      }
+    }
+    & .wordWait .spotGame {
+      inset: auto var(--gutter) calc(41px + var(--pad)) calc(var(--meeting-width) + var(--gutter));
+      padding: 8px;
+    }
+    & .powerMenu[open] {
+      inset: var(--pad) var(--gutter) var(--pad) calc(var(--meeting-width) + var(--gutter));
+      max-height: none;
+    }
+    & .powerMenu .voteGrid {
+      grid-template-columns: 1fr;
+    }
+    &.phase-discuss:not(:has(.voteTools)) .tossTip {
+      display: flex;
+    }
+    & .botLine {
+      line-height: 1.22;
+    }
+    & .dtSignal {
+      padding-block: 5px;
+      min-height: 42px;
+    }
+    & .dtSignal b {
+      font-size: clamp(17px, 2.4dvw, 21px);
+    }
+    & .dtSignal small {
+      font-size: 12px;
+    }
+    & .quirks button {
+      min-height: clamp(32px, 9.5dvh, 42px);
+    }
+    & .voteTools button {
+      font-size: clamp(12px, 1.7dvw, 14px);
+    }
+    @media (max-width: 709px) {
+      & .wordHand .secret > button {
+        padding-inline: 6px;
+      }
+      & .wordHand .secret button .row {
+        gap: 4px;
+      }
+      & .wordDeck {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: 1px 4px;
+        line-height: 1.1;
+      }
+      & .wordDeck > div {
+        display: contents;
+      }
+      & .wordDeck small {
+        grid-area: 1/1/2/-1;
+        margin: 0;
+      }
+      & .deckIcon {
+        grid-area: 2/1;
+      }
+      & .wordDeck b {
+        grid-area: 2/2;
+      }
+      & .wordHand {
+        row-gap: 1px;
+      }
+      & .wordHand .caseProgress {
+        line-height: 1;
+      }
+      & .wordHand .caseProgress small {
+        font-size: 11px;
+      }
+      & .wordHand .caseProgress > div {
+        gap: 2px;
+      }
+      & .wordDeck small {
+        letter-spacing: -0.02em;
+      }
+      & .wordHand .caseProgress {
+        gap: 3px;
+      }
+      & .wordDeck b {
+        font-size: 12px;
+      }
+      & .deckIcon {
+        font-size: 20px;
+      }
+      & .wordHand .secret button .row {
+        font-size: 12px;
+      }
+      & .wordHand .secret button svg {
+        width: 16px;
+      }
+      & .dtSignal {
+        padding: 4px 8px;
+      }
+      & .clueActions .row > * {
+        padding-inline: 9px;
+      }
+      & .wordWait summary,
+      & .wordWait .textLink {
+        font-size: 13px;
+        gap: 5px;
+      }
+    }
+    @media (min-height: 370px) {
+      & .botLine {
+        font-size: 14px;
+        padding: 6px 9px;
+      }
+      & .discussActions .btn {
+        font-size: 16px;
+      }
+      & .discussActions button:first-child {
+        font-size: 15px;
+        gap: 6px;
+        width: auto;
+      }
+      & .powerMenu summary {
+        min-height: var(--tap);
+      }
+      & .voteTools button {
+        min-height: 38px;
+      }
+    }
+  }
+}
+
+/* The last public clue stays with the table even when the phone log is closed. */
+html[data-mode='double-trouble'] {
+  & .clueSlip {
+    display: flex;
+    align-items: center;
+    border: 2px solid var(--ink);
+    background: var(--theme-soft);
+    & b {
+      max-width: 34%;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    & span:last-child {
+      min-width: 0;
+      overflow-wrap: anywhere;
+      margin-left: auto;
+      text-align: right;
+      color: var(--theme-accent);
+      font-weight: 750;
+    }
+  }
+  & .seatTick {
+    position: absolute;
+    top: -2px;
+    right: -4px;
+    width: 16px;
+    height: 16px;
+    display: grid;
+    place-items: center;
+    color: var(--ink);
+    background: var(--dt-gold);
+    border: 2px solid;
+    transform: rotate(5deg);
+  }
+  & .seatTick.passed {
+    background: var(--dt-cream);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    & .clueSlip.slidIn {
+      animation: slipIn 270ms cubic-bezier(0.19, 0.92, 0.44, 1.15) both;
+    }
+    & .lastSpeaker .seatTick {
+      animation: lockPortrait 230ms 100ms cubic-bezier(0.18, 0.96, 0.3, 1.24) backwards;
+    }
+  }
+}
+.finalClue {
+  position: fixed;
+  z-index: 9;
+  top: max(8px, env(safe-area-inset-top));
+  inset-inline: 0;
+  width: min(440px, 92vw);
+  margin: auto;
+  pointer-events: none;
+  & .clueSlip {
+    padding: 8px 10px;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 800;
+    line-height: 1.3;
+    color: var(--ink);
+    box-shadow: 0 5px 16px #08021c55;
+  }
+  & .clueSlip span:last-child {
+    max-width: 66%;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    animation: lastClueIn 3500ms cubic-bezier(0.18, 0.75, 0.22, 1) both;
+  }
+}
+@keyframes lastClueIn {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translateY(-9px) scale(0.98);
+  }
+  8%,
+  92% {
+    opacity: 1;
+    transform: none;
+  }
+}

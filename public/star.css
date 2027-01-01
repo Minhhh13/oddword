@@ -405,11 +405,23 @@ html[data-mode='starfall-crew']:root {
   }
   @media (max-width: 430px) {
     & .sfPicker {
+      display: flex;
+      flex-wrap: wrap;
       gap: 6px;
     }
     & .sfPerson {
+      flex: 1 1 calc(50% - 3px);
+      min-width: 0;
       padding: 6px;
       font-size: 14px;
+      gap: 5px;
+    }
+    & .sfPerson.sfLongName {
+      flex-basis: 100%;
+      padding-inline: 10px;
+    }
+    & .phase-ballot .sfBadge {
+      padding: 9px 12px;
       gap: 5px;
     }
 
@@ -1246,5 +1258,614 @@ html[data-mode='starfall-crew']:root {
   }
   80% {
     transform: scale(0.93);
+  }
+}
+
+/* Flight deck. Size instruments against the actual space between the toolbars,
+   including the shorter end screen where the host gets another action. */
+html[data-mode='starfall-crew'] #shell .game .board {
+  container: flight / size;
+  height: var(--boardH);
+  gap: clamp(6px, 1.2dvh, 12px);
+  padding: clamp(12px, 2dvh, 20px);
+  justify-content: safe center;
+
+  & > * {
+    flex: none;
+  }
+  & .sfPrivate,
+  & .sfChosen,
+  & .sfDraft,
+  & .tableStage,
+  & .sfDecision {
+    min-height: 0;
+    flex: 0 1 auto;
+  }
+  & .sfPicker,
+  & .sfChosen,
+  & .sfBadge,
+  & .sfDecision,
+  & .tableStage {
+    overflow: auto;
+    scrollbar-width: thin;
+    overscroll-behavior: contain;
+  }
+  & .sfPicker {
+    min-height: 0;
+    align-content: start;
+    padding: 2px;
+  }
+  & .sfDraft {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(6px, 1.4cqh, 12px);
+    min-height: 166px;
+  }
+  & .sfDraft > :not(.sfPicker) {
+    flex: none;
+  }
+  & .sfPrivate > button {
+    flex: none;
+  }
+  & .sfPrivate .sfBadge {
+    min-height: 0;
+    justify-content: safe center;
+  }
+  & .sfBadge > * {
+    flex: none;
+  }
+  & .sfPrivate:not(.opened) {
+    flex: none;
+  }
+  & .sfDecision:has(details[open]) {
+    min-height: 110px;
+  }
+  & .sfTally .sfChosen {
+    margin-bottom: 7px;
+  }
+  &.phase-discuss:has(> details[open]) {
+    & .sfDraft,
+    & .sfMiss {
+      display: none;
+    }
+    & > details {
+      min-height: 0;
+      overflow: auto;
+      flex: 0 1 auto;
+    }
+  }
+  & details[open] > summary {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--sf-screen);
+  }
+  & .sfPrivate.opened {
+    min-height: 106px;
+  }
+  & .sfChosen {
+    min-height: 40px;
+    padding: 2px;
+  }
+  & .sfDecision {
+    min-height: 46px;
+  }
+  & .sfSeatPlan {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  & .sfScene {
+    height: clamp(50px, 15cqh, 118px);
+  }
+  & .sfCraft {
+    width: clamp(56px, 17cqh, 114px);
+  }
+  & .sfPlanet {
+    width: clamp(60px, 18cqh, 134px);
+  }
+  & .sfStars {
+    height: clamp(62px, 12cqh, 96px);
+  }
+  & .sfCommander {
+    padding: 7px 10px;
+  }
+
+  @container flight (height < 710px) {
+    & .sfChart {
+      padding: 7px 11px;
+    }
+    & .sfScene {
+      margin: 6px -11px -7px;
+    }
+    & .sfRoute {
+      --body: 25px;
+      height: 36px;
+      margin-top: 3px;
+    }
+    & .sfRoute > svg {
+      top: 0;
+      height: 100%;
+    }
+    & .sfRoute span {
+      top: 5px;
+      font-size: 13px;
+    }
+    & .sfRoute span:nth-of-type(even) {
+      top: -5px;
+    }
+    & .sfPrivate:not(.unreadCard) button.full {
+      min-height: 42px;
+      padding-block: 5px;
+      font-size: 15px;
+    }
+    & .sfBadge {
+      padding: 8px 10px;
+      gap: 4px;
+    }
+    & .sfBadge p,
+    & .sfPower small {
+      font-size: 14px;
+      line-height: 1.3;
+    }
+    & .sfBadge .sfChosen {
+      min-height: auto;
+    }
+    & .sfSeatPlan h3 {
+      font-size: 18px;
+    }
+    & .sfSlots > span {
+      width: clamp(24px, 8cqw, 35px);
+    }
+    & .sfMiss {
+      font-size: 13px;
+      line-height: 1.3;
+    }
+    & .sfDebrief {
+      padding: 10px;
+    }
+    &.phase-recap:has(.sfReading) .sfScene {
+      display: none;
+    }
+    & .sfStats {
+      margin-top: 4px;
+    }
+    & .sfChosen {
+      gap: 5px;
+      min-height: 36px;
+    }
+    & .sfChosen > div {
+      padding: 3px 7px 3px 4px;
+      gap: 5px;
+      font-size: 13px;
+    }
+    & .sfChosen .avatar {
+      max-width: 24px;
+      max-height: 24px;
+    }
+    & .sfMoves {
+      gap: 6px;
+    }
+    & .sfAction,
+    & .sfMoves .sfAction[data-v='ambush'] {
+      padding: 8px;
+      gap: 4px;
+    }
+    & .sfAction b {
+      font-size: 17px;
+    }
+    & .sfMap {
+      padding: 8px 10px;
+    }
+    & .sfCount {
+      padding: 0;
+    }
+    & .sfMap p {
+      margin: 2px 0;
+    }
+    & .tableStage {
+      padding: 4px 0;
+    }
+    & .tableStage .meetingTable {
+      --size: clamp(32px, 6.7cqh, 47px);
+      --step: calc(var(--size) + 21px);
+      height: max(min(46cqh, 285px), calc(var(--rows) * var(--step) + 6px));
+    }
+  }
+  @container flight (height < 565px) {
+    & .sfChart {
+      padding: 7px 9px;
+    }
+    &:not(.phase-reveal) .sfRoute {
+      display: none;
+    }
+    & .sfChart:has(.sfScene) {
+      padding-bottom: 7px;
+    }
+    & .sfScene {
+      height: clamp(38px, 10cqh, 58px);
+      margin: 5px -9px -7px;
+    }
+    & .sfScene b {
+      font-size: 11px;
+    }
+    & .sfCraft {
+      width: clamp(40px, 11cqh, 62px);
+    }
+    & .sfPlanet {
+      width: clamp(48px, 13cqh, 68px);
+    }
+    & .sfDraft .sfPerson {
+      min-height: 44px;
+      padding: 5px;
+      font-size: 13px;
+      gap: 4px;
+    }
+    & .sfPerson .avatar {
+      max-width: 28px;
+      max-height: 28px;
+    }
+    & .sfPerson i {
+      width: 16px;
+      height: 16px;
+    }
+    & .sfSeatPlan h3 {
+      font-size: 16px;
+    }
+    & .sfSeatPlan h3 svg {
+      width: 16px;
+    }
+    &.phase-mission:has(.sfMoves) .sfChart {
+      padding-bottom: 8px;
+    }
+    & .sfCount {
+      font-size: 13px;
+    }
+    & .sfMap {
+      padding: 4px 8px;
+    }
+    & .sfMap .small {
+      font-size: 12px;
+    }
+    & .sfStars {
+      height: 50px;
+    }
+    & .sfStars [data-a='mapStar'] {
+      height: 40px;
+    }
+    & .sfMiss {
+      font-size: 12px;
+    }
+    & .sfCommander {
+      gap: 6px;
+      line-height: 1.3;
+      font-size: 14px;
+      padding: 5px 7px;
+    }
+    & .sfCommander .small {
+      font-size: 13px;
+    }
+    & .sfCommander .avatar {
+      max-width: 33px;
+      max-height: 33px;
+    }
+    & .sfPower {
+      padding: 7px 8px;
+      gap: 6px;
+    }
+    & .sfPower small {
+      font-size: 12px;
+    }
+    & .sfPower b {
+      font-size: 15px;
+    }
+    & .sfMoves .sfAction {
+      padding: 7px 5px;
+    }
+    & .sfMoves .sfAction svg {
+      width: 18px;
+      height: 18px;
+    }
+    & .sfMoves .sfAction small {
+      font-size: 12px;
+      line-height: 1.25;
+    }
+    & .sfDebrief {
+      padding: 7px;
+    }
+    & .sfDebrief .small,
+    & .sfStats {
+      font-size: 13px;
+    }
+    & .sfDebrief h3 {
+      font-size: 18px;
+    }
+    & .btn {
+      min-height: 44px;
+      padding-block: 8px;
+      font-size: 16px;
+    }
+    & .note {
+      padding: 6px 8px;
+    }
+    & .sfChosen {
+      gap: 4px;
+    }
+    & .sfChosen > div {
+      gap: 4px;
+      padding: 3px 5px;
+    }
+    & .sfChosen .avatar {
+      max-width: 21px;
+      max-height: 21px;
+    }
+    & .tableStage .meetingTable {
+      height: max(40cqh, calc(var(--rows) * var(--step) + 6px));
+    }
+    &.phase-mission:has(.sfMoves, .sfMap) > h3,
+    &.phase-ballot:has(.sfPrivate.opened, .sfMap) > h3 {
+      display: none;
+    }
+    &.phase-mission:has(.sfMoves) .sfScene {
+      display: none;
+    }
+    &.phase-ballot:has(.sfPrivate.opened) > .sfCount,
+    &.phase-mission:has(.sfMoves, details[open]) > .sfCount,
+    &:is(.phase-recap, .phase-end):has(.sfPrivate.opened) .sfScene {
+      display: none;
+    }
+    & .sfTally > summary {
+      font-size: 13px;
+      gap: 6px;
+    }
+    & .sfDecision:has(details[open]) {
+      min-height: 86px;
+    }
+    &.phase-discuss:has(.sfPrivate.opened) .sfMiss,
+    &.phase-discuss:has(.sfPrivate.opened) .sfSlots {
+      display: none;
+    }
+    &.phase-end:has(.sfPrivate.opened) .sfDebrief {
+      display: none;
+    }
+    &.phase-mission:has(.sfMoves) .sfPrivate.opened .sfBadge {
+      padding-block: 5px;
+    }
+    &.phase-mission:has(details[open]) .sfScene,
+    &.phase-mission:has(details[open]) .sfMap,
+    &.phase-mission:has(.sfPrivate.opened) .sfMap,
+    &.phase-ballot:has(.sfPrivate.opened) .sfMap,
+    &.phase-reveal:has(.sfPrivate.opened) .sfMap {
+      display: none;
+    }
+  }
+}
+
+/* Landscape phones: keep the flight and private card on the left, and the
+   current choice on the right. Only the variable-length contents scroll. */
+@media (orientation: landscape) and (min-width: 520px) and (max-height: 520px) {
+  html[data-mode='starfall-crew'] #shell .columns.game .board {
+    --left: 43%;
+    --cardY: 56px;
+    position: relative;
+    padding: 10px 12px 10px calc(var(--left) + 10px);
+    gap: 5px;
+    & > :is(.sfChart, .sfPrivate, .sfMiss),
+    &.phase-discuss > :is(.sfCommander, details:not([open])),
+    &.phase-end > h3,
+    &.phase-mission > :is(.note, .sfCount) {
+      position: absolute;
+      left: 12px;
+      width: calc(var(--left) - 12px);
+    }
+    & .sfChart {
+      top: 10px;
+      padding-inline: 8px;
+    }
+    & .sfChart b {
+      font-size: 13px;
+      gap: 3px;
+    }
+    & .sfChart .between {
+      gap: 4px;
+    }
+    & .sfChart :is(.sfScene, .sfRoute) {
+      display: none;
+    }
+    & .sfPrivate {
+      top: var(--cardY);
+      max-height: calc(100% - var(--cardY) - 10px);
+      min-height: 0;
+    }
+    & .sfPrivate button.full {
+      padding: 6px;
+      font-size: 14px;
+    }
+    & .sfPrivate .sfBadge {
+      gap: 4px;
+      padding: 6px;
+    }
+    & .sfBadge h3 {
+      font-size: 17px;
+    }
+    & .sfBadge p,
+    & .sfIntel {
+      font-size: 13px;
+    }
+    & .sfPrivate.unreadCard .full {
+      min-height: 130px;
+      gap: 10px;
+    }
+    & .sfRadar {
+      --radius: 60px;
+    }
+    & .sfChosen {
+      min-height: 34px;
+    }
+    & .btn {
+      min-height: 42px;
+      padding-block: 6px;
+    }
+    & .sfDecision {
+      min-height: 42px;
+    }
+    & .sfDecision:has(details[open]) {
+      min-height: 64px;
+    }
+    & .sfTally {
+      padding-inline: 6px;
+    }
+    & .sfTally > summary {
+      min-height: 40px;
+      gap: 5px;
+    }
+    & .sfTally > summary svg {
+      display: none;
+    }
+    & .sfTally .sfChosen {
+      min-height: auto;
+    }
+    & > .sfMiss {
+      bottom: 12px;
+    }
+    & .sfPrivate.opened ~ .sfMiss {
+      display: none;
+    }
+    &.phase-reveal:not(:has(.opened)) {
+      --cardY: 92px;
+      & .sfRoute {
+        display: flex;
+      }
+    }
+    &:is(.phase-recap, .phase-mission, .phase-end):not(:has(.opened)) {
+      --cardY: 99px;
+      & .sfChart .sfScene {
+        display: block;
+        height: 38px;
+      }
+    }
+    &.phase-discuss {
+      & .sfDraft {
+        min-height: 0;
+        max-height: 100%;
+      }
+      & .sfPicker {
+        gap: 5px;
+      }
+      & .sfPicker .sfPerson {
+        min-height: 42px;
+      }
+      & .sfSlots > span {
+        width: 24px;
+      }
+      & .sfCommander {
+        top: 110px;
+      }
+      & .sfPrivate.opened ~ .sfCommander {
+        display: none;
+      }
+      & .sfCommander ~ .tableStage {
+        padding: 0;
+      }
+      & .quirks {
+        padding-block: 2px;
+      }
+      & > details:not([open]) {
+        bottom: 10px;
+      }
+      & > details:not([open]) summary {
+        min-height: 40px;
+      }
+      &:has(.sfDraft) > .sfMiss {
+        bottom: 58px;
+      }
+      &:has(.sfDraft) .sfPrivate {
+        max-height: calc(100% - var(--cardY) - 59px);
+      }
+      & .tableStage .meetingTable {
+        --size: 30px;
+        --step: 50px;
+        height: max(calc(var(--rows) * var(--step) + 6px), min(65cqh, 245px));
+      }
+    }
+    &:is(.phase-ballot, .phase-mission):has(> [data-a='advance']) {
+      & > [data-a='advance'] {
+        position: absolute;
+        left: 12px;
+        bottom: 12px;
+        width: calc(var(--left) - 12px);
+      }
+      & .sfPrivate.opened {
+        max-height: calc(100% - var(--cardY) - 62px);
+      }
+      & .sfMiss {
+        bottom: 62px;
+      }
+      & > .note {
+        display: none;
+      }
+    }
+    &.phase-ballot {
+      & > h3 {
+        font-size: 18px;
+      }
+      & > .small {
+        font-size: 13px;
+        line-height: 1.25;
+      }
+      & .sfPower {
+        padding-block: 5px;
+      }
+      & .sfMap .between {
+        font-size: 13px;
+      }
+    }
+    &.phase-mission {
+      & > .note {
+        bottom: 12px;
+      }
+      & > .sfCount {
+        top: 155px;
+      }
+      & .sfPrivate.opened ~ .note {
+        display: none;
+      }
+      & .sfPrivate.opened ~ .sfCount {
+        display: none;
+      }
+      & .sfMoves .sfAction {
+        padding: 6px 4px;
+      }
+      & > .small {
+        font-size: 13px;
+      }
+    }
+    &.phase-end {
+      & > h3 {
+        bottom: 14px;
+        font-size: 18px;
+      }
+      &:has(.sfDecision details[open]) .sfDebrief .small {
+        display: none;
+      }
+      & .sfPrivate {
+        max-height: calc(100% - var(--cardY) - 62px);
+      }
+    }
+    &:is(.phase-end, .phase-recap) {
+      & .sfDebrief {
+        padding: 6px;
+      }
+      & .sfStats {
+        margin-top: 3px;
+      }
+      & .sfDebrief .small,
+      & .sfStats {
+        font-size: 12px;
+        line-height: 1.25;
+      }
+    }
   }
 }

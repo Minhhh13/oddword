@@ -119,13 +119,13 @@ html[data-mode] :is(a, button, summary, select) {
   #partyHub .gameLink img {
     animation: homeCard 0.32s cubic-bezier(0.18, 0.82, 0.22, 1) backwards;
   }
-  #partyHub .gameLink:nth-child(2) img {
+  #partyHub .gameCell:nth-child(2) img {
     animation-delay: 35ms;
   }
-  #partyHub .gameLink:nth-child(3) img {
+  #partyHub .gameCell:nth-child(3) img {
     animation-delay: 70ms;
   }
-  #partyHub .gameLink:nth-child(4) img {
+  #partyHub .gameCell:nth-child(4) img {
     animation-delay: 105ms;
   }
   @keyframes homeCard {

@@ -58,6 +58,26 @@ async function discuss() {
 
 async function wordRound(mode) {
   await page.waitForFunction(() => S.phase === 'clues' && S.turn === S.me)
+  const fits = await page.evaluate(() => {
+    const board = document.querySelector('.board')
+    const visible = ['.meetingTable', '.spoken', '#clue'].every((selector) => {
+      const rect = board.querySelector(selector)?.getBoundingClientRect()
+      return (
+        rect &&
+        rect.width > 0 &&
+        rect.top >= 0 &&
+        rect.bottom <= innerHeight &&
+        rect.left >= 0 &&
+        rect.right <= innerWidth
+      )
+    })
+    return (
+      visible &&
+      board.scrollHeight <= board.clientHeight + 1 &&
+      document.documentElement.scrollHeight <= innerHeight + 1
+    )
+  })
+  assert.ok(fits, mode + ' should show the table and clue controls without scrolling')
   await tap('voice')
   await stage(mode, 'discuss')
   const clues = await page.evaluate(() => S.clues.filter((c) => c.id !== S.me))

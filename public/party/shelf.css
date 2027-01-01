@@ -193,7 +193,7 @@
     flex-flow: row nowrap;
     justify-content: flex-start;
   }
-  & .actions :is(.pgPlay, #rules) {
+  & .actions :is(.pgPlay, .heroInfo) {
     justify-content: center;
     gap: 8px;
     font-size: clamp(13px, 1.65cqw, 16px);
@@ -228,7 +228,7 @@
   & #play:active:not(:disabled) {
     background: #a8e442;
   }
-  & #rules {
+  & .heroInfo {
     background: #ffffff1c;
     box-shadow: inset 0 0 0 1px #ffffff21;
     position: relative;
@@ -396,7 +396,7 @@
       width: 16px;
       height: 16px;
     }
-    & .actions :is(.pgPlay, #rules) {
+    & .actions :is(.pgPlay, .heroInfo) {
       flex: 1;
       min-height: clamp(44px, 6cqh, 52px);
       font-size: clamp(12px, 3.6cqw, 16px);
@@ -501,7 +501,7 @@
     & .hero-body p {
       max-width: 21em;
     }
-    & .actions :is(.pgPlay, #rules) {
+    & .actions :is(.pgPlay, .heroInfo) {
       flex: none;
       padding-inline: clamp(12px, 2cqw, 22px);
       font-size: clamp(13px, 2cqw, 17px);
@@ -542,7 +542,7 @@
     & .hero-body p {
       display: none;
     }
-    & .actions :is(.pgPlay, #rules) {
+    & .actions :is(.pgPlay, .heroInfo) {
       min-height: 39px;
       font-size: 13px;
       padding-inline: 12px;
@@ -606,7 +606,7 @@
     & .feature h1 {
       margin-bottom: 7px;
     }
-    & .actions :is(.pgPlay, #rules) {
+    & .actions :is(.pgPlay, .heroInfo) {
       min-height: 36px;
       font-size: 12px;
     }
@@ -620,7 +620,7 @@
     & .gameLink:is(a, :enabled):hover img {
       transform: scale(1.045);
     }
-    & #rules:hover,
+    & .heroInfo:hover,
     & #share:hover {
       background: #ffffff2b;
     }
@@ -635,5 +635,149 @@
 @media (prefers-reduced-motion: reduce) {
   .pgShelf :is(a, button, img) {
     transition: none;
+  }
+}
+
+/* The guide is a separate button, outside the poster and above the title's hit area. */
+.pgShelf {
+  & .gameCell {
+    display: grid;
+    position: relative;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    min-height: 0;
+    min-width: 0;
+  }
+  & .gameInfo {
+    color: #c9c6d5;
+    position: absolute;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    bottom: 0;
+    right: 0;
+    width: var(--infoSize, 38px);
+    height: var(--infoSize, 38px);
+    border-radius: 50%;
+    &:hover,
+    &:focus-visible {
+      color: var(--pg-lime);
+      background: #ffffff12;
+    }
+    &:active {
+      transform: scale(0.9);
+    }
+    & svg {
+      width: clamp(16px, 2.2cqw, 20px);
+      height: auto;
+      aspect-ratio: 1;
+    }
+  }
+  & .gameLink :is(b, small) {
+    padding-right: var(--infoSize, 38px);
+  }
+  & .gameLink b {
+    white-space: nowrap;
+  }
+}
+@container lineup (max-width:950px) {
+  .pgShelf .gameCell {
+    --infoSize: 30px;
+  }
+}
+@container lineup (max-width:670px) {
+  .pgShelf .gameCell {
+    --infoSize: 32px;
+  }
+  .pgShelf .gameLink small {
+    font-size: clamp(10px, 2.94cqw, 13px);
+  }
+}
+@container lineup (max-width:370px) {
+  .pgShelf .gameCell {
+    --infoSize: 26px;
+  }
+  .pgShelf .gameLink b {
+    font-size: clamp(12px, 3.85cqw, 14px);
+  }
+  .pgShelf .gameLink small {
+    letter-spacing: -0.02em;
+  }
+}
+@container lineup (max-height:455px) and (min-width:440px) {
+  .pgShelf .gameCell {
+    --infoSize: 26px;
+  }
+  .pgShelf .gameLink b {
+    font-size: clamp(10px, 1.95cqw, 16px);
+  }
+}
+@container lineup (max-height:290px), (max-width:439px) and (max-height:400px) {
+  .pgShelf .gameLink b {
+    line-height: 24px;
+  }
+}
+@container lineup (max-width:670px) {
+  .pgShelf .feature .actions:has(#play[disabled]) .heroInfo {
+    flex: 0 0 44px;
+    & span {
+      display: none;
+    }
+  }
+}
+.guideFacts {
+  font-size: 14px;
+  color: #bfbacb;
+  font-weight: 600;
+  margin-top: 6px;
+}
+.guideSteps {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 18px;
+}
+html[data-mode='hub'] dialog[data-view='gameGuide'] {
+  & .modalTitle {
+    margin-bottom: 0;
+  }
+  & .step {
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr);
+    gap: 12px;
+    margin-top: 18px;
+  }
+  & .number {
+    display: grid;
+    place-items: center;
+    border-radius: 100%;
+    width: 32px;
+    height: 32px;
+    font-weight: 750;
+    background: #c5ff6715;
+    color: var(--accent);
+  }
+  & strong {
+    font-size: 16px;
+  }
+  & p {
+    margin-top: 4px;
+    font: 550 14px/1.52 var(--display);
+    color: #d3d0de;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  dialog[open] .guideSteps .step {
+    animation: readStep 210ms ease-out backwards;
+  }
+  dialog[open] .guideSteps .step:nth-child(2) {
+    animation-delay: 40ms;
+  }
+  dialog[open] .guideSteps .step:nth-child(3) {
+    animation-delay: 80ms;
+  }
+  @keyframes readStep {
+    from {
+      opacity: 0;
+      transform: translateY(5px);
+    }
   }
 }

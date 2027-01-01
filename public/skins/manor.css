@@ -2008,3 +2008,18 @@ html[data-mode='midnight-manor'] {
     }
   }
 }
+
+html[data-mode='midnight-manor'] {
+  & #shell .nv-private.opened .nv-identity .nv-hide {
+    border: 1px solid var(--line);
+    background: #b88a4910;
+  }
+  @media (max-width: 440px) {
+    & #shell .board:not(.phase-night) .nv-private .nv-identity h3 {
+      font-size: clamp(19px, 5.7vw, 24px);
+    }
+    & #shell .board .nv-private.secret.opened {
+      padding-block: 14px;
+    }
+  }
+}

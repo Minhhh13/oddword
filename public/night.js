@@ -59,7 +59,7 @@ window.NightUI = (() => {
   function dossier() {
     if (!isManor() || !S.secret) return privateCard()
     return `<div class="manor-dossier ${revealed ? 'expanded' : ''}">${privateCard()}
-      ${button('manorBook', icon('notebook-pen', 18) + t('Casebook', 'Sổ tay'), 'manor-openbook')}</div>`
+      ${button('manorBook', icon('notebook-pen', 18) + '<span>' + t('Casebook', 'Sổ tay') + '</span>', 'manor-openbook', '', tip(t('Casebook', 'Sổ tay')))}</div>`
   }
   function watchFace() {
     const ticks = Array.from(
@@ -542,7 +542,7 @@ window.NightUI = (() => {
         t('Decide together', 'Cùng bỏ phiếu'),
         t(
           'Vote one player out or vote to skip. If Skip beats every player, nobody leaves. A tied vote gets one runoff. Another tie spares everyone.',
-          'Bầu loại một người hoặc chọn không loại ai. Nếu phiếu không loại ai cao nhất, mọi người ở lại. Nếu hòa, bầu lại một lần. Hòa lần nữa thì không ai bị loại.',
+          'Bầu loại một người hoặc chọn không loại ai. Nếu phiếu bỏ qua dẫn đầu, không ai bị loại. Nếu hòa, bầu lại một lần. Hòa lần nữa thì không ai bị loại.',
         ),
       ],
       [
@@ -619,7 +619,7 @@ window.NightUI = (() => {
       group
         .map((key) => {
           const role = lineupByOption[key] || key
-          const check = o[key] ? `<span class="checkbox">${icon('check', 13, 3.5)}</span>` : ''
+          const check = host && o[key] ? `<span class="checkbox">${icon('check', 13, 3.5)}</span>` : ''
           const label =
             seal(role, 19) + `<span>${roleName(role)}${role === 'twins' ? ' ×2' : ''}</span>` + check
           const cls = 'roleOption' + (o[key] ? ' on' : '')
@@ -996,11 +996,19 @@ window.NightUI = (() => {
     if (!allies.length) return ''
     const night = S.phase === 'night'
     const waiting = allies.filter((a) => !night || !a.target).map((a) => esc(a.name))
-    const picks = night ? allies.filter((a) => a.target) : []
+    // Group identical decisions so a full pack doesn't repeat a long name
+    // before the player can reach their own choices on a small screen.
+    const picks = new Map()
+    if (night)
+      for (const ally of allies) {
+        if (!ally.target) continue
+        if (!picks.has(ally.target)) picks.set(ally.target, [])
+        picks.get(ally.target).push(esc(ally.name))
+      }
     return `<div class="nv-allies">
       <strong>${wolves() ? t('Your pack', 'Bầy sói của bạn') : t('Accomplices', 'Đồng phạm')}</strong>
       ${waiting.length ? `<span>${night ? t('Waiting for ', 'Đang chờ ') : ''}${waiting.join(', ')}</span>` : ''}
-      ${picks.map((a) => `<div class="row nv-allyChoice"><span>${esc(a.name)}</span>${icon('arrow-right', 14)}<b>${targetName(a.target)}</b></div>`).join('')}
+      ${[...picks].map(([id, names]) => `<div class="nv-allyChoice"><span>${names.join(', ')}</span> <b>${icon('arrow-right', 14)} ${targetName(id)}</b></div>`).join('')}
     </div>`
   }
   // A concise prompt leaves room for target buttons, even on small phones.
@@ -1111,9 +1119,7 @@ window.NightUI = (() => {
     const dealing = S.phase === 'reveal'
     const unplayed = night && me.alive && !s.target
     const latestReport = s.reports.at(-1)?.round === S.round
-    const label = dealing
-      ? t('Reveal my role', 'Xem vai của tôi')
-      : t('My private report', 'Báo cáo riêng')
+    const label = dealing ? t('Reveal my role', 'Xem vai của tôi') : t('Private report', 'Báo cáo riêng')
     const back = dealing
       ? isManor()
         ? `<span class="manor-wax" aria-hidden="true"><i>M</i></span>`
@@ -1121,13 +1127,13 @@ window.NightUI = (() => {
       : ''
     const hide = button(
       'reveal',
-      icon('eye-off', 18) + t('Hide', 'Ẩn'),
+      icon('eye-off', 18) + `<span>${t('Hide', 'Ẩn')}</span>`,
       'nv-hide',
       '',
-      'aria-expanded="true"',
+      `aria-expanded="true" aria-label="${t('Hide', 'Ẩn')}"`,
     )
     const heading = `<div class="center nv-identity">${seal(s.role, 25)}
-      <div><small>${team(s.team === 'evil')}</small><h3>${roleName(s.role)}</h3></div>${night ? hide : ''}</div>`
+      <div><small>${team(s.team === 'evil')}</small><h3>${roleName(s.role)}</h3></div>${hide}</div>`
     const contents = revealed
       ? `<div class="nv-revealed">
       ${heading}
@@ -1140,7 +1146,7 @@ window.NightUI = (() => {
       : ''
     return `<div class="secret nv-private stack ${back ? 'deal' : ''} ${revealed ? 'opened' : ''}">
       ${contents}
-      ${revealed ? (night ? '' : hide) : button('reveal', back + `<span class="row">${icon(dealing ? 'eye' : 'notebook-pen', 18)}${label}</span>`, 'full', '', 'aria-expanded="false"')}
+      ${revealed ? '' : button('reveal', back + `<span class="row">${icon(dealing ? 'eye' : 'lock', 18)}<span>${label}</span></span>`, 'full', '', 'aria-expanded="false" ' + tip(label))}
     </div>`
   }
   const alive = () => S.players.filter((p) => p.alive)
@@ -1238,10 +1244,7 @@ window.NightUI = (() => {
       } else {
         const text = S.runoff
           ? t('Another tie means everyone stays.', 'Hòa lần nữa thì không ai bị loại.')
-          : t(
-              'If Skip beats every player, no one is out.',
-              'Nếu phiếu không loại ai cao nhất, mọi người ở lại.',
-            )
+          : t('If Skip leads, everyone stays.', 'Nếu phiếu bỏ qua dẫn đầu, không ai bị loại.')
         controls = `<p class="small">${text}</p>${abstainButton()}${targetGrid(false)}`
       }
     }
@@ -1258,8 +1261,7 @@ window.NightUI = (() => {
           : t(' was voted out', ' đã bị bầu loại')) +
         (event.role ? ' · ' + roleName(event.role) : '')
       )
-    if (event.type === 'night')
-      return t('Everyone survived the night.', 'Mọi người đều qua đêm an toàn.')
+    if (event.type === 'night') return t('Everyone survived the night.', 'Đêm qua không ai chết.')
     if (event.tie) return t('Tied again. Nobody leaves.', 'Lại hòa. Không ai bị loại.')
     return event.abstained
       ? t('Skip wins. Nobody leaves.', 'Đa số chọn không loại ai.')
@@ -1324,7 +1326,7 @@ window.NightUI = (() => {
       : window.WolfUI.verdict(title)
     return `${verdict}
       ${summary(S.history.at(-1))}
-      <p class="small center">${note}</p>
+      <p class="small center nv-endNote">${note}</p>
       ${privateCard()}
       <div class="stack resultActions">${controls}</div>`
   }
@@ -1336,15 +1338,12 @@ window.NightUI = (() => {
       ? ''
       : `<p class="note small center">${
           me.watch
-            ? t('You’re watching. Join the next game!', 'Bạn đang xem. Hãy tham gia ván sau!')
-            : t(
-                'You’re out. Watch quietly until the end.',
-                'Bạn đã bị loại. Hãy yên lặng theo dõi đến hết ván.',
-              )
+            ? t('Watching this game', 'Bạn đang xem ván này')
+            : t('You’re out. Watch quietly.', 'Bạn đã bị loại. Hãy im lặng theo dõi.')
         }</p>`
     const warning =
       S.stalemate === 2
-        ? `<p class="small center">${t('One more round without an elimination means a draw.', 'Thêm một vòng không ai bị loại là hòa.')}</p>`
+        ? `<p class="small center nv-warning">${t('One more round without an elimination means a draw.', 'Thêm một vòng không ai bị loại là hòa.')}</p>`
         : ''
     const header = banner() + status
     switch (S.phase) {
@@ -1353,7 +1352,7 @@ window.NightUI = (() => {
           header +
           privateCard() +
           (revealed
-            ? `<p class="small center">${t('Next, choose in silence. Close your eyes after your choice.', 'Tiếp theo, hãy chọn trong im lặng rồi nhắm mắt lại.')}</p>`
+            ? `<p class="small center nv-reminder">${t('Act silently at night, then close your eyes.', 'Đêm đến, hãy chọn trong im lặng rồi nhắm mắt.')}</p>`
             : '') +
           ready(t('I’m ready', 'Sẵn sàng')) +
           advance(t('Start the night now', 'Bắt đầu đêm ngay'), 'textLink') +
@@ -1364,9 +1363,8 @@ window.NightUI = (() => {
       case 'discuss':
         return (
           header +
-          dawn(current) +
+          `<div class="nv-briefing">${dawn(current)}${dossier()}</div>` +
           warning +
-          dossier() +
           meetingTable() +
           discussionQuirks() +
           `<div class="discussActions">${button('chat', icon('message-circle', 19) + t('Chat', 'Chat'), 'btn')}${ready(t('Ready to vote', 'Sẵn sàng bỏ phiếu'))}</div>` +
@@ -1433,6 +1431,7 @@ window.NightUI = (() => {
       return true
     }
     if (a === 'wolfFilter' && modal === 'roles') {
+      dialog.querySelector('.modal').scrollTop = 0
       for (const filter of dialog.querySelectorAll('[data-a=wolfFilter]'))
         filter.setAttribute('aria-pressed', String(filter.dataset.v === v))
       for (const row of dialog.querySelectorAll('.roleGuideItem'))

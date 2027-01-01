@@ -294,6 +294,7 @@ h2 {
 }
 .tile {
   display: block;
+  align-self: start;
   text-align: left;
   border-radius: 20px;
   scroll-snap-align: start;
@@ -349,6 +350,7 @@ dialog {
   max-height: none;
   width: min(440px, 100% - 32px);
   margin: auto;
+  bottom: var(--keyboard, 0px);
   border-radius: 29px;
   color: var(--text);
   background: none;
@@ -361,7 +363,7 @@ dialog::backdrop {
 }
 .sheet {
   position: relative;
-  max-height: calc(100dvh - 38px);
+  max-height: min(100dvh - 38px, var(--available, 100dvh));
   overflow: auto;
   overscroll-behavior: contain;
   background: #202028f7;
@@ -388,12 +390,16 @@ dialog::backdrop {
   position: absolute;
   inset: -5px;
 }
+.sheet:has(#sheetTitle:first-child) #close {
+  top: 30px;
+  right: 24px;
+}
 .handle {
   display: none;
 }
 #sheetTitle {
   font-size: 27px;
-  margin-right: 36px;
+  margin-right: 48px;
   line-height: 1.25;
 }
 .sheet p {
@@ -419,7 +425,9 @@ input {
   height: 52px;
   border-radius: 15px;
   width: 100%;
+  min-width: 0;
   padding-inline: 16px;
+  scroll-margin-block: 28px;
   font:
     600 16px Jakarta,
     system-ui,
@@ -432,6 +440,14 @@ input:focus {
   border-color: var(--accent);
   box-shadow: 0 0 0 3px #c2fa621c;
 }
+input::placeholder {
+  color: #93929f;
+  opacity: 1;
+}
+input[aria-invalid='true'] {
+  border-color: #ffa795;
+  box-shadow: 0 0 0 3px #ffa79518;
+}
 #roomCode {
   height: 66px;
   text-transform: uppercase;
@@ -442,13 +458,21 @@ input:focus {
   padding-left: calc(16px + 0.24em);
 }
 #roomCode::placeholder {
-  color: #777680;
+  color: #9796a1;
 }
 .sheet label {
   display: block;
   font-size: 14px;
   font-weight: 660;
   margin: 22px auto 9px;
+}
+.sheet label span {
+  font-size: 13px;
+  color: #bdbcc6;
+  font-weight: 500;
+}
+.sheet label[for='partyName'] {
+  margin-top: 14px;
 }
 .sheet .preview {
   margin: -32px -32px 21px;
@@ -499,9 +523,15 @@ input:focus {
   aspect-ratio: 1;
   border-radius: 50%;
   background: #ffffff12;
+  position: relative;
+  transition:
+    transform 0.16s var(--ease),
+    box-shadow 0.16s var(--ease);
 }
 .portraits button[aria-pressed='true'] {
-  box-shadow: 0 0 0 3px var(--accent);
+  box-shadow:
+    0 0 0 1px #202028,
+    0 0 0 3px var(--accent);
 }
 #notice {
   position: fixed;
@@ -532,6 +562,9 @@ input:focus {
 @media (hover: hover) and (pointer: fine) {
   .brand:hover img {
     transform: rotate(5deg) scale(1.08);
+  }
+  .portraits button:hover {
+    transform: translateY(-2px);
   }
   .glass:hover,
   .round:enabled:hover:not(#profile),
@@ -661,18 +694,12 @@ input:focus {
   .brand {
     min-height: 44px;
   }
-  #rail {
-    grid-auto-columns: min(61vw, 278px);
-    margin-inline: calc(-1 * var(--inset));
-    padding-inline: var(--inset);
-    scroll-padding-inline: var(--inset);
-  }
   .tile b {
     margin-top: 10px;
     font-size: 17px;
   }
   .sheet {
-    max-height: calc(min(94dvh, var(--available, 100dvh)) - env(safe-area-inset-top));
+    max-height: min(94dvh, 100dvh - env(safe-area-inset-top) - 12px, var(--available, 100dvh));
     border-radius: 26px 26px 0 0;
     padding-bottom: env(safe-area-inset-bottom);
   }
@@ -717,6 +744,10 @@ input:focus {
     right: 14px;
     width: 34px;
     height: 34px;
+  }
+  .sheet:has(#sheetTitle:first-child) #close {
+    top: 35px;
+    right: 20px;
   }
 }
 @media (max-width: 580px) {
@@ -947,20 +978,27 @@ dialog:has(.upcoming:not([hidden])) #close {
     width: 100%;
   }
   dialog:has(.upcoming:not([hidden])) #close {
-    top: 13px;
-    right: 15px;
+    top: 30px;
+    right: 20px;
   }
   .sheet .upcoming {
-    padding: 56px 20px 30px;
+    padding: 30px 20px 24px;
   }
   .upcoming .row-title {
-    padding: 0;
+    padding-right: 44px;
   }
   .upcoming #rail {
-    grid-auto-columns: min(65vw, 285px);
+    grid-auto-columns: calc((100% - var(--gap)) / 2);
   }
 }
 @media (max-width: 375px) {
+  .tile b {
+    font-size: 15px;
+  }
+  .tile small {
+    font-size: 12px;
+    text-wrap: pretty;
+  }
   #resume {
     font-size: 12px;
     padding-inline: 10px;
@@ -994,7 +1032,11 @@ dialog:has(.upcoming:not([hidden])) #close {
 }
 
 /* Keep the actions visible below the avatar picker and rules on short phones. */
-@media (max-height: 680px) {
+@media (max-height: 720px) {
+  .sheet:has(#sheetTitle:first-child) #close {
+    top: 27px;
+    right: 18px;
+  }
   #content:not(:has(.preview)) {
     padding: 30px 20px 18px;
   }
@@ -1008,6 +1050,7 @@ dialog:has(.upcoming:not([hidden])) #close {
     margin: 12px 0 7px;
   }
   #nickname,
+  #partyName,
   .sheet .pill {
     height: 46px;
   }
@@ -1036,6 +1079,49 @@ dialog:has(.upcoming:not([hidden])) #close {
   }
 }
 
+/* A shorter create sheet with full-width inputs and three rows of portraits. */
+@media (max-height: 780px) {
+  #content:has(#partyName) {
+    padding: 30px 20px 18px;
+  }
+  .sheet:has(#partyName) #close {
+    top: 28px;
+    right: 18px;
+  }
+  form:has(#partyName) label {
+    margin: 10px 0 6px;
+  }
+  form:has(#partyName) :is(input, .pill) {
+    height: 46px;
+  }
+  form:has(#partyName) .pill {
+    margin-top: 14px;
+  }
+}
+@media (max-height: 655px) and (max-width: 539px) {
+  #partyName ~ .avatarPicker .portraits {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin: 10px auto 0;
+    max-width: 316px;
+  }
+  #partyName ~ .avatarPicker .portraits button {
+    width: calc((100% - 40px) / 6);
+  }
+  #partyName ~ .avatarPicker .portraits button::before {
+    content: '';
+    position: absolute;
+    inset: -3px;
+  }
+}
+@media (max-height: 590px) {
+  .sheet .partyHint {
+    display: none;
+  }
+}
+
 /* Put related controls side by side when the phone is turned. */
 @media (min-width: 540px) and (max-height: 550px) {
   dialog,
@@ -1045,10 +1131,14 @@ dialog:has(.upcoming:not([hidden])) #close {
     bottom: var(--keyboard, 0px);
   }
   .sheet {
-    max-height: calc(min(94dvh, var(--available, 100dvh)) - env(safe-area-inset-top));
+    max-height: min(94dvh, 100dvh - env(safe-area-inset-top) - 12px, var(--available, 100dvh));
     padding-bottom: 0;
   }
+  .sheet:has(#sheetTitle:first-child) #close {
+    top: 21px;
+  }
   #content,
+  #content:has(#partyName),
   #content:not(:has(.preview)),
   .sheet .upcoming {
     padding: 26px 22px max(16px, env(safe-area-inset-bottom));
@@ -1064,13 +1154,13 @@ dialog:has(.upcoming:not([hidden])) #close {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     column-gap: 20px;
-    grid-template-rows: auto auto auto auto 1fr;
+    grid-template-rows: repeat(6, auto) 1fr;
     align-items: start;
     margin-top: 6px;
   }
   .avatarPicker {
     grid-column: 2;
-    grid-row: 1 / 6;
+    grid-row: 1 / -1;
   }
   .sheet .avatarPicker .portraitSets {
     margin: 0;
@@ -1094,8 +1184,17 @@ dialog:has(.upcoming:not([hidden])) #close {
     column-gap: 14px;
   }
   form:has(#roomCode) > *,
-  #content:has(.step) h2 {
+  #content:has(.step) :is(h2, .guideFacts, .guideSteps) {
     grid-column: 1 / -1;
+  }
+  #content .guideSteps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 0;
+  }
+  #content .guideSteps .step {
+    grid-column: auto;
   }
   .step {
     grid-column: span 2;
@@ -1145,7 +1244,9 @@ dialog:has(.upcoming:not([hidden])) #close {
     top: 26px;
     right: 20px;
   }
+}
+@media (min-width: 610px) and (max-width: 700px) and (max-height: 550px) {
   .upcoming #rail {
-    grid-auto-columns: min(46%, 62dvh);
+    grid-auto-columns: calc((100% - 2 * var(--gap)) / 3);
   }
 }

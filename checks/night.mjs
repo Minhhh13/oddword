@@ -32,6 +32,17 @@ async function run(mode, width, language) {
         .map((el) => el.className || el.tagName),
     )
     assert.deepEqual(overflow, [], mode + ' ' + name + ' overflow')
+    const board = page.locator('.board:visible')
+    if (await board.count()) {
+      assert.ok(
+        await board.evaluate(
+          (el) =>
+            el.scrollHeight <= el.clientHeight + 1 &&
+            el.getBoundingClientRect().bottom <= innerHeight + 1,
+        ),
+        mode + ' ' + name + ' board fits on screen',
+      )
+    }
     if (process.env.SNAPSHOTS) {
       await page.waitForTimeout(480)
       await page.screenshot({
@@ -67,7 +78,18 @@ async function run(mode, width, language) {
     await click('roles')
     const guideSize = await page.locator('.roleGuideItem').count()
     assert.equal(guideSize, mode === 'werewolf' ? 21 : 15)
+    const guide = page.locator('.modal')
+    await guide.evaluate((el) => (el.scrollTop = el.scrollHeight))
+    assert.ok(
+      await page
+        .locator('.wolf-filters')
+        .evaluate(
+          (el) => el.getBoundingClientRect().top >= el.closest('.modal').getBoundingClientRect().top - 1,
+        ),
+      'The team filters remain visible at the end of the guide',
+    )
     await click('wolfFilter', 'pack')
+    assert.equal(await guide.evaluate((el) => el.scrollTop), 0)
     assert.equal(await page.locator('.roleGuideItem:visible').count(), mode === 'werewolf' ? 5 : 4)
     await click('wolfFilter', 'town')
     assert.equal(await page.locator('.roleGuideItem:visible').count(), mode === 'werewolf' ? 16 : 11)
@@ -81,7 +103,7 @@ async function run(mode, width, language) {
     assert.match(code, /^[A-HJ-NP-Z2-9]{5}$/)
     assert.equal(await page.locator('[data-a=start]').isDisabled(), true)
     await Promise.all(
-      ['Việt Nam', 'Thương', 'Mango', 'Duy'].map(async (name, i) => {
+      ['Việt Nam', 'Thương', 'WWWWWWWWWWWWWWWWWW', 'Duy'].map(async (name, i) => {
         const client = io(base, { forceNew: true, reconnection: false })
         const g = { client, act: (a, d = null) => client.timeout(12000).emitWithAck('do', a, d) }
         guests.push(g)
@@ -109,6 +131,10 @@ async function run(mode, width, language) {
     await snapshot('deal')
     await click('reveal')
     await page.waitForSelector('.nv-revealed')
+    const hide = await page
+      .locator('.nv-identity .nv-hide')
+      .evaluate((el) => ({ width: el.offsetWidth, height: el.offsetHeight }))
+    assert.ok(hide.width >= 44 && hide.height >= 44, 'Hide is an accessible tap target')
     await snapshot('role')
     await click('ready')
     await actGuests('ready')
@@ -174,6 +200,7 @@ async function run(mode, width, language) {
     assert.equal(await page.locator('.award').count(), 5)
     for (const role of additions) assert.equal(await page.locator('.award.' + role).count(), 1)
     assert.equal(await page.locator('.gain').count(), 4)
+    if (!(await page.locator('.nv-history summary').isVisible())) await click('roundLog')
     await page.locator('.nv-history summary').tap()
     await snapshot('scores')
     await click('again')

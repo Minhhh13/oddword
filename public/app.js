@@ -68,6 +68,8 @@ let S = null,
 let session = null
 let restoringSeat = false
 let createFromPortal = false
+let partyDraft = ''
+let namingParty = false
 function rememberSeat(value) {
   const previous = session
   session = value
@@ -105,6 +107,8 @@ if (!shared) {
       if (request?.name && (request.mode || 'oddword') === gameMode()) {
         nickname = request.name
         avatar = request.avatar
+        partyDraft = request.partyName || ''
+        namingParty = !!partyDraft
         createFromPortal = true
       }
     } catch {}
@@ -220,11 +224,13 @@ function home() {
     : t('Play with friends', 'Chơi cùng bạn bè')
   const join = `<div class="row join"><div class="control grow">${icon('hash', 21)}<input id="code" value="${esc(code)}" autocapitalize="characters" spellcheck="false" autocomplete="off" maxlength="5" aria-label="${rc}" placeholder="${rc}"></div>
  ${button('join', t('Join', 'Vào') + icon('door-open', 22, 2.6), 'btn ' + (invited ? 'sun' : 'plum'))}</div>`
-  const create = button(
-    'create',
-    icon('plus', 25, 3) + t('Create room', 'Tạo phòng'),
-    invited ? 'btn full' : 'btn sun full create',
-  )
+  const create =
+    partyField() +
+    button(
+      'create',
+      icon('plus', 25, 3) + t('Create room', 'Tạo phòng'),
+      invited ? 'btn full' : 'btn sun full create',
+    )
   const letters = [...'ODDWORD'].map((c) => `<span>${c}</span>`).join('')
   const g = gameInfo()
   const cover =
@@ -239,7 +245,7 @@ function home() {
  <div class="folder"><section class="panel entry">
  ${gameMode() === 'werewolf' ? window.WolfUI.moons : ''}
  <h2 class="center">${rays}${title}${rays}</h2>
- <label for="nick" class="field">${name}</label>
+ <div class="identityLabel"><label for="nick" class="field">${name}</label>${partyFieldToggle()}</div>
  <div class="row identity">${button('avatars', face(avatar, 62) + `<span class="edit">${icon('pencil', 14, 2.8)}</span>`, 'avatarEdit', '', tip(t('Change avatar', 'Đổi ảnh đại diện')))}
  <div class="control grow"><input id="nick" value="${esc(nickname)}" autocomplete="nickname" maxlength="18" placeholder="${t('Enter your name', 'Nhập tên của bạn')}">
  ${button('random', icon('dices', 24), '', '', tip(t('Random name', 'Tên ngẫu nhiên')))}</div></div>
@@ -271,18 +277,39 @@ function render() {
           ? '/mark.svg'
           : '/worlds/' + screen + '.png'
   }
+  const samePhase = S && document.documentElement.dataset.phase === S.phase
   document.documentElement.dataset.phase = S?.phase || 'home'
   document.title =
     gameInfo().name +
     ' • ' +
-    (S ? S.code : gameMode() === 'oddword' ? t('Find the spy', 'Tìm gián điệp') : 'Party Games')
+    (S
+      ? [S.partyName, S.code].filter(Boolean).join(' • ')
+      : gameMode() === 'oddword'
+        ? t('Find the spy', 'Tìm gián điệp')
+        : 'Party Games')
   header()
   if (!S) return home()
   if (screen === 'hub') return partyLobby()
   const openPanels = [...main.querySelectorAll('details[open]')]
     .map((el) => el.dataset.keep)
     .filter(Boolean)
-  const sideScroll = $('.people')?.scrollTop || 0
+  const scrollOffsets = new Map()
+  if (samePhase) {
+    for (const selector of [
+      '.people',
+      '#roundSide .roster',
+      '#roundSide .history',
+      '#roundSide .dtLog',
+      '.board .tableStage',
+      '.board .nv-targets',
+      '.board .nv-private.opened',
+      '.board .voteGrid',
+      '.board .voteBars',
+    ]) {
+      const top = $(selector)?.scrollTop
+      if (top) scrollOffsets.set(selector, top)
+    }
+  }
   const e = document.activeElement,
     focus = main.contains(e) && e.id ? { id: e.id, pos: e.selectionStart } : null
   const fields = [...main.querySelectorAll('input')].map((i) => [i.id, i.value])
@@ -296,10 +323,13 @@ function render() {
     [...main.querySelectorAll('button:enabled')]
       .find((b) => b.dataset.a === activeButton[0] && b.dataset.v === activeButton[1])
       ?.focus({ preventScroll: true })
-  if ($('.people')) $('.people').scrollTop = sideScroll
   for (const key of openPanels) {
     const panel = main.querySelector('details[data-keep="' + key + '"]')
     if (panel) panel.open = true
+  }
+  for (const [selector, top] of scrollOffsets) {
+    const panel = $(selector)
+    if (panel) panel.scrollTop = top
   }
   for (const [id, value] of fields) if (id && $('#' + id)) $('#' + id).value = value
   if (focus && $('#' + focus.id)) {
@@ -320,6 +350,7 @@ function show(type, title, html) {
   stopScanner()
   modal = type
   document.body.append($('#toast'))
+  dialog.dataset.view = type
   dialog.innerHTML = `<div class="modal panel"><div class="between modalTitle"><h2>${title}</h2>${button('close', icon('x'), 'close', '', tip(t('Close', 'Đóng')))}</div>${html}</div>`
   dialog.setAttribute('aria-label', dialog.querySelector('.modalTitle h2').textContent)
   if (!dialog.open) dialog.showModal()
@@ -666,6 +697,7 @@ function invite() {
     'invite',
     t('Invite friends', 'Mời bạn bè'),
     `<div class="stack center">
+ ${S.partyName ? '<bdi class="inviteName">' + esc(S.partyName) + '</bdi>' : ''}
  <img class="qr" alt="QR" src="/invite.svg?code=${S.code}">
  ${button('copy', S.code + icon('copy'), 'codeText', S.code)}
  <p class="small">${t('Scan the QR code or share this room link.', 'Quét mã QR hoặc chia sẻ liên kết phòng.')}</p>
@@ -900,12 +932,67 @@ function partyPicker() {
   )
 }
 
+let viewingLog = false
+function roundTools() {
+  const end = S.phase === 'end'
+  const label = end
+    ? t('Choose the next game', 'Chọn trò chơi tiếp theo')
+    : t('End game', 'Kết thúc ván')
+  const hostAction = host
+    ? button(
+        end ? 'partyHub' : 'reset',
+        icon(end ? 'gamepad-2' : 'rotate-ccw', 18) + '<span>' + label + '</span>',
+        'navbtn roundHost',
+        '',
+        tip(label),
+      )
+    : ''
+  const logLabel = t('Players and history', 'Người chơi và lịch sử')
+  return (
+    hostAction +
+    button(
+      'invite',
+      S.code + icon('qr-code', 18),
+      'codeSmall',
+      '',
+      tip(t('Invite friends', 'Mời bạn bè') + ' · ' + S.code),
+    ) +
+    button(
+      'roundLog',
+      icon(viewingLog ? 'x' : 'users-round', 19) + '<span>' + t('Players', 'Người chơi') + '</span>',
+      'navbtn roundLog',
+      '',
+      tip(viewingLog ? t('Back to game', 'Trở lại ván') : logLabel) +
+        ' aria-controls="roundSide" aria-pressed="' +
+        viewingLog +
+        '"',
+    )
+  )
+}
+function displayLog(open) {
+  const stage = $('.columns.game')
+  if (!stage) return
+  viewingLog = open
+  const control = $('.roundLog')
+  const caption = open
+    ? t('Back to game', 'Trở lại ván')
+    : t('Players and history', 'Người chơi và lịch sử')
+  stage.classList.toggle('showLog', open)
+  control.setAttribute('aria-pressed', String(open))
+  control.title = caption
+  control.setAttribute('aria-label', caption)
+  control.querySelector('svg').outerHTML = icon(open ? 'x' : 'users-round', 19)
+  control.querySelector('span').textContent = open ? t('Back', 'Quay lại') : t('Players', 'Người chơi')
+  const replay = $('[data-a=again]')
+  if (replay && open) $('#roundSide').append(replay)
+  else if (replay?.parentElement.id === 'roundSide') ($('.resultActions') || $('.board')).append(replay)
+}
 function room() {
   main.innerHTML = `<div class="room">
  <div class="roomBar between">
  ${button('leave', icon('log-out', 18) + `<span>${t('Leave', 'Rời phòng')}</span>`, 'leave navbtn', '', tip(t('Leave', 'Rời phòng')))}
- ${S.phase === 'lobby' ? `<h2>${t('Lobby', 'Phòng chờ')}</h2>` : button('invite', S.code + icon('qr-code', 18), 'codeSmall', '', tip(t('Invite friends', 'Mời bạn bè') + ' · ' + S.code))}
- ${button('chat', icon('message-circle', 18) + `<span>${t('Chat', 'Chat')}</span><b id="unread" ${unread ? '' : 'hidden'}>${unread}</b>`, 'navbtn')}
+ ${S.phase === 'lobby' ? `<h2${S.partyName ? ' class="namedParty" dir="auto"' : ''}>${esc(S.partyName || t('Lobby', 'Phòng chờ'))}</h2>` : roundTools()}
+ ${button('chat', icon('message-circle', 18) + `<span>${t('Chat', 'Chat')}</span><b id="unread" ${unread ? '' : 'hidden'}>${unread}</b>`, 'navbtn', '', tip(t('Chat', 'Chat')))}
  </div>
  ${
    S.phase === 'lobby'
@@ -915,9 +1002,18 @@ function room() {
  ${!shared && host ? `<div class="lobbyTools">${switchControl()}${botButton('switchGame quickBots')}</div>` : ''}
  ${host ? '' : `<p class="waitMessage center">${icon('clock-3', 18)}${t('Waiting for the host to start…', 'Đang chờ chủ phòng bắt đầu…')}</p>`}
  ${roster()}</div>${settings()}</div>`
-     : `<div class="columns game"><div class="stack"><section class="panel stack board phase-${S.phase}">${board()}</section>${S.phase === 'end' && host ? button('partyHub', icon('gamepad-2') + t('Choose the next game', 'Chọn trò chơi tiếp theo'), 'btn partyNext full') : ''}${clueHistory()}</div><div class="stack sidebar">${roster()}${host && isPlaying() ? button('reset', icon('rotate-ccw', 17) + t('End game', 'Kết thúc ván'), 'navbtn') : ''}</div></div>`
+     : `<div class="columns game"><div class="stack stageMain"><section class="panel stack board phase-${S.phase}">${board()}</section></div><aside id="roundSide" class="stack sidebar">${roster()}${clueHistory()}</aside></div>`
  }
  </div>`
+  if (S.phase !== 'lobby') {
+    const signals = $('.board .dtLog')
+    if (signals) $('#roundSide').append(signals)
+    const peek = $('.board:is(.phase-recap,.phase-vote,.phase-guess) .secret.opened')
+    if (peek && ['oddword', 'double-trouble'].includes(gameMode())) {
+      for (const child of $('.board').children) if (!child.contains(peek)) child.inert = true
+    }
+    if (viewingLog) displayLog(true)
+  }
   if (S.opinion && S.phase === 'discuss')
     $('.discussActions')?.insertAdjacentHTML('beforebegin', tableTalk(S.opinion))
 }
@@ -971,7 +1067,7 @@ function suspectChoice(p, action) {
   return button(
     action,
     face(p.avatar, 40) +
-      `<span class="grow">${esc(p.name)}
+      `<span class="grow"><b>${esc(p.name)}</b>
   ${clue ? `<small class="pickClue">${clueLabel(clue)}</small>` : ''}</span>`,
     'choice',
     p.id,
@@ -1015,6 +1111,8 @@ function board() {
   const custom = gameUI()?.board?.()
   if (custom != null) return custom
   if (S.phase === 'end') return results()
+  if (!shared && ['clues', 'discuss'].includes(S.phase))
+    return wordHand(S.secret ? secret() : '', oddProgress()) + phaseView()
   const cat = categories[S.cat]?.name[lang] || ''
   const hand = `<div class="between roundInfo"><span class="eyebrow">${S.round ? t('Round ', 'Vòng ') + S.round : t('Game ', 'Ván ') + S.game}</span>${cat ? `<span class="small row">${icon('layers', 16)} ${esc(cat)}</span>` : ''}</div>
  ${!S.secret ? `<p class="note">${t('Watching this game. You’ll play next game.', 'Bạn đang xem và sẽ chơi ở ván sau.')}</p>` : secret()}
@@ -1117,13 +1215,13 @@ function phaseView() {
       const mine = turn.id === S.me
       return `${turnTitle(turn, mine, clockHtml)}
  ${meetingTable()}
- ${gameMode() === 'oddword' ? latestClue() : ''}
+ ${latestClue()}
  ${
    mine
      ? `<div class="stack clueActions">${spokenButton()}
  <div class="row"><input id="clue" class="grow" maxlength="90" autocomplete="off" placeholder="${t('Or type a clue', 'Hoặc nhập gợi ý')}" aria-label="${t('Your clue', 'Gợi ý của bạn')}">${button('sendClue', icon('send', 19) + t('Send', 'Gửi'), 'btn plum')}</div>
  ${button('skip', t('Pass', 'Bỏ lượt'), 'textLink')}</div>`
-     : `${discussionQuirks()}${advance(t('Skip turn', 'Bỏ lượt'), 'textLink')}${waitGame()}`
+     : waitAtTable()
  }`
     }
     case 'discuss':
@@ -1186,7 +1284,8 @@ function resultLine() {
 }
 function showAwards() {
   $('.people').scrollTop = 0
-  $('#roster').scrollIntoView({ block: 'nearest' })
+  if (!shared && compactStage.matches) displayLog(true)
+  else if (shared) $('#roster').scrollIntoView({ block: 'nearest' })
 }
 function results() {
   const custom = gameUI()?.results?.()
@@ -1401,6 +1500,8 @@ function exitHome() {
   chat = []
   unread = 0
   code = ''
+  partyDraft = ''
+  namingParty = false
   chatDraft = ''
   revealed = false
   history.replaceState(null, '', gamePath())
@@ -1429,7 +1530,11 @@ function submitEntry(action) {
     avatar,
     code,
     ...(action === 'create'
-      ? { mode: gameMode(), defaults: readGameDefaults() }
+      ? {
+          mode: gameMode(),
+          defaults: readGameDefaults(),
+          partyName: namingParty ? partyDraft.trim() : '',
+        }
       : { token: preferences['seat.' + code] }),
   }
   if (socket.connected) return doAction(action, request)
@@ -1590,6 +1695,12 @@ async function act(a, v, b) {
     case 'manualCode':
       closeModal()
       return $('#code').focus()
+    case 'togglePartyField':
+      namingParty = !namingParty
+      b.setAttribute('aria-expanded', String(namingParty))
+      $('#partyField').hidden = !namingParty
+      if (namingParty) $('#partyName').focus()
+      return
     case 'join':
     case 'create':
       return enter(a)
@@ -1676,6 +1787,9 @@ async function act(a, v, b) {
       return doAction(a, v)
     case 'again':
       return doAction('reset')
+    case 'roundLog':
+      displayLog(!viewingLog)
+      return
     case 'reset':
       return confirmAction(
         t('End this game?', 'Kết thúc ván này?'),
@@ -1717,7 +1831,7 @@ async function act(a, v, b) {
       }
       return
     case 'share':
-      return navigator.share({ title: gameInfo().name, url: v }).catch(() => {})
+      return navigator.share({ title: S?.partyName || gameInfo().name, url: v }).catch(() => {})
     case 'invite':
       return invite()
     case 'manage':
@@ -1774,7 +1888,11 @@ async function act(a, v, b) {
     case 'reveal':
       revealed = !revealed
       render()
-      if (revealed) $('.secret')?.classList.add('justOpened')
+      if (revealed) {
+        const card = $('.secret')
+        card?.classList.add('justOpened')
+        if (!shared && ['oddword', 'double-trouble'].includes(gameMode())) revealFlourish(card)
+      }
       $('.secret button')?.focus({ preventScroll: true })
       return
     case 'sendClue':
@@ -1802,12 +1920,17 @@ document.addEventListener('click', (e) => {
   if (b.dataset.a !== 'sound') beep()
   act(b.dataset.a, b.dataset.v, b)
 })
+const compactStage = matchMedia('(max-width:790px), (max-height:520px) and (orientation:landscape)')
+compactStage.addEventListener('change', () => {
+  if (viewingLog) displayLog(false)
+})
 dialog.addEventListener('cancel', (e) => {
   e.preventDefault()
   closeModal()
 })
 document.addEventListener('input', ({ target: e }) => {
   if (e.id === 'nick') nickname = e.value
+  if (e.id === 'partyName') partyDraft = e.value
   if (e.id === 'code') e.value = code = e.value.toUpperCase().replace(/[^A-Z0-9]/g, '')
   if (e.id === 'search') listCategories()
   if (e.id === 'msg') chatDraft = e.value
@@ -1816,12 +1939,15 @@ document.addEventListener('change', ({ target: e }) => {
   if (e.dataset.set) setOption(e.dataset.set, Number(e.value))
 })
 document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && viewingLog && !dialog.open) displayLog(false)
   if (shared && e.target.id === 'localName' && e.key === 'Enter' && !e.isComposing) {
     e.preventDefault()
     return addLocal()
   }
   if (e.key !== 'Enter' || e.isComposing || e.repeat) return
   const command = {
+    partyName: 'create',
+    partyRename: 'saveParty',
     nick: code ? 'join' : 'create',
     code: 'join',
     clue: 'sendClue',
@@ -1952,12 +2078,13 @@ if (!shared) {
       (prev?.host !== S.host &&
         (modal === 'switcher' ||
           modal === 'mixes' ||
-          ['manage', 'renameSeat', 'bots'].includes(modal) ||
+          ['manage', 'renameSeat', 'renameParty', 'bots'].includes(modal) ||
           modal === 'cats' ||
           (modal === 'confirm' && $('[data-action]')?.dataset.action !== 'leave')))
     )
       closeModal()
     const myTurn = S.turn === S.me && prev?.turn !== S.turn
+    if (phaseChanged || myTurn) viewingLog = false
     if (myTurn && modal === 'chat') closeModal()
     if (myTurn || switched || (phaseChanged && S.phase !== 'lobby')) beep(true)
     render()
@@ -1989,18 +2116,23 @@ if (!shared) {
         )
     }
     animateRound(prev)
+    if (phaseChanged) $('.finalClue')?.remove()
+    if (
+      !browsingHub &&
+      prev?.phase === 'clues' &&
+      S.phase === 'discuss' &&
+      S.clues.at(-1)?.kind === 'text'
+    ) {
+      // The last clue goes straight to discussion, so it never gets a turn on the table.
+      const bubble = document.createElement('div')
+      bubble.className = 'finalClue'
+      bubble.innerHTML = latestClue()
+      document.body.append(bubble)
+      setTimeout(() => bubble.remove(), 3500)
+    }
     if (!browsingHub) gameUI()?.after?.(prev)
     if (!browsingHub && S.rolesRevealed && prev?.phase === 'end' && !prev.rolesRevealed && !dialog.open)
       showAwards()
-    if (myTurn && !dialog.open) {
-      const form = $('#clue')
-      if (
-        form &&
-        (form.getBoundingClientRect().bottom > innerHeight - 8 ||
-          $('.speaker').getBoundingClientRect().top < 0)
-      )
-        $('.speaker').scrollIntoView({ block: 'center' })
-    }
   })
   // Keep the loading screen until the lobby arrives instead of flashing the entry form.
   if (!createFromPortal && !session) render()

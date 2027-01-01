@@ -1,6 +1,19 @@
 // The home gallery and game rooms share one connection, including on a host change.
 let browsingHub = false
 
+function partyFieldToggle() {
+  return button(
+    'togglePartyField',
+    icon('plus', 15) + t('Party name', 'Tên phòng'),
+    'partyFieldToggle',
+    '',
+    `aria-controls="partyField" aria-expanded="${namingParty}"`,
+  )
+}
+function partyField() {
+  const label = t('Party name (optional)', 'Tên phòng (không bắt buộc)')
+  return `<div id="partyField" ${namingParty ? '' : 'hidden'}><input id="partyName" autocomplete="off" dir="auto" maxlength="32" placeholder="${label}" aria-label="${label}" value="${esc(partyDraft)}"></div>`
+}
 function partyHeader() {
   const languageButton = button(
     'language',
@@ -9,9 +22,19 @@ function partyHeader() {
     '',
     tip(t('Language', 'Ngôn ngữ')),
   )
-  const logo = '<img width="38" height="38" src="/party/logo.png" alt="">Party Games'
+  const logo = '<img width="38" height="38" src="/party/logo.png" alt=""><span>Party Games</span>'
+  const identity =
+    S?.partyName && !browsingHub
+      ? button(
+          'partyPlayers',
+          logo + '<bdi>' + esc(S.partyName) + '</bdi>',
+          'pgLogo hasName',
+          '',
+          tip(S.partyName + ' · ' + t('Your party', 'Nhóm của bạn')),
+        )
+      : ''
   $('header').innerHTML =
-    `${S ? '<div class="pgLogo">' + logo + '</div>' : '<a class="pgLogo" href="/">' + logo + '</a>'}
+    `${S ? identity || '<div class="pgLogo">' + logo + '</div>' : '<a class="pgLogo" href="/">' + logo + '</a>'}
     <nav aria-label="${t('Party controls', 'Điều khiển phòng')}">
       ${languageButton}
       ${
@@ -27,7 +50,7 @@ function partyHeader() {
 function partyEntry() {
   main.innerHTML = `<section class="pgEntry entry">
     <h2>${code ? t('Join the party', 'Vào phòng') : t('Create a room', 'Tạo phòng')}</h2>
-    <label for="nick">${t('Your nickname', 'Biệt danh của bạn')}</label>
+    <div class="identityLabel"><label for="nick">${t('Your nickname', 'Biệt danh của bạn')}</label>${!code ? partyFieldToggle() : ''}</div>
     <div class="row">${button('avatars', face(avatar, 50) + '<span class="edit">' + icon('pencil', 13) + '</span>', 'avatarEdit', '', tip(t('Change avatar', 'Đổi ảnh đại diện')))}
       <input id="nick" class="grow" value="${esc(nickname)}" autocomplete="nickname" maxlength="18" placeholder="${t('Enter your name', 'Nhập tên của bạn')}"></div>
     ${
@@ -35,7 +58,7 @@ function partyEntry() {
         ? `<label for="code">${t('Room code', 'Mã phòng')}</label>
       <input id="code" value="${esc(code)}" autocapitalize="characters" spellcheck="false" maxlength="5">
       ${button('join', t('Join room', 'Vào phòng') + icon('arrow-right'), 'pgPrimary')}`
-        : button('create', icon('plus') + t('Create room', 'Tạo phòng'), 'pgPrimary')
+        : partyField() + button('create', icon('plus') + t('Create room', 'Tạo phòng'), 'pgPrimary')
     }
     <a href="/">${icon('chevron-left', 16)} Party Games</a>
   </section>`
@@ -105,6 +128,28 @@ function botButton(cls = 'textLink') {
     tip(label),
   )
 }
+function addBotLabel(n) {
+  return t(n === 1 ? 'Add 1 bot' : 'Add ' + n + ' bots', 'Thêm ' + n + ' bot')
+}
+function syncBotCount(delta = 0) {
+  const field = $('#botCount')
+  if (!field) return
+  const n = Math.max(1, Math.min(field.options.length, Number(field.value) + delta))
+  field.value = String(n)
+  $('.botAmount [data-v="-1"]').disabled = n === 1
+  $('.botAmount [data-v="1"]').disabled = n === field.options.length
+  const action = $('.botAdjust [data-a="botCount"]')
+  if (action.textContent === addBotLabel(n)) return
+  action.textContent = addBotLabel(n)
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+    field.animate(
+      [
+        { transform: 'translateY(' + (delta < 0 ? -4 : 4) + 'px)', opacity: 0.55 },
+        { transform: 'none', opacity: 1 },
+      ],
+      { duration: 170, easing: 'ease-out' },
+    )
+}
 function showBots() {
   const remaining = 20 - S.players.length
   const bots = S.players.filter((p) => p.bot).length
@@ -112,21 +157,32 @@ function showBots() {
   const needed = gameMode() === 'hub' ? 5 : (gameUI()?.minimum?.(S.options) ?? oddMinimum(S.options))
   const amount = needed - n
   const fill = amount > 0 && amount <= remaining
-  const pick = (value, label, cls = 'btn') => button('addBots', label, cls + ' full', value)
+  const amountPicker =
+    remaining > 1
+      ? `<div class="botAdjust">
+    <div class="botAmount" role="group" aria-label="${t('Number of bots', 'Số bot')}">
+      ${button('stepBot', icon('minus', 18), 'botStep', -1, 'disabled ' + tip(t('One fewer bot', 'Bớt một bot')))}
+      <select id="botCount" aria-label="${t('Number of bots to add', 'Số bot muốn thêm')}">${Array.from({ length: remaining }, (_, i) => '<option value="' + (i + 1) + '">' + (i + 1) + '</option>').join('')}</select>
+      ${button('stepBot', icon('plus', 18), 'botStep', 1, tip(t('One more bot', 'Tăng một bot')))}
+    </div>
+    ${button('botCount', addBotLabel(1), 'btn' + (!fill ? ' sun' : ''), '', 'aria-live="polite"')}
+  </div>`
+      : remaining && !fill
+        ? button('addBots', icon('plus', 18) + addBotLabel(1), 'btn sun full', 1)
+        : ''
   show(
     'bots',
     t('Party bots', 'Bot trong phòng'),
-    `
-  <div class="stack botSetup">
+    `<div class="stack botSetup">
     <div class="botCast">${[33, 26, 38].map((i) => face(i, 52)).join('')}</div>
-    <p class="small center">${t('Bots play their own turns and stay when you switch games.', 'Bot tự chơi khi đến lượt và ở lại khi bạn đổi trò chơi.')}</p>
-    <b class="center">${n}/20 ${t('online', 'trực tuyến')} · ${bots} ${t(bots === 1 ? 'bot' : 'bots', 'bot')}</b>
-    ${fill ? pick(amount, icon('sparkles', 19) + t('Fill to ' + needed + ' players', 'Thêm cho đủ ' + needed + ' người'), 'btn sun') : ''}
-    ${remaining && (!fill || amount !== 1) ? pick(1, icon('plus', 18) + t('Add one bot', 'Thêm một bot')) : ''}
-    ${remaining > 1 ? `<div class="row"><label class="grow" for="botCount">${t('Custom', 'Tùy chọn')}</label><select id="botCount">${Array.from({ length: remaining }, (_, i) => '<option value="' + (i + 1) + '">+' + (i + 1) + '</option>').join('')}</select>${button('botCount', t('Add', 'Thêm'), 'btn')}</div>` : ''}
+    <div class="botStats">${icon('users-round', 16)} ${n}/20 ${t('online', 'trực tuyến')}<i></i>${icon('bot', 17)} ${bots} ${t(bots === 1 ? 'bot' : 'bots', 'bot')}</div>
+    <p class="small center">${remaining ? t('Bots take their own turns and stay with your party between games.', 'Bot tự chơi khi đến lượt và ở lại khi bạn đổi trò chơi.') : t('Your party is full. Remove bots to make room for friends.', 'Phòng đã đầy. Hãy xóa bot để có chỗ cho bạn bè.')}</p>
+    ${fill ? button('addBots', icon('sparkles', 18) + t('Fill to ' + needed + ' players', 'Thêm cho đủ ' + needed + ' người'), 'btn sun full', amount) : ''}
+    ${amountPicker}
     ${bots ? button('clearBots', icon('minus', 18) + t('Remove all bots', 'Xóa tất cả bot'), 'textLink') : ''}
-  </div>`,
+    </div>`,
   )
+  $('#botCount')?.addEventListener('change', () => syncBotCount())
 }
 function memberCard(p) {
   if (!p) return
@@ -252,14 +308,39 @@ function partyLobby() {
   if ($('.memberTrack')) $('.memberTrack').scrollLeft = selected
   if (modal === 'partyPlayers') {
     const scrolled = $('.people')?.scrollTop || 0
-    $('#roster').outerHTML = roster()
+    $('.modalTitle h2').textContent = S.partyName || t('Your party', 'Nhóm của bạn')
+    dialog.setAttribute('aria-label', $('.modalTitle h2').textContent)
+    $('.partyNameAction')?.remove()
+    $('#roster').outerHTML = partyNameActions() + roster()
     $('.people').scrollTop = scrolled
   }
 }
 
+function partyNameActions() {
+  return host && S.phase === 'lobby' && gameMode() === 'hub'
+    ? button(
+        'renameParty',
+        icon('pencil', 16) +
+          t(
+            S.partyName ? 'Edit party name' : 'Name your party',
+            S.partyName ? 'Đổi tên phòng' : 'Đặt tên phòng',
+          ),
+        'textLink partyNameAction',
+      )
+    : ''
+}
 function partyAct(action, value) {
   if (!S) return false
   switch (action) {
+    case 'gameGuide':
+      if (Object.hasOwn(window.partyGames, value)) {
+        show(
+          'gameGuide',
+          window.partyGames[value].name,
+          window.partyGuide(value, !!lang) + button('close', t('Got it', 'Đã hiểu'), 'btn full sun'),
+        )
+      }
+      return true
     case 'member':
       memberCard(player(value))
       return true
@@ -274,11 +355,24 @@ function partyAct(action, value) {
     case 'bots':
       showBots()
       return true
+    case 'stepBot':
+      syncBotCount(Number(value))
+      return true
     case 'botCount':
     case 'addBots':
-      doAction('addBots', Number(action === 'botCount' ? $('#botCount').value : value), () => {
-        if (modal === 'bots') closeModal()
-      })
+      {
+        const picker = $('.botSetup')
+        if (!picker || picker.hasAttribute('aria-busy')) return true
+        picker.setAttribute('aria-busy', 'true')
+        doAction(
+          'addBots',
+          Number(action === 'botCount' ? $('#botCount').value : value),
+          () => {
+            if (picker.isConnected) closeModal()
+          },
+          () => picker.removeAttribute('aria-busy'),
+        )
+      }
       return true
     case 'clearBots':
       confirmAction(t('Remove all bots?', 'Xóa tất cả bot?'), 'removeBots', '', '')
@@ -298,8 +392,28 @@ function partyAct(action, value) {
       browsingHub = false
       render()
       return true
+    case 'renameParty':
+      show(
+        'renameParty',
+        t('Party name', 'Tên phòng'),
+        `<div class="stack partyRename">
+      <input id="partyRename" autocomplete="off" dir="auto" maxlength="32" aria-label="${t('Party name', 'Tên phòng')}" value="${esc(S.partyName)}" placeholder="${t('Party name (optional)', 'Tên phòng (không bắt buộc)')}">
+      <p class="small">${t('Everyone in the room will see this name. Leave it blank to remove it.', 'Mọi người trong phòng đều thấy tên này. Để trống nếu muốn xóa tên.')}</p>
+      ${button('saveParty', icon('check', 18) + t('Save', 'Lưu'), 'btn sun full')}</div>`,
+      )
+      $('#partyRename').focus()
+      return true
+    case 'saveParty':
+      doAction('renameParty', $('#partyRename').value, () => {
+        if (modal === 'renameParty') closeModal()
+      })
+      return true
     case 'partyPlayers':
-      show('partyPlayers', t('Your party', 'Nhóm của bạn'), roster())
+      show(
+        'partyPlayers',
+        esc(S.partyName || t('Your party', 'Nhóm của bạn')),
+        partyNameActions() + roster(),
+      )
       return true
     case 'pickGame':
       if (!host || gameMode() !== 'hub' || !Object.hasOwn(window.partyGames, value)) return true

@@ -4,7 +4,7 @@ import { createServer } from 'node:http'
 import { Server } from 'socket.io'
 import { randomInt } from 'node:crypto'
 import QRCode from 'qrcode'
-import { Room, categories, check } from './game.js'
+import { Room, categories, check, clean } from './game.js'
 import { NightRoom } from './night.js'
 import { DoubleRoom } from './double.js'
 import { StarRoom } from './star.js'
@@ -40,6 +40,7 @@ const quirks = new Set([
   'mindblown',
 ])
 const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
+const partyName = (s) => clean(s, 32).toWellFormed().replace(/\s+/gu, ' ').trim()
 const newCode = () => Array.from({ length: 5 }, () => alphabet[randomInt(alphabet.length)]).join('')
 app.use((_req, res, next) => {
   res.set({
@@ -93,6 +94,7 @@ function switchGame(room, p, request) {
   presets.set(from, room.options)
   next.presets = presets
   next.host = room.host
+  next.partyName = room.partyName
   next.chat = room.chat
   next.game = room.game
   next.used = room.used
@@ -199,6 +201,7 @@ function send(room, recipients = room.online, optionsOnly = false) {
     for (const socket of p.socket) {
       socket.emit('state', {
         ...state,
+        ...(room.partyName && { partyName: room.partyName }),
         ...(opinion && { opinion }),
         ...(optionsOnly && { optionsOnly: true }),
         prompt: promptId(room),
@@ -257,6 +260,7 @@ io.on('connection', (socket) => {
           let code = newCode()
           while (rooms.has(code)) code = newCode()
           room = makeRoom(code, d.mode)
+          room.partyName = partyName(d.partyName)
           room.applyDefaults(d.defaults)
         } else room = rooms.get(d.code)
         check(room, 'missing')
@@ -310,7 +314,11 @@ io.on('connection', (socket) => {
         drop(room, room.player(d), 'removed')
       } else {
         if (action === 'addBots') changeBots(room, p, d)
-        else if (action === 'renameSeat') {
+        else if (action === 'renameParty') {
+          check(room.host === p.id, 'host')
+          check(room.phase === 'lobby' && typeof d === 'string')
+          room.partyName = partyName(d)
+        } else if (action === 'renameSeat') {
           check(room.host === p.id, 'host')
           const seat = room.player(d?.id)
           check(room.phase === 'lobby' && seat && seat !== p)

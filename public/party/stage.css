@@ -1,0 +1,1131 @@
+/* During a round the play space uses the viewport left after the two toolbars. */
+html[data-mode] #shell:has(.room .columns.game) {
+  --stageTop: max(4px, env(safe-area-inset-top));
+  --stageBottom: max(12px, env(safe-area-inset-bottom));
+  --boardH: calc(100dvh - var(--stageTop) - var(--stageBottom) - 100px);
+  height: 100dvh;
+  min-height: 0;
+  box-sizing: border-box;
+  padding-block: var(--stageTop) var(--stageBottom);
+  & header {
+    height: 50px;
+    min-height: 0;
+    padding-block: 0;
+    margin-block: 0;
+    flex: none;
+  }
+  & main {
+    min-height: 0;
+    padding-block: 0;
+  }
+  & .room {
+    margin-block: 0;
+    min-height: 0;
+  }
+  & .room > .roomBar {
+    margin-block: 0 6px;
+    height: 44px;
+    min-height: 0;
+    padding-block: 0;
+  }
+  & .room .columns.game {
+    height: var(--boardH);
+    min-height: 0;
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.55fr) minmax(260px, 1fr);
+    gap: 16px;
+    align-items: stretch;
+  }
+  & .columns.game > .stack {
+    min-height: 0;
+    gap: 12px;
+  }
+  & .columns.game .board {
+    max-height: var(--boardH);
+    min-height: 0;
+    overflow: auto;
+    scrollbar-width: thin;
+    overscroll-behavior: contain;
+  }
+  & .room > .roomBar {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 6px;
+    & .roundLog {
+      display: none;
+    }
+    & .codeSmall {
+      margin-inline: auto;
+      flex: none;
+    }
+    & button {
+      height: 40px;
+      min-height: 40px;
+    }
+    & .navbtn {
+      gap: 6px;
+      padding-block: 0;
+    }
+  }
+  & #roundSide {
+    max-height: var(--boardH);
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    & .roster,
+    & .history {
+      padding: 14px 16px;
+      overflow: auto;
+      scrollbar-width: thin;
+      overscroll-behavior: contain;
+      min-height: 0;
+      gap: 8px;
+    }
+    & .roster {
+      flex: 0 1 auto;
+      & .people {
+        max-height: none;
+        overflow: visible;
+      }
+    }
+    & .person {
+      padding-block: 2px;
+      gap: 6px;
+      font-size: 14px;
+      min-height: 40px;
+      line-height: 1.2;
+    }
+    & .person .grow {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    & .person .hint {
+      font-size: 13px;
+      padding: 4px 7px;
+      line-height: 1.2;
+    }
+    & .history summary {
+      padding-block: 3px;
+    }
+    & .history .clueRow .avatar {
+      width: 30px !important;
+      height: 30px !important;
+    }
+    & .portrait .avatar {
+      width: 34px !important;
+      height: 34px !important;
+    }
+    & h3 {
+      font-size: 20px;
+      line-height: 1.25;
+    }
+    & .person small {
+      font-size: 12px;
+    }
+    & .person .botBadge {
+      font-size: 11px;
+    }
+    & .history {
+      flex: 0 1 auto;
+    }
+    & .history .person {
+      min-height: 36px;
+    }
+    & .hint {
+      overflow-wrap: anywhere;
+      min-width: 0;
+    }
+    & .dtLog {
+      flex: none;
+      max-height: 32%;
+      overflow: auto;
+    }
+    & .btn {
+      flex: none;
+    }
+  }
+  @media (max-width: 790px), (max-height: 520px) and (orientation: landscape) {
+    & .room .columns.game {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    & .room > .roomBar {
+      justify-content: space-between;
+      gap: 2px;
+      & .roundLog {
+        display: flex;
+      }
+      & .codeSmall {
+        margin-inline: auto;
+        font-size: 16px;
+        padding-inline: 8px;
+      }
+      & .navbtn {
+        min-width: 42px;
+        min-height: 42px;
+        padding-inline: 7px;
+        justify-content: center;
+      }
+      & .roundLog[aria-pressed='true'] {
+        background: var(--sun);
+        color: #12121c;
+      }
+    }
+    & .columns.game:not(.showLog) > #roundSide,
+    & .columns.game.showLog > .stageMain {
+      display: none;
+    }
+    & .columns.game.showLog > #roundSide {
+      display: flex;
+    }
+    & .game.showLog .history {
+      order: -1;
+    }
+    & .game.showLog #roundSide:has(.award) .history {
+      order: 0;
+    }
+    & .game.showLog #roundSide .btn {
+      order: 2;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      & .game.showLog > #roundSide {
+        animation: roundSideIn 0.2s ease-out;
+      }
+    }
+  }
+}
+
+@media (max-width: 600px) {
+  html[data-mode] #shell:has(.columns.game) .room > .roomBar .navbtn > span {
+    display: none;
+  }
+}
+@media (max-width: 350px) {
+  html[data-mode] #shell:has(.columns.game) .room > .roomBar {
+    & .navbtn {
+      min-width: 38px;
+      width: 38px;
+      padding: 0;
+    }
+    & .codeSmall {
+      padding-inline: 6px;
+      font-size: 15px;
+      letter-spacing: 0.8px;
+    }
+  }
+}
+@keyframes roundSideIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* The two toolbar actions at each edge need room even with a wide code like WWWWW. */
+@media (max-width: 440px) {
+  html[data-mode] #shell:has(.room .columns.game) .room > .roomBar {
+    & .navbtn {
+      flex: 0 0 40px;
+      min-width: 40px;
+      padding-inline: 0;
+    }
+    & .codeSmall {
+      min-width: 0;
+      flex: 0 1 auto;
+      padding-inline: 6px;
+      white-space: nowrap;
+      gap: 5px;
+      font-size: clamp(14px, 4vw, 17px);
+      letter-spacing: 0.05em;
+    }
+  }
+}
+
+html[data-mode='double-trouble'] #shell #roundSide {
+  & :is(.roster > .between, .history > h3) {
+    margin: -14px -16px 0;
+    padding: 9px 16px;
+  }
+  & .dtLog {
+    color: var(--ink);
+    background: var(--dt-cream);
+    padding-inline: 12px;
+    border: var(--dt-border);
+  }
+}
+
+/* Make the grid the only scroll container when a ballot has more players than fit. */
+html:is([data-mode='oddword'], [data-mode='double-trouble'])
+  #shell
+  .columns.game
+  .board:not(:has(.wordHand)) {
+  --dt-pad: clamp(12px, 2.2dvh, 24px);
+  gap: clamp(7px, 1.5dvh, 16px);
+  padding: var(--dt-pad);
+  & > * {
+    min-width: 0;
+    flex: none;
+  }
+  & .voteBars {
+    overflow: auto;
+    max-height: 18dvh;
+    scrollbar-width: thin;
+  }
+  & .summary {
+    min-height: 0;
+    flex: 0 1 auto;
+    overflow: auto;
+    scrollbar-width: thin;
+  }
+  & .summary h3 {
+    overflow-wrap: anywhere;
+  }
+  &.phase-vote {
+    & .voteGrid {
+      flex: 0 1 auto;
+      min-height: 72px;
+      overflow: auto;
+      scrollbar-width: thin;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      padding: 2px 3px 5px 1px;
+    }
+    & .voteGrid .choice {
+      grid-column: auto;
+      min-width: 0;
+      margin: 0;
+      gap: 7px;
+      padding: 8px;
+      min-height: 54px;
+      line-height: 1.2;
+    }
+    & .choice .avatar {
+      flex: none;
+      width: clamp(24px, 4dvh, 36px) !important;
+      height: clamp(24px, 4dvh, 36px) !important;
+    }
+    & .choice .grow {
+      min-width: 0;
+      display: block;
+    }
+    & .choice .grow b {
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    & .choice small {
+      font-size: 13px;
+      line-height: 1.22;
+      overflow-wrap: anywhere;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    & .voteTools {
+      gap: 6px;
+      padding-top: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    & .voteTools .textLink {
+      flex: 1;
+      min-width: 0;
+      min-height: 36px;
+      line-height: 1.2;
+      font-size: 14px;
+      padding: 3px 0;
+    }
+    & .voteTools:empty {
+      display: none;
+    }
+    & .dtSignal {
+      min-height: 48px;
+      padding-block: 6px;
+    }
+    & .abstain {
+      min-height: 44px;
+    }
+  }
+  &.phase-end {
+    & .victory {
+      padding-block: 16px;
+    }
+    & .victory h2 {
+      font-size: clamp(26px, 5.5dvh, 48px);
+    }
+    & .dtVictory h2 {
+      margin-block: 4px 12px;
+    }
+    & .dtVictory p {
+      font-size: 14px;
+      line-height: 1.3;
+    }
+    & .revealGrid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    & .revealGrid h3 {
+      overflow-wrap: anywhere;
+    }
+    & .dtPair > div b {
+      white-space: nowrap;
+      display: block;
+      text-overflow: ellipsis;
+      overflow: hidden;
+      min-width: 0;
+    }
+    & .resultActions {
+      gap: 6px;
+    }
+    & .resultActions .textLink {
+      min-height: 36px;
+    }
+  }
+  @media (max-height: 775px), (max-width: 380px) {
+    --dt-pad: 12px;
+    gap: 8px;
+    & .summary {
+      padding: 8px;
+      gap: 5px;
+    }
+    & .summary h3 {
+      font-size: 17px;
+      line-height: 1.17;
+    }
+    & .dtReportButton {
+      padding-block: 6px;
+      min-height: 44px;
+    }
+    &.phase-vote {
+      & .track {
+        display: none;
+      }
+      & h2 {
+        font-size: 23px;
+      }
+      & .small {
+        font-size: 13px;
+        line-height: 1.28;
+      }
+      & .dtHand {
+        padding-bottom: 4px;
+      }
+      & .dtSignal {
+        padding-block: 4px;
+        min-height: 44px;
+      }
+      & .voteGrid {
+        gap: 5px;
+      }
+      & .voteGrid .choice {
+        padding: 6px;
+        font-size: 14px;
+        gap: 5px;
+        min-height: 52px;
+      }
+      & .choice small {
+        font-size: 12px;
+      }
+    }
+    & .dtVictory .dtNetwork {
+      display: none;
+    }
+    &.phase-end {
+      & .victory {
+        padding: 10px;
+      }
+      & .victory h2 {
+        font-size: 27px;
+      }
+      & .victory div svg {
+        height: 26px;
+      }
+      & .revealGrid > div {
+        padding: 8px;
+      }
+      & .revealGrid h3 {
+        font-size: 18px;
+        line-height: 1.2;
+      }
+      & .revealGrid .translation {
+        font-size: 14px;
+      }
+      & .dtPair {
+        padding: 6px;
+        gap: 4px;
+      }
+    }
+  }
+  @media (max-height: 680px) {
+    gap: 6px;
+    & .track {
+      display: none;
+    }
+    & .dtHeadline {
+      padding-block: 5px;
+    }
+    &.phase-reveal .secret {
+      gap: 6px;
+    }
+    & .secret.opened .center {
+      gap: 5px;
+    }
+    & .secret.opened p {
+      font-size: 13px;
+      line-height: 1.26;
+    }
+    &.phase-vote {
+      & .dtHeadline,
+      & .dtTrack {
+        display: none;
+      }
+      & .dtSignal .dtRadio {
+        width: 26px;
+        height: 26px;
+      }
+      & .voteTools .textLink {
+        font-size: 12px;
+      }
+      & .secret:not(.opened) > button {
+        min-height: 38px;
+      }
+    }
+    &.phase-end {
+      & .dtVictory p {
+        padding: 4px 8px;
+        font-size: 12px;
+      }
+      & .dtVictory h2 {
+        margin: 0 0 7px;
+        transform: rotate(-2deg);
+      }
+      & .victory h2 {
+        font-size: 23px;
+      }
+      & .dtPair {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      & .dtPair > div {
+        min-width: 0;
+      }
+      & .summary {
+        padding: 2px;
+      }
+      & .revealGrid > div {
+        padding: 5px;
+      }
+      & .resultActions .btn {
+        min-height: 44px;
+      }
+    }
+  }
+}
+
+/* Leave space for a five-person roster and a complete round on a laptop. */
+html[data-mode] #shell #roundSide {
+  & .person .dots {
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    min-height: 38px;
+    padding: 0;
+  }
+  & .person .avatar {
+    flex: none;
+  }
+  & .person .name {
+    font-size: 14px;
+  }
+  & .person .portrait {
+    display: grid;
+    place-items: center;
+  }
+  & .person .grow > .award {
+    margin-top: 2px;
+  }
+}
+@media (min-width: 791px) and (max-height: 768px) {
+  html[data-mode] #shell:has(.room .columns.game) #roundSide {
+    & .person {
+      font-size: 13px;
+    }
+    & .person .name {
+      font-size: 13px;
+    }
+    & .roster,
+    & .history {
+      padding-bottom: 8px;
+      gap: 5px;
+    }
+    & .history .clueRow {
+      padding-block: 2px;
+    }
+    & .person .dots {
+      height: 35px;
+      min-height: 35px;
+    }
+    & .history .person .avatar {
+      width: 28px !important;
+      height: 28px !important;
+    }
+    & .history .person .grow {
+      line-height: 1.15;
+    }
+  }
+}
+
+/* Special powers can make a private briefing longer than an ordinary deal. */
+html:is([data-mode='oddword'], [data-mode='double-trouble']) #shell .columns.game .board.phase-reveal {
+  & .secret.opened {
+    flex: 0 1 auto;
+    min-height: 0;
+    padding-inline: 12px;
+  }
+  & .secret.opened > .center {
+    max-width: 100%;
+    width: 100%;
+    min-height: 0;
+    overflow: auto;
+    justify-content: flex-start;
+    scrollbar-width: thin;
+    overflow-wrap: anywhere;
+  }
+  & .secret.opened > button {
+    flex: none;
+  }
+  & .secret.opened > .center > * {
+    flex: none;
+  }
+  & .secret.opened h2 {
+    margin-block: 4px;
+  }
+  @media (max-height: 790px) {
+    & .secret.opened {
+      padding-block: 10px;
+      gap: 6px;
+    }
+    & .secret.opened > .center {
+      gap: 5px;
+    }
+    & .secret.opened h2 {
+      font-size: 26px;
+    }
+    & .secret.opened p {
+      font-size: 14px;
+      line-height: 1.25;
+    }
+    & .dtGadget {
+      margin-block: 3px;
+      padding: 8px;
+    }
+    & .dtGadget small {
+      font-size: 13px;
+      line-height: 1.25;
+    }
+    &:has(.spotGame) .secret.deal:not(.opened) button {
+      min-height: 100px;
+      gap: 9px;
+      padding-block: 10px;
+    }
+    &:has(.spotGame) .secret.deal:not(.opened) .deck {
+      width: 45px;
+      height: 56px;
+    }
+    &:has(.spotGame) .secret.deal:not(.opened) .oddLens {
+      width: 44px;
+      right: -24px;
+    }
+    &:has(.spotGame) .dtSecret.deal:not(.opened) {
+      min-height: 0;
+    }
+  }
+  @media (max-height: 705px) {
+    &:has(.secret.opened) > p.center {
+      display: none;
+    }
+    & .secret.opened {
+      padding: 7px 9px;
+    }
+    & .secret.opened .secretRole {
+      font-size: 17px;
+    }
+    & .secret.opened h2 {
+      font-size: 22px;
+      margin: 0;
+    }
+    & .secret.opened p {
+      font-size: 13px;
+    }
+    & .secret.opened button {
+      min-height: 36px;
+    }
+    & .dtGadget {
+      margin: 0;
+      padding: 5px;
+    }
+    & .dtGadget b {
+      font-size: 16px;
+    }
+    & .dtGadget small {
+      font-size: 12px;
+      line-height: 1.2;
+    }
+    & .dtGadget small + small {
+      margin-top: 2px;
+    }
+    &.phase-reveal:has(.secret.opened) .dtHeadline {
+      display: none;
+    }
+    & .textLink {
+      min-height: 36px;
+    }
+    & .spotGame {
+      padding-block: 6px;
+    }
+  }
+}
+
+/* One toolbar in phone landscape. The party controls occupy the other half. */
+@media (orientation: landscape) and (max-height: 520px) and (min-width: 520px) {
+  html[data-mode] #shell:has(.room .columns.game) {
+    --boardH: calc(100dvh - var(--stageTop) - var(--stageBottom) - 50px);
+    --navWidth: clamp(207px, 38vw, 300px);
+    position: relative;
+    & header {
+      position: absolute;
+      left: max(10px, env(safe-area-inset-left));
+      top: var(--stageTop);
+      width: var(--navWidth);
+      height: 44px;
+      padding: 0;
+      gap: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    & header .gameHeading {
+      width: auto;
+      flex: none;
+    }
+    & header :is(.brand, .hubLink span, .navbtn span, [data-a='language'] svg) {
+      display: none;
+    }
+    & header .hubLink {
+      height: 40px;
+      width: 46px;
+      padding-inline: 2px;
+      gap: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    & header .hubLink img {
+      display: block;
+      width: 20px;
+      height: 20px;
+    }
+    & header nav {
+      flex: 1;
+      display: flex;
+      justify-content: space-evenly;
+      padding: 0;
+      gap: 0;
+      max-width: none;
+    }
+    & header nav button {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      min-width: 0;
+      height: 40px;
+      min-height: 40px;
+      font-size: 13px;
+    }
+    & .room > .roomBar {
+      margin-left: var(--navWidth);
+      width: auto;
+      padding-inline: 2px;
+      gap: 1px;
+    }
+    & .room > .roomBar .navbtn {
+      min-width: 38px;
+      padding: 0;
+      flex: 0 0 38px;
+    }
+    & .room > .roomBar .navbtn > span {
+      display: none;
+    }
+    & .room > .roomBar .codeSmall {
+      font-size: 14px;
+      letter-spacing: 0.02em;
+      gap: 3px;
+      padding-inline: 4px;
+      white-space: nowrap;
+    }
+  }
+}
+
+/* Keep a private card open next to the next decision when a phone is sideways. */
+@media (orientation: landscape) and (max-height: 520px) and (min-width: 520px) {
+  html:is([data-mode='oddword'], [data-mode='double-trouble'])
+    #shell
+    .room
+    .columns.game
+    .board:not(:has(.wordHand)) {
+    position: relative;
+    --dt-pad: 9px;
+    padding: 9px;
+    height: var(--boardH);
+    justify-content: center;
+    gap: 6px;
+    & > .dtHeadline,
+    & > .track {
+      display: none;
+    }
+    & > .spotGame {
+      padding: 5px 8px;
+    }
+    & .spotPrompt {
+      font-size: 12px;
+      margin-bottom: 3px;
+    }
+    & .spotHead > b {
+      font-size: 14px;
+    }
+    & .spotFaces .avatar {
+      max-height: 36px;
+      max-width: 36px;
+    }
+    & .dtWaiting {
+      padding: 4px;
+      min-height: 36px;
+    }
+    & .dtWaiting b {
+      font-size: 14px;
+    }
+    &.phase-reveal:has(.secret) {
+      padding-left: 52%;
+      & > .secret {
+        position: absolute;
+        inset: 9px 50% 9px 9px;
+        min-height: 0;
+        justify-content: center;
+      }
+      & > .secret:not(.opened) button {
+        min-height: 0;
+        height: 100%;
+        padding: 5px;
+      }
+      & > .secret.opened .center {
+        max-height: none;
+        margin: auto;
+      }
+      & > .secret.opened .dtGadget {
+        max-width: 100%;
+      }
+      & > .secret.opened .secretRole {
+        padding-block: 2px;
+      }
+      & > .secret.opened h2 {
+        font-size: 20px;
+      }
+      & > .secret.opened p {
+        font-size: 12px;
+      }
+      &.phase-reveal:has(.spotGame) {
+        gap: 4px;
+      }
+      &.phase-reveal:has(.spotGame) > :is(.dtCategory, .roundInfo, .center:not(.small)) {
+        display: none;
+      }
+      & > .textLink {
+        min-height: 32px;
+      }
+    }
+    &.phase-vote {
+      padding-right: 55%;
+      & > .dtHand {
+        padding-bottom: 4px;
+      }
+      & .dtHand .dtCategory {
+        min-width: 0;
+      }
+      & .dtCategory span {
+        font-size: 12px;
+      }
+      & .dtSignal {
+        gap: 6px;
+        min-height: 37px;
+        padding: 3px 6px;
+      }
+      & .dtSignal b {
+        font-size: 16px;
+      }
+      & .dtSignal small {
+        font-size: 11px;
+      }
+      & .dtSignal .dtRadio {
+        width: 24px;
+        height: 24px;
+      }
+      & .dtReportButton {
+        min-height: 38px;
+      }
+      & > .between:not(.roundInfo) {
+        position: absolute;
+        top: 6px;
+        left: 47%;
+        right: 9px;
+      }
+      & > .between h2 {
+        font-size: 20px;
+      }
+      & .roundInfo .eyebrow {
+        font-size: 11px;
+        padding: 4px;
+      }
+      & .abstain {
+        min-height: 39px;
+        font-size: 15px;
+      }
+      & .voteGrid,
+      & .spotGame {
+        position: absolute;
+        inset: 40px 9px 53px 47%;
+        min-height: 0;
+        align-content: center;
+        align-content: safe center;
+      }
+      & .spotGame {
+        inset-block: auto;
+        top: 50%;
+        transform: translateY(-50%);
+      }
+      & .voteTools {
+        position: absolute;
+        bottom: 5px;
+        right: 9px;
+        left: 47%;
+        margin: 0;
+      }
+      & .voteGrid .choice {
+        padding: 4px;
+        font-size: 13px;
+      }
+      & .voteGrid .choice small {
+        font-size: 12px;
+      }
+      & .voteGrid:not(:has(+ .voteTools)) {
+        bottom: 8px;
+      }
+      & .voteGrid:has(+ .voteTools:empty) {
+        bottom: 8px;
+      }
+    }
+    &.phase-recap:has(.summary) {
+      padding-left: 52%;
+      & > .summary {
+        position: absolute;
+        inset: 9px 50% 9px 9px;
+        justify-content: safe center;
+      }
+      & .dtHand {
+        padding-bottom: 4px;
+      }
+      & .dtReport {
+        padding: 5px;
+      }
+      & .voteBars {
+        max-height: 39dvh;
+      }
+    }
+    &.phase-end {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: center;
+      align-content: center;
+      grid-template-rows: auto auto minmax(0, 1fr) auto;
+      & .victory {
+        grid-column: 1;
+        grid-row: 1/3;
+        padding: 6px;
+        margin: 0;
+        gap: 2px;
+      }
+      & .victory h2 {
+        font-size: 22px;
+      }
+      & .victory .rays {
+        width: 18px;
+      }
+      & .victory p {
+        line-height: 1.15;
+      }
+      & .revealGrid {
+        grid-column: 1;
+        grid-row: 3/5;
+        gap: 5px;
+        align-self: start;
+      }
+      & .revealGrid h3 {
+        font-size: 16px;
+        margin-block: 4px;
+      }
+      & .revealGrid small {
+        font-size: 12px;
+      }
+      & .revealGrid .avatar {
+        width: 20px !important;
+        height: 20px !important;
+      }
+      & .summary {
+        grid-column: 2;
+        grid-row: 1;
+        max-height: 25dvh;
+      }
+      & .summary h3 {
+        font-size: 14px;
+      }
+      & .summary .voteBars {
+        max-height: 14dvh;
+      }
+      & .dtReportButton {
+        grid-column: 2;
+        grid-row: 2;
+        min-height: 38px;
+        padding: 3px;
+      }
+      & .dtPair {
+        grid-column: 2;
+        grid-row: 3;
+        padding: 4px;
+      }
+      & .resultActions {
+        grid-column: 2;
+        grid-row: 4;
+        gap: 3px;
+      }
+    }
+  }
+}
+
+/* Peek at a secret without moving the current ballot. */
+html:is([data-mode='oddword'], [data-mode='double-trouble'])
+  #shell
+  .room
+  .columns.game
+  .board:is(.phase-recap, .phase-vote, .phase-guess) {
+  position: relative;
+  & .secret.opened {
+    position: absolute;
+    z-index: 3;
+    inset: 8px;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 10px;
+    min-height: 0;
+    box-shadow: 0 2px 28px #17082c55;
+  }
+  & .secret.opened .center {
+    max-height: calc(100% - 65px);
+    overflow: auto;
+    justify-content: flex-start;
+  }
+  & .secret.opened .center > * {
+    flex: none;
+  }
+  & .secret.opened button {
+    min-height: 42px;
+    flex: none;
+  }
+}
+.wordFlourish {
+  position: fixed;
+  z-index: 60;
+  pointer-events: none;
+  font-size: clamp(32px, 5.7dvh, 50px);
+  line-height: 1;
+  filter: drop-shadow(0 2px 4px #09031f70);
+}
+
+@media (orientation: landscape) and (max-height: 520px) and (min-width: 520px) {
+  html[data-mode='double-trouble'] #shell .room .columns.game .board:not(:has(.wordHand)) {
+    & .dtReportButton {
+      min-height: 38px;
+      gap: 6px;
+    }
+    & .dtReportButton b {
+      font-size: 16px;
+    }
+    & .dtReportButton span {
+      font-size: 11px;
+    }
+    & .dtReportButton > svg {
+      width: 18px;
+    }
+    & .dtReport {
+      padding: 4px;
+      gap: 8px;
+    }
+    & .dtReport h3 {
+      font-size: 18px;
+    }
+    & .dtReport p {
+      font-size: 13px;
+    }
+    &.phase-end .dtPair {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      padding: 3px;
+    }
+    &.phase-end .dtPair h3 {
+      grid-column: 1/-1;
+      font-size: 14px;
+    }
+    &.phase-end .dtPair > div {
+      font-size: 12px;
+      gap: 3px;
+    }
+    &.phase-end .dtPair .avatar {
+      width: 22px !important;
+      height: 22px !important;
+    }
+    &.phase-end .dtPair h3 > svg {
+      width: 14px;
+      height: 14px;
+    }
+    &.phase-reveal:has(.spotGame) .spotGame {
+      padding-block: 2px;
+    }
+    &.phase-reveal .secret.opened {
+      padding: 6px;
+      gap: 2px;
+    }
+    &.phase-reveal .secret.opened .center {
+      gap: 3px;
+    }
+    &.phase-reveal .dtGadget i {
+      display: none;
+    }
+    &.phase-reveal .dtGadget {
+      gap: 1px;
+      padding: 4px;
+    }
+    &.phase-reveal .dtGadget small {
+      margin-top: 1px;
+    }
+    &.phase-reveal .dtSecret.opened .secretRole svg {
+      height: 17px;
+    }
+    &.phase-reveal .dtSecret.opened .translation {
+      margin-top: 0;
+    }
+  }
+}

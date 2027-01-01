@@ -126,7 +126,8 @@ function render() {
     $('#' + id).setAttribute('aria-label', t(en, vn))
   $('#profile').replaceChildren(avatar(saved('avatar', '10')))
   $('#lineup').innerHTML = window.partyShelf(vi)
-  $('#rules').onclick = showRules
+  for (const el of document.querySelectorAll('#lineup [data-a="gameGuide"]'))
+    el.onclick = () => showRules(el.dataset.v)
   $('#share').onclick = share
   $('#soon').onclick = showPreviews
   rail.innerHTML = upcoming
@@ -231,6 +232,12 @@ function fitKeyboard() {
   if (!view || view.scale !== 1) return
   dialog.style.setProperty('--keyboard', Math.max(0, innerHeight - view.offsetTop - view.height) + 'px')
   dialog.style.setProperty('--available', Math.max(140, view.height - 14) + 'px')
+  const active = document.activeElement
+  if (dialog.open && active?.matches('input')) {
+    requestAnimationFrame(() => {
+      if (active === document.activeElement) active.scrollIntoView({ block: 'nearest' })
+    })
+  }
 }
 window.visualViewport?.addEventListener('resize', fitKeyboard)
 window.visualViewport?.addEventListener('scroll', fitKeyboard)
@@ -351,48 +358,28 @@ rail.onclick = (e) => {
   <button class="pill glass" id="back">${t('Back to games', 'Quay lại')}</button>`)
   $('#back').onclick = showPreviews
 }
-function showRules() {
-  const steps = [
-    [
-      t('Get your word', 'Nhận từ bí mật'),
-      t(
-        'Create a room and invite your friends. Most players get the same word. The spy gets a similar one.',
-        'Tạo phòng và mời bạn bè. Đa số nhận cùng một từ. Gián điệp nhận một từ gần nghĩa.',
-      ),
-    ],
-    [
-      t('Give a clue', 'Đưa ra gợi ý'),
-      t(
-        'Take turns describing your word without saying it. Speak out loud or type your clue.',
-        'Lần lượt mô tả từ của bạn mà không nói ra từ đó. Bạn có thể nói hoặc nhập gợi ý.',
-      ),
-    ],
-    [
-      t('Find the spy', 'Tìm gián điệp'),
-      t(
-        'Discuss and vote someone out. Catch all the spies before they match the civilians in number.',
-        'Thảo luận và bỏ phiếu loại một người. Tìm hết gián điệp trước khi số lượng của họ bằng dân thường.',
-      ),
-    ],
-  ]
-  show(`<h2 id="sheetTitle">${t('How to play', 'Cách chơi')}</h2>${steps.map(([title, body], i) => `<div class="step"><span class="number">${i + 1}</span><div><strong>${title}</strong><p>${body}</p></div></div>`).join('')}
-  <a class="pill lime" href="/oddword">${t('Play Oddword', 'Chơi Oddword')} ${icon('arrow-right')}</a>
-  <a class="pill glass" href="/pass.html">${icon('smartphone')}${t('Play on one device', 'Chơi chung một máy')}</a>`)
+function showRules(id) {
+  const name = window.partyGames[id].name
+  show(`<h2 id="sheetTitle">${name}</h2>${window.partyGuide(id, vi)}
+  <a class="pill lime" href="/${id}">${t('Play', 'Chơi')} ${name} ${icon('arrow-right')}</a>
+  ${id === 'oddword' ? `<a class="pill glass" href="/pass.html">${icon('smartphone')}${t('Play on one device', 'Chơi chung một máy')}</a>` : ''}`)
 }
 $('#join').onclick = () => {
-  show(`<h2 id="sheetTitle">${t('Join a room', 'Vào phòng')}</h2><form>
+  show(`<h2 id="sheetTitle">${t('Join a room', 'Vào phòng')}</h2><form novalidate>
     <label for="roomCode">${t('Enter the 5-character room code', 'Nhập mã phòng gồm 5 ký tự')}</label>
-    <input id="roomCode" required placeholder="ABCDE" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-describedby="error">
+    <input id="roomCode" required placeholder="ABCDE" autocapitalize="characters" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="go" aria-describedby="error">
     <p class="error" id="error" role="alert"></p>
     <button type="submit" class="pill lime">${t('Continue', 'Tiếp tục')}${icon('arrow-right')}</button>
     <a class="pill glass" href="/oddword?scan=1">${icon('scan-qr-code')}${t('Scan QR code', 'Quét mã QR')}</a></form>`)
   const input = $('#roomCode')
   const valid = () => /^[A-HJ-NP-Z2-9]{5}$/.test(input.value)
-  const warning = () =>
-    ($('#error').textContent = t(
+  const warning = () => {
+    input.setAttribute('aria-invalid', 'true')
+    $('#error').textContent = t(
       'Check your code. Use five letters or digits, excluding I, O, 0 and 1.',
       'Nhập 5 chữ hoặc số, không dùng I, O, 0 và 1.',
-    ))
+    )
+  }
   input.focus()
   input.oninput = () => {
     const pasted = input.value.trim()
@@ -410,6 +397,7 @@ $('#join').onclick = () => {
         value = url.searchParams.get('room') || ''
     } catch {}
     input.value = value.replace(/[\s-]/g, '').toUpperCase()
+    input.removeAttribute('aria-invalid')
     $('#error').textContent = ''
     if (input.value.length >= 5 && !valid()) warning()
   }
@@ -426,21 +414,39 @@ $('#join').onclick = () => {
 
 $('#profile').onclick = () => identitySheet(false)
 $('#create').onclick = () => identitySheet(true)
+// Keep the unfinished name across a language or avatar change on this page only.
+let partyDraft = ''
+window.addEventListener('pagehide', () => {
+  partyDraft = ''
+})
 function identitySheet(creating) {
   let choice = saved('avatar', '10')
   const title = creating ? t('Create a room', 'Tạo phòng') : t('Your profile', 'Hồ sơ của bạn')
   const submit = creating ? t('Create room', 'Tạo phòng') : t('Save profile', 'Lưu hồ sơ')
+  const party = creating
+    ? `<label for="partyName">${t('Party name', 'Tên phòng')} <span>${t('(optional)', '(không bắt buộc)')}</span></label>
+      <input id="partyName" maxlength="32" autocomplete="off" enterkeyhint="go" placeholder="${t('Friday game night', 'Tối thứ Sáu')}">`
+    : ''
   show(`<h2 id="sheetTitle">${title}</h2>
-    <form>
+    <form novalidate>
     ${creating ? `<p class="partyHint">${t('Invite your friends, then pick a game together.', 'Mời bạn bè rồi cùng chọn trò chơi.')}</p>` : ''}
     <label for="nickname">${t('Nickname', 'Biệt danh')}</label>
-    <input id="nickname" maxlength="18" autocomplete="nickname" aria-describedby="error" placeholder="${t('Enter your name', 'Nhập tên của bạn')}">
-    <div class="avatarPicker"><div class="portraits"></div></div>
+    <input id="nickname" maxlength="18" autocomplete="nickname" ${creating ? 'required' : ''} aria-describedby="error" placeholder="${t('Enter your name', 'Nhập tên của bạn')}">
     <p class="error" id="error" role="alert"></p>
+    ${party}
+    <div class="avatarPicker"><div class="portraits"></div></div>
     <button type="submit" class="pill lime">${submit}${creating ? icon('arrow-right') : ''}</button></form>`)
   const field = $('#nickname')
+  const partyField = $('#partyName')
+  if (partyField) {
+    partyField.value = partyDraft
+    partyField.oninput = () => {
+      partyDraft = partyField.value
+    }
+  }
   field.value = saved('nickname')
   field.oninput = () => {
+    field.removeAttribute('aria-invalid')
     $('#error').textContent = ''
   }
   const photo = choice.startsWith('data:image/jpeg;base64,') ? choice : null
@@ -469,6 +475,7 @@ function identitySheet(creating) {
     e.preventDefault()
     if (creating && !field.value.trim()) {
       $('#error').textContent = t('Enter your nickname.', 'Nhập biệt danh của bạn.')
+      field.setAttribute('aria-invalid', 'true')
       field.focus()
       return
     }
@@ -480,6 +487,7 @@ function identitySheet(creating) {
           JSON.stringify({
             mode: 'hub',
             name: field.value.trim(),
+            partyName: partyField.value.trim(),
             avatar: choice.startsWith('data:') ? choice : Number(choice),
           }),
         )
@@ -490,6 +498,7 @@ function identitySheet(creating) {
         )
         return
       }
+      partyDraft = ''
       dialog.close()
       location.assign('/?create=1')
       return

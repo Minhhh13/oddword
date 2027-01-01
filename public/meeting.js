@@ -65,9 +65,198 @@ function tossTools() {
    ${button('aim', icon('x', 17), 'close', '', tip(t('Cancel', 'Hủy')))}</div>
    <div class="tossItems">${[...tossItems].map(([key, [emoji, en, vi]]) => button('toss', emoji, '', key, tip(t(en, vi)))).join('')}</div></div>`
 }
+// Only the shared category drives the badge. A player's private word, role
+// and language never affect the public illustration.
+const deckSymbols = {
+  'Tropical fruit': '🥭',
+  'Orchard fruit & berries': '🍓',
+  Vegetables: '🥦',
+  'Herbs & spices': '🌿',
+  'Sauces & dips': '🥫',
+  'Grains, nuts & beans': '🫘',
+  'Milk, cheese & eggs': '🥚',
+  'Meat & poultry': '🍗',
+  'Fish & seafood': '🦐',
+  'Vietnamese noodles': '🍜',
+  'Vietnamese classics': '🥢',
+  'Vietnamese street food': '🥖',
+  'Asian favorites': '🍣',
+  'Fast food': '🍔',
+  'Bread & pastries': '🥐',
+  'Snacks & candy': '🍭',
+  Desserts: '🍰',
+  'Vietnamese sweets': '🍮',
+  'Cold drinks': '🥤',
+  'Coffee & tea': '☕',
+  'Bubble tea': '🧋',
+  'Cooking methods': '🍳',
+  'Kitchen tools': '🔪',
+  'Taste & texture': '👅',
+  'Pasta & Italian food': '🍝',
+  'Soup & salad': '🥗',
+  'At the restaurant': '🛎️',
+  Tableware: '🍽️',
+  'Furniture & decor': '🛋️',
+  'Household items': '🧹',
+  'Tools & repairs': '🛠️',
+  'Personal care': '🧴',
+  Clothes: '🧥',
+  Accessories: '👜',
+  'School days': '🎒',
+  Stationery: '✏️',
+  'At work': '💼',
+  Professions: '🧑‍🚀',
+  Gadgets: '📱',
+  'Digital life': '💻',
+  'Social media': '💬',
+  Sports: '🏀',
+  'Match day': '🏟️',
+  Fitness: '🏋️',
+  'Musical instruments': '🎸',
+  Music: '🎵',
+  'Art & design': '🎨',
+  'Crafts & hobbies': '🧶',
+  Movies: '🎬',
+  'TV & celebrity': '📺',
+  'Books & stories': '📚',
+  'Video games': '🎮',
+  'Tabletop games': '🎲',
+  'Toys & childhood': '🧸',
+  Parties: '🎉',
+  Feelings: '🥰',
+  Personality: '😎',
+  'Gestures & expressions': '👋',
+  Relationships: '🤝',
+  'Traditions & festivals': '🏮',
+  'On stage': '🎭',
+  'Money & shopping': '🛒',
+  'Magic & legends': '🪄',
+  'Daily routines': '⏰',
+  'Wild mammals': '🦁',
+  Birds: '🦜',
+  'Ocean life': '🐬',
+  'Small creatures': '🐞',
+  'Pets and farm animals': '🐶',
+  'Trees and plants': '🌳',
+  Flowers: '🌷',
+  Weather: '🌦️',
+  Landscapes: '🏞️',
+  'Waterways and coasts': '🌊',
+  Countries: '🌏',
+  'World cities': '🌃',
+  'Famous landmarks': '🗽',
+  'Vietnam destinations': '🇻🇳',
+  'Vietnam landmarks': '🏯',
+  'Around town': '🏪',
+  'Country life': '🌾',
+  'Tourist attractions': '🎡',
+  'Holiday stays': '🏨',
+  'On the road': '🚙',
+  Vehicles: '🛻',
+  'Roads and traffic': '🚦',
+  'By air and sea': '🛩️',
+  'Public transport': '🚋',
+  Camping: '⛺',
+  'Outer space': '🪐',
+  Physics: '⚛️',
+  Chemistry: '⚗️',
+  'Human body': '🫀',
+  'Metals and minerals': '💎',
+  'Animal features': '🐾',
+  'Pond life': '🐸',
+  'Outdoor adventures': '🧗',
+  'Beach day': '🏖️',
+  Gardening: '🪴',
+  'Maps and geography': '🗺️',
+  'Time and dates': '📅',
+  Colors: '🎨',
+  'Planet and environment': '🌎',
+  'Shapes and patterns': '🔷',
+}
+// Animate the public deck symbol only. The private answer stays inside its card.
+function revealFlourish(card) {
+  if (!card || !S?.secret?.word || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  const mark = deckSymbols[categories[S.cat]?.name[0]]
+  const word = card.querySelector('h2')
+  if (!word || !mark || !word.getClientRects().length) return
+  const rect = word.getBoundingClientRect()
+  const badge = document.createElement('span')
+  badge.className = 'wordFlourish'
+  badge.setAttribute('aria-hidden', 'true')
+  badge.textContent = mark
+  badge.style.left = Math.min(innerWidth - 42, Math.max(42, rect.left + rect.width / 2)) + 'px'
+  badge.style.top = Math.max(42, rect.top - 6) + 'px'
+  document.body.append(badge)
+  const pop = badge.animate(
+    [
+      { opacity: 0, transform: 'translate(-50%,-5%) scale(.45) rotate(-12deg)' },
+      { opacity: 1, transform: 'translate(-50%,-95%) scale(1.12) rotate(7deg)', offset: 0.32 },
+      { opacity: 1, transform: 'translate(-50%,-86%) scale(1) rotate(-4deg)', offset: 0.58 },
+      { opacity: 0, transform: 'translate(-50%,-142%) scale(.9) rotate(4deg)' },
+    ],
+    { duration: 670, easing: 'cubic-bezier(.24,.68,.31,1)' },
+  )
+  pop.onfinish = pop.oncancel = () => badge.remove()
+}
+function wordHand(card, progress) {
+  const category = categories[S.cat]?.name
+  const label = S.phase === 'clues' ? t('Clues', 'Gợi ý') : t('Discussion', 'Thảo luận')
+  const rounds = S.options.rounds ? '/' + S.options.rounds : ''
+  const title = category ? esc(category[lang]) : t('Mystery deck', 'Chủ đề bí mật')
+  const mark = category && deckSymbols[category[0]]
+  return `<div class="wordHand">
+    <div class="wordDeck"><span class="deckIcon" aria-hidden="true">${mark || icon('layers', 22)}</span>
+      <div><small>${t('Round ', 'Vòng ') + S.round + rounds} · ${label}</small><b>${title}</b></div>
+    </div>
+    ${S.secret ? card : ''}
+    ${progress}
+  </div>
+  ${!me.alive ? '<p class="small viewing">' + (S.secret ? t('You’re out. Stay for the results!', 'Bạn đã bị loại. Hãy ở lại xem kết quả!') : t('Watching · Join the next game', 'Đang xem · Chơi từ ván sau')) + '</p>' : ''}`
+}
+function waitAtTable() {
+  return `${discussionQuirks()}<div class="wordWait">
+    <details data-keep="word-puzzle"><summary>${icon('gamepad-2', 18)}${t('Mini game', 'Trò chơi nhỏ')}${icon('chevron-down', 15)}</summary>${waitGame()}</details>
+    ${advance(icon('skip-forward', 16) + t('Skip turn', 'Bỏ lượt'), 'textLink')}
+  </div>`
+}
 function turnTitle(turn, mine, clockHtml) {
   const label = mine ? t('Your turn!', 'Đến lượt bạn!') : esc(turn.name) + t(' is up', ' đang gợi ý')
   return `<div role="status" class="turnTitle speaker ${mine ? 'mine' : ''}"><span class="voiceBars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><h3>${label}</h3>${clockHtml}</div>${S.deadline ? '<div class="timeBar"><i></i></div>' : ''}`
+}
+// Reserve the two central columns for the microphone. Even a full
+// party fits around it in four rows, without moving the controls.
+function wordSeats(count) {
+  if (count === 4)
+    return [
+      [18, 0.94],
+      [16, 0.06],
+      [84, 0.06],
+      [82, 0.94],
+    ]
+  if (count < 8) return seatsAround(count)
+  const across = Math.min(6, Math.floor((count - 2) / 2))
+  const side = count - across * 2
+  const row = (y) => Array.from({ length: across }, (_, i) => [(100 * (i + 0.5)) / across, y])
+  function edge(right, number) {
+    const line = (x) => (right ? 100 - x : x)
+    if (number <= 2) return Array.from({ length: number }, (_, i) => [line(9), (i + 1) / (number + 1)])
+    const columns = [
+      [9, 1 / 3],
+      [25, 1 / 3],
+      [25, 2 / 3],
+      [9, 2 / 3],
+    ]
+    if (number === 3) columns.splice(2, 1)
+    return columns.map(([x, y]) => [line(x), y])
+  }
+  const path = [
+    ...row(1).reverse(),
+    ...edge(false, Math.floor(side / 2)).reverse(),
+    ...row(0),
+    ...edge(true, Math.ceil(side / 2)),
+  ]
+  const pivot = Math.floor(across / 2)
+  return [...path.slice(pivot), ...path.slice(0, pivot)]
 }
 function meetingTable() {
   const speaking = player(S.turn)
@@ -75,7 +264,8 @@ function meetingTable() {
   const myIndex = shared ? -1 : others.findIndex((p) => p.id === S.me)
   if (myIndex > 0) others.push(...others.splice(0, myIndex))
   const n = others.length
-  const seats = seatsAround(n)
+  const wordGame = !shared && gameInfo().words
+  const seats = wordGame ? wordSeats(n) : seatsAround(n)
   const rows = n < 8 ? 3 : Math.max(3, Math.ceil((n - (n <= 12 ? 6 : 10)) / 2) + 2)
   const canToss = shared || me?.alive
   function seat(p, [x, y], center = false) {
@@ -85,7 +275,7 @@ function meetingTable() {
     const desc = action ? t('Toss to ', 'Ném cho ') + p.name : mine ? t('You', 'Bạn') : p.name
     const clue =
       S.phase === 'clues' &&
-      gameMode() === 'oddword' &&
+      gameInfo().words &&
       S.clues.find((c) => c.id === p.id && c.round === S.round)
     const tick = clue
       ? `<i class="seatTick ${clue.kind === 'skip' ? 'passed' : ''}" aria-hidden="true">${icon(clue.kind === 'skip' ? 'minus' : 'check', 11, 3)}</i>`

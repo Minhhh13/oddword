@@ -6,6 +6,13 @@ Start a room from the home screen and invite friends before picking a game. The 
 
 The hub test uses four independent browser sessions. It covers joining, chat, a complete Oddword round, private confirmations, scoring, role reveals, a guest reload, then visits to Werewolf and Starfall Crew with the original seats. The switch test covers all five titles, both languages, late joins and reconnection.
 
+## Party identity, guides and screen fit
+
+- `checks/party-name.mjs` creates named and unnamed rooms, verifies text escaping, checks host permissions and follows a seat through game changes and reconnection.
+- `checks/guides.mjs` opens every guide from the public shelf and from both sides of a shared party. It checks English, Vietnamese, landscape layout, the bot quantity picker and the last available seat.
+- During play the desktop sidebar contains the roster and history. On narrow screens the players button switches views. The next phase or a new turn for the viewer restores the board. In large groups the list of eligible players can scroll independently.
+- `checks/solo.mjs` checks the table, Spoken button and text clue input against the phone viewport. `checks/night.mjs` checks board height at each stage of a five-seat game. The remaining browser checks include table reactions, mini games and reduced motion.
+
 ## Games reviewed
 
 | Game | Changes and checks |

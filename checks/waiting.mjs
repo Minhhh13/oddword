@@ -10,6 +10,9 @@ const click = (page, name) => action(page, name).click()
 const phase = (name) => Promise.all(players.map((p) => p.waitForFunction((x) => S?.phase === x, name)))
 
 async function play(page) {
+  const puzzle = page.locator('[data-keep="word-puzzle"]')
+  if ((await puzzle.count()) && !(await puzzle.evaluate((el) => el.open)))
+    await puzzle.locator('summary').click()
   const choices = action(page, 'spot')
   await choices.first().waitFor()
   assert.equal(await choices.count(), 5)
@@ -23,6 +26,7 @@ async function play(page) {
     before + 1,
   )
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  if (await puzzle.count()) await puzzle.locator('summary').click()
 }
 
 try {

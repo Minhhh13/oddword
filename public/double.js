@@ -19,6 +19,7 @@ window.DoubleUI = (() => {
 
   const specialists = {
     relay: {
+      brief: ['Pick a second partner as backup.', 'Chọn thêm một người để gửi tín hiệu phụ.'],
       side: 'spy',
       icon: 'waypoints',
       name: ['Relay', 'Tiếp sóng'],
@@ -30,6 +31,7 @@ window.DoubleUI = (() => {
       ],
     },
     scout: {
+      brief: ['Find out who one civilian is.', 'Biết tên một dân thường ngẫu nhiên.'],
       side: 'spy',
       icon: 'binoculars',
       name: ['Scout', 'Trinh sát'],
@@ -41,6 +43,7 @@ window.DoubleUI = (() => {
       ],
     },
     jammer: {
+      brief: ['Block one player’s spy signals.', 'Chặn tín hiệu gián điệp của một người.'],
       side: 'civil',
       icon: 'tower-control',
       name: ['Jammer', 'Gây nhiễu'],
@@ -52,6 +55,7 @@ window.DoubleUI = (() => {
       ],
     },
     analyst: {
+      brief: ['See if two others are on the same team.', 'Xem hai người có cùng phe không.'],
       side: 'civil',
       icon: 'scan-search',
       name: ['Analyst', 'Phân tích'],
@@ -63,6 +67,7 @@ window.DoubleUI = (() => {
       ],
     },
     tracker: {
+      brief: ['Count spy signals sent to someone.', 'Đếm tín hiệu gián điệp gửi tới một người.'],
       side: 'civil',
       icon: 'satellite',
       name: ['Tracker', 'Truy vết'],
@@ -74,6 +79,7 @@ window.DoubleUI = (() => {
       ],
     },
     warden: {
+      brief: ['Save one civilian from the vote.', 'Cứu một dân thường khỏi bị loại.'],
       side: 'civil',
       icon: 'shield-plus',
       name: ['Warden', 'Hộ vệ'],
@@ -183,6 +189,8 @@ window.DoubleUI = (() => {
 
   function board() {
     if (S.phase === 'end') return results()
+    if (['clues', 'discuss'].includes(S.phase))
+      return wordHand(S.secret ? secret() : '', progressTrack()) + phaseView()
     const [label, symbol] = {
       reveal: [t('Your brief', 'Nhiệm vụ'), 'hat-glasses'],
       clues: [t('Clues', 'Gợi ý'), 'mic'],
@@ -416,14 +424,15 @@ window.DoubleUI = (() => {
   // Match a clue to its author by ID, even if someone has left and their name was reused.
   function candidate(p, size) {
     const clue = S.clues.find((c) => c.id === p.id && c.round === S.round)
+    const label = clue && clueLabel(clue)
     const hint = !clue
       ? ''
       : clue.kind === 'voice'
-        ? icon('mic', 13) + t('Spoken', 'Đã nói')
+        ? icon('mic', 13) + label
         : clue.kind === 'skip'
-          ? icon('skip-forward', 13) + t('Passed', 'Bỏ lượt')
-          : '“' + esc(clue.text) + '”'
-    const wide = /\S{11}/u.test(p.name) || clue?.text?.length > 20
+          ? icon('skip-forward', 13) + label
+          : '“' + label + '”'
+    const wide = /\S{11}/u.test(p.name) || p.name.length > 14 || label?.length > 16
     return `${face(p.avatar, size)}<span class="grow dtCandidate${wide ? ' dtWide' : ''}"><b>${esc(p.name)}</b>${hint ? '<small>' + hint + '</small>' : ''}</span>`
   }
 
@@ -470,8 +479,8 @@ window.DoubleUI = (() => {
         <small>${effect}</small></span>${stamp}</div>`
     }
     if (onCard)
-      return `<div class="dtGadget">${heading}<small>${t(...spec.description)}</small>
-        <small>${abilityRule()}</small></span></div>`
+      return `<div class="dtGadget">${heading}<small>${t(...spec.brief)}</small>
+        <small>${t('Private signal · Once before voting', 'Tín hiệu bí mật · 1 lần trước khi bầu')}</small></span></div>`
     const first = special === 'relay' && !player(signal)
     const label = first
       ? t('Send your main signal, then reopen this panel.', 'Gửi tín hiệu chính, rồi mở lại bảng này.')
