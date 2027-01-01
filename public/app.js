@@ -751,7 +751,7 @@ function defaultControls() {
         tip(t('Clear saved defaults', 'Xóa cài đặt mặc định đã lưu')),
       )
     : ''
-  return save + clear
+  return (shared ? '' : mixButton()) + save + clear
 }
 function updateDefaultControls() {
   const row = $('.defaultControls')
@@ -1301,8 +1301,14 @@ function confirmAction(label, action, value = '', details = '') {
     night: value === 'skip' ? 'moon' : 'crosshair',
     kick: 'user-round-x',
     transfer: 'crown',
-    mission: { fly: 'rocket', sabotage: 'flame', rescue: 'shield-plus' }[value],
-    ballot: value === 'yes' ? 'check' : 'x',
+    mission: {
+      fly: 'rocket',
+      sabotage: 'flame',
+      rescue: 'shield-plus',
+      scan: 'scan-search',
+      ambush: 'flame',
+    }[value],
+    ballot: { yes: 'check', no: 'x', boost: 'arrow-up-right', jam: 'radio-tower' }[value],
   }[action]
   const verbs = {
     vote: ['Vote', 'Bỏ phiếu'],
@@ -1333,14 +1339,16 @@ function confirmAction(label, action, value = '', details = '') {
  ${button('close', t('Cancel', 'Hủy'), 'btn grow')}${button('confirm', t(...(verbs[action] || ['Confirm', 'Xác nhận'])), 'btn sun grow', value, `data-action="${action}" ${person ? 'data-person' : ''}`)}</div></div>`,
   )
 }
-function doAction(action, d = null, done) {
+function doAction(action, d = null, done, settled) {
   if (shared) return localAction(action, d)
   if (!socket.connected) {
+    settled?.()
     error('offline')
     return
   }
   const free = ['join', 'resume', 'create', 'leave', 'chat', 'toss', 'quirk'].includes(action)
   socket.timeout(10000).emit('do', action, d, gameMode(), free ? null : S?.prompt, (err, res) => {
+    settled?.()
     if (['join', 'create', 'resume'].includes(action)) {
       pending = false
       $('.entry [aria-busy]')?.removeAttribute('aria-busy')
@@ -1371,6 +1379,7 @@ function doAction(action, d = null, done) {
 function exitHome() {
   closeModal()
   rememberSeat(null)
+  edits.clear()
   photoCache.clear()
   S = null
   if (!shared) browsingHub = false
@@ -1423,8 +1432,33 @@ function submitEntry(action) {
     doAction(action, request)
   }
 }
+// Preview a tap immediately, even over a slow connection. Socket.IO sends
+// the authoritative state before acknowledging an edit. Overlay any other
+// pending edits so an older reply can't flicker a newer selection off.
+let confirmedOptions
+const edits = new Set()
+function previewOptions() {
+  return Object.assign({}, confirmedOptions, ...edits)
+}
+function changeOptions(patch) {
+  if (shared) return doAction('settings', { ...S.options, ...patch })
+  if (!host || S?.phase !== 'lobby') return
+  edits.add(patch)
+  const previous = S.options
+  S.options = previewOptions()
+  render()
+  animateOptions(previous)
+  doAction('editOptions', patch, null, () => {
+    if (!edits.delete(patch)) return
+    const latest = previewOptions()
+    if (Object.keys(patch).some((k) => latest[k] !== S.options[k])) {
+      S.options = latest
+      render()
+    }
+  })
+}
 function setOption(key, value) {
-  doAction('settings', { ...S.options, [key]: value })
+  changeOptions({ [key]: value })
 }
 function sendChat() {
   if (!chatDraft.trim()) return
@@ -1572,6 +1606,10 @@ async function act(a, v, b) {
         t('Role guide', 'Các vai trò'),
         `<div class="stack">${Object.keys(roleNames).map(roleInfo).join('')}</div>`,
       )
+    case 'mixes':
+      return showMixes()
+    case 'applyMix':
+      return applyMix(v)
     case 'saveDefaults':
     case 'clearDefaults':
       return storeGameDefaults(a === 'clearDefaults')
@@ -1817,6 +1855,11 @@ if (!shared) {
     }
   })
   function offline() {
+    if (edits.size) {
+      edits.clear()
+      S.options = confirmedOptions
+      render()
+    }
     if (!queuedEntry) {
       pending = false
       $('.entry [aria-busy]')?.removeAttribute('aria-busy')
@@ -1859,7 +1902,14 @@ if (!shared) {
       target = ''
     }
     host = S.host === S.me
+    if (switched || !host || S.phase !== 'lobby') edits.clear()
+    confirmedOptions = S.options
+    if (edits.size) S.options = previewOptions()
     me = player(S.me)
+    // Leave the host’s tap animation, keyboard focus and open menus intact
+    // when the server is only confirming the settings already on screen.
+    if (state.optionsOnly && edits.size && JSON.stringify(prev?.options) === JSON.stringify(S.options))
+      return
     // Returning to an existing seat must not overwrite newer profile choices made in the hub.
     const previousProfile = prev?.players.find((p) => p.id === prev.me)
     if (
@@ -1890,6 +1940,7 @@ if (!shared) {
       (modal === 'confirm' && (prev?.prompt !== S.prompt || invalidConfirmation(prev))) ||
       (prev?.host !== S.host &&
         (modal === 'switcher' ||
+          modal === 'mixes' ||
           modal === 'manage' ||
           modal === 'cats' ||
           (modal === 'confirm' && $('[data-action]')?.dataset.action !== 'leave')))

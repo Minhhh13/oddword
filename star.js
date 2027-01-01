@@ -1,7 +1,9 @@
 import { randomInt } from 'node:crypto'
 import { Room, check } from './game.js'
 
-const raider = (p) => p.role === 'raider'
+const raiderRoles = ['jammer', 'corsair']
+const crewRoles = ['engineer', 'scout', 'navigator', 'envoy']
+const raider = (p) => p.role === 'raider' || raiderRoles.includes(p.role)
 const shuffle = (items) => {
   const copy = [...items]
   for (let i = copy.length - 1; i > 0; i--) {
@@ -25,23 +27,36 @@ export class StarRoom extends Room {
   constructor(code) {
     super(code)
     this.mode = 'starfall-crew'
-    this.options = { timer: 0, engineer: true, scout: true, autoReveal: false }
+    this.options = {
+      timer: 0,
+      engineer: true,
+      scout: true,
+      autoReveal: false,
+      navigator: false,
+      envoy: false,
+      jammer: false,
+      corsair: false,
+    }
   }
   settings(o) {
     check(this.phase === 'lobby' && [0, 30, 60, 90, 120].includes(o?.timer))
-    this.options = {
-      timer: o.timer,
-      engineer: !!o.engineer,
-      scout: !!o.scout,
-      autoReveal: !!o.autoReveal,
+    const next = { timer: o.timer }
+    for (const key of [...crewRoles, ...raiderRoles, 'autoReveal']) {
+      // Missing keys in an older saved flight plan are simply off.
+      check(o[key] === undefined || typeof o[key] === 'boolean')
+      next[key] = !!o[key]
     }
+    this.options = next
   }
   start() {
     check(this.phase === 'lobby')
     const seats = this.online
     check(seats.length >= 5, 'few')
-    this.game++
     const { enemies, route } = manifest(seats.length)
+    const raiders = raiderRoles.filter((role) => this.options[role])
+    const specialists = crewRoles.filter((role) => this.options[role])
+    check(raiders.length <= enemies && enemies + specialists.length <= seats.length, 'balance')
+    this.game++
     this.route = route
     this.round = 1
     this.rejections = 0
@@ -50,20 +65,24 @@ export class StarRoom extends Room {
     this.failures = 0
     this.rolesRevealed = false
     this.chat = []
-    const roles = [
-      ...Array(enemies).fill('raider'),
-      ...(this.options.engineer ? ['engineer'] : []),
-      ...(this.options.scout ? ['scout'] : []),
-    ]
+    const roles = [...raiders, ...Array(enemies - raiders.length).fill('raider'), ...specialists]
     for (const p of this.players) {
-      Object.assign(p, { role: null, alive: false, ready: false, points: 0, spent: false, beacon: null })
+      Object.assign(p, {
+        role: null,
+        alive: false,
+        ready: false,
+        points: 0,
+        spent: false,
+        beacon: null,
+        reading: null,
+      })
     }
     const crew = shuffle(seats)
     crew.forEach((p, i) => Object.assign(p, { role: roles[i] || 'pilot', alive: true }))
     const scout = crew.find((p) => p.role === 'scout')
     if (scout) {
       const loyal = crew.filter((q) => q !== scout && !raider(q))
-      scout.beacon = shuffle([crew[0].id, loyal[randomInt(loyal.length)].id])
+      scout.beacon = shuffle([crew[randomInt(enemies)].id, loyal[randomInt(loyal.length)].id])
     }
     this.captain = seats[randomInt(seats.length)].id
     this.team = []
@@ -97,19 +116,50 @@ export class StarRoom extends Room {
     this.move('ballot')
   }
   ballot() {
-    const votes = this.alive.map((p) => ({ id: p.id, yes: p.vote === 'yes' }))
-    const approved = votes.filter((v) => v.yes).length > votes.length / 2
-    this.history.push({ round: this.round, captain: this.captain, team: this.team, votes, approved })
+    // Publish ordinary votes and the combined adjustment, never the actor.
+    const votes = this.alive.map((p) => ({ id: p.id, yes: p.vote === 'yes' || p.vote === 'boost' }))
+    const yes = votes.filter((v) => v.yes).length
+    const shift =
+      Number(this.alive.some((p) => p.vote === 'boost')) -
+      Number(yes > 0 && this.alive.some((p) => p.vote === 'jam'))
+    const approved = yes + shift > votes.length / 2
+    this.history.push({
+      round: this.round,
+      captain: this.captain,
+      team: this.team,
+      votes,
+      approved,
+      ...(shift && { shift }),
+    })
     if (approved) return this.move('mission')
     this.rejections++
     if (this.rejections === 3) return this.finish({ grounded: true, success: false })
     this.move('recap')
   }
   land() {
-    const cards = [...this.cards.values()]
-    const hits = cards.filter((c) => c === 'sabotage').length
-    const rescued = cards.includes('rescue')
+    // Resolve all cards together. Aborted flights don't spend one-use cards.
+    const passengers = this.team.map((id) => this.player(id))
+    let hits = 0
+    let rescued = false
+    for (const p of passengers) {
+      const card = this.cards.get(p.id)
+      if (card === 'sabotage') hits++
+      if (card === 'ambush') hits += 2
+      if (card === 'rescue') rescued = true
+      if (card === 'scan') p.reading = { round: this.round, count: passengers.filter(raider).length }
+      if (['scan', 'ambush', 'rescue'].includes(card)) p.spent = true
+    }
     this.finish({ hits, rescued, success: hits <= Number(rescued) })
+  }
+  canAmbush(p) {
+    return (
+      p.role === 'corsair' &&
+      !p.spent &&
+      this.phase === 'mission' &&
+      this.team.length >= 3 &&
+      this.team.includes(p.id) &&
+      this.team.every((id) => id === p.id || !raider(this.player(id)))
+    )
   }
   finish(outcome) {
     Object.assign(this.history.at(-1), outcome)
@@ -168,11 +218,12 @@ export class StarRoom extends Room {
     // A terminal departure would unbalance a hidden fixed team. Disconnects keep seats.
     if (this.active && p.alive) {
       this.cancelled = p.name
-      super.act(this.player(this.host), 'reset')
+      this.act(this.player(this.host), 'reset')
     }
     super.remove(p)
   }
   act(p, action, d) {
+    check(this.players.includes(p))
     switch (action) {
       case 'start':
         check(p.id === this.host, 'host')
@@ -188,7 +239,13 @@ export class StarRoom extends Room {
         check(p.alive && p.id === this.captain && this.phase === 'discuss')
         return this.propose(d)
       case 'ballot':
-        check(p.alive && this.phase === 'ballot' && !p.vote && ['yes', 'no'].includes(d))
+        check(p.alive && this.phase === 'ballot' && !p.vote)
+        if (d !== 'yes' && d !== 'no') {
+          check(
+            !p.spent && ((p.role === 'envoy' && d === 'boost') || (p.role === 'jammer' && d === 'jam')),
+          )
+          p.spent = true
+        }
         p.vote = d
         if (this.alive.every((q) => q.vote)) this.ballot()
         return
@@ -197,14 +254,12 @@ export class StarRoom extends Room {
         check(
           d === 'fly' ||
             (d === 'sabotage' && raider(p)) ||
-            (d === 'rescue' && p.role === 'engineer' && !p.spent),
+            (d === 'rescue' && p.role === 'engineer' && !p.spent) ||
+            (d === 'scan' && p.role === 'navigator' && !p.spent) ||
+            (d === 'ambush' && this.canAmbush(p)),
         )
         this.cards.set(p.id, d)
-        if (this.cards.size === this.team.length) {
-          const engineer = this.alive.find((q) => this.cards.get(q.id) === 'rescue')
-          if (engineer) engineer.spent = true
-          this.land()
-        }
+        if (this.cards.size === this.team.length) this.land()
         return
       case 'advance':
         check(this.host === p.id, 'host')
@@ -215,6 +270,11 @@ export class StarRoom extends Room {
           check(this.team.some((id) => !this.cards.has(id) && !this.player(id)?.socket))
         return this.advance()
       case 'reset':
+        super.act(p, action, d)
+        this.cards?.clear()
+        this.history = []
+        for (const q of this.players) Object.assign(q, { reading: null, spent: false, beacon: null })
+        return
       case 'transfer':
       case 'settings':
       case 'chat':
@@ -272,7 +332,10 @@ export class StarRoom extends Room {
         secret: p.role
           ? {
               role: p.role,
+              raider: raider(p),
               spent: p.spent,
+              ...(p.role === 'navigator' && { reading: p.reading }),
+              ...(p.role === 'corsair' && { canAmbush: this.canAmbush(p) }),
               vote: p.vote,
               card: this.cards.get(p.id),
               intel: raider(p)

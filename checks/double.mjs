@@ -139,9 +139,96 @@ try {
   await click(host, 'again')
   await Promise.all(pages.map((p) => phase(p, 'lobby')))
   assert.ok(await host.evaluate(() => S.players.length === 5 && !S.transmissions && !S.secret))
+  // Replay with all four specialists. Exercise the second signal, compare, scout,
+  // a successful jam, the private report and a new round with no jam.
+  const keys = ['relay', 'scout', 'analyst', 'jammer']
+  for (const key of keys) {
+    await host.locator('.dtEquip[data-v="' + key + '"]').click()
+    await guests[0].waitForFunction((key) => S.options[key], key)
+  }
+  await inspect(host, 'role-settings')
+  await inspect(guests[0], 'role-settings-vi')
+  await click(guests[0], 'dtGuide')
+  await inspect(guests[0], 'role-guide')
+  await click(guests[0], 'close')
+  await click(host, 'saveDefaults')
+  await click(host, 'start')
+  const roles = {}
+  await Promise.all(
+    pages.map(async (p) => {
+      await phase(p, 'reveal')
+      const key = await p.evaluate(() => S.secret.special || 'civil')
+      roles[key] = { p, id: await p.evaluate(() => S.me) }
+      assert.equal(await p.locator('.dtGadget').count(), 0)
+      if (key !== 'civil') {
+        await click(p, 'reveal')
+        await p.locator('.dtGadget').waitFor()
+        if (p === guests[0] || key === 'relay') await inspect(p, 'role-card-' + key)
+      }
+      await click(p, 'ready')
+    }),
+  )
+  const clues = async () => {
+    for (let i = 0; i < 5; i++) {
+      await host.waitForFunction(
+        (n) => S.phase === 'clues' && S.clues.filter((c) => c.round === S.round).length === n,
+        i,
+      )
+      await host.evaluate(() => doAction('advance', S.phase))
+    }
+    await Promise.all(pages.map((p) => phase(p, 'discuss')))
+  }
+  await clues()
+  const signal = async (key, target) => {
+    const { p } = roles[key],
+      id = roles[target].id
+    await click(p, 'signalPicker')
+    await p.click('[data-a=signal][data-v="' + id + '"]')
+    await p.waitForFunction((id) => S.secret.signal === id, id)
+  }
+  await signal('relay', 'civil')
+  const targets = { relay: ['scout'], jammer: ['relay'], analyst: ['scout', 'civil'], scout: [] }
+  await Promise.all(
+    keys.map(async (key) => {
+      const { p } = roles[key]
+      await click(p, 'signalPicker')
+      await click(p, 'dtOpenPower')
+      for (const target of targets[key]) {
+        assert.ok(await p.locator('[data-a=dtUsePower]').isDisabled())
+        await p.click('[data-a=dtChoose][data-v="' + roles[target].id + '"]')
+      }
+      await inspect(p, 'power-' + key)
+      await click(p, 'dtUsePower')
+      await p.locator('.dtPicker .dtGadget.used').waitFor()
+      await inspect(p, 'decoded-' + key)
+      assert.ok(await p.evaluate(() => S.players.every((q) => !q.ability && !q.role && !q.special)))
+      await click(p, 'close')
+    }),
+  )
+  assert.equal(await roles.analyst.p.evaluate(() => S.secret.ability.same), false)
+  await signal('scout', 'relay')
+  await host.evaluate(() => doAction('skipVote', S.phase))
+  await phase(host, 'recap')
+  await click(roles.relay.p, 'dtReceipt')
+  await inspect(roles.relay.p, 'jammed')
+  assert.equal(await roles.relay.p.evaluate(() => S.secret.echo.blocked), true)
+  await click(roles.relay.p, 'close')
+  await host.evaluate(() => doAction('advance', S.phase))
+  await clues()
+  await signal('relay', 'scout')
+  await signal('scout', 'relay')
+  await host.evaluate(() => doAction('skipVote', S.phase))
+  await phase(host, 'end')
+  assert.equal(await host.evaluate(() => S.winner), 'spy')
+  await click(host, 'revealRoles')
+  await host.locator('.dtLog summary').click()
+  await host.click('[data-a=dtReplay][data-v="1"]')
+  assert.equal(await host.locator('.dtRoute').count(), 3)
+  for (const key of keys) assert.equal(await host.locator('.award.' + key).count(), 1)
+  await inspect(host, 'role-replay')
   assert.deepEqual(errors, [])
   console.log(
-    'Double Trouble passed for five browsers, including a hidden deal, private signals, reconnect, voting, reveals and rematch.',
+    'Double Trouble passed for five browsers, including a hidden deal, private signals, reconnect, voting, reveals and all four specialists.',
   )
 } finally {
   await Promise.allSettled(

@@ -17,6 +17,90 @@ window.DoubleUI = (() => {
       ${button('rules', icon('book-open', 20), 'navbtn', '', tip(t('How to play', 'Cách chơi')))}</div>`
   }
 
+  const specialists = {
+    relay: {
+      side: 'spy',
+      icon: 'waypoints',
+      name: ['Relay', 'Tiếp sóng'],
+      count: 1,
+      action: ['Send backup', 'Gửi tín hiệu phụ'],
+      description: [
+        'After sending a signal, pick a second player. Either signal can reach your partner this round.',
+        'Sau khi gửi tín hiệu, chọn thêm một người. Chỉ cần một trong hai tín hiệu đến đúng đồng đội ở vòng này.',
+      ],
+    },
+    scout: {
+      side: 'spy',
+      icon: 'binoculars',
+      name: ['Scout', 'Trinh sát'],
+      count: 0,
+      action: ['Identify a civilian', 'Tìm một người dân'],
+      description: [
+        'Learn the name of one random civilian still in play. Cross them off your list of possible partners.',
+        'Biết tên một người dân ngẫu nhiên còn trong ván. Bạn có thể loại họ khỏi danh sách đồng đội tiềm năng.',
+      ],
+    },
+    jammer: {
+      side: 'civil',
+      icon: 'tower-control',
+      name: ['Jammer', 'Gây nhiễu'],
+      count: 1,
+      action: ['Jam signals', 'Gây nhiễu'],
+      description: [
+        'Pick a suspect. If they’re a spy, both their main and backup signals fail this round. You won’t learn their side.',
+        'Chọn một nghi phạm. Nếu là gián điệp, họ sẽ mất cả tín hiệu chính và phụ ở vòng này. Bạn không biết họ thuộc phe nào.',
+      ],
+    },
+    analyst: {
+      side: 'civil',
+      icon: 'scan-search',
+      name: ['Analyst', 'Phân tích'],
+      count: 2,
+      action: ['Compare sides', 'So sánh phe'],
+      description: [
+        'Compare two other players. Learn if they’re on the same side or opposite sides, without seeing their roles.',
+        'So sánh hai người chơi khác. Biết họ cùng phe hay khác phe mà không biết vai của từng người.',
+      ],
+    },
+  }
+  const specialName = (key) => (Object.hasOwn(specialists, key) ? t(...specialists[key].name) : null)
+  const abilityRule = () =>
+    t(
+      'Once per game, open Private signal before voting to use your ability.',
+      'Mỗi ván được dùng một lần. Mở Tín hiệu bí mật trước khi bỏ phiếu để dùng kỹ năng.',
+    )
+  function roleGuide() {
+    return `<p class="small">${abilityRule()}</p>${Object.entries(specialists)
+      .map(
+        ([key, spec]) =>
+          `<div class="row role dtSpec ${spec.side}"><span class="badgeIcon">${icon(spec.icon, 20)}</span>
+       <div class="grow"><b>${specialName(key)}</b> · ${roleName(spec.side)}<p class="small">${t(...spec.description)}</p></div></div>`,
+      )
+      .join('')}`
+  }
+  function roleOptions() {
+    const keys = Object.keys(specialists)
+    const selected = keys.filter((key) => S.options[key])
+    return `<div class="dtRoles stack">
+      <div class="between"><b>${t('Special roles', 'Vai đặc biệt')} <small>${selected.length}/4</small></b>
+      ${button('dtGuide', icon('book-open', 16) + t('Guide', 'Hướng dẫn'), 'textLink')}</div>
+      <div class="dtRoleGrid">${keys
+        .map((key) => {
+          const spec = specialists[key],
+            on = S.options[key]
+          return button(
+            'toggle',
+            `<i>${icon(spec.icon, 19)}</i>
+        <span>${specialName(key)}<small>${roleName(spec.side)}</small></span>
+        <i>${on ? icon('check', 14, 3.5) : ''}</i>`,
+            'dtEquip ' + spec.side,
+            key,
+            `aria-pressed="${on}" ${host ? '' : 'disabled'}`,
+          )
+        })
+        .join('')}</div></div>`
+  }
+
   // Only public actions move this counter. A signal never changes another player's screen.
   function phaseProgress(state) {
     if (!state || !['reveal', 'clues', 'discuss', 'vote'].includes(state.phase)) return
@@ -172,6 +256,7 @@ window.DoubleUI = (() => {
       'Double Trouble',
       `<div class="stack guide dtRules">
       ${steps.map(([symbol, label, body]) => `<div class="row role"><span class="badgeIcon">${icon(symbol, 19)}</span><div class="grow"><b>${label}</b><p class="small">${body}</p></div></div>`).join('')}
+      <h3>${t('Special roles', 'Vai đặc biệt')}</h3>${roleGuide()}
       ${button('close', t('Got it', 'Đã hiểu'), 'btn sun full')}</div>`,
     )
   }
@@ -215,8 +300,9 @@ window.DoubleUI = (() => {
       <div class="dtBrief"><div class="dtAgents" aria-hidden="true">${icon('hat-glasses', 32)}</div><p>${objective()}</p></div>
       <div class="row deckChoice">${deckButton}${host ? button('toggle', icon(o.hideCategories ? 'eye-off' : 'eye', 20), 'visibilityBtn', 'hideCategories', `aria-pressed="${o.hideCategories}" ` + tip(hide)) : ''}</div>
       <div class="row">${select('rounds', t('Round limit', 'Số vòng'), [2, 3, 4, 5])}${select('timer', t('Clue timer', 'Thời gian gợi ý'), [0, 20, 40, 60, 90, 120])}</div>
+      ${roleOptions()}
       <details class="revealOptions" data-keep="doubleOptions">
-       <summary>${icon('radio', 19)}<span class="grow">${t('Signals & roles', 'Tín hiệu và vai trò')}</span>${icon('chevron-down', 17)}</summary>
+       <summary>${icon('radio', 19)}<span class="grow">${t('Signals & reveals', 'Tín hiệu và hiện vai')}</span>${icon('chevron-down', 17)}</summary>
        <div class="switches">
         ${toggle('echo', t('Signal feedback', 'Phản hồi tín hiệu'))}
         <p class="small">${echoRule()}</p>
@@ -238,6 +324,10 @@ window.DoubleUI = (() => {
   function feedback() {
     const last = S.secret.echo
     if (!last || !S.options.echo) return ''
+    if (last.blocked)
+      return `<div class="dtEcho">${icon('tower-control', 20)} <div class="grow">
+        <b>${t('Signal jammed', 'Tín hiệu bị nhiễu')}</b>
+        <span>${t('Round ', 'Vòng ') + last.round} · ${t('No signal got through.', 'Không tín hiệu nào đến đích.')}</span></div></div>`
     const heading = last.hit
       ? t('Partner found', 'Đã tìm thấy đồng đội')
       : t('Missed signal', 'Gửi nhầm người')
@@ -255,7 +345,7 @@ window.DoubleUI = (() => {
         : t('My word', 'Từ của tôi')
     const card = revealed
       ? `<div class="center stack"><small class="secretRole row">${icon(role === 'spy' ? 'hat-glasses' : 'user-round', 23)} ${roleName(role)}</small>
-     <h2>${pair(S.secret.word)}</h2><p>${mission(role)}</p>${feedback()}</div>`
+     <h2>${pair(S.secret.word)}</h2><p>${mission(role)}</p>${abilityPanel(true)}${feedback()}</div>`
       : ''
     return `<div class="secret dtSecret stack ${revealed ? role : ''} ${deal ? 'deal' : ''} ${revealed ? 'opened' : ''}">
       ${card}
@@ -264,16 +354,19 @@ window.DoubleUI = (() => {
   }
   function signalButton() {
     if (!me.alive) return ''
-    const signal = S.secret.signal
+    const signal = backup() || S.secret.signal
     const title =
       signal === 'pass'
         ? t('Signal skipped', 'Đã bỏ qua tín hiệu')
         : signal
           ? t('Signal sent', 'Đã gửi tín hiệu')
           : t('Send a secret signal', 'Gửi tín hiệu bí mật')
-    const subtitle = signal
-      ? t('Private · Tap to change', 'Bí mật · Chạm để đổi')
-      : t('Pick before you vote', 'Chọn trước khi bỏ phiếu')
+    // Everyone sees the same invitation, including players with no ability.
+    const subtitle = Object.keys(specialists).some((key) => S.options[key])
+      ? t('Private signals & abilities', 'Tín hiệu và kỹ năng riêng')
+      : signal
+        ? t('Private · Tap to change', 'Bí mật · Chạm để đổi')
+        : t('Pick before you vote', 'Chọn trước khi bỏ phiếu')
     return button(
       'signalPicker',
       `<span class="dtRadio">${icon(signal ? 'check' : 'radio', 22, 2.5)}</span>
@@ -297,6 +390,85 @@ window.DoubleUI = (() => {
     return `${face(p.avatar, size)}<span class="grow dtCandidate"><b>${esc(p.name)}</b>${hint ? '<small>' + hint + '</small>' : ''}</span>`
   }
 
+  function backup() {
+    const { special, ability } = S.secret
+    return special === 'relay' && ability?.round === S.round ? ability.target : null
+  }
+  function abilityPanel(onCard = false) {
+    const { special, ability, signal } = S.secret
+    if (!special) return ''
+    const spec = specialists[special]
+    const heading = `<i>${icon(spec.icon, 23)}</i><span class="grow"><b>${specialName(special)}</b>`
+    if (ability) {
+      const effect = {
+        scout: t('Civilian', 'Dân thường'),
+        analyst: ability.same ? t('Same side', 'Cùng phe') : t('Opposite sides', 'Khác phe'),
+        jammer: t('Jamming target', 'Mục tiêu gây nhiễu'),
+        relay: t('Backup signal', 'Tín hiệu phụ'),
+      }[special]
+      return `<div class="dtGadget used" role="status">${heading} · ${t('Round ', 'Vòng ') + ability.round}
+        <strong>${ability.names.map(esc).join(' &amp; ')}</strong>
+        <small>${effect}</small></span>${icon('check-check', 18)}</div>`
+    }
+    if (onCard)
+      return `<div class="dtGadget">${heading}<small>${t(...spec.description)}</small>
+        <small>${abilityRule()}</small></span></div>`
+    const first = special === 'relay' && !player(signal)
+    const label = first
+      ? t('Send your main signal, then reopen this panel.', 'Gửi tín hiệu chính, rồi mở lại bảng này.')
+      : t(...spec.action) + ' · ' + t('1 use', '1 lần')
+    return button(
+      'dtOpenPower',
+      `${heading}<small>${label}</small></span>${icon(first ? 'lock' : 'chevron-right', 19)}`,
+      'dtGadget',
+      '',
+      first ? 'disabled' : 'aria-haspopup="dialog"',
+    )
+  }
+
+  function powerPicker() {
+    const { special, signal } = S.secret
+    const spec = specialists[special]
+    const eligible = S.players.filter(
+      (p) => p.alive && p.id !== S.me && (special !== 'relay' || p.id !== signal),
+    )
+    const choices = spec.count
+      ? eligible
+          .map((p) => button('dtChoose', candidate(p, 36), 'choice', p.id, 'aria-pressed="false"'))
+          .join('')
+      : ''
+    const counter = spec.count ? `<small aria-live="polite">0 / ${spec.count}</small>` : ''
+    const main =
+      special === 'relay'
+        ? `<div class="dtPicked">${icon('radio', 18)}<b>${t('Main signal', 'Tín hiệu chính')} · ${esc(player(signal).name)}</b></div>`
+        : ''
+    show(
+      'doubleAbility',
+      specialName(special),
+      `<div class="stack dtPicker dtPower">
+      <div class="dtHint"><div class="dtRadar" aria-hidden="true">${icon(spec.icon, 29)}</div><h3>${t('Once per game', 'Mỗi ván một lần')}</h3>
+      <p>${t(...spec.description)}</p></div>${main}
+      ${choices ? `<div class="voteGrid">${choices}</div>` : ''}
+      <div class="dtCommit">${button('dtUsePower', t(...spec.action) + counter, 'btn sun full', '', spec.count ? 'disabled' : '')}</div>
+      ${button('signalPicker', icon('arrow-left', 16) + t('Back to signal', 'Về bảng tín hiệu'), 'textLink')}
+      </div>`,
+    )
+  }
+  function chooseTarget(b) {
+    const count = specialists[S.secret.special].count
+    const set = (element, on) => {
+      element.setAttribute('aria-pressed', String(on))
+      element.classList.toggle('on', on)
+    }
+    const active = document.querySelectorAll('.dtPower .choice.on')
+    const selecting = !b.classList.contains('on')
+    if (selecting && active.length === count) set(active[0], false)
+    set(b, selecting)
+    const total = document.querySelectorAll('.dtPower .choice.on').length
+    $('.dtCommit small').textContent = total + ' / ' + count
+    $('.dtCommit button').disabled = total !== count
+  }
+
   function signalPicker() {
     const { signal, role } = S.secret
     const selected = player(signal)
@@ -315,7 +487,7 @@ window.DoubleUI = (() => {
             'Chọn người bạn nghi là gián điệp. Nếu đúng và họ bị bầu loại, bạn được thưởng 1 điểm.',
           )
     const choices = S.players
-      .filter((p) => p.alive && p.id !== S.me)
+      .filter((p) => p.alive && p.id !== S.me && p.id !== backup())
       .map((p) =>
         button(
           'signal',
@@ -331,10 +503,11 @@ window.DoubleUI = (() => {
       t('Private signal', 'Tín hiệu bí mật'),
       `<div class="stack dtPicker">
        <div class="dtHint"><div class="dtScope" aria-hidden="true"><i></i></div><h3>${hint}</h3><p>${instruction}</p>${feedback()}</div>
+       ${abilityPanel()}
        ${selected ? `<div class="dtPicked">${icon('check-check', 18)} <b>${t('Current pick', 'Đang chọn')} · ${esc(selected.name)}</b></div>` : ''}
        <p class="dtSeal">${icon('lock', 16)}<span>${t('Tap to send privately. Vote separately.', 'Chạm để gửi riêng. Lá phiếu được tính riêng.')}</span></p>
        <div class="voteGrid">${choices}</div>
-       ${button('signal', icon('skip-forward', 17) + t('Skip this signal', 'Bỏ qua tín hiệu'), 'textLink', 'pass')}
+       ${button('signal', icon('skip-forward', 17) + (backup() ? t('Skip main, keep backup', 'Chỉ giữ tín hiệu phụ') : t('Skip this signal', 'Bỏ qua tín hiệu')), 'textLink', 'pass')}
       </div>`,
     )
   }
@@ -361,25 +534,28 @@ window.DoubleUI = (() => {
     // A spy who passes after a hit may still have an *older* echo on their word card.
     const current = resolved && S.options.echo && echo?.round === S.round
     const target = player(signal)
-    const result = !target
-      ? signal === 'pass'
-        ? t('You skipped this signal.', 'Bạn đã bỏ qua tín hiệu.')
-        : t('No signal sent.', 'Không gửi tín hiệu.')
-      : !resolved
-        ? t('Your signal is locked until the vote ends.', 'Tín hiệu đã khóa đến hết lượt bầu.')
-        : role === 'civil'
-          ? t(
-              'No spy was caught, so no bonus this round.',
-              'Chưa bắt được gián điệp nên vòng này không có điểm thưởng.',
-            )
-          : !current
-            ? t('Signal feedback is off for this game.', 'Ván này đã tắt phản hồi tín hiệu.')
-            : echo.hit
-              ? t(
-                  'Signal them again next round. They still need to find you.',
-                  'Gửi lại cho người này ở vòng sau. Họ vẫn cần tìm ra bạn.',
-                )
-              : t('Try another player next round.', 'Hãy chọn người khác ở vòng sau.')
+    const result =
+      !target && !backup()
+        ? signal === 'pass'
+          ? t('You skipped this signal.', 'Bạn đã bỏ qua tín hiệu.')
+          : t('No signal sent.', 'Không gửi tín hiệu.')
+        : !resolved
+          ? t('Your signal is locked until the vote ends.', 'Tín hiệu đã khóa đến hết lượt bầu.')
+          : role === 'civil'
+            ? t(
+                'No spy was caught, so no bonus this round.',
+                'Chưa bắt được gián điệp nên vòng này không có điểm thưởng.',
+              )
+            : !current
+              ? t('Signal feedback is off for this game.', 'Ván này đã tắt phản hồi tín hiệu.')
+              : echo.blocked
+                ? t('Try again next round.', 'Hãy thử lại ở vòng sau.')
+                : echo.hit
+                  ? t(
+                      'Signal your partner again next round.',
+                      'Gửi tín hiệu lại cho đồng đội ở vòng sau.',
+                    )
+                  : t('Try another player next round.', 'Hãy chọn người khác ở vòng sau.')
     const pick = (label, id, fallback) => {
       const who = player(id)
       return `<div class="dtPickRow"><b>${label}</b>${who ? face(who.avatar, 32) : ''}<span>${who ? esc(who.name) : fallback}</span></div>`
@@ -390,6 +566,7 @@ window.DoubleUI = (() => {
       `<div class="stack dtReceipt">
       <div class="dtSeal">${icon('lock', 16)} ${t('Only you', 'Chỉ mình bạn')} · ${t('Round ', 'Vòng ') + S.round}</div>
       ${pick(t('Signal', 'Tín hiệu'), signal, t('None', 'Không gửi'))}
+      ${S.secret.ability ? abilityPanel() : ''}
       ${vote ? pick(t('Vote', 'Phiếu bầu'), vote, t('Skip', 'Không loại ai')) : ''}
       <div class="dtHint">${current ? feedback() : ''}<p>${result}</p></div>
       ${button('close', icon('eye-off', 18) + t('Hide report', 'Ẩn báo cáo'), 'btn sun full')}
@@ -472,16 +649,18 @@ window.DoubleUI = (() => {
     const linked = picks.length === 2 && picks.every((p) => p.hit)
     const title = linked ? t('Spies connected', 'Đã kết nối') : t('No link', 'Chưa kết nối')
     const outcome = S.history.find((h) => h.round === round)
-    const line = (p) => {
-      const status = p.hit
-        ? t('Partner', 'Đồng đội')
-        : p.target
-          ? t('Civilian', 'Dân thường')
-          : t('No signal', 'Không gửi')
+    const line = (p, extra = false) => {
+      const status = p.blocked
+        ? t('Jammed', 'Bị nhiễu')
+        : p.hit
+          ? t('Partner', 'Đồng đội')
+          : p.target
+            ? t('Civilian', 'Dân thường')
+            : t('No signal', 'Không gửi')
       return `<div class="dtRoute ${p.hit ? 'matched' : p.target ? 'missed' : 'silent'}">
-        <b>${esc(p.name)}</b>
+        <b>${esc(p.name)}${extra ? `<small>${t('Backup', 'Tín hiệu phụ')}</small>` : ''}</b>
         <span class="dtWire" aria-hidden="true"><i></i>${icon(p.target ? 'arrow-right' : 'minus', 16)}</span>
-        <span>${p.target ? '<b>' + esc(p.target) + '</b>' : ''}<small>${icon(p.hit ? 'link' : p.target ? 'user-round' : 'skip-forward', 13)}${status}</small></span>
+        <span>${p.target ? '<b>' + esc(p.target) + '</b>' : ''}<small>${icon(p.blocked ? 'tower-control' : p.hit ? 'link' : p.target ? 'user-round' : 'skip-forward', 13)}${status}</small></span>
       </div>`
     }
     return `<div class="dtReplay" aria-live="polite">
@@ -489,7 +668,7 @@ window.DoubleUI = (() => {
       ${S.transmissions.map((row) => button('dtReplay', row.round, 'dtTab', String(row.round), `aria-pressed="${row === frame}" aria-label="${t('Replay round ', 'Xem lại vòng ') + row.round}"`)).join('')}</div>
       <div class="dtPlayback">
         <h3>${icon(linked ? 'link' : 'radio-tower', 19)}${title}</h3>
-        ${picks.map(line).join('')}
+        ${picks.map((p) => (p.backup ? line({ ...p, hit: p.hit && !p.backupHit }) + line({ ...p, target: p.backup, hit: p.backupHit }, true) : line(p))).join('')}
         ${outcome ? `<p>${voteOutcome(outcome)}</p>` : ''}
       </div>
     </div>`
@@ -505,7 +684,7 @@ window.DoubleUI = (() => {
   }
   function spyPair() {
     if (!S.rolesRevealed) return ''
-    const spies = S.players.filter((p) => p.role === 'spy')
+    const spies = S.players.filter((p) => p.role === 'spy' || specialists[p.role]?.side === 'spy')
     if (!spies.length) return ''
     return `<div class="dtPair">
       <h3>${icon('hat-glasses', 20)}${t('Spies', 'Gián điệp')}</h3>
@@ -565,7 +744,32 @@ window.DoubleUI = (() => {
       ${S.history.at(-1)?.round === S.round ? resultLine() : ''}
       ${spyPair()}${log()}<div class="stack resultActions">${controls}</div>`
   }
-  function act(action, value) {
+  function act(action, value, b) {
+    if (action === 'dtGuide') {
+      show(
+        'doubleGuide',
+        t('Special roles', 'Vai đặc biệt'),
+        `<div class="stack guide dtRules">${roleGuide()}${button('close', t('Got it', 'Đã hiểu'), 'btn sun full')}</div>`,
+      )
+      return true
+    }
+    if (action === 'dtOpenPower') {
+      if (S.secret?.special && !S.secret.ability && !S.secret.signalLocked) powerPicker()
+      return true
+    }
+    if (action === 'dtChoose') {
+      if (modal === 'doubleAbility') chooseTarget(b)
+      return true
+    }
+    if (action === 'dtUsePower') {
+      if (modal !== 'doubleAbility' || S.secret?.signalLocked) return true
+      const targets = [...document.querySelectorAll('.dtPower .choice.on')].map((el) => el.dataset.v)
+      b.disabled = true
+      doAction('doublePower', { role: S.secret.special, targets }, null, () => {
+        b.disabled = false
+      })
+      return true
+    }
     if (action === 'dtReplay') {
       const frame = S.rolesRevealed && S.transmissions?.find((r) => r.round === Number(value))
       if (frame && $('.dtReplay')) {
@@ -610,9 +814,20 @@ window.DoubleUI = (() => {
     const newSignal = S.secret?.signal !== prev?.secret?.signal
     const newVote = S.secret?.vote !== prev?.secret?.vote
     // A second tab may change the signal or lock a ballot while the sheet is open.
-    if (modal === 'doubleSignal' && S.secret?.signalLocked) closeModal()
-    if (['doubleSignal', 'doubleReceipt'].includes(modal) && (lostSeat || newSignal || newVote))
+    if (['doubleSignal', 'doubleAbility'].includes(modal) && S.secret?.signalLocked) closeModal()
+    if (
+      ['doubleSignal', 'doubleAbility', 'doubleReceipt'].includes(modal) &&
+      (lostSeat || newSignal || newVote)
+    )
       closeModal()
+    if (
+      ['doubleSignal', 'doubleAbility'].includes(modal) &&
+      S.secret?.ability &&
+      !prev?.secret?.ability
+    ) {
+      signalPicker()
+      $('.dtGadget.used')?.classList.add('dtDecoded')
+    }
     if (S.secret?.signal && newSignal) $('.dtSignal')?.classList.add('dtSent')
     if (newVote && S.secret?.vote) $('.dtReportButton')?.classList.add('dtFiled')
     if (prev?.phase === S.phase) {
@@ -627,6 +842,7 @@ window.DoubleUI = (() => {
     if (document.hidden && document.querySelector('dialog .dtPicker,dialog .dtReceipt')) closeModal()
   })
   return {
+    roleName: specialName,
     settings,
     rules,
     secret,

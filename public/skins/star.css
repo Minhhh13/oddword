@@ -574,8 +574,102 @@ html[data-mode='starfall-crew']:root {
   & :is(.award, .gain) {
     color: #66f7cd;
   }
-  & .award.raider {
+  & .award:is(.raider, .corsair, .jammer) {
     color: #ffad93;
+  }
+  & .sfOptions,
+  & .sfTeamGuide {
+    --crew-color: var(--plum);
+    display: grid;
+    gap: 7px;
+  }
+  & .sfOptions.hostile,
+  & .sfTeamGuide.hostile {
+    --crew-color: #ffad93;
+  }
+  & .sfTeamGuide {
+    gap: 14px;
+  }
+  & .sfTeamGuide h3,
+  & .sfTeamGuide .sfRule > svg {
+    color: var(--crew-color);
+  }
+  & .sfOptions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  & .sfOptions > strong {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--crew-color);
+    font: 700 13px/1.35 var(--display);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    grid-column: 1/-1;
+  }
+  & .sfOptions > strong::after {
+    content: '';
+    height: 1px;
+    flex: 1;
+    background: var(--line);
+  }
+  & .sfOption {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px;
+    min-height: 46px;
+    font-size: 15px;
+    line-height: 1.2;
+    background: var(--sf-screen);
+    border: 1px solid var(--line);
+    color: var(--ink);
+    border-radius: 6px;
+    text-align: left;
+  }
+  & .sfOption:disabled {
+    opacity: 1;
+    cursor: default;
+  }
+  & .sfOption > svg {
+    color: var(--crew-color);
+  }
+  & .sfOption span {
+    flex: 1;
+  }
+  & .sfOption i {
+    display: grid;
+    place-items: center;
+    width: 17px;
+    height: 17px;
+    flex: none;
+    border-radius: 4px;
+    border: 1px solid var(--sf-trim);
+  }
+  & .sfOption[aria-pressed='true'] {
+    border-color: var(--crew-color);
+    background: color-mix(in srgb, var(--sf-screen), var(--crew-color) 12%);
+  }
+  & .sfOption[aria-pressed='true'] i {
+    background: var(--crew-color);
+    color: var(--sf-screen);
+    border-color: var(--crew-color);
+  }
+  @media (max-width: 390px) {
+    & .sfOption {
+      font-size: 14px;
+      gap: 5px;
+      padding: 7px;
+    }
+  }
+  @media (max-width: 350px) {
+    & .sfOption {
+      font-size: 13px;
+      padding-inline: 6px;
+    }
+    & .sfOption > svg {
+      width: 15px;
+    }
   }
   & .game .sidebar .navbtn {
     color: #ffc5b1;

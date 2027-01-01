@@ -163,3 +163,184 @@ test('A replacement team prefers connected pilots and still fills every slot', (
     assert.equal(r.team.filter((id) => r.player(id).socket).length, Math.min(online, 3))
   }
 })
+
+const specials = { navigator: true, envoy: true, jammer: true, corsair: true }
+test('New roles are optional, old presets load, and a short crew cannot silently lose a role', () => {
+  const room = flight()
+  for (const key of Object.keys(specials)) assert.equal(room.options[key], false)
+  room.act(host(room), 'reset')
+  const classic = { timer: 30, engineer: true, scout: false, autoReveal: false }
+  room.applyDefaults(classic)
+  assert.equal(room.options.timer, 30)
+  assert.equal(room.options.scout, false)
+  assert.throws(() => room.act(room.players[1], 'settings', { ...classic, ...specials }), /host/)
+  assert.throws(() => room.settings({ ...classic, corsair: 'true' }), /invalid/)
+  room.settings({ ...classic, scout: true, ...specials })
+  assert.throws(() => room.act(host(room), 'start'), /balance/)
+  assert.equal(room.phase, 'lobby')
+  assert.equal(room.game, 1)
+  assert.ok(room.players.every((p) => !p.role))
+  room.settings({ ...classic, ...specials })
+  room.act(host(room), 'start')
+  for (const key of Object.keys(specials)) assert.ok(pilot(room, key))
+})
+test('All specialist deals preserve the Raider count, Scout mix, private ally lists and hidden roles', () => {
+  for (let n = 6; n <= 20; n++) {
+    const r = flight(n, specials)
+    const dark = r.alive.filter((p) => r.view(p).secret.raider)
+    assert.equal(dark.length, Math.max(2, Math.floor(n / 3)))
+    for (const key of Object.keys(specials)) assert.equal(roles(r).filter((k) => k === key).length, 1)
+    const scout = pilot(r, 'scout')
+    assert.equal(dark.filter((p) => scout.beacon.includes(p.id)).length, 1)
+    for (const p of r.alive) {
+      const s = r.view(p)
+      assert.ok(s.players.every((q) => !q.role && !q.spent && !q.intel && !q.reading && !q.raider))
+      if (s.secret.raider)
+        assert.deepEqual(
+          s.secret.intel,
+          dark.filter((q) => p !== q).map((q) => q.id),
+        )
+      else if (p !== scout) assert.equal(s.secret.intel, null)
+    }
+  }
+})
+for (const [role, action, votes, shift, approved] of [
+  ['envoy', 'boost', 2, 1, true],
+  ['jammer', 'jam', 4, -1, false],
+]) {
+  test(role + ' can move the threshold exactly once without publicly marking their vote', () => {
+    const r = flight(6, specials)
+    const actor = pilot(r, role),
+      other = pilot(r, 'scout')
+    step(r)
+    const team = propose(r)
+    assert.throws(() => r.act(other, 'ballot', action), /invalid/)
+    r.act(actor, 'ballot', action)
+    assert.equal(r.view(actor).secret.spent, true)
+    assert.equal(r.view(other).history.length, 0)
+    assert.throws(() => r.act(actor, 'ballot', 'yes'), /invalid/)
+    r.alive.filter((q) => q !== actor).forEach((q, i) => r.act(q, 'ballot', i < votes ? 'yes' : 'no'))
+    const result = r.history[0]
+    assert.equal(result.approved, approved)
+    assert.equal(result.shift, shift)
+    assert.deepEqual(
+      result.votes.find((v) => v.id === actor.id),
+      { id: actor.id, yes: action === 'boost' },
+    )
+    assert.equal(JSON.stringify(result).includes(action), false)
+    if (approved) for (const q of team) r.act(q, 'mission', 'fly')
+    step(r)
+    propose(r)
+    assert.throws(() => r.act(actor, 'ballot', action), /invalid/)
+    r.act(actor, 'ballot', 'yes')
+  })
+}
+test('Opposing ballot powers cancel, stay anonymous, and are both spent even on a rejection', () => {
+  const r = flight(6, specials)
+  const envoy = pilot(r, 'envoy'),
+    jammer = pilot(r, 'jammer')
+  step(r)
+  propose(r)
+  r.act(envoy, 'ballot', 'boost')
+  r.act(jammer, 'ballot', 'jam')
+  r.alive
+    .filter((p) => p !== envoy && p !== jammer)
+    .forEach((p, i) => r.act(p, 'ballot', i < 2 ? 'yes' : 'no'))
+  assert.equal(r.phase, 'recap')
+  assert.equal(r.history[0].approved, false)
+  assert.equal(r.history[0].shift, undefined)
+  assert.ok(envoy.spent && jammer.spent)
+})
+test('Scan and Ambush are private and refunded on abort; the scan counts Raiders, not sabotage hits', () => {
+  const r = flight(6, specials)
+  const corsair = pilot(r, 'corsair'),
+    nav = pilot(r, 'navigator'),
+    jammer = pilot(r, 'jammer'),
+    engineer = pilot(r, 'engineer')
+  const watcher = r.join('Late', 2)
+  step(r)
+  propose(r, [nav, corsair])
+  poll(r)
+  assert.equal(r.view(corsair).secret.canAmbush, false)
+  assert.throws(() => r.act(corsair, 'mission', 'ambush'), /invalid/)
+  assert.throws(() => r.act(corsair, 'mission', 'scan'), /invalid/)
+  assert.throws(() => r.act(jammer, 'mission', 'sabotage'), /invalid/)
+  r.act(nav, 'mission', 'fly')
+  r.act(corsair, 'mission', 'fly')
+  step(r)
+  propose(r, [nav, corsair, jammer])
+  poll(r)
+  assert.equal(r.view(corsair).secret.canAmbush, false)
+  assert.throws(() => r.act(corsair, 'mission', 'ambush'), /invalid/)
+  r.advance()
+  step(r)
+  const next = () => {
+    propose(r, [corsair, nav, engineer])
+    poll(r)
+    assert.equal(r.view(corsair).secret.canAmbush, true)
+    r.act(corsair, 'mission', 'ambush')
+    r.act(nav, 'mission', 'scan')
+    assert.equal(r.view(nav).secret.reading, null)
+    assert.equal(r.view(watcher).secret, null)
+    assert.ok(!JSON.stringify(r.view(watcher).history).includes('ambush'))
+    assert.equal(r.view(jammer).secret.reading, undefined)
+    assert.equal(r.view(jammer).secret.card, undefined)
+    assert.equal(r.view(jammer).submitted, 2)
+    assert.equal(corsair.spent, false)
+    assert.equal(nav.spent, false)
+  }
+  next()
+  r.advance()
+  assert.equal(r.history.at(-1).aborted, true)
+  step(r)
+  next()
+  r.act(engineer, 'mission', 'rescue')
+  const outcome = r.history.at(-1)
+  assert.equal(outcome.hits, 2)
+  assert.equal(outcome.success, false)
+  assert.equal(outcome.rescued, true)
+  assert.ok(nav.spent && corsair.spent && engineer.spent)
+  assert.deepEqual(r.view(nav).secret.reading, { round: 2, count: 1 })
+  assert.ok(!JSON.stringify(r.view(watcher)).includes('reading'))
+  step(r)
+  propose(r, [nav, corsair])
+  poll(r)
+  assert.throws(() => r.act(nav, 'mission', 'scan'))
+  r.act(nav, 'mission', 'fly')
+  r.act(corsair, 'mission', 'sabotage')
+  step(r)
+  propose(r, [nav, corsair, engineer, pilot(r, 'scout')])
+  poll(r)
+  assert.throws(() => r.act(corsair, 'mission', 'ambush'))
+  assert.deepEqual(r.view(nav).secret.reading, { round: 2, count: 1 })
+  r.act(host(r), 'reset')
+  assert.ok(r.players.every((q) => !q.reading && !q.spent && !q.beacon))
+  assert.equal(r.cards.size, 0)
+  assert.equal(r.history.length, 0)
+})
+test('Both special Raiders can sabotage normally, earn points and remain hidden until reveal', () => {
+  const r = flight(6, specials)
+  const corsair = pilot(r, 'corsair'),
+    jammer = pilot(r, 'jammer')
+  step(r)
+  for (let i = 0; i < 3; i++) {
+    const team = propose(r, [corsair, jammer])
+    poll(r)
+    for (const p of team) r.act(p, 'mission', p === corsair || p === jammer ? 'sabotage' : 'fly')
+    if (i < 2) step(r)
+  }
+  assert.equal(r.winner, 'raider')
+  assert.equal(corsair.score, 1)
+  assert.equal(jammer.score, 1)
+  assert.ok(r.view(host(r)).players.every((q) => !q.score && !q.role))
+  r.act(host(r), 'revealRoles')
+  assert.deepEqual(
+    new Set(
+      r
+        .view(host(r))
+        .players.filter((q) => q.score)
+        .map((q) => q.role),
+    ),
+    new Set(['jammer', 'corsair']),
+  )
+})

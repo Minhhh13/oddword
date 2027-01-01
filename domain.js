@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { games } from './catalog.js'
+import { mixes } from './mixes.js'
 import { randomUUID } from 'node:crypto'
 
 export const primary = 'https://partygames.us.com'
@@ -10,7 +11,15 @@ export function domainRoutes(app, request = fetch, roomMode = () => null) {
   const paths = Object.keys(games).map((mode) => '/' + mode)
   const gamePage = readFileSync(new URL('./public/index.html', import.meta.url), 'utf8')
   app.get('/games.js', (_req, res) =>
-    res.type('js').send('window.partyGames = ' + JSON.stringify(games) + ';'),
+    res
+      .type('js')
+      .send(
+        'window.partyGames = ' +
+          JSON.stringify(games) +
+          ';window.partyMixes = ' +
+          JSON.stringify(mixes) +
+          ';',
+      ),
   )
   function serveGame(req, res) {
     const code = req.query.room

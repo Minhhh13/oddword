@@ -180,13 +180,14 @@ function promptId(room) {
     room.history.length,
   ].join('/')
 }
-function send(room, recipients = room.online) {
+function send(room, recipients = room.online, optionsOnly = false) {
   room.changed = Date.now()
   for (const p of recipients) {
     const state = room.view(p)
     for (const socket of p.socket) {
       socket.emit('state', {
         ...state,
+        ...(optionsOnly && { optionsOnly: true }),
         prompt: promptId(room),
         players: sendList(socket, state.players),
         clues: state.clues && sendList(socket, state.clues),
@@ -294,15 +295,22 @@ io.on('connection', (socket) => {
         check(room.host === p.id && d !== p.id && room.player(d), 'host')
         drop(room, room.player(d), 'removed')
       } else {
-        room.act(p, action, d)
+        if (action === 'editOptions') {
+          // Merge only the keys the host touched. Another tap (or another host
+          // tab) can arrive before the first settings snapshot reaches the phone.
+          check(d && typeof d === 'object' && !Array.isArray(d))
+          check(Object.keys(d).every((key) => Object.hasOwn(room.options, key)))
+          room.act(p, 'settings', { ...room.options, ...d })
+        } else room.act(p, action, d)
         if (['chat', 'start', 'reset'].includes(action)) {
           for (const q of room.online)
             for (const peer of q.socket) peer.emit('chat', sendList(peer, room.chat))
         }
         // A private action should not interrupt other players or disclose its timing.
         if (action === 'night') send(room, room.nightRecipients(p))
-        else if (['scan', 'protect', 'sabotage', 'predict', 'signal'].includes(action)) send(room, [p])
-        else if (action !== 'chat') send(room)
+        else if (['scan', 'protect', 'sabotage', 'predict', 'signal', 'doublePower'].includes(action))
+          send(room, [p])
+        else if (action !== 'chat') send(room, room.online, action === 'editOptions')
       }
       ack({})
     } catch (e) {

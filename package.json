@@ -7,7 +7,7 @@
     "test": "node --test",
     "start": "node server.js",
     "build": "node scripts/build.mjs",
-    "test:browser": "node checks/multiplayer.mjs && node checks/local.mjs && node checks/scanner.mjs && node checks/party.mjs && node checks/defaults.mjs && node checks/roles.mjs && node checks/waiting.mjs && node checks/table.mjs && node checks/portal.mjs && node checks/night.mjs && node checks/double.mjs && node checks/star.mjs && node checks/switch.mjs && node checks/hub.mjs",
+    "test:browser": "node checks/multiplayer.mjs && node checks/local.mjs && node checks/scanner.mjs && node checks/party.mjs && node checks/defaults.mjs && node checks/roles.mjs && node checks/waiting.mjs && node checks/table.mjs && node checks/portal.mjs && node checks/night.mjs && node checks/double.mjs && node checks/star.mjs && node checks/switch.mjs && node checks/hub.mjs && node checks/mixes.mjs && node checks/star-roles.mjs",
     "test:responsive": "node checks/responsive.mjs"
   },
   "license": "UNLICENSED",

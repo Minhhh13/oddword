@@ -16,7 +16,38 @@ The hub test uses four independent browser sessions. It covers joining, chat, a 
 | Double Trouble | Private signals, vote confirmations, reconnects, reports and rematches. Reopening a ballot after a departure keeps previously locked signals. |
 | Starfall Crew | Crew selection, approval votes, secret cards, flight results, captain refresh and reset. Replacement crews favor connected players. |
 
-## New Werewolf options
+## Role expansion and replay audit
+
+The second pass adds 16 optional roles across four titles. No Oddword roles changed. Each of these four lobbies offers four **Role mixes**, including **Classic**. The host can change the mix, edit individual roles and save the result as a default. Night games set the attacker count to Auto when applying a mix. Other preferences such as timers, category selections and end reveals stay in place.
+
+| Game | New role | Once per game unless otherwise stated |
+| --- | --- | --- |
+| Midnight Manor | Forger | The Detective’s first check reads innocent. A later check exposes the Forger. |
+| Midnight Manor | Prowler | Each night they join the attack, they see which guests visited the target. |
+| Midnight Manor | Locksmith | Blocks one person’s night action. Other murderers can still act. |
+| Midnight Manor | Coroner | Each night, checks an eliminated player’s true role and last visit. |
+| Midnight Manor | Barrister | Gives another player an alibi for the coming vote, including a runoff. |
+| Midnight Manor | Valet | Each night, can take another guest’s place if an attack gets past the Doctor. |
+| Double Trouble | Relay | A spy sends a backup signal to a second person. Either can reach their partner. |
+| Double Trouble | Scout | A spy privately learns the name of one living civilian. |
+| Double Trouble | Analyst | A civilian learns whether two other players are on the same side. |
+| Double Trouble | Jammer | A civilian blocks a suspect’s outgoing spy signals for one round. |
+| Starfall Crew | Navigator | Flies and privately learns how many Raiders were aboard after landing. |
+| Starfall Crew | Envoy | Adds an extra approval when voting for a proposed crew. |
+| Starfall Crew | Jammer | Rejects a crew and cancels one approval if there is one. |
+| Starfall Crew | Corsair | Deals two hits as the only Raider on a flight of at least three. |
+| Werewolf | Mist Wolf | Hunts without leaving tracks every night. The Seer can still identify them. |
+| Werewolf | Oracle | Each night, checks whether either of a target’s two living neighbors is a wolf. |
+
+### Findings and regression coverage
+
+- Two quick taps could drop the first role selection. The host now sees each tap immediately, and the server merges only changed settings. Tests exercise rapid input, simultaneous host tabs, host-only editing and reloads.
+- The Starfall Scout used to sample the first Raider every time. Scans now draw from the whole Raider team. Submitting in one tab closes stale private controls in the other.
+- Double Trouble keeps specialist results private, refunds a pending targeted ability if its target leaves and keeps the vote lock across a runoff.
+- Night guides filter by team. The settings check seat limits before starting. The Oracle confirmation names the two neighbors the player will check.
+- `test/mixes.test.js` plays through scoring, reveals, reset and a second deal for all 254 supported mix and player-count combinations. These are game engine checks. Separate browser checks exercise representative live interactions. These checks do not measure win rates or prove competitive balance.
+
+## Earlier Werewolf options
 
 | Role | Effect |
 | --- | --- |

@@ -2508,3 +2508,281 @@ html[data-mode='double-trouble'] {
     }
   }
 }
+
+/* Specialist badges stay in the open hand and private sheets. */
+html[data-mode='double-trouble'] {
+  & .dtRoles {
+    gap: 9px;
+  }
+  & .dtRoles .between b {
+    font-size: 15px;
+  }
+  & .dtRoles .between small {
+    font-size: 12px;
+    color: var(--theme-accent);
+  }
+  & .dtRoles .textLink {
+    font-size: 13px;
+    min-height: 32px;
+    gap: 5px;
+  }
+  & .dtRoleGrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  & .dtEquip {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    padding: 8px;
+    min-height: 55px;
+    gap: 7px;
+    background: var(--dt-cream);
+    font: 800 14px/1.23 var(--dt-copy);
+    text-align: left;
+    border: 2px solid var(--dt-black);
+    border-radius: 4px;
+  }
+  & .dtEquip i,
+  & .dtGadget i {
+    display: grid;
+    place-items: center;
+    flex: none;
+    color: var(--ink);
+    background: var(--dt-gold);
+    width: 28px;
+    height: 28px;
+    transform: rotate(-4deg);
+  }
+  & .dtSpec {
+    background: transparent;
+  }
+  & .dtEquip.spy i:first-child,
+  & .dtSpec.spy .badgeIcon {
+    background: var(--plum);
+    color: white;
+  }
+  & .dtEquip i:last-child {
+    width: 18px;
+    height: 18px;
+    background: var(--paper);
+    border: 2px solid var(--line);
+    transform: none;
+    border-radius: 3px;
+  }
+  & .dtEquip small,
+  & .dtGadget small {
+    display: block;
+    margin-top: 2px;
+    font: 600 11px/1.32 var(--dt-copy);
+  }
+  & .dtEquip[aria-pressed='true'] {
+    background: var(--theme-soft);
+    box-shadow: 2px 2px var(--ink);
+  }
+  & .dtEquip[aria-pressed='true'] i:last-child {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: white;
+  }
+  & .dtEquip:disabled {
+    opacity: 1;
+    cursor: default;
+  }
+  & .dtEquip:disabled[aria-pressed='false'] {
+    border-color: var(--line);
+    color: var(--muted);
+  }
+  & .award.relay,
+  & .award.scout {
+    color: var(--theme-accent);
+  }
+  & .dtGadget {
+    display: flex;
+    gap: 11px;
+    align-items: center;
+    padding: 10px 12px;
+    border: 2px solid var(--ink);
+    border-radius: 3px;
+    color: var(--dt-cream);
+    background: var(--ink);
+    text-align: left;
+    font: 600 13px/1.4 var(--dt-copy);
+    overflow-wrap: anywhere;
+  }
+  & .dtGadget i {
+    width: 35px;
+    height: 35px;
+  }
+  & .dtGadget b {
+    font: italic 800 21px/1.15 var(--dt-type);
+    text-transform: uppercase;
+    color: var(--dt-gold);
+  }
+  & .dtGadget small {
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  & .dtGadget.used {
+    background: var(--theme-soft);
+    color: var(--ink);
+  }
+  & .dtGadget.used b {
+    color: var(--theme-accent);
+  }
+  & .dtGadget.used strong {
+    display: block;
+    font-size: 15px;
+    margin-top: 4px;
+  }
+  & .dtGadget.used i {
+    background: var(--ink);
+    color: var(--dt-gold);
+  }
+  & .dtGadget:disabled {
+    opacity: 1;
+    background: var(--dt-cream);
+    color: var(--ink);
+    border-style: dashed;
+  }
+  & .dtGadget:disabled b {
+    color: var(--theme-accent);
+  }
+  & .dtSecret .dtGadget:not(.used) {
+    background: #ffffff17;
+    align-items: flex-start;
+    border: none;
+    margin-top: 5px;
+  }
+  & .dtSecret .dtGadget small {
+    color: inherit;
+  }
+  & .dtSecret .dtGadget:not(.used) small + small {
+    margin-top: 5px;
+    color: var(--dt-gold);
+    font-size: 12px;
+  }
+  & .dtRadar {
+    display: grid;
+    place-items: center;
+    position: relative;
+    float: right;
+    margin-left: 10px;
+    margin-bottom: 8px;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--dt-gold);
+  }
+  & .dtRadar::before {
+    content: '';
+    position: absolute;
+    inset: 3px;
+    border: 2px dashed currentColor;
+    border-bottom-color: transparent;
+    border-radius: inherit;
+  }
+  & .dtCommit {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    background: var(--paper);
+    padding: 7px 0;
+  }
+  & .dtCommit small {
+    background: var(--ink);
+    color: white;
+    border-radius: 3px;
+    white-space: nowrap;
+    padding: 4px 7px;
+    font: 700 13px/1.2 var(--dt-copy);
+  }
+  & .dtRoute > b small {
+    justify-content: start;
+  }
+  @media (max-width: 400px) {
+    & .dtEquip {
+      padding: 6px;
+      gap: 5px;
+      font-size: 13px;
+    }
+    & .dtEquip i:first-child {
+      width: 24px;
+      height: 24px;
+    }
+    & .dtEquip i:first-child svg {
+      width: 17px;
+      height: 17px;
+    }
+  }
+  @media (max-width: 355px) {
+    & .dtRoles .between b {
+      font-size: 13px;
+    }
+    & .dtRoles .textLink {
+      font-size: 12px;
+    }
+    & .dtEquip {
+      font-size: 12px;
+      padding: 5px;
+      gap: 5px;
+    }
+    & .dtEquip i:last-child {
+      width: 15px;
+      height: 15px;
+    }
+    & .dtEquip small {
+      font-size: 10px;
+    }
+    & .dtGadget {
+      padding: 8px;
+      gap: 8px;
+    }
+    & .dtSecret .dtGadget {
+      display: block;
+    }
+    & .dtSecret .dtGadget i {
+      display: none;
+    }
+    & .dtCommit .btn {
+      font-size: 17px;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    & .dtRadar::before {
+      animation: dtSweep 6s linear infinite;
+    }
+    & .dtDecoded,
+    & .dtEquip[aria-pressed='true'] i:last-child svg {
+      animation: dtDecode 0.28s cubic-bezier(0.18, 1.4, 0.46, 1) both;
+    }
+    & .dtDecoded strong {
+      animation: dtRead 0.24s 0.1s ease-out backwards;
+    }
+  }
+  @keyframes dtSweep {
+    to {
+      transform: rotate(1turn);
+    }
+  }
+  @keyframes dtDecode {
+    from {
+      transform: scale(0.92) rotate(-2deg);
+      opacity: 0.5;
+    }
+    to {
+      transform: none;
+      opacity: 1;
+    }
+  }
+  @keyframes dtRead {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+}

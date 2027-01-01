@@ -218,3 +218,143 @@ test('Departures reopen ballots without restoring spent signals', () => {
   host(r, 'skipVote', 'vote')
   assert.equal(r.winner, 'spy')
 })
+
+const all = { relay: true, scout: true, jammer: true, analyst: true }
+const people = (g) => Object.fromEntries(g.alive.map((p) => [p.special || 'civil', p]))
+const power = (g, p, ...others) =>
+  g.act(p, 'doublePower', { role: p.special, targets: others.map((q) => q.id) })
+
+test('Specialists use existing seats, respect saved preferences, and stay private until reveal', () => {
+  for (const size of [5, 20]) {
+    const g = room(size, { ...all, reveal: true })
+    discuss(g)
+    const { relay, scout, analyst, jammer, civil } = people(g)
+    assert.deepEqual(
+      [relay.role, scout.role, analyst.role, jammer.role, civil.role],
+      ['spy', 'spy', 'civil', 'civil', 'civil'],
+    )
+    assert.equal(g.alive.filter((p) => p.special).length, 4)
+    const watching = g.view(civil)
+    assert.equal(watching.secret.special, undefined)
+    assert.ok(watching.players.every((p) => !p.role && !p.special))
+    assert.equal(g.view(scout).secret.special, 'scout')
+    eliminate(g, relay)
+    assert.equal(g.view(civil).history[0].role, 'relay')
+    assert.equal(g.view(civil).players.find((p) => p.id === scout.id).role, undefined)
+    host(g, 'revealRoles')
+    assert.equal(g.view(civil).players.find((p) => p.id === scout.id).role, 'scout')
+    host(g, 'reset')
+    host(g, 'settings', { ...g.options, relay: 'true', jammer: 1, scout: false, analyst: null })
+    discuss(g)
+    assert.ok(g.alive.every((p) => !g.view(p).secret.special && !g.view(p).secret.ability))
+  }
+})
+
+test('Scout and Analyst cannot be probed, observed, repeated, or used after locking a vote', () => {
+  const g = room(6, all)
+  host(g, 'start')
+  const { relay, scout, analyst, jammer, civil } = people(g)
+  assert.throws(() => power(g, scout), /invalid/)
+  discuss(g)
+  const spectator = g.join('Spectator', 0)
+  const snapshot = () => structuredClone({ ...g.view(spectator), now: 0 })
+  const before = snapshot()
+  assert.throws(() => power(g, civil), /invalid/)
+  assert.throws(() => power(g, analyst, analyst, civil), /invalid/)
+  assert.throws(() => power(g, analyst, spectator, relay), /invalid/)
+  assert.throws(() => power(g, analyst, relay, relay), /invalid/)
+  assert.throws(() => power(g, analyst, civil), /invalid/)
+  assert.throws(() => power(g, scout, relay), /invalid/)
+  assert.throws(
+    () => g.act(scout, 'doublePower', { role: 'analyst', targets: [relay.id, civil.id] }),
+    /invalid/,
+  )
+  power(g, analyst, relay, scout)
+  power(g, scout)
+  assert.equal(g.view(analyst).secret.ability.same, true)
+  const name = g.view(scout).secret.ability.names[0]
+  assert.equal(g.players.find((q) => q.name === name).role, 'civil')
+  assert.deepEqual(snapshot(), before)
+  assert.throws(() => power(g, scout), /invalid/)
+  host(g)
+  g.act(jammer, 'vote', civil.id)
+  g.remove(civil)
+  assert.throws(() => power(g, jammer, relay), /invalid/)
+  host(g, 'skipVote')
+  discuss(g)
+  assert.throws(() => power(g, analyst, relay, jammer), /invalid/)
+  assert.throws(() => power(g, scout), /invalid/)
+  host(g, 'reset')
+  discuss(g)
+  assert.ok(g.alive.every((p) => !g.view(p).secret.ability))
+})
+
+test('Relay backup alone links to a partner. Voting that spy out still wins for civilians', () => {
+  for (const caught of [true, false]) {
+    const g = room(5, { ...all, autoReveal: true })
+    discuss(g)
+    const { relay, scout, civil, jammer } = people(g)
+    assert.throws(() => power(g, relay, scout), /invalid/)
+    g.act(relay, 'signal', civil.id)
+    assert.throws(() => power(g, relay, civil), /invalid/)
+    power(g, relay, scout)
+    assert.throws(() => g.act(relay, 'signal', scout.id), /invalid/)
+    assert.throws(() => power(g, relay, jammer), /invalid/)
+    g.act(relay, 'signal', 'pass')
+    g.act(scout, 'signal', relay.id)
+    power(g, jammer, civil)
+    eliminate(g, caught ? relay : civil)
+    assert.equal(g.winner, caught ? 'civil' : 'spy')
+    const pick = g.view(civil).transmissions[0].picks.find((row) => row.name === relay.name)
+    assert.deepEqual(pick, {
+      name: relay.name,
+      target: null,
+      backup: scout.name,
+      backupHit: true,
+      hit: true,
+    })
+  }
+})
+
+test('Jammer stops primary and backup for one round without leaking a partner through feedback', () => {
+  for (const echo of [true, false]) {
+    const g = room(5, { ...all, echo })
+    discuss(g)
+    const { relay, scout, civil, jammer, analyst } = people(g)
+    link(g, [relay, scout])
+    power(g, relay, civil)
+    power(g, analyst, civil, scout)
+    assert.equal(g.view(analyst).secret.ability.same, false)
+    const before = structuredClone({ ...g.view(relay), now: 0 })
+    power(g, jammer, relay)
+    assert.deepEqual({ ...g.view(relay), now: 0 }, before)
+    eliminate(g, jammer)
+    assert.equal(g.phase, 'recap')
+    assert.deepEqual(g.view(relay).secret.echo, echo ? { round: 1, blocked: true } : null)
+    assert.equal(g.view(relay).transmissions, undefined)
+    discuss(g)
+    link(g, [relay, scout])
+    host(g, 'skipVote')
+    assert.equal(g.winner, 'spy')
+    host(g, 'revealRoles')
+    const rows = g.view(scout).transmissions
+    assert.ok(rows[0].picks.find((q) => q.name === relay.name).blocked)
+    assert.ok(rows[1].picks.every((q) => q.hit && !q.blocked && !q.backup))
+  }
+})
+
+test('A departed backup target frees the ability but a lost connection never cancels it', () => {
+  const g = room(6, all)
+  discuss(g)
+  const { relay, scout, civil, jammer } = people(g)
+  g.act(relay, 'signal', jammer.id)
+  power(g, relay, civil)
+  civil.socket = null
+  assert.equal(g.view(relay).secret.ability.target, civil.id)
+  g.remove(civil)
+  assert.equal(g.view(relay).secret.ability, null)
+  power(g, relay, scout)
+  g.act(scout, 'signal', relay.id)
+  host(g, 'skipVote')
+  assert.equal(g.winner, 'spy')
+})

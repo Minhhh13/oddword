@@ -191,13 +191,14 @@ function celebrateWin() {
   setTimeout(() => shower.remove(), 2000)
 }
 let localCardOpen = false
-function animateRound(prev) {
-  if (S.phase === 'lobby' && prev?.phase === 'lobby') {
-    for (const card of document.querySelectorAll('.roleOption[data-v]')) {
-      const key = card.dataset.v
-      if (prev.options[key] !== S.options[key]) card.classList.add('roleChanged')
-    }
+function animateOptions(previous) {
+  for (const card of document.querySelectorAll('.settings [data-a=toggle][aria-pressed]')) {
+    const key = card.dataset.v
+    if (previous[key] !== S.options[key]) card.classList.add('roleChanged')
   }
+}
+function animateRound(prev) {
+  if (S.phase === 'lobby' && prev?.phase === 'lobby') animateOptions(prev.options)
   const entered = S.game !== prev?.game || S.phase !== prev?.phase || !!S.runoff !== !!prev?.runoff
   const board = $('.board')
   if (entered) {

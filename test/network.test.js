@@ -614,3 +614,54 @@ test('The shared home lobby has no hidden deal, rejects game actions and follows
   assert.deepEqual(host.state.options.cats, [4])
   assert.equal(host.state.options.timer, 40)
 })
+
+test('Rapid role edits from two host tabs merge and keep the room’s other preferences', async (t) => {
+  const [host, guest] = await group(t, 4)
+  await host.act('switchGame', { from: 'oddword', mode: 'midnight-manor' })
+  await guest.wait((s) => s.mode === 'midnight-manor')
+  const mirror = await (await client(t)).enter('resume', host.session)
+  assert.equal((await guest.request('editOptions', { forger: true })).error, 'host')
+  await Promise.all([
+    host.act('editOptions', { forger: true }),
+    mirror.act('editOptions', { dayTimer: 120, guard: false }),
+    host.act('editOptions', { coroner: true }),
+  ])
+  await guest.wait(
+    (s) => s.options.forger && s.options.coroner && !s.options.guard && s.options.dayTimer === 120,
+  )
+  assert.equal(guest.state.options.nightTimer, 45)
+  for (const invalid of [{ forger: 'no' }, { scout: true }, { enemies: 30 }, [], null])
+    assert.equal((await host.request('editOptions', invalid)).error, 'invalid')
+  await host.act('start')
+  await phase([host, guest, mirror], 'reveal')
+  assert.equal((await mirror.request('editOptions', { guard: true })).error, 'invalid')
+  assert.equal(host.state.options.guard, false)
+})
+
+test('Double Trouble equipment results sync only to the owner, including after a reload', async (t) => {
+  const players = await group(t, 5)
+  const [host] = players
+  await host.act('switchGame', { from: 'oddword', mode: 'double-trouble' })
+  await host.act('editOptions', { scout: true, relay: true, analyst: true, jammer: true })
+  await host.act('start')
+  await phase(players, 'reveal')
+  await host.act('advance', 'reveal')
+  for (let i = 0; i < 5; i++) await host.act('advance', 'clues')
+  await phase(players, 'discuss')
+  const scout = players.find((p) => p.state.secret.special === 'scout')
+  const analyst = players.find((p) => p.state.secret.special === 'analyst')
+  const same = await (await client(t)).enter('resume', scout.session)
+  const action = { role: 'scout', targets: [] }
+  assert.equal((await analyst.request('doublePower', action)).error, 'invalid')
+  let others = 0
+  for (const q of players.filter((q) => q !== scout)) q.socket.once('state', () => others++)
+  await scout.act('doublePower', action)
+  await same.wait((s) => s.secret.ability)
+  assert.deepEqual(same.state.secret.ability, scout.state.secret.ability)
+  assert.equal((await scout.request('doublePower', action)).error, 'invalid')
+  assert.equal(others, 0)
+  const resumed = await (await client(t)).enter('resume', scout.session)
+  assert.deepEqual(resumed.state.secret.ability, scout.state.secret.ability)
+  assert.equal(analyst.state.secret.ability, null)
+  assert.ok(analyst.state.players.every((p) => !p.ability && !p.special && !p.role))
+})

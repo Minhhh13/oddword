@@ -7,8 +7,8 @@ const teams = {
   'midnight-manor': ['murderer', 'detective', 'doctor', 'witness', 'civil'],
   werewolf: ['wolf', 'seer', 'protector', 'hunter', 'villager'],
 }
-// The two named wolves replace members of the pack. Twins take two village seats.
-const packRoles = ['alpha', 'cub']
+// Named attackers replace regular attackers. Twins take two village seats.
+const packRoles = ['alpha', 'cub', 'mistwolf']
 const villageRoles = [
   'witch',
   'elder',
@@ -20,25 +20,31 @@ const villageRoles = [
   'drunk',
   'mayor',
   'blacksmith',
+  'oracle',
 ]
-const optionalRoles = [...packRoles, ...villageRoles]
-const evil = (p) => p.role === 'murderer' || p.role === 'wolf' || packRoles.includes(p.role)
+const killers = ['forger', 'prowler']
+const guestRoles = ['locksmith', 'coroner', 'barrister', 'valet']
+const expansion = {
+  'midnight-manor': { enemies: killers, allies: guestRoles },
+  werewolf: { enemies: packRoles, allies: villageRoles },
+}
+const optionalRoles = (mode) => [...expansion[mode].enemies, ...expansion[mode].allies]
+const evil = (p) =>
+  p.role === 'murderer' || p.role === 'wolf' || packRoles.includes(p.role) || killers.includes(p.role)
 const guard = (p) => p.role === 'doctor' || p.role === 'protector'
 const team = (p) => (evil(p) ? 'evil' : 'good')
 
 function dealRoles(mode, options, n) {
   const [enemy, investigator, defender, extra, ordinary] = teams[mode]
-  const deck = mode === 'werewolf' ? packRoles.filter((role) => options[role]) : []
+  const deck = expansion[mode].enemies.filter((role) => options[role])
   const count = options.enemies || Math.max(Math.floor(n / 4), deck.length)
   check(count >= deck.length && count * 2 < n, 'balance')
   while (deck.length < count) deck.push(enemy)
   if (options.investigator) deck.push(investigator)
   if (options.guard) deck.push(defender)
   if (options.extra) deck.push(extra)
-  if (mode === 'werewolf') {
-    for (const role of villageRoles) if (options[role]) deck.push(role)
-    if (options.twins) deck.push('twins')
-  }
+  for (const role of expansion[mode].allies) if (options[role]) deck.push(role)
+  if (mode === 'werewolf' && options.twins) deck.push('twins')
   check(deck.length <= n, 'balance')
   while (deck.length < n) deck.push(ordinary)
   for (let i = n - 1; i > 0; i--) {
@@ -59,6 +65,8 @@ function assign(p, role) {
     selfUsed: false,
     spent: false,
     ward: false,
+    alibi: false,
+    lastVisit: null,
     reports: [],
     points: 0,
   })
@@ -87,7 +95,7 @@ export class NightRoom extends Room {
       reveal: false,
       autoReveal: false,
     }
-    if (mode === 'werewolf') for (const role of optionalRoles) this.options[role] = false
+    for (const role of optionalRoles(mode)) this.options[role] = false
   }
 
   settings(opts) {
@@ -102,11 +110,10 @@ export class NightRoom extends Room {
       result[key] = opts[key]
     }
     // A preset from before the expansion has none of these fields.
-    if (this.mode === 'werewolf')
-      for (const role of optionalRoles) {
-        check(opts[role] === undefined || typeof opts[role] === 'boolean')
-        result[role] = !!opts[role]
-      }
+    for (const role of optionalRoles(this.mode)) {
+      check(opts[role] === undefined || typeof opts[role] === 'boolean')
+      result[role] = !!opts[role]
+    }
     this.options = result
   }
 
@@ -140,13 +147,17 @@ export class NightRoom extends Room {
   roundStart() {
     this.round++
     this.roundSize = this.alive.length
-    for (const p of this.players) p.target = null
+    for (const p of this.players) {
+      p.target = null
+      p.alibi = false
+    }
     this.transition('night', this.options.nightTimer)
   }
 
   targets(p) {
     if (!p.alive || this.phase !== 'night') return []
-    if (p.role === 'medium') return this.players.filter((q) => !q.alive && q.role).map((q) => q.id)
+    if (p.role === 'medium' || p.role === 'coroner')
+      return this.players.filter((q) => !q.alive && q.role).map((q) => q.id)
     return this.alive
       .filter((q) => {
         if (evil(p)) return !evil(q)
@@ -164,8 +175,8 @@ export class NightRoom extends Room {
     return evil(p) ? this.online.filter((q) => q.alive && evil(q)) : [p]
   }
 
-  attack() {
-    const choices = this.alive.filter((p) => evil(p) && p.target && p.target !== 'skip')
+  attack(blocked) {
+    const choices = this.alive.filter((p) => p !== blocked && evil(p) && p.target && p.target !== 'skip')
     const { leaders } = countTargets(choices.map((p) => p.target))
     const alpha = choices.find((p) => p.role === 'alpha')
     if (alpha && leaders.includes(alpha.target)) return this.player(alpha.target)
@@ -179,35 +190,58 @@ export class NightRoom extends Room {
     if (evil(p)) return attacked
     if (
       guard(p) ||
-      ['detective', 'seer', 'hunter', 'tracker', 'ranger'].includes(p.role) ||
-      (!p.spent && ['blacksmith', 'witch'].includes(p.role))
+      ['detective', 'seer', 'hunter', 'tracker', 'ranger', 'valet', 'oracle'].includes(p.role) ||
+      (!p.spent && ['blacksmith', 'witch', 'locksmith', 'barrister'].includes(p.role))
     )
       return this.player(p.target)
     return null
   }
 
   report(p, night) {
+    if (p === night.blocked) {
+      p.reports.push({ round: this.round, kind: 'locked' })
+      return
+    }
     const target = evil(p) ? night.attacked : this.player(p.target)
     if (!target) return
     const result = { round: this.round, kind: p.role, name: target.name }
-    if (evil(p)) result.success = !!night.victim
-    else if (p.role === 'detective') result.evil = evil(target)
-    else if (p.role === 'seer') result.role = target.role === 'drunk' ? 'wolf' : target.role
+    if (evil(p)) {
+      result.success = target === night.victim
+      if (p.role === 'prowler' && night.visits.get(p))
+        result.visitors = this.alive
+          .filter((q) => !evil(q) && night.visits.get(q) === target)
+          .map((q) => q.name)
+    } else if (p.role === 'detective') {
+      const disguise = target.role === 'forger' && !target.spent
+      if (disguise) target.spent = true
+      result.evil = evil(target) && !disguise
+    } else if (p.role === 'coroner') {
+      result.role = target.role
+      result.destination = target.lastVisit
+    } else if (p.role === 'valet') result.success = p === night.victim && target === night.attacked
+    else if (p.role === 'oracle') {
+      // Resolve against the same living seats as all other simultaneous actions.
+      const seats = this.alive
+      const i = seats.indexOf(target)
+      const neighbors = [seats[(i + seats.length - 1) % seats.length], seats[(i + 1) % seats.length]]
+      result.neighbors = neighbors.map((q) => q.name)
+      result.evil = neighbors.some(evil)
+    } else if (p.role === 'seer') result.role = target.role === 'drunk' ? 'wolf' : target.role
     else if (p.role === 'medium') result.role = target.role
     else if (guard(p)) result.success = night.protected
     else if (p.role === 'witness' || p.role === 'ranger') {
       result.visitors = this.alive
-        .filter((q) => q !== p && night.visits.get(q) === target)
+        .filter((q) => q !== p && q.role !== 'mistwolf' && night.visits.get(q) === target)
         .map((q) => q.name)
     } else if (p.role === 'tracker') {
-      const visit = night.visits.get(target)
+      const visit = target.role === 'mistwolf' ? null : night.visits.get(target)
       result.visitors = visit ? [visit.name] : []
     } else if (p.role !== 'hunter') {
-      if (!p.spent && (p.role === 'witch' || p.role === 'blacksmith')) {
+      if (!p.spent && ['witch', 'blacksmith', 'locksmith', 'barrister'].includes(p.role)) {
         result.success = true
         p.spent = true
       } else {
-        if (this.mode === 'werewolf') result.kind = 'villager'
+        result.kind = this.mode === 'werewolf' ? 'villager' : 'civil'
         result.success = target === night.victim || target === night.poison
       }
     }
@@ -217,16 +251,28 @@ export class NightRoom extends Room {
   dawn() {
     const actors = this.alive
     const visits = new Map()
-    const attacked = this.attack()
-    for (const actor of actors) visits.set(actor, this.visit(actor, attacked))
+    // A lock traps one person, never the rest of the attackers. A cancelled
+    // ability does not spend its charge or create a visit for the Witness.
+    const locksmith = actors.find((p) => p.role === 'locksmith' && !p.spent)
+    const blocked = locksmith ? this.player(locksmith.target) : null
+    const attacked = this.attack(blocked)
+    for (const actor of actors) {
+      const visit = actor === blocked ? null : this.visit(actor, attacked)
+      visits.set(actor, visit)
+      if (this.options.coroner) actor.lastVisit = visit?.name ?? null
+    }
+    const alibi = visits.get(actors.find((p) => p.role === 'barrister'))
+    if (alibi) alibi.alibi = true
+    const valet = actors.find((p) => p.role === 'valet')
     const poison = visits.get(actors.find((p) => p.role === 'witch'))
     const ward = visits.get(actors.find((p) => p.role === 'blacksmith'))
     if (ward) ward.ward = true
     // Protector, then ward, then Elder. Preserve any unused layer of defence.
     // A slain cub empowers only the next hunt, never the poison.
     const protectedByGuard =
-      !!attacked && this.furyRound !== this.round && actors.find(guard)?.target === attacked.id
+      !!attacked && this.furyRound !== this.round && visits.get(actors.find(guard)) === attacked
     let victim = protectedByGuard ? null : attacked
+    if (victim && visits.get(valet) === victim) victim = valet
     if (victim?.ward) {
       victim.ward = false
       victim = null
@@ -234,11 +280,11 @@ export class NightRoom extends Room {
       victim.spent = true
       victim = null
     }
-    const night = { attacked, victim, protected: protectedByGuard, poison, visits }
+    const night = { attacked, victim, protected: protectedByGuard, poison, visits, blocked }
     for (const p of actors) {
       this.report(p, night)
       if (guard(p)) {
-        p.previous = this.player(p.target)?.id ?? null
+        p.previous = visits.get(p)?.id ?? null
         if (p.previous === p.id) p.selfUsed = true
       }
     }
@@ -293,8 +339,8 @@ export class NightRoom extends Room {
     }
     if (!tie && !event.skipped) {
       const target = this.player(leaders[0])
-      if (target.role === 'fool' && !target.spent) {
-        target.spent = true
+      if (target.alibi || (target.role === 'fool' && !target.spent)) {
+        if (!target.alibi) target.spent = true
         event.saved = { id: target.id, name: target.name }
       } else this.eliminate(event, [target])
     }
@@ -327,7 +373,7 @@ export class NightRoom extends Room {
   remove(p) {
     this.players = this.players.filter((q) => q !== p)
     if (p.id === this.host) this.transfer()
-    // The Medium may have selected an eliminated player who leaves the room.
+    // The Medium or Coroner may have selected someone who leaves after elimination.
     if (this.phase === 'night') {
       for (const q of this.alive) if (q.target === p.id) q.target = null
     }
@@ -425,8 +471,8 @@ export class NightRoom extends Room {
       targets: this.targets(p),
       previous: p.previous,
       selfUsed: p.selfUsed,
+      spent: p.spent,
       ...(this.mode === 'werewolf' && {
-        spent: p.spent,
         twin: twin ? { id: twin.id, name: twin.name } : null,
         empowered: evil(p) && p.alive && this.phase === 'night' && this.furyRound === this.round,
       }),

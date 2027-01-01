@@ -238,7 +238,7 @@ html[data-mode='starfall-crew']:root {
     align-items: center;
     justify-content: center;
   }
-  & .sfBadge.raider h3 {
+  & .sfBadge.hostile h3 {
     color: #ffab88;
   }
   & .sfBadge p {
@@ -778,6 +778,84 @@ html[data-mode='starfall-crew']:root {
     gap: 10px;
     align-items: stretch;
   }
+  & .sfMoves:has(> .sfAction:nth-child(3)) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  & .sfMoves .sfAction[data-v='ambush'],
+  & .sfPower {
+    --actionHue: #ff9988;
+    grid-column: 1/-1;
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+    padding: 12px;
+    justify-content: flex-start;
+    text-align: left;
+    overflow: hidden;
+  }
+  & .sfMoves .sfAction[data-v='ambush'] b {
+    font-size: 17px;
+    flex: none;
+  }
+  & .sfPower {
+    --actionHue: var(--plum);
+    border: 1px solid var(--actionHue);
+    border-radius: 8px;
+    color: var(--actionHue);
+    background: linear-gradient(
+      120deg,
+      color-mix(in srgb, var(--actionHue) 18%, var(--sf-screen)),
+      var(--sf-screen)
+    );
+  }
+  & .sfPower[data-v='jam'] {
+    --actionHue: #ff9988;
+  }
+  & .sfPower > span {
+    flex: 1;
+  }
+  & .sfPower b {
+    font: 700 18px var(--display);
+  }
+  & .sfPower small {
+    display: block;
+    font: 500 14px/1.35 var(--sf-body);
+    color: var(--ink);
+  }
+  & .sfUsed,
+  & .sfReading > div,
+  & .sfAdjustment {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    color: var(--plum);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  & .sfAdjustment {
+    margin-bottom: 9px;
+  }
+  & .sfAdjustment.hostile {
+    color: #ffa98e;
+  }
+  & .sfReading {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    width: 100%;
+    padding: 10px;
+    border-radius: 6px;
+    color: var(--ink);
+    background: var(--sf-screen);
+    border: 1px solid var(--line);
+  }
+  & .sfReading p {
+    margin: 4px auto 0;
+    font-size: 14px;
+  }
   & .sfAction {
     flex: 1;
     flex-direction: column;
@@ -798,7 +876,8 @@ html[data-mode='starfall-crew']:root {
   & .sfAction[data-v='sabotage'] {
     --actionHue: #ff9486;
   }
-  & .sfAction[data-v='rescue'] {
+  & .sfAction[data-v='rescue'],
+  & .sfAction[data-v='scan'] {
     --actionHue: #73f4db;
   }
   & .sfAction b,
@@ -1033,13 +1112,44 @@ html[data-mode='starfall-crew']:root {
         color 0.15s;
     }
     & .secret.justOpened .sfBadge h3 svg,
+    & .secret.justOpened ~ .sfPower > svg:first-child,
     & .secret.justOpened ~ .sfMoves .sfAction svg {
       animation: sfLock 0.32s ease-out;
+    }
+    & .secret.justOpened .sfReading::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent 15%, var(--plum) 56%, transparent 57%);
+      z-index: -1;
+      opacity: 0.28;
+      animation: sfSweep 850ms ease-in-out both;
+    }
+    & .secret.justOpened ~ .sfPower,
+    & .secret.justOpened ~ .sfMoves .sfAction {
+      animation: sfArrive 0.26s ease-out both;
+    }
+    & .secret.justOpened ~ .sfMoves .sfAction:nth-child(2) {
+      animation-delay: 0.05s;
+    }
+    & .secret.justOpened ~ .sfMoves .sfAction:nth-child(3) {
+      animation-delay: 0.1s;
+    }
+    & .enterPhase .sfAdjustment svg {
+      animation: sfLock 0.4s ease-out;
     }
 
     & .sfCount .newFill {
       animation: sfLock 0.34s ease-out;
     }
+  }
+}
+@keyframes sfSweep {
+  from {
+    transform: translateX(-58%);
+  }
+  to {
+    transform: translateX(100%);
   }
 }
 @keyframes sfPath {

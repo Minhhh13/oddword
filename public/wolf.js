@@ -137,6 +137,19 @@ window.WolfUI = (() => {
       <path fill="#ffc673" d="m29 14 17 7-3 7-17-7Z"/><path d="m36 23-4 8-4-2 4-8Z"/>
       <path stroke="#fff0b0" d="M17 17l4 5m-7 4 5 1m31-9 4-4m-2 11h5M24 35h24"/>`,
     ],
+    mistwolf: [
+      '#85b6cb',
+      `<path d="M15 14 29 24l12-2 14-9-3 18 5 4-15 5-3 7-9-4-13 3 3-9-5-6Z"/>
+       <path stroke="none" fill="#f9db85" d="m20 29 12 4-4 3Zm18 4 11-4-6 7Z"/>
+       <g fill="none" stroke="#defaff" stroke-width="3"><path d="M16 41h29l9-3M11 47h33M23 53h25l7-3"/></g>`,
+    ],
+    oracle: [
+      '#dca1e7',
+      `<path d="M35 11c6 9 16 18 24 23-5 10-11 17-24 26-10-7-17-15-22-26 8-6 15-13 22-23Z"/>
+       <path fill="#ffe6bf" d="M17 35q18-22 38 0-20 23-38 0Z"/>
+       <circle cx="36" cy="35" r="7"/>
+       <path stroke="#ffe9bb" d="M36 17v5m0 26v5m-18-30-3-3m39 3 3-3"/>`,
+    ],
   }
   function crest(role) {
     const [enamel, art] = emblems[role]

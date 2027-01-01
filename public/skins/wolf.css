@@ -1268,3 +1268,32 @@ html[data-mode='werewolf']:root {
     border-left: 1px solid var(--line);
   }
 }
+
+html[data-mode='werewolf']:root {
+  & .wolf-groups .wolf-pair {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+  }
+  & .wolf-groups .wolf-pair .roleOption {
+    flex-direction: column;
+    justify-content: flex-start;
+    text-align: center;
+    padding: 10px 3px;
+    font-size: 13px;
+    overflow-wrap: normal;
+  }
+  & .wolf-groups .wolf-pair .nv-seal {
+    width: min(18cqw, 46px);
+  }
+  @media (max-width: 375px) {
+    & .wolf-groups .wolf-pair .roleOption {
+      font-size: 12px;
+    }
+    & .wolf-groups .wolf-pair .roleOption .checkbox {
+      width: 13px;
+      height: 13px;
+      top: 2px;
+      right: 2px;
+    }
+  }
+}
