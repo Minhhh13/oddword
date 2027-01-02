@@ -80,6 +80,18 @@ test('the portal and game have separate entry points while room invitations open
   assert.equal(slash.headers.location, '/oddword?room=ABC23&scan=1')
 })
 
+test('rooms load the vector party logo or a full-size game illustration', async (t) => {
+  const visit = await site(t)
+  const hub = await visit(host, '/?create=1')
+  assert.match(hub.body, /class="spyOrbit"><img src="\/party\/logo\.svg"/)
+  assert.match(readFileSync('public/party/logo.svg', 'utf8'), /<svg[^>]+viewBox=/)
+  for (const game of ['midnight-manor', 'werewolf', 'double-trouble', 'starfall-crew']) {
+    const { body } = await visit(host, '/' + game)
+    assert.ok(body.includes('class="spyOrbit"><img src="/party/' + game + '.webp"'), game)
+    assert.ok(body.includes('rel="icon" href="/worlds/' + game + '.png"'), game)
+  }
+})
+
 test('legacy links follow the same HTTPS deployment and preserve rooms and pass-and-play', async (t) => {
   let checks = 0
   const visit = await site(t, async (url, opts) => {

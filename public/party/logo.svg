@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="512" height="512" fill="#090610">
+  <defs>
+    <linearGradient id="violet" x2="1" y2="1">
+      <stop stop-color="#7b1cfc"/>
+      <stop offset="1" stop-color="#912aff"/>
+    </linearGradient>
+    <linearGradient id="lime" x2=".7" y2="1">
+      <stop stop-color="#c5fb58"/>
+      <stop offset="1" stop-color="#bdf642"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(3 2) rotate(-15 85 126)">
+    <rect x="15" y="46" width="140" height="160" rx="28" fill="url(#violet)" stroke="#090610" stroke-width="10"/>
+    <ellipse cx="52" cy="98" rx="8.5" ry="17" transform="rotate(6 52 98)"/>
+    <ellipse cx="85" cy="98" rx="8.5" ry="17" transform="rotate(6 85 98)"/>
+  </g>
+  <g transform="rotate(14 161 160)">
+    <rect x="85" y="79" width="152" height="161" rx="29" fill="url(#lime)" stroke="#090610" stroke-width="9"/>
+    <ellipse cx="145" cy="134" rx="10.5" ry="20" transform="rotate(4 145 134)"/>
+    <ellipse cx="183" cy="134" rx="10.5" ry="20" transform="rotate(4 183 134)"/>
+    <path d="M124 166Q121 164 121 170C131 228 198 228 203 169Q204 164 200 166Q163 184 124 166Z"/>
+  </g>
+  <path fill="url(#violet)" d="M154 58 142 25C137 11 173 5 171 16L164 57Q161 65 154 58Z"/>
+  <path fill="url(#lime)" d="M164 64 190 25C196 15 223 33 215 40L170 71Q161 75 164 64Z"/>
+</svg>

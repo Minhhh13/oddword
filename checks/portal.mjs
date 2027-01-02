@@ -162,7 +162,9 @@ try {
   // Short Safari viewport with the browser controls expanded.
   const host = await open(390, 625)
   await host.tap('#join')
-  await host.locator('dialog[open] #roomCode').waitFor()
+  await host.locator('dialog[open] #joinCode').waitFor()
+  assert.ok(await host.locator('#joinQR').isVisible())
+  assert.equal(await host.locator('input:focus').count(), 0)
   await close(host)
   await language(host, 'vi')
   await sheet(host, host.locator('#rules'))
@@ -211,6 +213,7 @@ try {
   assert.ok((await guest.innerText('#error')).length)
   await close(guest)
   await sheet(guest, guest.locator('#join'))
+  await guest.tap('#joinCode')
   await guest.fill('#roomCode', code)
   await guest.click('dialog form button[type=submit]')
   await guest.waitForURL(base + '/?room=' + code)

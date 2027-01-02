@@ -1,7 +1,40 @@
-/* With the default viewport, Safari can already have placed the page below
-   its controls. Apply only the remaining inset, once per screen. */
+/* Scrollable game lobbies use only the native inset. A one-screen view
+   cannot be scrolled clear of Safari's translucent top controls when the
+   browser reports zero inset, so protect its toolbar separately. */
 :root {
   --browser-top: env(safe-area-inset-top, 0px);
+}
+@supports (-webkit-touch-callout: none) {
+  @media (max-width: 700px) and (orientation: portrait) and (display-mode: browser) {
+    :root {
+      --phone-controls: 56px;
+    }
+  }
+}
+html:has(#lineup),
+html[data-mode='hub'],
+html[data-mode]:has(#shell .columns.game) {
+  --browser-top: max(var(--phone-controls, 0px), env(safe-area-inset-top, 0px));
+}
+html:has(#lineup) body > header::before,
+html[data-mode='hub'] #shell > header::before {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  width: 100vw;
+  height: var(--phone-controls, 0px);
+  left: 50%;
+  transform: translateX(-50%);
+  background:
+    linear-gradient(to top, #101014, #10101426),
+    url('/party/streamers.svg') center / auto 100% repeat-x,
+    linear-gradient(to top, #101014, #29184a);
+}
+html:has(#lineup) body > header::before {
+  top: 0;
+}
+html[data-mode='hub'] #shell > header::before {
+  bottom: 100%;
 }
 
 /* Keep the close button of tall guides and pickers within the same safe area.

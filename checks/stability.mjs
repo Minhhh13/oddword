@@ -19,32 +19,40 @@ page.on('pageerror', (error) => errors.push(error.message))
 // Start with the unmodified mobile layout. Simulate a partial and a full
 // browser inset, then clear it again to catch padding that sticks or stacks.
 async function checkToolbar(screen, selector) {
-  const issues = await page.evaluate(async (selector) => {
-    await document.fonts.ready
-    const root = document.documentElement
-    const cover = document.createElement('div')
-    cover.style.cssText = 'position:fixed;inset:0 0 auto;z-index:2147483647'
-    document.body.append(cover)
-    const issues = []
-    for (const top of [0, 20, 56, 0]) {
-      if (top) root.style.setProperty('--browser-top', top + 'px')
-      else root.style.removeProperty('--browser-top')
-      cover.style.height = top + 'px'
-      const buttons = [...document.querySelectorAll(selector)].filter((el) => el.offsetWidth)
-      const first = Math.min(...buttons.map((el) => el.getBoundingClientRect().top))
-      if (first > top + 16) issues.push({ top, excessGap: first - top })
-      for (const el of buttons) {
-        const r = el.getBoundingClientRect()
-        if (
-          r.top < top ||
-          !el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))
-        )
-          issues.push({ top, blocked: el.outerHTML.slice(0, 100) })
+  const issues = await page.evaluate(
+    async ({ selector, fixed }) => {
+      await document.fonts.ready
+      const root = document.documentElement
+      const cover = document.createElement('div')
+      cover.style.cssText = 'position:fixed;inset:0 0 auto;z-index:2147483647'
+      document.body.append(cover)
+      const issues = []
+      // A browser can report a zero safe area and still intercept the top
+      // row. Exercise that case separately from a reported notch inset.
+      for (const inset of [0, 20, 56, null, 0]) {
+        root.style.setProperty('--phone-controls', inset == null ? '56px' : '0px')
+        const top = inset == null ? (fixed ? 56 : 0) : inset
+        if (inset) root.style.setProperty('--browser-top', inset + 'px')
+        else root.style.removeProperty('--browser-top')
+        cover.style.height = top + 'px'
+        const buttons = [...document.querySelectorAll(selector)].filter((el) => el.offsetWidth)
+        const first = Math.min(...buttons.map((el) => el.getBoundingClientRect().top))
+        if (first > top + 16) issues.push({ top, excessGap: first - top })
+        for (const el of buttons) {
+          const r = el.getBoundingClientRect()
+          if (
+            r.top < top ||
+            !el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))
+          )
+            issues.push({ top, blocked: el.outerHTML.slice(0, 100) })
+        }
       }
-    }
-    cover.remove()
-    return issues
-  }, selector)
+      root.style.removeProperty('--phone-controls')
+      cover.remove()
+      return issues
+    },
+    { selector, fixed: ['Home', 'Party', 'Round'].includes(screen) },
+  )
   assert.deepEqual(issues, [], screen + ' toolbar')
 }
 
@@ -88,6 +96,10 @@ try {
     await page.tap('header a.hubLink')
     await page.waitForSelector('#partyHub')
   }
+  await page.tap('[data-a=pickGame][data-v=oddword]')
+  await page.tap('[data-a=start]')
+  await page.waitForSelector('.columns.game')
+  await checkToolbar('Round', 'header button, header a')
   assert.deepEqual(errors, [])
   console.log('All five game toolbars were usable and role selections held their position.')
 } finally {

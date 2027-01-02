@@ -75,8 +75,11 @@ html[data-mode]:not([data-mode='oddword']) .loading {
   & img {
     width: 105px;
     aspect-ratio: 1;
-    border-radius: 50%;
   }
+}
+html[data-mode]:not([data-mode='oddword'], [data-mode='hub']) .loading img {
+  object-fit: cover;
+  border-radius: 50%;
 }
 html[data-mode='werewolf'] .loading strong {
   font-family: var(--title);

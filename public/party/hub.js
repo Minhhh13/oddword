@@ -22,7 +22,7 @@ function partyHeader() {
     '',
     tip(t('Language', 'Ngôn ngữ')),
   )
-  const logo = '<img width="38" height="38" src="/party/logo.png" alt=""><span>Party Games</span>'
+  const logo = '<img width="38" height="38" src="/party/logo.svg" alt=""><span>Party Games</span>'
   const identity =
     S?.partyName && !browsingHub
       ? button(

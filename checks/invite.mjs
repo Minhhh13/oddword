@@ -20,7 +20,7 @@ host.setDefaultTimeout(12000)
 async function checkHeader(selectors) {
   await host.addStyleTag({
     content: `@media (max-width: 700px) and (orientation: portrait) {
-      :root { --browser-top: 56px }
+      :root { --phone-controls: 56px }
       #browserOverlay { position: fixed; inset: 0 0 auto; height: 56px; z-index: 2147483647 }
     }`,
   })

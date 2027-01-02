@@ -32,8 +32,7 @@ export function domainRoutes(app, request = fetch, roomMode = () => null) {
           .replaceAll('#16092f', '#101014')
           .replaceAll('Oddword • Find the spy', 'Party Games')
           .replaceAll('Oddword', 'Party Games')
-          .replaceAll('/mark.svg', '/party/icon.png')
-          .replaceAll('image/svg+xml', 'image/png')
+          .replaceAll('/mark.svg', '/party/logo.svg')
           .replaceAll('/oddword.jpg', '/party/hero.webp')
           .replaceAll(primary + '/oddword', primary + '/')
           .replace('/lilita.woff2', '/party/jakarta-latin.woff2'),
@@ -64,7 +63,9 @@ export function domainRoutes(app, request = fetch, roomMode = () => null) {
         .replace('type="image/svg+xml"', 'type="image/png"')
         .replaceAll('/oddword.jpg', art)
         .replaceAll(primary + '/oddword', primary + '/' + mode)
-        .replaceAll('/mark.svg', '/worlds/' + mode + '.png'),
+        // Keep the small PNG for the browser tab and use the poster on high-density screens.
+        .replace('href="/mark.svg"', 'href="/worlds/' + mode + '.png"')
+        .replace('src="/mark.svg"', 'src="' + art + '"'),
     )
   }
   // Use a fixed destination even if a path starts with // or contains a URL.

@@ -232,8 +232,9 @@ function fitKeyboard() {
   if (!view || view.scale !== 1) return
   dialog.style.setProperty('--keyboard', Math.max(0, innerHeight - view.offsetTop - view.height) + 'px')
   dialog.style.setProperty('--available', Math.max(140, view.height - 14) + 'px')
+  dialog.classList.toggle('shortView', view.height < 340)
   const active = document.activeElement
-  if (dialog.open && active?.matches('input')) {
+  if (dialog.open && active?.matches('input:not(#roomCode)')) {
     requestAnimationFrame(() => {
       if (active === document.activeElement) active.scrollIntoView({ block: 'nearest' })
     })
@@ -262,6 +263,7 @@ function draw() {
         : `scale(${1 - 0.05 * progress})`
 }
 function settle(closing) {
+  if (closing) cancelJoinTask()
   cancelAnimationFrame(frame)
   const target = closing ? panel.offsetHeight : 0
   let then = performance.now()
@@ -294,6 +296,7 @@ function settle(closing) {
   frame = requestAnimationFrame(tick)
 }
 function show(markup, previews = false) {
+  cancelJoinTask()
   languages(false)
   if (!dialog.open) opener = document.activeElement
   $('.upcoming').hidden = !previews
@@ -364,51 +367,138 @@ function showRules(id) {
   <a class="pill lime" href="/${id}">${t('Play', 'Chơi')} ${name} ${icon('arrow-right')}</a>
   ${id === 'oddword' ? `<a class="pill glass" href="/pass.html">${icon('smartphone')}${t('Play on one device', 'Chơi chung một máy')}</a>` : ''}`)
 }
+let joinTask
+function cancelJoinTask() {
+  joinTask?.abort()
+  joinTask = null
+}
+function beginJoinTask() {
+  cancelJoinTask()
+  joinTask = new AbortController()
+  return joinTask.signal
+}
 $('#join').onclick = () => {
-  show(`<h2 id="sheetTitle">${t('Join a room', 'Vào phòng')}</h2><form novalidate>
-    <label for="roomCode">${t('Enter the 5-character room code', 'Nhập mã phòng gồm 5 ký tự')}</label>
-    <input id="roomCode" required placeholder="ABCDE" autocapitalize="characters" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="go" aria-describedby="error">
-    <p class="error" id="error" role="alert"></p>
-    <button type="submit" class="pill lime">${t('Continue', 'Tiếp tục')}${icon('arrow-right')}</button>
-    <a class="pill glass" href="/oddword?scan=1">${icon('scan-qr-code')}${t('Scan QR code', 'Quét mã QR')}</a></form>`)
+  show(`<h2 id="sheetTitle">${t('Join a room', 'Vào phòng')}</h2>
+    <div id="joinMethods">
+      <button id="joinCode" aria-controls="codeEntry" aria-pressed="false">${icon('hash')}${t('Enter code', 'Nhập mã')}</button>
+      <button id="joinQR" aria-controls="scanEntry" aria-pressed="false">${icon('scan-qr-code')}${t('Scan QR', 'Quét mã QR')}</button>
+    </div>
+    <form id="codeEntry" hidden novalidate>
+      <label for="roomCode">${t('5-character room code', 'Mã phòng gồm 5 ký tự')}</label>
+      <div class="codeRow">
+        <input id="roomCode" required placeholder="ABCDE" autocapitalize="characters" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="go" aria-describedby="error">
+        <button type="submit" class="pill lime">${t('Continue', 'Tiếp tục')}${icon('arrow-right')}</button>
+      </div>
+      <p class="error" id="error" role="alert"></p>
+    </form>
+    <div id="scanEntry" hidden>
+      <div class="finder">
+        <video playsinline muted id="scanVideo" aria-label="${t('Camera preview', 'Hình ảnh camera')}"></video>
+      </div>
+      <div class="scanOptions">
+        <p id="scanStatus" role="status"></p>
+        <input type="file" id="scanFile" hidden accept="image/*">
+        <button id="chooseQR" class="pill glass">${icon('image')}${t('Choose a photo', 'Chọn ảnh')}</button>
+        <button data-a="retryCamera" class="pill glass" hidden>${icon('camera')}${t('Try camera again', 'Mở lại camera')}</button>
+      </div>
+    </div>`)
   const input = $('#roomCode')
-  const valid = () => /^[A-HJ-NP-Z2-9]{5}$/.test(input.value)
-  const warning = () => {
-    input.setAttribute('aria-invalid', 'true')
-    $('#error').textContent = t(
-      'Check your code. Use five letters or digits, excluding I, O, 0 and 1.',
-      'Nhập 5 chữ hoặc số, không dùng I, O, 0 và 1.',
-    )
-  }
-  input.focus()
-  input.oninput = () => {
-    const pasted = input.value.trim()
-    let value = pasted
-    try {
-      const url = new URL(pasted)
-      if (
-        [
-          location.origin,
-          'https://partygames.us.com',
-          'https://www.partygames.us.com',
-          'https://oddword-party.onrender.com',
-        ].includes(url.origin)
-      )
-        value = url.searchParams.get('room') || ''
-    } catch {}
-    input.value = value.replace(/[\s-]/g, '').toUpperCase()
+  const codeButton = $('#joinCode')
+  const qrButton = $('#joinQR')
+  const form = $('#codeEntry')
+  const scan = $('#scanEntry')
+  const retry = $('[data-a=retryCamera]')
+  const error = $('#error')
+  const reset = () => {
     input.removeAttribute('aria-invalid')
-    $('#error').textContent = ''
-    if (input.value.length >= 5 && !valid()) warning()
+    error.textContent = ''
   }
-  $('form').onsubmit = (e) => {
+  function selectMethod(qr) {
+    cancelJoinTask()
+    reset()
+    if (qr) input.blur()
+    codeButton.setAttribute('aria-pressed', String(!qr))
+    qrButton.setAttribute('aria-pressed', String(qr))
+    form.hidden = qr
+    scan.hidden = !qr
+    panel.scrollTop = 0
+    if (!qr) input.focus({ preventScroll: true })
+  }
+
+  // Check that the party is live before leaving the hub. An expired invitation
+  // must never fall through to the default game's entry page.
+  async function joinRoom(room) {
+    const signal = beginJoinTask()
+    const scanning = !scan.hidden
+    if (scanning) {
+      $('.finder').hidden = true
+      $('#scanStatus').textContent = t('Checking room…', 'Đang kiểm tra phòng…')
+    }
+    let message
+    try {
+      const response = await fetch('/invite.svg?code=' + room, {
+        method: 'HEAD',
+        cache: 'no-store',
+        signal,
+      })
+      if (signal.aborted) return
+      if (response.ok) {
+        location.assign('/?room=' + room)
+        return
+      }
+      if (response.status === 404)
+        message = t(
+          'Room not found. Check the code or ask for a new invite.',
+          'Không tìm thấy phòng. Kiểm tra mã hoặc xin lời mời mới.',
+        )
+    } catch {
+      if (signal.aborted) return
+    }
+    message ||= t('Couldn’t check this room. Try again.', 'Không thể kiểm tra phòng. Hãy thử lại.')
+    if (scanning) {
+      $('#scanStatus').textContent = message
+      retry.hidden = false
+    } else {
+      input.setAttribute('aria-invalid', 'true')
+      error.textContent = message
+    }
+  }
+  function read(file) {
+    scanInvite(file, beginJoinTask(), joinRoom)
+  }
+  codeButton.onclick = () => selectMethod(false)
+  qrButton.onclick = () => {
+    if (!scan.hidden && !$('.finder').hidden) return
+    selectMethod(true)
+    read()
+  }
+  retry.onclick = () => read()
+  $('#chooseQR').onclick = () => $('#scanFile').click()
+  $('#scanFile').onchange = (e) => {
+    const file = e.target.files[0]
+    if (file && !scan.hidden) read(file)
+    e.target.value = ''
+  }
+  input.oninput = () => {
+    cancelJoinTask()
+    const value = input.value.trim()
+    input.value = inviteCode(value) || value.replace(/[\s-]/g, '').toUpperCase()
+    reset()
+  }
+  form.onsubmit = (e) => {
     e.preventDefault()
-    if (!valid()) {
-      warning()
-      input.focus()
+    const room = inviteCode(input.value)
+    if (!room) {
+      input.setAttribute('aria-invalid', 'true')
+      error.textContent = t(
+        'Use 5 letters or digits, excluding I, O, 0 and 1.',
+        'Nhập 5 chữ hoặc số, không dùng I, O, 0 và 1.',
+      )
+      input.focus({ preventScroll: true })
       return
     }
-    location.assign('/?room=' + input.value)
+    reset()
+    joinRoom(room)
   }
 }
 
@@ -417,6 +507,11 @@ $('#create').onclick = () => identitySheet(true)
 // Keep the unfinished name across a language or avatar change on this page only.
 let partyDraft = ''
 window.addEventListener('pagehide', () => {
+  cancelJoinTask()
+  if ($('#joinMethods')) {
+    dialog.close()
+    content.replaceChildren()
+  }
   partyDraft = ''
 })
 function identitySheet(creating) {
