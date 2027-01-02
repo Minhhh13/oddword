@@ -16,22 +16,46 @@ const page = await browser.newPage({
 page.setDefaultTimeout(18000)
 const errors = []
 page.on('pageerror', (error) => errors.push(error.message))
+// Start with the unmodified mobile layout. Simulate a partial and a full
+// browser inset, then clear it again to catch padding that sticks or stacks.
+async function checkToolbar(screen, selector) {
+  const issues = await page.evaluate(async (selector) => {
+    await document.fonts.ready
+    const root = document.documentElement
+    const cover = document.createElement('div')
+    cover.style.cssText = 'position:fixed;inset:0 0 auto;z-index:2147483647'
+    document.body.append(cover)
+    const issues = []
+    for (const top of [0, 20, 56, 0]) {
+      if (top) root.style.setProperty('--browser-top', top + 'px')
+      else root.style.removeProperty('--browser-top')
+      cover.style.height = top + 'px'
+      const buttons = [...document.querySelectorAll(selector)].filter((el) => el.offsetWidth)
+      const first = Math.min(...buttons.map((el) => el.getBoundingClientRect().top))
+      if (first > top + 16) issues.push({ top, excessGap: first - top })
+      for (const el of buttons) {
+        const r = el.getBoundingClientRect()
+        if (
+          r.top < top ||
+          !el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))
+        )
+          issues.push({ top, blocked: el.outerHTML.slice(0, 100) })
+      }
+    }
+    cover.remove()
+    return issues
+  }, selector)
+  assert.deepEqual(issues, [], screen + ' toolbar')
+}
+
 try {
-  await page.addInitScript(() => {
-    document.addEventListener('DOMContentLoaded', () => {
-      // Simulate the part of the page covered by mobile browser controls.
-      if (!CSS.supports('(-webkit-touch-callout:none)'))
-        document.documentElement.style.setProperty('--browser-top', '56px')
-      const cover = document.createElement('div')
-      cover.style.cssText = 'position:fixed;inset:0 0 auto;height:55px;z-index:2147483647'
-      document.body.append(cover)
-    })
-  })
   await page.goto(base)
+  await checkToolbar('Home', '#profile, #create, #join')
   await page.tap('#create')
   await page.fill('#nickname', 'Alex')
   await page.tap('dialog button[type=submit]')
   await page.waitForSelector('#partyHub')
+  await checkToolbar('Party', 'header nav button')
   await page.tap('[data-a=bots]')
   await page.selectOption('#botCount', '4')
   await page.tap('[data-a=addBots][data-v="4"]')
@@ -39,20 +63,7 @@ try {
   for (const game of ['oddword', 'midnight-manor', 'werewolf', 'double-trouble', 'starfall-crew']) {
     await page.tap('[data-a=pickGame][data-v="' + game + '"]')
     await page.waitForSelector('.settings')
-    await page.evaluate(() => document.fonts.ready)
-    const blocked = await page.evaluate(() =>
-      [...document.querySelectorAll('header button, header a')]
-        .filter((el) => {
-          const r = el.getBoundingClientRect()
-          return (
-            r.width &&
-            (r.top < 55 ||
-              !el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)))
-          )
-        })
-        .map((el) => el.outerHTML.slice(0, 100)),
-    )
-    assert.deepEqual(blocked, [], game + ' toolbar')
+    await checkToolbar(game, 'header button, header a')
     await page.tap('header [data-a=rules]')
     await page.tap('dialog[open] [data-a=close]')
     if (game === 'werewolf') await page.tap('.wolf-more summary')

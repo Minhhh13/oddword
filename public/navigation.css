@@ -1,17 +1,7 @@
-/* Some iPhone browser toolbars cover the top of the page even when the reported inset is zero.
-   Keep the controls in the visible area, including after a room or game transition. */
+/* With the default viewport, Safari can already have placed the page below
+   its controls. Apply only the remaining inset, once per screen. */
 :root {
   --browser-top: env(safe-area-inset-top, 0px);
-}
-@supports (-webkit-touch-callout: none) {
-  @media (max-width: 700px) and (orientation: portrait) and (display-mode: browser) {
-    :root {
-      --browser-top: max(56px, env(safe-area-inset-top, 0px));
-    }
-  }
-}
-html[data-mode]:not([data-mode='hub']) #shell:not(:has(.room .columns.game)) {
-  padding-top: var(--browser-top);
 }
 
 /* Keep the close button of tall guides and pickers within the same safe area.

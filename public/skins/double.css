@@ -159,7 +159,7 @@ html[data-mode='double-trouble'] {
     max-width: 1490px;
     width: 100%;
     margin: auto;
-    padding: max(env(safe-area-inset-top), 20px) max(env(safe-area-inset-left), 4vw) 12px;
+    padding: max(var(--browser-top), 20px) max(env(safe-area-inset-left), 4vw) 12px;
     gap: 8px;
   }
   & #shell:has(.room) header {
@@ -495,7 +495,7 @@ html[data-mode='double-trouble'] {
     }
     & #shell:not(:has(.room)) header {
       width: min(560px, 100%);
-      padding: max(8px, env(safe-area-inset-top)) 13px 0;
+      padding: max(8px, var(--browser-top)) 13px 0;
     }
     & .hubLink {
       min-height: 40px;
@@ -1537,7 +1537,7 @@ html[data-mode='double-trouble'] {
   html[data-mode='double-trouble'] {
     & #shell:has(.room) header {
       width: min(560px, 100%);
-      padding: max(8px, env(safe-area-inset-top)) clamp(9px, 3.4vw, 20px) 9px;
+      padding: max(8px, var(--browser-top)) clamp(9px, 3.4vw, 20px) 9px;
     }
     & .room {
       width: min(520px, 100% - 29px);
@@ -1819,7 +1819,7 @@ html[data-mode='double-trouble'] {
     }
     & #shell:not(:has(.room)) header {
       width: 100%;
-      padding: max(5px, env(safe-area-inset-top)) max(3vw, env(safe-area-inset-right)) 6px
+      padding: max(5px, var(--browser-top)) max(3vw, env(safe-area-inset-right)) 6px
         max(3vw, env(safe-area-inset-left));
     }
     & #shell .home {
