@@ -56,8 +56,28 @@ async function layout(page) {
         if (box.height < 10 || box.top < -1 || box.bottom > innerHeight + 1)
           out.push('Clipped game content: ' + content.className)
       }
+      for (const cell of document.querySelectorAll('#playable .gameCell')) {
+        const bounds = cell.getBoundingClientRect()
+        const poster = cell.querySelector('.gameArt').getBoundingClientRect()
+        const info = cell.querySelector('.gameInfo').getBoundingClientRect()
+        if (poster.bottom > info.top + 1) out.push('Guide overlaps poster')
+        for (const el of cell.querySelectorAll('.gameLink, b, small')) {
+          if (el.getBoundingClientRect().bottom > bounds.bottom + 1)
+            out.push('Game card spills into next row: ' + el.innerText)
+        }
+      }
       const create = document.querySelector('header #create').getBoundingClientRect()
       const join = document.querySelector('#join').getBoundingClientRect()
+      for (const button of document.querySelectorAll('header #create, header #join')) {
+        const r = button.getBoundingClientRect()
+        if (!button.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)))
+          out.push('Covered room control: ' + button.id)
+      }
+      if (innerWidth <= 700 && innerHeight >= 480) {
+        const profile = document.querySelector('#profile').getBoundingClientRect()
+        if (join.top <= profile.bottom || join.top !== create.top || join.height < 44)
+          out.push('Room actions need their own touch-sized row')
+      }
       if (create.width !== join.width || create.height !== join.height)
         out.push('Room controls differ in size')
       if (
@@ -139,7 +159,11 @@ try {
   await desktop.waitForFunction(() => socket.connected)
   assert.equal(await desktop.evaluate(() => S), null, 'A link alone cannot create a room')
 
-  const host = await open(390, 844)
+  // Short Safari viewport with the browser controls expanded.
+  const host = await open(390, 625)
+  await host.tap('#join')
+  await host.locator('dialog[open] #roomCode').waitFor()
+  await close(host)
   await language(host, 'vi')
   await sheet(host, host.locator('#rules'))
   await host.locator('dialog a[href="/pass.html"]').waitFor()
@@ -149,7 +173,9 @@ try {
   await host.click('[data-avatar="5"]')
   await host.click('dialog form button[type=submit]')
   await host.locator('dialog[open]').waitFor({ state: 'hidden' })
-  await sheet(host, host.locator('header #create'))
+  await host.tap('header #create')
+  await host.locator('dialog[open] #nickname').waitFor()
+  await layout(host)
   assert.equal(await host.locator('#gameChoice').count(), 0)
   assert.equal(await host.inputValue('#nickname'), 'Hà Minh')
   assert.equal(await host.getAttribute('[data-avatar="5"]', 'aria-pressed'), 'true')
@@ -198,6 +224,7 @@ try {
   await host.waitForFunction(() => S.players.length === 2)
   await guest.locator('#partyHub .pgShelf').waitFor()
   assert.equal(await guest.locator('#partyHub [data-a=pickGame]:disabled').count(), 5)
+  await host.setViewportSize({ width: 390, height: 844 })
   await host.goto(base + '/')
   await host.waitForURL(base + '/')
   await host.locator('#resume').waitFor()

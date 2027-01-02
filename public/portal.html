@@ -7,7 +7,7 @@
         navigation: auto;
       }
     </style>
-    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="theme-color" content="#101014" />
     <title>Party Games • Play with friends</title>
     <meta
@@ -62,12 +62,14 @@
           <button id="profile" class="round" aria-label="Your profile">
             <span class="avatar"></span>
           </button>
-          <button id="join" class="pill glass" aria-haspopup="dialog">
-            <svg><use href="/icons.svg#scan-qr-code" /></svg><span data-vi="Vào phòng">Join room</span>
-          </button>
-          <button id="create" class="pill lime" aria-haspopup="dialog">
-            <svg><use href="/icons.svg#plus" /></svg><span data-vi="Tạo phòng">Create a room</span>
-          </button>
+          <div class="roomActions">
+            <button id="join" class="pill glass" aria-haspopup="dialog">
+              <svg><use href="/icons.svg#scan-qr-code" /></svg><span data-vi="Vào phòng">Join room</span>
+            </button>
+            <button id="create" class="pill lime" aria-haspopup="dialog">
+              <svg><use href="/icons.svg#plus" /></svg><span data-vi="Tạo phòng">Create a room</span>
+            </button>
+          </div>
         </div>
       </nav>
     </header>
