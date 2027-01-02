@@ -321,3 +321,10 @@ html[data-mode] #shell .room .columns.lobby {
     }
   }
 }
+
+/* Keep iPhone Safari at the current scale when the native picker opens. */
+@media (pointer: coarse) and (max-width: 790px) {
+  html[data-mode] #shell .room .columns.lobby .settings select {
+    font-size: 16px;
+  }
+}

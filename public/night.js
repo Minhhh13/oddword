@@ -1597,7 +1597,6 @@ window.NightUI = (() => {
     if (S.phase === 'night' && prev?.phase === 'night' && !prev.secret?.target && S.secret?.target) {
       const sleep = $('.nv-locked')
       sleep?.classList.add('nv-sealed')
-      if (sleep && sleep.getBoundingClientRect().top < 0) window.scrollTo(0, 0)
     }
     if (
       S.phase === 'night' &&

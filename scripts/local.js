@@ -8,7 +8,10 @@ function addLocal() {
     const p = table.join(field.value, table.players.length % portraits.length)
     p.socket = true
     renderShared()
-    $('#localName')?.focus()
+    if ($('#localName')) {
+      $('#localName').value = ''
+      $('#localName').focus({ preventScroll: true })
+    }
   } catch (e) {
     error(e.message)
   }
@@ -50,13 +53,14 @@ function localAction(action, value) {
       isPower || ['ready', 'clue', 'vote', 'abstain', 'guess'].includes(action)
         ? p
         : table.player(table.host)
+    const before = table.phase
     if (action === 'settings') table.settings(value)
     else table.act(actor, action, value)
     if (action !== 'settings' && !isPower) revealed = false
     renderShared()
     if (['abstain', 'vote'].includes(action) && S.phase === 'vote' && !S.runoff) animateEvent('ballot')
     if (action === 'revealRoles') showAwards()
-    else if (action !== 'settings') window.scrollTo(0, 0)
+    else if (before !== table.phase) window.scrollTo(0, 0)
   } catch (e) {
     error(e.message)
   }
@@ -107,6 +111,8 @@ function localBoard() {
 function renderShared() {
   const prev = S
   const phase = table.phase
+  const keepPosition = phase === localPhase
+  const top = window.scrollY
   if (phase !== localPhase || table.turn !== prev?.turn) aimedAt = ''
   if (localPhase !== phase) {
     closeModal()
@@ -131,13 +137,16 @@ function renderShared() {
   document.documentElement.lang = lang ? 'vi' : 'en'
   header()
   const carry = captureTable()
-  main.innerHTML = `<div class="room">${
+  const next = `<div class="room">${
     phase === 'lobby'
       ? localLobby()
       : `<div class="stack localBoard">
  <div class="roomBar between"><b>${t('Game ', 'Ván ') + S.game} ${S.round ? ' · ' + t('Round ', 'Vòng ') + S.round : ''}</b>${table.active ? button('reset', t('End game', 'Kết thúc ván'), 'navbtn') : ''}</div>
  <section class="panel stack board phase-${phase}">${localBoard()}</section>${S.rolesRevealed ? roster() : ''}${clueHistory()}</div>`
   }</div>`
+  if (keepPosition) patchView(main, next)
+  else main.innerHTML = next
+  if (keepPosition && window.scrollY !== top) window.scrollTo(0, top)
   restoreTable(carry)
   tick()
   animateRound(prev)

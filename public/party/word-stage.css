@@ -119,6 +119,8 @@ html[data-mode] #shell .room .columns.game .board:has(> .wordHand) {
     min-height: var(--tap);
     padding: 0 clamp(9px, 2.3vw, 18px);
     width: 100%;
+    /* Reserve space for either label so a peek cannot reflow the category. */
+    min-width: calc(7em + 2 * clamp(9px, 2.3vw, 18px));
     font-size: clamp(14px, 1.8dvh, 16px);
   }
   & .wordHand .secret button .row {
@@ -151,6 +153,10 @@ html[data-mode] #shell .room .columns.game .board:has(> .wordHand) {
   & .wordHand .secret.opened h2 {
     font-size: 24px;
     margin: 0;
+  }
+  & .wordHand .secret.justOpened .secretRole {
+    /* Keep the role legible immediately. The stamp belongs to the initial deal. */
+    animation: none;
   }
   & .wordHand .secret.opened p {
     font-size: 14px;
@@ -449,6 +455,7 @@ html[data-mode] #shell .room .columns.game .board:has(> .wordHand) {
     }
     & .wordHand .secret button {
       padding: 0 8px;
+      min-width: 110px;
     }
     & .deckIcon {
       font-size: 23px;
@@ -709,6 +716,7 @@ html[data-mode] #shell .room .columns.game .board:has(> .wordHand) {
     }
     & .wordHand .secret > button {
       padding-inline: 9px;
+      min-width: 110px;
     }
     & .wordHand .secret button .row {
       font-size: 13px;
@@ -818,6 +826,7 @@ html[data-mode] #shell .room .columns.game .board:has(> .wordHand) {
     @media (max-width: 709px) {
       & .wordHand .secret > button {
         padding-inline: 6px;
+        min-width: 100px;
       }
       & .wordHand .secret button .row {
         gap: 4px;

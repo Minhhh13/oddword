@@ -7,7 +7,7 @@
     "test": "node --test",
     "start": "node server.js",
     "build": "node scripts/build.mjs",
-    "test:browser": "node checks/multiplayer.mjs && node checks/local.mjs && node checks/scanner.mjs && node checks/party.mjs && node checks/defaults.mjs && node checks/roles.mjs && node checks/waiting.mjs && node checks/table.mjs && node checks/portal.mjs && node checks/night.mjs && node checks/pack.mjs && node checks/quick-chat.mjs && node checks/double.mjs && node checks/star.mjs && node checks/switch.mjs && node checks/hub.mjs && node checks/mixes.mjs && node checks/star-roles.mjs && node checks/party-members.mjs && node checks/party-name.mjs && node checks/guides.mjs && node checks/solo.mjs",
+    "test:browser": "node checks/multiplayer.mjs && node checks/local.mjs && node checks/scanner.mjs && node checks/party.mjs && node checks/defaults.mjs && node checks/roles.mjs && node checks/waiting.mjs && node checks/table.mjs && node checks/portal.mjs && node checks/night.mjs && node checks/pack.mjs && node checks/quick-chat.mjs && node checks/double.mjs && node checks/star.mjs && node checks/switch.mjs && node checks/hub.mjs && node checks/invite.mjs && node checks/stability.mjs && node checks/mixes.mjs && node checks/star-roles.mjs && node checks/party-members.mjs && node checks/party-name.mjs && node checks/guides.mjs && node checks/solo.mjs",
     "test:responsive": "node checks/responsive.mjs"
   },
   "license": "UNLICENSED",
@@ -22,6 +22,7 @@
     "express": "^5.3.0",
     "jsqr": "^1.4.0",
     "lucide": "^1.96.0",
+    "morphdom": "2.7.8",
     "qrcode": "^1.5.4",
     "socket.io": "^4.8.4"
   },

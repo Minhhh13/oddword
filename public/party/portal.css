@@ -86,7 +86,7 @@ header {
   position: relative;
   z-index: 2;
   background: var(--bg);
-  padding-top: env(safe-area-inset-top);
+  padding-top: var(--browser-top);
 }
 nav,
 .row-title,
@@ -697,7 +697,7 @@ input[aria-invalid='true'] {
     font-size: 17px;
   }
   .sheet {
-    max-height: min(94dvh, 100dvh - env(safe-area-inset-top) - 12px, var(--available, 100dvh));
+    max-height: min(94dvh, 100dvh - var(--browser-top) - 12px, var(--available, 100dvh));
     border-radius: 26px 26px 0 0;
     padding-bottom: env(safe-area-inset-bottom);
   }
@@ -1171,7 +1171,7 @@ dialog:has(.upcoming:not([hidden])) #close {
     bottom: var(--keyboard, 0px);
   }
   .sheet {
-    max-height: min(94dvh, 100dvh - env(safe-area-inset-top) - 12px, var(--available, 100dvh));
+    max-height: min(94dvh, 100dvh - var(--browser-top) - 12px, var(--available, 100dvh));
     padding-bottom: 0;
   }
   .sheet:has(#sheetTitle:first-child) #close {

@@ -407,11 +407,9 @@ window.StarUI = (() => {
       b.classList.add('missedStar')
       return
     }
-    const holder = map.parentElement
-    map.outerHTML = starMap()
-    const current = holder.querySelector('.sfMap')
-    if (puzzle.step) current.querySelector('[data-v="' + puzzle.step + '"]').classList.add('hitStar')
-    if (keyboard) current.querySelector('button:enabled')?.focus({ preventScroll: true })
+    patchView(map, viewFragment(starMap()).firstElementChild)
+    if (puzzle.step) map.querySelector('[data-v="' + puzzle.step + '"]').classList.add('hitStar')
+    if (keyboard) map.querySelector('button:enabled')?.focus({ preventScroll: true })
   }
   function progress(count, total, text) {
     return `<div class="sfCount" role="status"><b>${count}/${total} ${text}</b>
@@ -484,10 +482,10 @@ window.StarUI = (() => {
     else return toast(t('Deselect someone first.', 'Bỏ chọn một người trước.'))
     const keyboard = b.matches(':focus-visible')
     const start = b.querySelector('.avatar').getBoundingClientRect()
-    // Only replace the draft, leaving the rest of the board and its animations intact.
+    // Keep the focused crew member and scroll position through a pick.
     const draftPanel = b.closest('.sfDraft')
     const scroll = draftPanel.querySelector('.sfPicker').scrollTop
-    draftPanel.outerHTML = picker(S.route[S.round - 1])
+    patchView(draftPanel, viewFragment(picker(S.route[S.round - 1])).firstElementChild)
     const next = document.querySelector(`.sfDraft [data-v="${id}"]`)
     next.closest('.sfPicker').scrollTop = scroll
     if (keyboard) next?.focus({ preventScroll: true })

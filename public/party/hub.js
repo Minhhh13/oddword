@@ -33,7 +33,8 @@ function partyHeader() {
           tip(S.partyName + ' · ' + t('Your party', 'Nhóm của bạn')),
         )
       : ''
-  $('header').innerHTML =
+  patchView(
+    $('header'),
     `${S ? identity || '<div class="pgLogo">' + logo + '</div>' : '<a class="pgLogo" href="/">' + logo + '</a>'}
     <nav aria-label="${t('Party controls', 'Điều khiển phòng')}">
       ${languageButton}
@@ -44,7 +45,8 @@ function partyHeader() {
         ${button('leave', icon('log-out', 18), 'hubIcon', '', tip(t('Leave room', 'Rời phòng')))}`
           : ''
       }
-    </nav>`
+    </nav>`,
+  )
 }
 
 function partyEntry() {
@@ -304,14 +306,16 @@ function partyLobby() {
     ${window.partyShelf(!!lang, host && !browsingHub ? 'host' : 'guest')}</div>`
   }
   const selected = $('.memberTrack')?.scrollLeft || 0
-  $('#partyHub .pgBar').innerHTML = partyStrip()
+  patchView($('#partyHub .pgBar'), partyStrip())
   if ($('.memberTrack')) $('.memberTrack').scrollLeft = selected
   if (modal === 'partyPlayers') {
     const scrolled = $('.people')?.scrollTop || 0
     $('.modalTitle h2').textContent = S.partyName || t('Your party', 'Nhóm của bạn')
     dialog.setAttribute('aria-label', $('.modalTitle h2').textContent)
     $('.partyNameAction')?.remove()
-    $('#roster').outerHTML = partyNameActions() + roster()
+    const list = $('#roster')
+    list.insertAdjacentHTML('beforebegin', partyNameActions())
+    patchView(list, viewFragment(roster()).firstElementChild)
     $('.people').scrollTop = scrolled
   }
 }

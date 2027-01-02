@@ -60,7 +60,7 @@ async function room(p, mode, name, nickname) {
 async function invite(p, name) {
   await tap(p, 'invite')
   await label(p, 'dialog .inviteName', name)
-  assert.equal(await p.inputValue('dialog input[readonly]'), p.url())
+  assert.equal(await p.getAttribute('dialog .inviteActions [data-a=copy]', 'data-v'), p.url())
   await tap(p, 'close')
 }
 

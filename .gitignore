@@ -4,3 +4,4 @@ node_modules/
 test-results/
 /public/pass.html
 /public/qr-decoder.js
+/public/morphdom.js

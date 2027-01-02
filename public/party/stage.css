@@ -1,11 +1,11 @@
 /* During a round the play space uses the viewport left after the two toolbars. */
 html[data-mode] #shell:has(.room .columns.game) {
-  --stageTop: max(4px, env(safe-area-inset-top));
+  --stageTop: max(4px, var(--browser-top));
   --stageBottom: max(12px, env(safe-area-inset-bottom));
   --boardH: calc(100dvh - var(--stageTop) - var(--stageBottom) - 100px);
   --playWidth: min(100% - 40px, 1100px);
   @media (min-height: 700px) and (min-width: 791px) {
-    --stageTop: max(clamp(10px, 1.6dvh, 20px), env(safe-area-inset-top));
+    --stageTop: max(clamp(10px, 1.6dvh, 20px), var(--browser-top));
     --stageBottom: max(16px, env(safe-area-inset-bottom));
     --boardH: calc(100dvh - var(--stageTop) - var(--stageBottom) - 112px);
     & main .room > .roomBar {
@@ -1075,14 +1075,6 @@ html:is([data-mode='oddword'], [data-mode='double-trouble'])
     min-height: 42px;
     flex: none;
   }
-}
-.wordFlourish {
-  position: fixed;
-  z-index: 60;
-  pointer-events: none;
-  font-size: clamp(32px, 5.7dvh, 50px);
-  line-height: 1;
-  filter: drop-shadow(0 2px 4px #09031f70);
 }
 
 @media (orientation: landscape) and (max-height: 520px) and (min-width: 520px) {

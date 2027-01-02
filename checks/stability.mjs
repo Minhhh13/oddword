@@ -1,0 +1,87 @@
+// A selection must survive both the local update and the server's reply.
+import assert from 'node:assert/strict'
+import { chromium, webkit } from 'playwright'
+
+const base = new URL(process.env.BASE || 'http://localhost:3000').origin
+const browser =
+  process.env.BROWSER === 'webkit'
+    ? await webkit.launch({ executablePath: webkit.executablePath() })
+    : await chromium.launch({ executablePath: process.env.CHROMIUM, args: ['--no-sandbox'] })
+const page = await browser.newPage({
+  viewport: { width: 382, height: 581 },
+  isMobile: true,
+  hasTouch: true,
+  reducedMotion: 'reduce',
+})
+page.setDefaultTimeout(18000)
+const errors = []
+page.on('pageerror', (error) => errors.push(error.message))
+try {
+  await page.addInitScript(() => {
+    document.addEventListener('DOMContentLoaded', () => {
+      // Simulate the part of the page covered by mobile browser controls.
+      if (!CSS.supports('(-webkit-touch-callout:none)'))
+        document.documentElement.style.setProperty('--browser-top', '56px')
+      const cover = document.createElement('div')
+      cover.style.cssText = 'position:fixed;inset:0 0 auto;height:55px;z-index:2147483647'
+      document.body.append(cover)
+    })
+  })
+  await page.goto(base)
+  await page.tap('#create')
+  await page.fill('#nickname', 'Alex')
+  await page.tap('dialog button[type=submit]')
+  await page.waitForSelector('#partyHub')
+  await page.tap('[data-a=bots]')
+  await page.selectOption('#botCount', '4')
+  await page.tap('[data-a=addBots][data-v="4"]')
+  await page.waitForFunction(() => S.players.length === 5)
+  for (const game of ['oddword', 'midnight-manor', 'werewolf', 'double-trouble', 'starfall-crew']) {
+    await page.tap('[data-a=pickGame][data-v="' + game + '"]')
+    await page.waitForSelector('.settings')
+    await page.evaluate(() => document.fonts.ready)
+    const blocked = await page.evaluate(() =>
+      [...document.querySelectorAll('header button, header a')]
+        .filter((el) => {
+          const r = el.getBoundingClientRect()
+          return (
+            r.width &&
+            (r.top < 55 ||
+              !el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)))
+          )
+        })
+        .map((el) => el.outerHTML.slice(0, 100)),
+    )
+    assert.deepEqual(blocked, [], game + ' toolbar')
+    await page.tap('header [data-a=rules]')
+    await page.tap('dialog[open] [data-a=close]')
+    if (game === 'werewolf') await page.tap('.wolf-more summary')
+    const role =
+      game === 'werewolf'
+        ? page.locator('.wolf-more button[data-a=toggle]').last()
+        : page.locator('.settings button[data-a=toggle][aria-pressed]:not(.visibilityBtn)').first()
+    const original = await role.elementHandle()
+    await original.evaluate((el) => el.scrollIntoView({ block: 'center' }))
+    const position = () =>
+      original.evaluate((el) => {
+        if (!el.isConnected) throw new Error('Role button was replaced')
+        return [scrollY, Math.round(el.getBoundingClientRect().top)]
+      })
+    const before = await position()
+    const pressed = await original.getAttribute('aria-pressed')
+    await role.tap()
+    await page.waitForFunction(() => edits.size === 0)
+    assert.notEqual(await original.getAttribute('aria-pressed'), pressed, game + ' selection')
+    assert.deepEqual(await position(), before, game + ' moved after selecting role')
+    await page.evaluate(() => scrollTo(0, 0))
+    await page.tap('header a.hubLink')
+    await page.waitForSelector('#partyHub')
+  }
+  assert.deepEqual(errors, [])
+  console.log('All five game toolbars were usable and role selections held their position.')
+} finally {
+  await page
+    .evaluate(() => S && socket.connected && socket.timeout(2500).emitWithAck('do', 'leave', null))
+    .catch(() => {})
+  await browser.close()
+}

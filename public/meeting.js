@@ -176,27 +176,11 @@ const deckSymbols = {
 // Animate the public deck symbol only. The private answer stays inside its card.
 function revealFlourish(card) {
   if (!card || !S?.secret?.word || matchMedia('(prefers-reduced-motion: reduce)').matches) return
-  const mark = deckSymbols[categories[S.cat]?.name[0]]
-  const word = card.querySelector('h2')
-  if (!word || !mark || !word.getClientRects().length) return
-  const rect = word.getBoundingClientRect()
-  const badge = document.createElement('span')
-  badge.className = 'wordFlourish'
-  badge.setAttribute('aria-hidden', 'true')
-  badge.textContent = mark
-  badge.style.left = Math.min(innerWidth - 42, Math.max(42, rect.left + rect.width / 2)) + 'px'
-  badge.style.top = Math.max(42, rect.top - 6) + 'px'
-  document.body.append(badge)
-  const pop = badge.animate(
-    [
-      { opacity: 0, transform: 'translate(-50%,-5%) scale(.45) rotate(-12deg)' },
-      { opacity: 1, transform: 'translate(-50%,-95%) scale(1.12) rotate(7deg)', offset: 0.32 },
-      { opacity: 1, transform: 'translate(-50%,-86%) scale(1) rotate(-4deg)', offset: 0.58 },
-      { opacity: 0, transform: 'translate(-50%,-142%) scale(.9) rotate(4deg)' },
-    ],
-    { duration: 670, easing: 'cubic-bezier(.24,.68,.31,1)' },
+  const mark = card.closest('.wordHand')?.querySelector('.deckIcon')
+  mark?.animate(
+    [{ transform: 'scale(1)' }, { transform: 'scale(1.14) rotate(-7deg)' }, { transform: 'scale(1)' }],
+    { duration: 300, easing: 'ease-out' },
   )
-  pop.onfinish = pop.oncancel = () => badge.remove()
 }
 function wordHand(card, progress) {
   const category = categories[S.cat]?.name
@@ -319,7 +303,6 @@ function aimAt(id) {
   }
   tools.innerHTML = tossTools()
   if (aimedAt) {
-    if (tools.getBoundingClientRect().bottom > innerHeight) tools.scrollIntoView({ block: 'nearest' })
     if (document.activeElement?.matches('.seat:focus-visible'))
       $('.tossItems button')?.focus({ preventScroll: true })
   }

@@ -69,7 +69,12 @@ const engine = await build({
     },
   ],
 })
+// Serve the same pinned renderer locally and inside the standalone pass-and-play page.
+const morphdom = text('node_modules/morphdom/dist/morphdom-umd.min.js')
+const license = text('node_modules/morphdom/LICENSE')
+writeFileSync('public/morphdom.js', '/*!\n' + license + '\n*/\n' + morphdom)
 const code = [
+  morphdom,
   engine.outputFiles[0].text,
   text('public/portraits.js'),
   text('scripts/local.js'),
@@ -86,6 +91,7 @@ const licenses = [
   '@fontsource-variable/baloo-2',
   '@fontsource/lilita-one',
   'lucide',
+  'morphdom',
 ]
   .map((d) => text('node_modules/' + d + '/LICENSE'))
   .join('\n')

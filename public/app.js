@@ -207,13 +207,15 @@ function header() {
         ${shared ? '' : '<img src="/party/icon.png" alt="" width="23" height="23">'}
         <span class="hubLong">${back}</span><span class="hubShort">Party Games</span></a>`
       : ''
-  $('header').innerHTML =
+  patchView(
+    $('header'),
     `<div class="gameHeading">${hub}<button class="brand" data-a="brand">${gameMode() === 'oddword' ? `<img src="${shared?.logo || 'mark.svg'}" alt="">Oddword` : icon(gameInfo().icon, 24) + `<span>${gameInfo().name}</span>`}</button></div>
  <nav aria-label="${t('Preferences and help', 'Tùy chọn và trợ giúp')}">${button('rules', icon('circle-question-mark', 17, 2.1) + `<span>${t('How to play', 'Cách chơi')}</span>`, 'navbtn help', '', tip(t('How to play', 'Cách chơi')))}
  ${button('language', icon('globe', 16, 2.1) + ' ' + t('EN', 'VI') + `<span class="chev">${icon('chevron-down', 11, 2.6)}</span>`, 'navbtn', '', tip(t('Language', 'Ngôn ngữ')))}
  ${button('themes', icon('palette', 17, 2.1), 'navbtn square', '', tip(t('Color theme', 'Màu giao diện')))}
  ${button('sound', icon(sound ? 'volume-2' : 'volume-x', 18, 2.1), 'navbtn square', '', `aria-pressed="${sound}" ` + tip(t(sound ? 'Mute' : 'Unmute', sound ? 'Tắt tiếng' : 'Bật tiếng')))}
- </nav>`
+ </nav>`,
+  )
 }
 function home() {
   if (gameMode() === 'hub') return partyEntry()
@@ -261,11 +263,39 @@ function home() {
  </div>
  </div>`
 }
+// Patch a detached view in place. Keep controls, images and running animations alive
+// through the local tap, its acknowledgement and other players' updates.
+function viewFragment(html) {
+  const template = document.createElement('template')
+  template.innerHTML = '<div>' + html + '</div>'
+  return template.content.firstElementChild
+}
+function patchView(root, view) {
+  const next = typeof view === 'string' ? viewFragment(view) : view
+  morphdom(root, next, {
+    childrenOnly: true,
+    getNodeKey(node) {
+      if (node.nodeType !== 1) return
+      if (node.id) return node.id
+      const data = node.dataset
+      if (data.keep) return 'panel:' + data.keep
+      if (data.set) return 'setting:' + data.set
+      if (['toggle', 'member', 'aim'].includes(data.a)) return data.a + ':' + data.v
+    },
+    onBeforeElUpdated(current, updated) {
+      if (current.isEqualNode(updated)) return false
+      if (current.matches('input,textarea') && current.id === updated.id && current.id) {
+        updated.value = current.value
+      }
+    },
+  })
+}
 function render() {
   if (shared) return renderShared()
   document.documentElement.lang = lang ? 'vi' : 'en'
   const screen = browsingHub ? 'hub' : gameMode()
-  if (document.documentElement.dataset.mode !== screen) {
+  const sameScreen = document.documentElement.dataset.mode === screen
+  if (!sameScreen) {
     document.documentElement.dataset.mode = screen
     applyTheme(document.documentElement.dataset.theme)
     const favicon = $('link[rel=icon]')
@@ -278,7 +308,8 @@ function render() {
           ? '/mark.svg'
           : '/worlds/' + screen + '.png'
   }
-  const samePhase = S && document.documentElement.dataset.phase === S.phase
+  const samePhase = sameScreen && S && document.documentElement.dataset.phase === S.phase
+  const top = window.scrollY
   document.documentElement.dataset.phase = S?.phase || 'home'
   document.title =
     gameInfo().name +
@@ -297,7 +328,12 @@ function render() {
   const scrollOffsets = new Map()
   if (samePhase) {
     for (const selector of [
+      '.board',
+      '#roundSide',
       '.people',
+      '.board .sfPicker',
+      '.board .nv-solo',
+      '.board .dtReplay',
       '#roundSide .roster',
       '#roundSide .history',
       '#roundSide .dtLog',
@@ -320,27 +356,26 @@ function render() {
   const activeButton = e?.matches('main button[data-a]:focus-visible')
     ? [e.dataset.a, e.dataset.v]
     : null
-  room()
+  room(samePhase, openPanels)
   restoreTable(carry)
-  if (activeButton)
+  if (activeButton && !e.isConnected)
     [...main.querySelectorAll('button:enabled')]
       .find((b) => b.dataset.a === activeButton[0] && b.dataset.v === activeButton[1])
       ?.focus({ preventScroll: true })
-  for (const key of openPanels) {
-    const panel = main.querySelector('details[data-keep="' + key + '"]')
-    if (panel) panel.open = true
-  }
   for (const [selector, top] of scrollOffsets) {
     const panel = $(selector)
     if (panel) panel.scrollTop = top
   }
   for (const [id, value] of fields) if (id && $('#' + id)) $('#' + id).value = value
-  if (focus && $('#' + focus.id)) {
+  if (focus && !e.isConnected && $('#' + focus.id)) {
     const el = $('#' + focus.id)
     el.focus({ preventScroll: true })
     if (focus.pos != null) el.setSelectionRange(focus.pos, focus.pos)
   }
   tick()
+  // WebKit can jump to the bottom when an expanded settings group changes.
+  // Correct that synchronously, without moving anyone on a later frame.
+  if (samePhase && window.scrollY !== top) window.scrollTo(0, top)
 }
 function closeModal() {
   stopScanner()
@@ -547,7 +582,7 @@ function listCategories() {
       .reduce((n, c) => n + c.count, 0) +
     ' ' +
     t('pairs', 'cặp từ')
-  $('.cats').innerHTML =
+  const choices =
     Object.entries(groups)
       .map(([group, title]) => {
         const items = categories.filter(
@@ -577,6 +612,7 @@ function listCategories() {
         )
       })
       .join('') || `<p class="small">${t('No categories found.', 'Không tìm thấy chủ đề.')}</p>`
+  patchView($('.cats'), choices)
 }
 const scanRequested = () =>
   !code && location.pathname === gamePath() && new URLSearchParams(location.search).get('scan') === '1'
@@ -700,14 +736,15 @@ function invite() {
   show(
     'invite',
     t('Invite friends', 'Mời bạn bè'),
-    `<div class="stack center">
+    `<div class="inviteBody">
+ <img class="qr" alt="${t('Scan to join the party', 'Quét để vào phòng')}" src="/invite.svg?code=${S.code}">
+ <div class="inviteDetails">
  ${S.partyName ? '<bdi class="inviteName">' + esc(S.partyName) + '</bdi>' : ''}
- <img class="qr" alt="QR" src="/invite.svg?code=${S.code}">
- ${button('copy', S.code + icon('copy'), 'codeText', S.code)}
- <p class="small">${t('Scan the QR code or share this room link.', 'Quét mã QR hoặc chia sẻ liên kết phòng.')}</p>
- <input aria-label="URL" readonly value="${esc(url)}">
- ${button('copy', icon('link') + t('Copy invite link', 'Sao chép liên kết'), 'btn sun full', url)}
- ${navigator.share ? button('share', icon('send') + t('Share', 'Chia sẻ'), 'btn full', url) : ''}</div>`,
+ ${button('copy', S.code + icon('copy', 18), 'codeText', S.code, tip(t('Copy room code', 'Sao chép mã phòng') + ' · ' + S.code))}
+ <div class="inviteActions">
+ ${button('copy', icon('link', 18) + t('Copy link', 'Chép link'), 'btn sun', url)}
+ ${navigator.share ? button('share', icon('send', 17) + t('Share', 'Chia sẻ'), 'btn', url) : ''}</div>
+ </div></div>`,
   )
 }
 const player = (id) => S.players.find((p) => p.id === id)
@@ -792,7 +829,7 @@ function defaultControls() {
 }
 function updateDefaultControls() {
   const row = $('.defaultControls')
-  if (row) row.innerHTML = defaultControls()
+  if (row) patchView(row, defaultControls())
 }
 window.addEventListener('storage', (event) => {
   if (event.key === defaultsKey() || event.key === null) updateDefaultControls()
@@ -896,8 +933,8 @@ function settings() {
  <div class="between roleHeading"><b>${t('Special roles', 'Vai đặc biệt')}</b>${button('roles', icon('circle-question-mark', 16) + t('Role guide', 'Xem vai trò'), 'textLink')}</div>
  <div class="roleGrid">${specialRoles.map((r) => button('toggle', face(rolePortrait[r], 42) + `<span>${roleName(r)}</span>${o[r] ? `<span class="checkbox">${icon('check', 13, 3.5)}</span>` : ''}`, 'roleOption ' + (o[r] ? 'on' : ''), r, `aria-pressed="${o[r]}" ${!host ? 'disabled' : ''}`)).join('')}</div>
  ${revealOptions}
- <div class="stack starter">${block && minimum > 3 ? `<p class="small center">${t('These roles need at least ' + minimum + ' players.', 'Cần ít nhất ' + minimum + ' người cho các vai này.')}</p>` : ''}
- ${button('start', block ? icon('users-round', 19) + t('Waiting for ' + (minimum - n) + ' more player' + (minimum - n === 1 ? '' : 's'), 'Cần thêm ' + (minimum - n) + ' người chơi') : icon('play') + t('Start game', 'Bắt đầu'), 'btn sun full', '', block ? 'disabled' : '')}</div>
+ ${block && minimum > 3 ? `<p class="small center">${t('These roles need at least ' + minimum + ' players.', 'Cần ít nhất ' + minimum + ' người cho các vai này.')}</p>` : ''}
+ <div class="stack starter">${button('start', block ? icon('users-round', 19) + t('Waiting for ' + (minimum - n) + ' more player' + (minimum - n === 1 ? '' : 's'), 'Cần thêm ' + (minimum - n) + ' người chơi') : icon('play') + t('Start game', 'Bắt đầu'), 'btn sun full', '', block ? 'disabled' : '')}</div>
  <div class="defaultControls" aria-live="polite">${defaultControls()}</div>
   </section>`
 }
@@ -991,8 +1028,8 @@ function displayLog(open) {
   if (replay && open) $('#roundSide').append(replay)
   else if (replay?.parentElement.id === 'roundSide') ($('.resultActions') || $('.board')).append(replay)
 }
-function room() {
-  main.innerHTML = `<div class="room">
+function room(samePhase, openPanels) {
+  const view = viewFragment(`<div class="room">
  <div class="roomBar between">
  ${button('leave', icon('log-out', 18) + `<span>${t('Leave', 'Rời phòng')}</span>`, 'leave navbtn', '', tip(t('Leave', 'Rời phòng')))}
  ${S.phase === 'lobby' ? `<h2${S.partyName ? ' class="namedParty" dir="auto"' : ''}>${esc(S.partyName || t('Lobby', 'Phòng chờ'))}</h2>` : roundTools()}
@@ -1008,30 +1045,36 @@ function room() {
  ${roster()}</div>${settings()}</div>`
      : `<div class="columns game"><div class="stack stageMain"><section class="panel stack board phase-${S.phase}">${board()}</section></div><aside id="roundSide" class="stack sidebar">${roster()}${clueHistory()}</aside></div>`
  }
- </div>`
+ </div>`)
+  const find = (selector) => view.querySelector(selector)
+  for (const panel of view.querySelectorAll('details[data-keep]')) {
+    if (openPanels.includes(panel.dataset.keep)) panel.open = true
+  }
   if (S.phase !== 'lobby') {
-    const signals = $('.board .dtLog')
-    if (signals) $('#roundSide').append(signals)
+    const signals = find('.board .dtLog')
+    if (signals) find('#roundSide').append(signals)
     // Host shortcuts belong with the room controls when a sidebar is available.
-    const tools = $('.board > .voteTools:has(button)')
+    const tools = find('.board > .voteTools:has(button)')
     if (tools && !compactStage.matches) {
-      $('#roundSide .roster').insertAdjacentHTML(
+      find('#roundSide .roster').insertAdjacentHTML(
         'afterend',
         '<section class="hostDesk"><h3>' +
           icon('crown', 18) +
           t('Host controls', 'Chủ phòng') +
           '</h3></section>',
       )
-      $('.hostDesk').append(tools)
+      find('.hostDesk').append(tools)
     }
-    const peek = $('.board:is(.phase-recap,.phase-vote,.phase-guess) .secret.opened')
+    const peek = find('.board:is(.phase-recap,.phase-vote,.phase-guess) .secret.opened')
     if (peek && ['oddword', 'double-trouble'].includes(gameMode())) {
-      for (const child of $('.board').children) if (!child.contains(peek)) child.inert = true
+      for (const child of find('.board').children) if (!child.contains(peek)) child.inert = true
     }
-    if (viewingLog) displayLog(true)
   }
   if (S.opinion && S.phase === 'discuss')
-    $('.discussActions')?.insertAdjacentHTML('beforebegin', tableTalk(S.opinion))
+    find('.discussActions')?.insertAdjacentHTML('beforebegin', tableTalk(S.opinion))
+  if (samePhase) patchView(main, view)
+  else main.replaceChildren(...view.childNodes)
+  if (viewingLog && S.phase !== 'lobby') displayLog(true)
 }
 function pair(w) {
   if (!w) return t('No word', 'Không có từ')
@@ -1893,7 +1936,6 @@ async function act(a, v, b) {
         card?.classList.add('justOpened')
         if (!shared && ['oddword', 'double-trouble'].includes(gameMode())) revealFlourish(card)
       }
-      $('.secret button')?.focus({ preventScroll: true })
       return
     case 'sendClue':
       return doAction('clue', { text: $('#clue').value })
